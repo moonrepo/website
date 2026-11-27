@@ -8,7 +8,7 @@ export interface ShowcaseBlockProps {
 	subtitle: React.ReactNode;
 	footnote?: React.ReactNode;
 	action: React.ReactNode;
-	items: { icon: React.ReactNode; label: string }[];
+	items: { icon?: React.ReactNode; label: React.ReactNode }[];
 }
 
 export function ShowcaseBlock({
@@ -49,11 +49,13 @@ export function ShowcaseBlock({
 							i % 3 !== 0 && 'border-l',
 							i >= 3 && 'border-t',
 						)}
-						key={item.label}
+						key={typeof item.label === 'string' ? item.label : i}
 					>
-						<div className="size-12 text-graphite-800 dark:text-paper-100">
-							{item.icon}
-						</div>
+						{item.icon && (
+							<div className="size-12 text-graphite-800 dark:text-paper-100">
+								{item.icon}
+							</div>
+						)}
 
 						<div className={cn(tech, muted)}>{item.label}</div>
 					</div>

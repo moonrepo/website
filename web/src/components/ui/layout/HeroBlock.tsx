@@ -9,7 +9,7 @@ export interface HeroBlockProps {
 	title: React.ReactNode;
 	subtitle: React.ReactNode;
 	footnote?: React.ReactNode;
-	content?: React.ReactNode;
+	content: React.ReactNode;
 }
 
 export function HeroBlock({

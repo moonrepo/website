@@ -1,6 +1,5 @@
 import { Tabs } from '@base-ui/react/tabs';
 import { ButtonLink } from '@moonrepo/ui/components/Button';
-import { Heading } from '@moonrepo/ui/components/Heading';
 import { Text } from '@moonrepo/ui/components/Text';
 import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
 import {
@@ -40,15 +39,15 @@ import {
 } from 'simple-icons';
 import { BrandIcon } from '@/components/BrandIcon';
 import { CodeBlock } from '@/components/CodeBlock';
-import { CheckBadge } from '@/components/ui/CheckBadge';
 import { FactsBlock } from '../ui/layout/FactsBlock';
 import { FaqBlock } from '../ui/layout/FaqBlock';
+import { FeatureBlock } from '../ui/layout/FeatureBlock';
 import { GridBlock } from '../ui/layout/GridBlock';
 import { HeadingBlock } from '../ui/layout/HeadingBlock';
 import { HeroBlock } from '../ui/layout/HeroBlock';
 import { HorizontalCtaBlock } from '../ui/layout/HorizontalCtaBlock';
 import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
-import { TwoColBlock } from '../ui/layout/TwoColBlock';
+import { Step, StepsBlock } from '../ui/layout/StepsBlock';
 import { VerticalCtaBlock } from '../ui/layout/VerticalCtaBlock';
 
 function MoonLogo() {
@@ -344,115 +343,45 @@ function Positioning() {
 	);
 }
 
-function Feature({
-	body,
-	bullets,
-	caption,
-	eyebrow,
-	figure,
-	href,
-	id,
-	linkLabel,
-	reversed,
-	title,
-}: {
-	body: ReactNode;
-	bullets: ReactNode[];
-	caption: string;
-	eyebrow: string;
-	figure: ReactNode;
-	href: string;
-	id?: string;
-	linkLabel: string;
-	reversed?: boolean;
-	title: ReactNode;
-}) {
-	return (
-		<TwoColBlock
-			id={id}
-			left={
-				<>
-					<Text tone="accent" variant="tech">
-						{eyebrow}
-					</Text>
-					<Heading className="mt-4" level={2} size="subtitle">
-						{title}
-					</Heading>
-					<Text className="mt-6" tone="muted">
-						{body}
-					</Text>
-					<ul className="mt-8 space-y-4">
-						{bullets.map((bullet, i) => (
-							<li
-								className="flex gap-3 text-body-sm text-graphite-800 dark:text-paper-50"
-								// biome-ignore lint/suspicious/noArrayIndexKey: static list
-								key={i}
-							>
-								<CheckBadge className="mt-[3px]" />
-								<span>{bullet}</span>
-							</li>
-						))}
-					</ul>
-					<a
-						className={cn(
-							link,
-							'mt-8 inline-flex items-center gap-2 text-body-sm text-olive dark:text-tangerine',
-						)}
-						href={href}
-					>
-						{linkLabel}
-						<ArrowRight className="size-4" />
-					</a>
-				</>
-			}
-			reversed={reversed}
-			right={
-				<Figure caption={caption} className="w-full">
-					{figure}
-				</Figure>
-			}
-		/>
-	);
-}
-
 function Caching() {
 	return (
-		<Feature
-			body="moon hashes every input to a task, including files, environment variables, dependencies, and tool versions. When nothing changed, it restores the outputs instead of running the task. When something did, it tells you exactly why the task is running."
+		<FeatureBlock
 			bullets={[
 				'Runs only the tasks your change affects, plus the tasks that depend on them',
 				'Restores outputs from a local content-addressable cache, which stores each file once',
 				'Shares the cache with teammates and CI through any server that speaks the Bazel Remote Execution API',
 			]}
-			caption="Run it again"
 			eyebrow="Caching & affected"
 			figure={
-				<RunOutput
-					cached={3}
-					command="moon run web:build"
-					completed={3}
-					rows={[
-						{
-							status: 'cached',
-							target: 'ui:build',
-							comments: ['cached', '3f9a1c2e'],
-						},
-						{
-							status: 'cached',
-							target: 'api-client:build',
-							comments: ['cached', '8b20d4f1'],
-						},
-						{
-							status: 'cached',
-							target: 'web:build',
-							comments: ['cached', '51c7e9a0'],
-						},
-					]}
-					time="94ms"
-				/>
+				<Figure caption="Run it again" className="w-full">
+					<RunOutput
+						cached={3}
+						command="moon run web:build"
+						completed={3}
+						rows={[
+							{
+								status: 'cached',
+								target: 'ui:build',
+								comments: ['cached', '3f9a1c2e'],
+							},
+							{
+								status: 'cached',
+								target: 'api-client:build',
+								comments: ['cached', '8b20d4f1'],
+							},
+							{
+								status: 'cached',
+								target: 'web:build',
+								comments: ['cached', '51c7e9a0'],
+							},
+						]}
+						time="94ms"
+					/>
+				</Figure>
 			}
-			href="/moon/docs/advanced/cache"
+			linkHref="/moon/docs/advanced/cache"
 			linkLabel="How caching works"
+			subtitle="moon hashes every input to a task, including files, environment variables, dependencies, and tool versions. When nothing changed, it restores the outputs instead of running the task. When something did, it tells you exactly why the task is running."
 			title="Skip everything that didn't change"
 		/>
 	);
@@ -460,18 +389,7 @@ function Caching() {
 
 function Toolchain() {
 	return (
-		<Feature
-			body={
-				<>
-					Declare your languages and package managers once. moon downloads the
-					exact versions, installs dependencies when a lockfile changes, and
-					runs every task with them, on laptops and in CI alike. It's powered by{' '}
-					<a className={link} href="/proto">
-						proto
-					</a>
-					, our multi-language version manager.
-				</>
-			}
+		<FeatureBlock
 			bullets={[
 				'Pin versions for the whole workspace, or override them per project',
 				<>
@@ -483,11 +401,11 @@ function Toolchain() {
 					<code className={code}>PATH</code>
 				</>,
 			]}
-			caption="Pin for everyone"
 			eyebrow="Integrated toolchains"
 			figure={
-				<CodeBlock
-					code={`# .moon/toolchains.yml
+				<Figure caption="Pin for everyone" className="w-full">
+					<CodeBlock
+						code={`# .moon/toolchains.yml
 
 javascript:
   packageManager: 'pnpm'
@@ -501,12 +419,24 @@ pnpm:
 rust:
   version: '1.91.0'
 `}
-					lang="yaml"
-				/>
+						lang="yaml"
+					/>
+				</Figure>
 			}
-			href="/moon/docs/toolchain"
+			linkHref="/moon/docs/toolchain"
 			linkLabel="Set up the toolchain"
 			reversed
+			subtitle={
+				<>
+					Declare your languages and package managers once. moon downloads the
+					exact versions, installs dependencies when a lockfile changes, and
+					runs every task with them, on laptops and in CI alike. It's powered by{' '}
+					<a className={link} href="/proto">
+						proto
+					</a>
+					, our multi-language version manager.
+				</>
+			}
 			title="Same tools, same versions, on every machine"
 		/>
 	);
@@ -514,8 +444,7 @@ rust:
 
 function Inheritance() {
 	return (
-		<Feature
-			body="Define shared tasks at the root of your repository, and moon applies them to every project that matches by toolchain, language, stack, layer, tags, or files. Any project can extend, override, or opt-out of what it inherits."
+		<FeatureBlock
 			bullets={[
 				'Replaces the scripts copied into every language manifest',
 				'Merge, replace, or exclude inherited tasks in any project',
@@ -524,11 +453,11 @@ function Inheritance() {
 					inheritance
 				</>,
 			]}
-			caption="Scope by metadata"
 			eyebrow="Task inheritance"
 			figure={
-				<CodeBlock
-					code={`# .moon/tasks/node.yml
+				<Figure caption="Scope by metadata" className="w-full">
+					<CodeBlock
+						code={`# .moon/tasks/node.yml
 
 inheritedBy:
   toolchain: 'node'
@@ -541,11 +470,13 @@ tasks:
     command: 'vitest run'
     inputs: ['src/**/*', 'tests/**/*']
 `}
-					lang="yaml"
-				/>
+						lang="yaml"
+					/>
+				</Figure>
 			}
-			href="/moon/docs/task-inheritance"
+			linkHref="/moon/docs/task-inheritance"
 			linkLabel="How task inheritance works"
+			subtitle="Define shared tasks at the root of your repository, and moon applies them to every project that matches by toolchain, language, stack, layer, tags, or files. Any project can extend, override, or opt-out of what it inherits."
 			title="Write tasks once, every project gets it"
 		/>
 	);
@@ -587,14 +518,7 @@ function Languages() {
 
 function ContinuousIntegration() {
 	return (
-		<Feature
-			body={
-				<>
-					<code className={code}>moon ci</code> works out what changed in a pull
-					request, runs only the affected tasks, and splits them across as many
-					jobs as you have.
-				</>
-			}
+		<FeatureBlock
 			bullets={[
 				<>
 					Shard tasks across CI jobs with <code className={code}>--job</code>{' '}
@@ -602,11 +526,11 @@ function ContinuousIntegration() {
 				</>,
 				'Retry flaky tasks, and export traces and metrics over OpenTelemetry',
 			]}
-			caption="Simple workflow"
 			eyebrow="Continuous integration"
 			figure={
-				<CodeBlock
-					code={`# .github/workflows/ci.yml
+				<Figure caption="Simple workflow" className="w-full">
+					<CodeBlock
+						code={`# .github/workflows/ci.yml
 
 steps:
   - uses: 'actions/checkout@v4'
@@ -615,11 +539,19 @@ steps:
   - uses: 'moonrepo/setup-toolchain@v0'
   - run: 'moon ci'
 					}`}
-					lang="yaml"
-				/>
+						lang="yaml"
+					/>
+				</Figure>
 			}
-			href="/moon/docs/guides/ci"
+			linkHref="/moon/docs/guides/ci"
 			linkLabel="Run moon in CI"
+			subtitle={
+				<>
+					<code className={code}>moon ci</code> works out what changed in a pull
+					request, runs only the affected tasks, and splits them across as many
+					jobs as you have.
+				</>
+			}
 			title="One command for CI"
 		/>
 	);
@@ -627,8 +559,7 @@ steps:
 
 function Agents() {
 	return (
-		<Feature
-			body="Coding agents guess less when the build system tells them what's going on. moon ships an MCP server, agent skills, and its query commands print JSON."
+		<FeatureBlock
 			bullets={[
 				<>
 					<code className={code}>moon mcp</code> gives agents your projects,
@@ -643,10 +574,9 @@ function Agents() {
 					affected state as JSON
 				</>,
 			]}
-			caption="Teach your agent moon"
 			eyebrow="AI agents"
 			figure={
-				<>
+				<Figure caption="Teach your agent moon" className="w-full">
 					<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
 						<Prompt>npx skills add moonrepo/moon --skill debug-task</Prompt>
 						<div className="whitespace-nowrap text-graphite-700 dark:text-paper-50">
@@ -663,11 +593,12 @@ function Agents() {
 							{`{ ... }`}
 						</div>
 					</div>
-				</>
+				</Figure>
 			}
-			href="/moon/docs/guides/mcp"
+			linkHref="/moon/docs/guides/mcp"
 			linkLabel="Connect an agent"
 			reversed
+			subtitle="Coding agents guess less when the build system tells them what's going on. moon ships an MCP server, agent skills, and its query commands print JSON."
 			title="Your agents can ask moon why"
 		/>
 	);
@@ -788,75 +719,47 @@ function InstallTabs() {
 	);
 }
 
-function Step({
-	children,
-	number,
-	title,
-}: {
-	children: ReactNode;
-	number: number;
-	title: string;
-}) {
-	return (
-		<div className="min-w-0">
-			<Heading className="flex items-center gap-4" level={3} size="card">
-				<span className="flex size-[26px] shrink-0 items-center justify-center rounded-[3px] bg-moon font-bold font-display text-[14px] text-paper-50 dark:bg-moon-400 dark:text-graphite-800">
-					{number}
-				</span>
-				{title}
-			</Heading>
-
-			<div className="mt-6">{children}</div>
-		</div>
-	);
-}
-
 function Adopt() {
 	return (
-		<section className="scroll-mt-24 px-6 pt-[60px] pb-16 md:px-12" id="adopt">
-			<Heading level={2}>Start with one project. Keep everything else.</Heading>
-
-			<Text className="mt-4 max-w-[720px]" tone="muted">
-				moon works alongside your package manager's workspaces and your existing
+		<StepsBlock
+			subtitle="moon works alongside your package manager's workspaces and your existing
 				scripts. Bring one project over, or let a migration extension do most of
-				the work.
-			</Text>
+				the work."
+			title="Start with one project. Keep everything else."
+		>
+			<Step number={1} title="Install moon">
+				<InstallTabs />
+			</Step>
 
-			<div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-x-16">
-				<Step number={1} title="Install moon">
-					<InstallTabs />
-				</Step>
+			<Step number={2} title="Create a workspace">
+				<CodeBlock code="moon init" lang="shell" />
+			</Step>
 
-				<Step number={2} title="Create a workspace">
-					<CodeBlock code="moon init" lang="shell" />
-				</Step>
+			<Step number={3} title="Migrate (optional)">
+				<CodeBlock
+					code={`moon ext migrate-nx\nmoon ext migrate-turborepo`}
+					lang="shell"
+				/>
+				<Text className="mt-3" tone="muted" variant="small">
+					Converts your{' '}
+					<a className={link} href="/moon/docs/extensions/migrate-nx">
+						Nx
+					</a>{' '}
+					or{' '}
+					<a className={link} href="/moon/docs/extensions/migrate-turborepo">
+						Turborepo
+					</a>{' '}
+					configuration into moon's.
+				</Text>
+			</Step>
 
-				<Step number={3} title="Migrate (optional)">
-					<CodeBlock
-						code={`moon ext migrate-nx\nmoon ext migrate-turborepo`}
-						lang="shell"
-					/>
-					<Text className="mt-3" tone="muted" variant="small">
-						Converts your{' '}
-						<a className={link} href="/moon/docs/extensions/migrate-nx">
-							Nx
-						</a>{' '}
-						or{' '}
-						<a className={link} href="/moon/docs/extensions/migrate-turborepo">
-							Turborepo
-						</a>{' '}
-						configuration into moon's.
-					</Text>
-				</Step>
-
-				<Step number={4} title="Run a task">
-					<CodeBlock code="moon run :build" lang="shell" />
-					<Text className="mt-3" tone="muted" variant="small">
-						Then run it again, and watch it come from the cache.
-					</Text>
-				</Step>
-			</div>
-		</section>
+			<Step number={4} title="Run a task">
+				<CodeBlock code="moon run :build" lang="shell" />
+				<Text className="mt-3" tone="muted" variant="small">
+					Then run it again, and watch it come from the cache.
+				</Text>
+			</Step>
+		</StepsBlock>
 	);
 }
 
