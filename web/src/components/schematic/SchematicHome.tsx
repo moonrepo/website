@@ -33,7 +33,7 @@ const pill =
 	'flex min-h-[46px] items-center rounded-md border border-taupe/50 bg-paper-200 px-4 py-2 text-graphite-700 text-body dark:border-white/5 dark:bg-graphite-surface dark:text-sand';
 const link = 'underline underline-offset-2';
 
-function SchematicLogo() {
+function _SchematicLogo() {
 	return (
 		<div className="flex items-center gap-5 md:gap-7">
 			<span className="relative size-[72px] shrink-0">

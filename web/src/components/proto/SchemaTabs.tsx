@@ -76,9 +76,10 @@ export function SchemaTabs({
 	file = 'protostar',
 	format = 'v2',
 }: SchemaTabsProps) {
-	const tomlConfig = (
-		format === 'v1' ? convertKeys(config) : config
-	) as Record<string, unknown>;
+	const tomlConfig = (format === 'v1' ? convertKeys(config) : config) as Record<
+		string,
+		unknown
+	>;
 
 	return (
 		<Tabs groupId="schema-format" items={['TOML', 'JSON', 'YAML']}>
