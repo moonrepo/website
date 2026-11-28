@@ -168,7 +168,21 @@ const palette: Palette = {
 		dark: '#b37939',
 		fg: '#2e3131',
 	},
+	// The product's color on shared landing page blocks (badges, step numbers,
+	// icons), with `fg` for content drawn on top of it
+	highlight: {
+		DEFAULT: '#787450',
+		fg: '#f8f5f1',
+	},
 	'secondary-glow': '#e3dccb',
+};
+
+// Dark mode overrides for the base palette (products without a theme)
+const darkTheme: Palette = {
+	highlight: {
+		DEFAULT: '#ec9c46',
+		fg: '#2e3131',
+	},
 };
 
 function varName(name: string, shade: string) {
@@ -301,10 +315,18 @@ const moonTheme: Palette = {
 		dark: '#6a3cc4',
 		fg: '#ffffff',
 	},
+	highlight: {
+		DEFAULT: '#8b53f3',
+		fg: '#f3f1f8',
+	},
 	'secondary-glow': '#d7d1e3',
 };
 
 const moonDarkTheme: Palette = {
+	highlight: {
+		DEFAULT: '#ac88f0',
+		fg: '#312b3d',
+	},
 	olive: {
 		DEFAULT: '#666071',
 		50: '#f4f3f6',
@@ -427,6 +449,11 @@ const protoTheme: Palette = {
 		dark: '#95405a',
 		fg: '#f8f1f3',
 	},
+	// Same in dark mode, so `protoDarkTheme` doesn't override it
+	highlight: {
+		DEFAULT: '#f35383',
+		fg: '#f8f1f3',
+	},
 	'secondary-glow': '#e3cfd5',
 };
 
@@ -448,8 +475,11 @@ const protoDarkTheme: Palette = {
 };
 
 const brand = plugin(({ addBase, addComponents, addUtilities }) => {
+	// `.dark` is on `<html>` and the product theme on `<body>`, so a theme's
+	// own values win over the inherited dark defaults
 	addBase({
 		':root': toCssVars(palette),
+		'.dark': toCssVars(darkTheme),
 		'.theme-moon': toCssVars(moonTheme),
 		'.dark .theme-moon': toCssVars(moonDarkTheme),
 		'.theme-proto': toCssVars(protoTheme),

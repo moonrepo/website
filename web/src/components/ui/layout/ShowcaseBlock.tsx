@@ -7,7 +7,7 @@ export interface ShowcaseBlockProps {
 	title: React.ReactNode;
 	subtitle: React.ReactNode;
 	footnote?: React.ReactNode;
-	action: React.ReactNode;
+	action?: React.ReactNode;
 	items: { icon?: React.ReactNode; label: React.ReactNode }[];
 }
 

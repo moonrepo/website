@@ -7,6 +7,8 @@ import { CheckBadge } from '@/components/ui/CheckBadge';
 import { TwoColBlock } from './TwoColBlock';
 
 export interface FeatureBlockProps {
+	/** Overrides the bullet check badges' classes, like their color. */
+	badgeClass?: string;
 	subtitle: React.ReactNode;
 	bullets: React.ReactNode[];
 	eyebrow: string;
@@ -19,6 +21,7 @@ export interface FeatureBlockProps {
 }
 
 export function FeatureBlock({
+	badgeClass,
 	subtitle,
 	bullets,
 	eyebrow,
@@ -50,7 +53,7 @@ export function FeatureBlock({
 								// biome-ignore lint/suspicious/noArrayIndexKey: static list
 								key={i}
 							>
-								<CheckBadge className="mt-[3px]" />
+								<CheckBadge className={cn('mt-[3px]', badgeClass)} />
 								<span>{bullet}</span>
 							</li>
 						))}

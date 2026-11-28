@@ -2,7 +2,13 @@ import { panel } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import { CheckBadge } from '../CheckBadge';
 
-export function FactsBlock({ facts }: { facts: string[] }) {
+export interface FactsBlockProps {
+	/** Overrides the check badges' classes, like their color. */
+	badgeClass?: string;
+	facts: string[];
+}
+
+export function FactsBlock({ badgeClass, facts }: FactsBlockProps) {
 	return (
 		<section
 			className={cn(
@@ -15,7 +21,7 @@ export function FactsBlock({ facts }: { facts: string[] }) {
 					className="flex lg:justify-center items-center gap-3 text-body text-graphite-800 dark:text-paper-50"
 					key={fact}
 				>
-					<CheckBadge />
+					<CheckBadge className={badgeClass} />
 					{fact}
 				</div>
 			))}

@@ -5,6 +5,8 @@ import { cn } from '@moonrepo/ui/utils/cn';
 
 export interface GridBlockProps {
 	alternate?: boolean;
+	/** Overrides the classes of the icons and highlighted titles, like their color. */
+	iconClass?: string;
 	items: {
 		title: string;
 		body: React.ReactNode;
@@ -13,7 +15,12 @@ export interface GridBlockProps {
 	wrap?: boolean;
 }
 
-export function GridBlock({ alternate, items, wrap }: GridBlockProps) {
+export function GridBlock({
+	alternate,
+	iconClass,
+	items,
+	wrap,
+}: GridBlockProps) {
 	const sectionClass = wrap
 		? 'grid md:grid-cols-2 lg:grid-cols-3'
 		: 'grid md:grid-cols-3';
@@ -44,12 +51,17 @@ export function GridBlock({ alternate, items, wrap }: GridBlockProps) {
 						key={item.title}
 					>
 						<Heading
-							className={cn('flex items-center gap-4', highlight && icon)}
+							className={cn(
+								'flex items-center gap-4',
+								highlight && [icon, iconClass],
+							)}
 							level={3}
 							size="card"
 						>
 							{item.icon && (
-								<span className={cn('[&_svg]:size-6', icon)}>{item.icon}</span>
+								<span className={cn('[&_svg]:size-6', icon, iconClass)}>
+									{item.icon}
+								</span>
 							)}
 							{item.title}
 						</Heading>

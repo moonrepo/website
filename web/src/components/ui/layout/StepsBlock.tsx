@@ -1,17 +1,25 @@
 import { Heading } from '@moonrepo/ui/components/Heading';
 import { Text } from '@moonrepo/ui/components/Text';
+import { cn } from '@moonrepo/ui/utils/cn';
 
 export interface StepProps {
 	children: React.ReactNode;
 	number: number;
+	/** Overrides the number badge's classes, like its color. */
+	numberClass?: string;
 	title: string;
 }
 
-export function Step({ children, number, title }: StepProps) {
+export function Step({ children, number, numberClass, title }: StepProps) {
 	return (
 		<div className="min-w-0">
 			<Heading className="flex items-center gap-4" level={3} size="card">
-				<span className="flex size-[26px] shrink-0 items-center justify-center rounded-[3px] bg-moon font-bold font-display text-[14px] text-paper-50 dark:bg-moon-400 dark:text-graphite-800">
+				<span
+					className={cn(
+						'flex size-[26px] shrink-0 items-center justify-center rounded-[3px] bg-highlight font-bold font-display text-[14px] text-highlight-fg',
+						numberClass,
+					)}
+				>
 					{number}
 				</span>
 

@@ -23,6 +23,6 @@ export const tech = 'font-mono text-tech uppercase';
 export const wordmark =
 	'font-display font-medium font-stretch-125% tracking-[0.06em]';
 
-export const icon = 'text-moon dark:text-moon-400';
+export const icon = 'text-highlight';
 export const code = 'font-mono';
 export const link = 'underline underline-offset-2';

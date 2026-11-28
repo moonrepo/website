@@ -62,7 +62,7 @@ struct AppConfig {
 }
 
 let result = ConfigLoader::<AppConfig>::new()
-    .file("config.yml")?
+    .file("config.yaml")?
     .load()?;`}
 						lang="rust"
 					/>
@@ -113,7 +113,7 @@ function Config() {
 
 #[derive(Config)]
 struct NavConfig {
-    #[setting(env = "NAV_TITLE")]
+    #[setting(default = "Navigation", env = "NAV_TITLE")]
     pub title: String,
 
     #[setting(validate = validate::url)]
@@ -172,7 +172,7 @@ impl schematic::Schematic for User {
 
     fn build_schema(mut schema: schematic::SchemaBuilder) -> schematic::Schema {
         use schematic::schema::*;
-        schema.structure( StructType::new([
+        schema.structure(StructType::new([
             ("name".into(), SchemaField::new(schema.infer::<String>())),
             ("age".into(), SchemaField::new(schema.infer::<usize>())),
         ]))
@@ -194,7 +194,7 @@ impl schematic::Schematic for User {
 
 function Benefits() {
 	const ulClass =
-		'flex flex-col gap-1 mt-5 ml-6 list-disc text-body-sm marker:text-xs';
+		'flex flex-col gap-1 mt-5 ml-5 list-disc text-body-sm marker:text-xs';
 
 	const benefits = [
 		{
@@ -256,17 +256,23 @@ function GetStarted() {
 				<CodeBlock code="cargo add schematic" lang="shell" />
 			</Step>
 
-			<Step number={2} title="Load your config">
+			<Step number={2} title="Derive your shapes">
+				<CodeBlock code={`#[derive(Config)]
+struct AppConfig { ... }`} lang="rust" />
+			</Step>
+
+			<Step number={3} title="Load your config">
 				<CodeBlock
 					code={`let mut loader = ConfigLoader::<AppConfig>::new();
-loader.file("path/to/config.yml")?;
+loader.file("path/to/config.yaml")?;
+loader.file("path/to/config.json")?;
 
 let config = loader.load()?.config; // AppConfig`}
 					lang="rust"
 				/>
 			</Step>
 
-			<Step number={3} title="Generate types">
+			<Step number={4} title="Generate types">
 				<CodeBlock
 					code={`let mut generator = SchemaGenerator::default();
 generator.add::<AppConfig>();
@@ -277,13 +283,6 @@ generator.generate(
 					lang="rust"
 				/>
 			</Step>
-
-			<div>
-				<ButtonLink href="/schematic/docs/config">
-					Configuration guide
-					<ArrowRight className="ml-3 size-5" />
-				</ButtonLink>
-			</div>
 		</StepsBlock>
 	);
 }
@@ -332,7 +331,7 @@ function Formats() {
 					. Supports any additional serde compatible library!
 				</>
 			}
-			title="Format support"
+			title="Many formats"
 		/>
 	);
 }
