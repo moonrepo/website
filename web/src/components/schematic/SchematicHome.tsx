@@ -1,34 +1,23 @@
 import { ButtonLink } from '@moonrepo/ui/components/Button';
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { Text } from '@moonrepo/ui/components/Text';
-import {
-	BlueprintGrid,
-	Divider,
-	Figure,
-	Hatch,
-} from '@moonrepo/ui/layout/Frame';
-import {
-	accent,
-	dashed,
-	heading,
-	muted,
-	panel,
-	wordmark,
-} from '@moonrepo/ui/layout/styles';
+import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
+import { code, heading, wordmark } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import {
 	ArrowRight,
 	Braces,
-	Check,
 	FileCode,
 	Layers,
 	ShieldCheck,
 	Sparkle,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { CodeBlock } from '@/components/CodeBlock';
+import { FeatureBlock } from '../ui/layout/FeatureBlock';
+import { GridBlock } from '../ui/layout/GridBlock';
+import { HeadingBlock } from '../ui/layout/HeadingBlock';
+import { HeroBlock } from '../ui/layout/HeroBlock';
+import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
+import { Step, StepsBlock } from '../ui/layout/StepsBlock';
 
-const code = 'font-mono text-olive dark:text-tangerine';
 const pill =
 	'flex min-h-[46px] items-center rounded-md border border-taupe/50 bg-paper-200 px-4 py-2 text-graphite-700 text-body dark:border-white/5 dark:bg-graphite-surface dark:text-sand';
 const link = 'underline underline-offset-2';
@@ -53,41 +42,11 @@ function SchematicLogo() {
 
 function Hero() {
 	return (
-		<section className="relative grid gap-12 px-6 pt-16 pb-16 md:px-12 md:pt-[96px] lg:min-h-[546px] lg:grid-cols-2">
-			<BlueprintGrid />
-			<div className="relative min-w-0">
-				{/* <SchematicLogo /> */}
-				<Heading className="mt-6" level={1}>
-					Layered configuration and schemas for{' '}
-					<span className={code}>Rust</span>.
-				</Heading>
-				<Text className="mt-6" variant="lead">
-					Load, merge, and validate config from files, URLs, and environment
-					variables, then generate types from the same structs.
-				</Text>
-				<Text className="mt-2 dark:text-taupe" tone="muted" variant="small">
-					Powered by serde. Supports JSON, TOML, YAML, and more.
-				</Text>
-				<div className="mt-6 flex flex-wrap gap-6">
-					<ButtonLink href="/schematic/docs">
-						Learn more
-						<ArrowRight className="ml-3 size-5" />
-					</ButtonLink>
-					<ButtonLink
-						href="https://crates.io/crates/schematic"
-						variant="secondary"
-					>
-						crates.io
-					</ButtonLink>
-				</div>
-			</div>
-
-			<Figure
-				caption="Load layered config"
-				className="relative min-w-0 lg:pt-12"
-			>
-				<CodeBlock
-					code={`use schematic::Config;
+		<HeroBlock
+			content={
+				<Figure caption="Load layered config">
+					<CodeBlock
+						code={`use schematic::Config;
 
 #[derive(Config)]
 struct AppConfig {
@@ -102,292 +61,238 @@ struct AppConfig {
 }
 
 let result = ConfigLoader::<AppConfig>::new()
-    .file("config.yml")?
+    .file("config.yaml")?
     .load()?;`}
-					lang="rust"
-				/>
-			</Figure>
-		</section>
+						lang="rust"
+					/>
+				</Figure>
+			}
+			footnote="Powered by serde. Supports JSON, TOML, YAML, and more."
+			logo={<SchematicLogo />}
+			primaryAction={
+				<ButtonLink href="/schematic/docs">
+					Learn more
+					<ArrowRight className="ml-3 size-5" />
+				</ButtonLink>
+			}
+			secondaryAction={
+				<ButtonLink
+					href="https://crates.io/crates/schematic"
+					variant="secondary"
+				>
+					crates.io
+				</ButtonLink>
+			}
+			subtitle="Load, merge, and validate config from files, URLs, and environment
+					variables, then generate types from the same structs."
+			title={
+				<>
+					Layered configuration and schemas for{' '}
+					<span className={code}>Rust</span>.
+				</>
+			}
+		/>
 	);
 }
 
-function SectionTitle({ children }: { children: ReactNode }) {
+function Config() {
 	return (
-		<>
-			<Heading className={cn('py-[52px] text-center', panel)} level={2}>
-				{children}
-			</Heading>
-			<Divider />
-		</>
-	);
-}
-
-function Columns({ children }: { children: ReactNode }) {
-	return (
-		<section className="relative grid md:grid-cols-2">
-			<div
-				className={cn(
-					'hidden md:absolute md:inset-y-0 md:left-1/2 md:block md:border-l',
-					dashed,
-				)}
-			/>
-			{children}
-		</section>
-	);
-}
-
-function CheckBadge() {
-	return (
-		<span className="flex size-[18px] shrink-0 items-center justify-center rounded-[3px] bg-olive text-paper-50 dark:bg-tangerine dark:text-graphite-800">
-			<Check className="size-3.5 stroke-3" />
-		</span>
-	);
-}
-
-function Feature({
-	children,
-	description,
-	href,
-	items,
-	title,
-}: {
-	children: ReactNode;
-	description: ReactNode;
-	href: string;
-	items: string[];
-	title: string;
-}) {
-	return (
-		<div className="min-w-0 px-6 pt-12 pb-16 md:px-12">
-			<Heading level={3}>{title}</Heading>
-			<Text className="mt-4" tone="muted">
-				{description}
-			</Text>
-			<ul className="mt-8 space-y-5">
-				{items.map((item) => (
-					<li
-						className="flex items-center gap-3 text-graphite-800 text-body dark:text-paper-50"
-						key={item}
-					>
-						<CheckBadge />
-						{item}
-					</li>
-				))}
-			</ul>
-			<div className="mt-10">{children}</div>
-			<a
-				className={cn(link, 'mt-6 inline-block text-body-sm', accent)}
-				href={href}
-			>
-				Read the {title.toLowerCase()} docs
-			</a>
-		</div>
-	);
-}
-
-function TwoFeatures() {
-	return (
-		<Columns>
-			<Feature
-				description="Derive Config on a struct and let schematic handle the layering."
-				href="/schematic/docs/config"
-				items={[
-					'Partial layers merged in order',
-					'Defaults and environment variables',
-					'Merge strategies and validation rules',
-					'Extend configs from files or URLs',
-				]}
-				title="Configuration"
-			>
-				<Figure caption="Derive a config">
+		<FeatureBlock
+			bullets={[
+				'Partial layers merged in order',
+				'Default values and environment variables',
+				'Merge strategies and validation rules',
+				'Extend configs from files or URLs',
+			]}
+			eyebrow="Configuration"
+			figure={
+				<Figure caption="Derive a config" className="w-full">
 					<CodeBlock
-						code={`#[derive(Config)]
+						code={`use schematic::{Config, validate, merge};
+
+#[derive(Config)]
 struct NavConfig {
-    #[setting(validate = schematic::validate::url)]
+    #[setting(default = "Navigation", env = "NAV_TITLE")]
+    pub title: String,
+
+    #[setting(validate = validate::url)]
     pub url: String,
 
-    #[setting(merge = schematic::merge::append_vec)]
+    #[setting(merge = merge::append_vec)]
     pub links: Vec<String>,
 }`}
 						lang="rust"
 					/>
 				</Figure>
-			</Feature>
+			}
+			linkHref="/schematic/docs/config"
+			linkLabel="Learn more about config"
+			subtitle={
+				<>
+					Derive <code className={code}>Config</code> on a struct or enum and
+					let schematic handle the layering, merging, and more.
+				</>
+			}
+			title="Codify settings"
+		/>
+	);
+}
 
-			<div className="border-dashed border-olive border-t md:border-t-0">
-				<Feature
-					description="Model any Rust type as a schema, and render it to other formats."
-					href="/schematic/docs/schema"
-					items={[
-						'TypeScript types',
-						'JSON schemas',
-						'Markdown API documentation',
-						'Config file templates',
-					]}
-					title="Schemas"
-				>
-					<Figure caption="Derive a schema">
-						<CodeBlock
-							code={`#[derive(Schematic)]
+function Schema() {
+	return (
+		<FeatureBlock
+			bullets={[
+				'TypeScript types',
+				'JSON schemas',
+				'Markdown API documentation',
+				'Config file templates',
+			]}
+			eyebrow="Schemas"
+			figure={
+				<Figure caption="Derive a schema" className="w-full">
+					<CodeBlock
+						code={`use schematic::Schematic;
+
+#[derive(Schematic)]
 struct User {
     pub name: String,
     pub age: usize,
 }`}
+						lang="rust"
+					/>
+
+					<div className="mt-4">
+						<CodeBlock
+							code={`#[automatically_derived]
+impl schematic::Schematic for User {
+    fn schema_name() -> Option<String> {
+        Some("User".into())
+    }
+
+    fn build_schema(mut schema: schematic::SchemaBuilder) -> schematic::Schema {
+        use schematic::schema::*;
+        schema.structure(StructType::new([
+            ("name".into(), SchemaField::new(schema.infer::<String>())),
+            ("age".into(), SchemaField::new(schema.infer::<usize>())),
+        ]))
+    }
+}`}
 							lang="rust"
 						/>
-					</Figure>
-				</Feature>
-			</div>
-		</Columns>
+					</div>
+				</Figure>
+			}
+			linkHref="/schematic/docs/schema"
+			linkLabel="Learn more about schemas"
+			reversed
+			subtitle="Model any Rust type as a schema, and render it to other formats through powerful code generation."
+			title="Model any type"
+		/>
 	);
 }
 
 function Benefits() {
+	const ulClass =
+		'flex flex-col gap-1 mt-5 ml-5 list-disc text-body-sm marker:text-xs';
+
 	const benefits = [
 		{
 			icon: <Layers />,
 			title: 'Layered sources',
-			items: [
-				'Files, secure URLs, and inline code',
-				'Each layer is a typed partial',
-				<>
-					Final config has no <code className="font-mono">Option</code>{' '}
-					unwrapping
-				</>,
-			],
+			body: (
+				<ul className={ulClass}>
+					<li>Files, secure URLs, and inline code</li>
+					<li>Each layer is a typed partial</li>
+					<li>
+						Final config has no <code className={code}>Option</code> unwrapping
+					</li>
+				</ul>
+			),
 		},
 		{
 			icon: <ShieldCheck />,
-			title: 'Validated',
-			items: [
-				'Built-in and custom validation rules',
-				'On by default via the validate feature',
-				'Context available to validators',
-			],
+			title: 'Validated data',
+			body: (
+				<ul className={ulClass}>
+					<li>Built-in and custom validation rules</li>
+					<li>On by default via the validate feature</li>
+					<li>Context available to validators</li>
+				</ul>
+			),
 		},
 		{
 			icon: <FileCode />,
 			title: 'One source of truth',
-			items: [
-				'Config structs double as schemas',
-				'No extra derive macros per output',
-				<>
-					Custom renderers via <code className="font-mono">SchemaRenderer</code>
-				</>,
-			],
+			body: (
+				<ul className={ulClass}>
+					<li>Config structs/enums double as schemas</li>
+					<li>No extra derive macros per output</li>
+					<li>
+						Custom renderers via <code className={code}>SchemaRenderer</code>
+					</li>
+				</ul>
+			),
 		},
 	];
 
-	return (
-		<section className="grid gap-12 px-6 pt-[60px] pb-16 md:grid-cols-3 md:gap-8 md:px-12">
-			{benefits.map((benefit) => (
-				<div key={benefit.title}>
-					<Heading className="flex items-center gap-4" level={3}>
-						<span className={cn(accent, '[&_svg]:size-6')}>{benefit.icon}</span>
-						{benefit.title}
-					</Heading>
-					<ul
-						className={cn(
-							'mt-5 ml-6 list-disc text-body-sm marker:text-xs',
-							muted,
-						)}
-					>
-						{benefit.items.map((item, i) => (
-							// biome-ignore lint/suspicious/noArrayIndexKey: static list
-							<li key={i}>{item}</li>
-						))}
-					</ul>
-				</div>
-			))}
-		</section>
-	);
-}
-
-function Step({ children, title }: { children: ReactNode; title: string }) {
-	return (
-		<div className="min-w-0">
-			<Heading level={3}>{title}</Heading>
-			<div className="mt-6">{children}</div>
-		</div>
-	);
+	return <GridBlock items={benefits} />;
 }
 
 function GetStarted() {
 	return (
-		<section className="px-6 pt-[60px] pb-16 md:px-12">
-			<Heading level={2}>Get started</Heading>
-			<Text className="mt-3" tone="muted">
-				Configuration is enabled by default. Schemas require the{' '}
-				<code className="font-mono">schema</code> Cargo feature.
-			</Text>
+		<StepsBlock
+			subtitle={
+				<>
+					Configuration is enabled by default. Schemas require the{' '}
+					<code className={code}>schema</code> Cargo feature.
+				</>
+			}
+			title="Easily get started"
+		>
+			<Step number={1} title="Add the crate">
+				<CodeBlock code="cargo add schematic" lang="shell" />
+			</Step>
 
-			<div className="mt-12 grid gap-12 lg:max-w-[1216px] lg:grid-cols-2 lg:gap-x-16">
-				<div className="min-w-0 space-y-12">
-					<Step title="Add the crate">
-						<Figure caption="Install the crate">
-							<CodeBlock code="cargo add schematic" lang="shell" />
-						</Figure>
-					</Step>
-					<Step title="Load your config">
-						<Figure caption="Load and merge layers">
-							<CodeBlock
-								code={`let mut loader = ConfigLoader::<AppConfig>::new();
-loader.file("path/to/config.yml")?;
+			<Step number={2} title="Derive your shapes">
+				<CodeBlock
+					code={`#[derive(Config)]
+struct AppConfig { ... }`}
+					lang="rust"
+				/>
+			</Step>
 
-let result = loader.load()?;
-result.config; // AppConfig`}
-								lang="rust"
-							/>
-						</Figure>
-					</Step>
-				</div>
-				<div className="min-w-0 space-y-12">
-					<Step title="Generate types">
-						<Figure caption="Render TypeScript types">
-							<CodeBlock
-								code={`let mut generator = SchemaGenerator::default();
+			<Step number={3} title="Load your config">
+				<CodeBlock
+					code={`let mut loader = ConfigLoader::<AppConfig>::new();
+loader.file("path/to/config.yaml")?;
+loader.file("path/to/config.json")?;
+
+let config = loader.load()?.config; // AppConfig`}
+					lang="rust"
+				/>
+			</Step>
+
+			<Step number={4} title="Generate types">
+				<CodeBlock
+					code={`let mut generator = SchemaGenerator::default();
 generator.add::<AppConfig>();
 generator.generate(
     PathBuf::from("types.ts"),
     TypeScriptRenderer::default(),
 )?;`}
-								lang="rust"
-							/>
-						</Figure>
-					</Step>
-				</div>
-			</div>
-
-			<ButtonLink className="mt-12" href="/schematic/docs/config">
-				Configuration guide
-				<ArrowRight className="ml-3 size-5" />
-			</ButtonLink>
-		</section>
+					lang="rust"
+				/>
+			</Step>
+		</StepsBlock>
 	);
 }
 
 function Formats() {
-	const formats = ['JSON', 'PKL', 'RON', 'TOML', 'YAML'];
+	const formats = ['JSON', 'TOML', 'YAML', 'PKL', 'RON', '...'];
 
 	return (
-		<section
-			className={cn(
-				'flex flex-col gap-12 px-6 py-16 md:px-12 lg:h-[309px] lg:flex-row lg:items-center lg:justify-between lg:py-0',
-				panel,
-			)}
-		>
-			<div>
-				<Heading level={2}>Format support</Heading>
-				<Text className="mt-3" tone="muted">
-					Each format is an opt-in{' '}
-					<a
-						className={cn(link, 'dark:text-tangerine')}
-						href="/schematic/docs/config#cargo-features"
-					>
-						Cargo feature
-					</a>
-					.
-				</Text>
+		<ShowcaseBlock
+			action={
 				<div className="mt-4 flex flex-wrap gap-4">
 					<div className={pill}>
 						<span>
@@ -402,43 +307,53 @@ function Formats() {
 						</span>
 					</div>
 				</div>
-			</div>
-
-			<div className="grid grid-cols-5 overflow-hidden rounded-[10px] border border-taupe border-dashed lg:w-[752px]">
-				{formats.map((format, i) => (
-					<div
+			}
+			items={formats.map((format) => ({
+				label: (
+					<span
 						className={cn(
-							'flex h-[140px] items-center justify-center border-taupe border-dashed',
-							i > 0 && 'border-l',
+							'font-black font-display text-graphite-800 text-lg sm:text-2xl lg:text-[32px] dark:text-paper-100',
 						)}
-						key={format}
 					>
-						<span
-							className={cn(
-								'font-black font-display text-graphite-800 text-lg sm:text-2xl lg:text-[32px] dark:text-paper-100',
-							)}
-						>
-							{format}
-						</span>
-					</div>
-				))}
-			</div>
-		</section>
+						{format}
+					</span>
+				),
+			}))}
+			subtitle={
+				<>
+					Each format is an opt-in{' '}
+					<a
+						className={cn(link, 'dark:text-tangerine')}
+						href="/schematic/docs/config#cargo-features"
+					>
+						Cargo feature
+					</a>
+					. Supports any additional serde compatible library!
+				</>
+			}
+			title="Many formats"
+		/>
 	);
 }
 
-/** The schematic product landing page sections, without the site header and footer. */
 export function SchematicHome() {
 	return (
 		<>
 			<Hero />
 			<Hatch />
-			<SectionTitle>Two features, one crate</SectionTitle>
-			<TwoFeatures />
+
+			<HeadingBlock title="Two features, one crate" />
+			<Divider />
+			<Config />
+			<Divider />
+			<Schema />
 			<Hatch />
-			<SectionTitle>Core benefits</SectionTitle>
+
+			<HeadingBlock title="Core benefits" />
+			<Divider />
 			<Benefits />
 			<Hatch />
+
 			<GetStarted />
 			<Divider />
 			<Formats />
