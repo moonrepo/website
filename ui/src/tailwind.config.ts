@@ -449,7 +449,6 @@ const protoTheme: Palette = {
 		dark: '#95405a',
 		fg: '#f8f1f3',
 	},
-	// Same in dark mode, so `protoDarkTheme` doesn't override it
 	highlight: {
 		DEFAULT: '#f35383',
 		fg: '#f8f1f3',
@@ -458,6 +457,25 @@ const protoTheme: Palette = {
 };
 
 const protoDarkTheme: Palette = {
+	highlight: {
+		DEFAULT: '#f881a1',
+		fg: '#3d2b30',
+	},
+	// Neutral like moon's dark olive, so dividers don't glow pink on dark surfaces
+	olive: {
+		DEFAULT: '#716065',
+		50: '#f7f3f4',
+		100: '#e7e2e3',
+		200: '#c8bfc2',
+		300: '#aa9ea2',
+		400: '#8d7f83',
+		500: '#716065',
+		600: '#5c4e52',
+		700: '#483d40',
+		800: '#362d30',
+		900: '#241d1f',
+		950: '#1b1618',
+	},
 	graphite: {
 		50: '#f7f3f4',
 		100: '#e7e2e3',

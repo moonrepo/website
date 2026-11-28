@@ -1,6 +1,6 @@
 import { ButtonLink } from '@moonrepo/ui/components/Button';
 import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
-import { heading, wordmark } from '@moonrepo/ui/layout/styles';
+import { code, heading, wordmark } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import {
 	ArrowRight,
@@ -18,7 +18,6 @@ import { HeroBlock } from '../ui/layout/HeroBlock';
 import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
 import { Step, StepsBlock } from '../ui/layout/StepsBlock';
 
-const code = 'font-mono text-olive dark:text-tangerine';
 const pill =
 	'flex min-h-[46px] items-center rounded-md border border-taupe/50 bg-paper-200 px-4 py-2 text-graphite-700 text-body dark:border-white/5 dark:bg-graphite-surface dark:text-sand';
 const link = 'underline underline-offset-2';
@@ -130,7 +129,7 @@ struct NavConfig {
 			linkLabel="Learn more about config"
 			subtitle={
 				<>
-					Derive <code>Config</code> on a struct or enum and let schematic
+					Derive <code className={code}>Config</code> on a struct or enum and let schematic
 					handle the layering, merging, and more.
 				</>
 			}
@@ -162,7 +161,7 @@ struct User {
 						lang="rust"
 					/>
 
-					<div className="mt-2">
+					<div className="mt-4">
 						<CodeBlock
 							code={`#[automatically_derived]
 impl schematic::Schematic for User {
@@ -205,7 +204,7 @@ function Benefits() {
 					<li>Files, secure URLs, and inline code</li>
 					<li>Each layer is a typed partial</li>
 					<li>
-						Final config has no <code className="font-mono">Option</code>{' '}
+						Final config has no <code className={code}>Option</code>{' '}
 						unwrapping
 					</li>
 				</ul>
@@ -231,7 +230,7 @@ function Benefits() {
 					<li>No extra derive macros per output</li>
 					<li>
 						Custom renderers via{' '}
-						<code className="font-mono">SchemaRenderer</code>
+						<code className={code}>SchemaRenderer</code>
 					</li>
 				</ul>
 			),
@@ -247,7 +246,7 @@ function GetStarted() {
 			subtitle={
 				<>
 					Configuration is enabled by default. Schemas require the{' '}
-					<code className="font-mono">schema</code> Cargo feature.
+					<code className={code}>schema</code> Cargo feature.
 				</>
 			}
 			title="Easily get started"
@@ -257,8 +256,11 @@ function GetStarted() {
 			</Step>
 
 			<Step number={2} title="Derive your shapes">
-				<CodeBlock code={`#[derive(Config)]
-struct AppConfig { ... }`} lang="rust" />
+				<CodeBlock
+					code={`#[derive(Config)]
+struct AppConfig { ... }`}
+					lang="rust"
+				/>
 			</Step>
 
 			<Step number={3} title="Load your config">

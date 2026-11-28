@@ -48,7 +48,7 @@ export function HeroBlock({
 				</div>
 			</div>
 
-			<div className="relative min-w-0 lg:pt-[10px]">{content}</div>
+			<div className="relative min-w-0 lg:pt-12">{content}</div>
 		</section>
 	);
 }

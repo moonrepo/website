@@ -5,7 +5,10 @@ import { cn } from '@moonrepo/ui/utils/cn';
 
 export interface GridBlockProps {
 	alternate?: boolean;
-	/** Overrides the classes of the icons and highlighted titles, like their color. */
+	/**
+	 * Overrides the classes of the icons and highlighted titles, like their color.
+	 * Include a `dark:` variant to override dark mode too, like `text-yc dark:text-yc`.
+	 */
 	iconClass?: string;
 	items: {
 		title: string;

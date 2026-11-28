@@ -219,7 +219,7 @@ function HeroDemo() {
 				</Tabs.Tab>
 			</Tabs.List>
 
-			<div className="mt-5 text-code lg:min-h-[248px]">
+			<div className="mt-5 text-code">
 				<Tabs.Panel value="configure">
 					<CodeBlock
 						code={`# apps/web/moon.yml
@@ -313,7 +313,7 @@ function Facts() {
 		<FactsBlock
 			facts={[
 				'Written in Rust',
-				'All operating systems',
+				'macOS, Linux & Windows',
 				'MIT licensed',
 				'Free to use',
 			]}

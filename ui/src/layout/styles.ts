@@ -23,6 +23,7 @@ export const tech = 'font-mono text-tech uppercase';
 export const wordmark =
 	'font-display font-medium font-stretch-125% tracking-[0.06em]';
 
-export const icon = 'text-highlight';
-export const code = 'font-mono';
+/** The `dark:` variant replaces `dark:text-*` colors it's merged with, like `Heading`'s. */
+export const icon = 'text-highlight dark:text-highlight';
+export const code = 'font-mono text-highlight';
 export const link = 'underline underline-offset-2';

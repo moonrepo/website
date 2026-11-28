@@ -1,40 +1,58 @@
+import { Tabs } from '@base-ui/react/tabs';
 import { ButtonLink } from '@moonrepo/ui/components/Button';
-import { Heading } from '@moonrepo/ui/components/Heading';
 import { Text } from '@moonrepo/ui/components/Text';
+import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
 import {
-	BlueprintGrid,
-	Divider,
-	Figure,
-	Hatch,
-} from '@moonrepo/ui/layout/Frame';
-import {
+	accent,
+	code,
 	codeBox,
-	dashed,
 	heading,
-	muted,
-	panel,
+	link,
+	tech,
 	wordmark,
 } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import {
+	Activity,
 	ArrowRight,
-	BrainCircuit,
-	Check,
-	CircleDot,
-	Croissant,
+	CircleFadingArrowUp,
+	Link2,
+	Network,
+	Pin,
+	Snowflake,
 	Sparkle,
-	SquareDot,
-	Target,
-	WandSparkles,
-	Zap,
+	SquareTerminal,
+	Stethoscope,
+	Tags,
+	Trash2,
+	Variable,
+	WifiOff,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-
-const code = 'font-mono text-olive dark:text-sand';
-const comment = 'text-taupe';
-const pill =
-	'flex min-h-[46px] items-center rounded-md border border-taupe/50 bg-paper-200 px-4 py-2 text-graphite-700 text-body dark:border-white/5 dark:bg-graphite-surface dark:text-sand';
-const link = 'underline underline-offset-2';
+import {
+	siBun,
+	siDeno,
+	siGithub,
+	siGo,
+	siKotlin,
+	siNodedotjs,
+	siPython,
+	siRust,
+	siSwift,
+	siZig,
+} from 'simple-icons';
+import { BrandIcon } from '@/components/BrandIcon';
+import { CodeBlock } from '@/components/CodeBlock';
+import { FactsBlock } from '../ui/layout/FactsBlock';
+import { FaqBlock } from '../ui/layout/FaqBlock';
+import { FeatureBlock } from '../ui/layout/FeatureBlock';
+import { GridBlock } from '../ui/layout/GridBlock';
+import { HeadingBlock } from '../ui/layout/HeadingBlock';
+import { HeroBlock } from '../ui/layout/HeroBlock';
+import { HorizontalCtaBlock } from '../ui/layout/HorizontalCtaBlock';
+import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
+import { Step, StepsBlock } from '../ui/layout/StepsBlock';
+import { VerticalCtaBlock } from '../ui/layout/VerticalCtaBlock';
 
 function ProtoLogo() {
 	return (
@@ -49,450 +67,911 @@ function ProtoLogo() {
 	);
 }
 
-function CodeLines({
+const dim = 'text-taupe dark:text-graphite-500';
+const strong = 'text-graphite-700 dark:text-paper-50';
+
+/** A rendered terminal session, for output that a code block can't highlight. */
+function Terminal({
+	children,
 	className,
-	lines,
 }: {
+	children: ReactNode;
 	className?: string;
-	lines: (string | { comment: string } | null)[];
 }) {
 	return (
-		<div className={cn(codeBox, 'overflow-x-auto px-6 text-code', className)}>
-			{lines.map((line, i) =>
-				line === null ? (
-					// biome-ignore lint/suspicious/noArrayIndexKey: static spacer rows
-					<div className="h-3" key={i} />
-				) : (
-					<div
-						className={cn(
-							'whitespace-nowrap',
-							typeof line === 'string'
-								? 'text-graphite-700 dark:text-sand'
-								: comment,
-						)}
-						// biome-ignore lint/suspicious/noArrayIndexKey: static code lines
-						key={i}
-					>
-						{typeof line === 'string' ? line : `# ${line.comment}`}
-					</div>
-				),
-			)}
+		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4', className)}>
+			{children}
 		</div>
+	);
+}
+
+/** A command typed at the prompt, with an optional trailing shell comment. */
+function Command({
+	children,
+	comment,
+}: {
+	children: ReactNode;
+	comment?: string;
+}) {
+	return (
+		<div className={cn('whitespace-nowrap', strong)}>
+			<span className={dim}>$ </span>
+			{children}
+			{comment && <span className={dim}> # {comment}</span>}
+		</div>
+	);
+}
+
+function Output({
+	children,
+	success,
+}: {
+	children: ReactNode;
+	success?: boolean;
+}) {
+	return (
+		<div
+			className={cn(
+				'mb-3 whitespace-nowrap last:mb-0',
+				success ? 'text-highlight' : dim,
+			)}
+		>
+			{children}
+		</div>
+	);
+}
+
+const tabList =
+	'flex gap-6 border-b border-dashed border-olive/60 dark:border-graphite-500';
+const tab = cn(
+	tech,
+	'-mb-px cursor-pointer border-b-2 border-transparent pb-2 text-graphite-500 transition-colors dark:text-sand',
+	'hover:text-graphite-800 dark:hover:text-paper-50',
+	'data-active:border-highlight data-active:text-graphite-800 dark:data-active:text-paper-50',
+	'focus-visible:outline-2 focus-visible:outline-olive focus-visible:outline-offset-2',
+);
+
+function HeroDemo() {
+	return (
+		<Tabs.Root defaultValue="pin">
+			<Tabs.List className={tabList}>
+				<Tabs.Tab className={tab} value="pin">
+					Pin
+				</Tabs.Tab>
+				<Tabs.Tab className={tab} value="install">
+					Install
+				</Tabs.Tab>
+				<Tabs.Tab className={tab} value="switch">
+					Switch
+				</Tabs.Tab>
+			</Tabs.List>
+
+			<div className="mt-5 text-code">
+				<Tabs.Panel value="pin">
+					<CodeBlock
+						code={`# ~/projects/app/.prototools
+
+node = "24"
+pnpm = "10"
+python = "3.13"
+go = "1.25"
+`}
+						lang="toml"
+					/>
+				</Tabs.Panel>
+
+				<Tabs.Panel value="install">
+					<Terminal>
+						<Command>git clone git@github.com:acme/app.git && cd app</Command>
+						<Command comment="Every tool the project pins, in parallel">
+							proto install
+						</Command>
+						<Output success>
+							Installed go, node, pnpm, and python in 6.4s!
+						</Output>
+						<Command>pnpm --version</Command>
+						<Output>10.24.0</Output>
+					</Terminal>
+				</Tabs.Panel>
+
+				<Tabs.Panel value="switch">
+					<Terminal>
+						<Command comment=".prototools">
+							cd ~/projects/app && node --version
+						</Command>
+						<Output>v24.11.0</Output>
+						<Command comment="server/.nvmrc">
+							cd server && node --version
+						</Command>
+						<Output>v20.18.0</Output>
+						<Command comment=".python-version">
+							cd ~/projects/ml && python --version
+						</Command>
+						<Output>Python 3.12.8</Output>
+					</Terminal>
+				</Tabs.Panel>
+			</div>
+		</Tabs.Root>
 	);
 }
 
 function Hero() {
 	return (
-		<section className="relative grid gap-12 px-6 pt-16 pb-16 md:px-12 md:pt-[96px] lg:min-h-[546px] lg:grid-cols-2">
-			<BlueprintGrid />
-			<div className="relative min-w-0">
-				<ProtoLogo />
-				<Heading className="mt-6" level={1}>
-					Stop juggling <span className={code}>nvm</span>,{' '}
-					<span className={code}>pyenv</span>,{' '}
-					<span className={code}>rbenv</span>, and{' '}
-					<span className={code}>gvm</span>.
-				</Heading>
-				<Text className="mt-6" variant="lead">
-					Proto handles every language version from a single command.
-				</Text>
-				<Text className="mt-2 dark:text-taupe" tone="muted" variant="small">
-					Supports Bun, Deno, Node, Python, Rust, Go, and 800+ more.
-				</Text>
-				<div className="mt-6 flex gap-6">
-					<ButtonLink href="/proto/docs">
-						Get started
-						<WandSparkles className="ml-3 size-5" />
-					</ButtonLink>
-					<ButtonLink
-						href="https://github.com/moonrepo/proto/releases"
-						variant="secondary"
-					>
-						v0.51.6
-					</ButtonLink>
-				</div>
-			</div>
-
-			<Figure caption="Install and run" className="relative min-w-0 lg:pt-12">
-				<CodeLines
-					className="py-4 text-code lg:h-[260px]"
-					lines={[
-						{ comment: 'Install proto' },
-						'bash <(curl -fsSL https://moonrepo.dev/install/proto.sh)',
-						null,
-						{ comment: 'Install Rust (requires rustup)' },
-						'proto install rust 1.68',
-						null,
-						{ comment: 'Use immediately' },
-						'cargo build',
-					]}
-				/>
-			</Figure>
-		</section>
-	);
-}
-
-function SectionTitle({ children }: { children: ReactNode }) {
-	return (
-		<>
-			<Heading className={cn('py-[52px] text-center', panel)} level={2}>
-				{children}
-			</Heading>
-			<Divider />
-		</>
-	);
-}
-
-function Columns({ children }: { children: ReactNode }) {
-	return (
-		<section className="relative grid md:grid-cols-2">
-			<div
-				className={cn(
-					'hidden md:absolute md:inset-y-0 md:left-1/2 md:block md:border-l',
-					dashed,
-				)}
-			/>
-			{children}
-		</section>
-	);
-}
-
-function Simplify() {
-	return (
-		<Columns>
-			<div className="px-6 pt-12 pb-16 md:px-12">
-				<Heading level={3}>Every language has its own version manager:</Heading>
-				<div className="mt-8 grid grid-cols-2 gap-6">
-					<div className={cn(pill, 'col-span-2')}>nvm for Node.js</div>
-					<div className={pill}>rbenv for Ruby</div>
-					<div className={pill}>gvm for Go</div>
-					<div className={pill}>rustup for Rust</div>
-					<div className={pill}>...etc.</div>
-				</div>
-				<Text className="mt-14">
-					...each with different commands, config files, and quirks.
-				</Text>
-			</div>
-
-			<div className="min-w-0 border-dashed border-olive border-t px-6 pt-12 pb-16 md:border-t-0 md:px-12">
-				<Heading level={3}>Instead of remembering:</Heading>
-				<Figure caption="One manager per language" className="mt-8">
-					<CodeLines
-						className="py-[7px] leading-[37px]"
-						lines={[
-							'nvm use 18.16.0',
-							'pyenv local 3.11.2',
-							'rbenv local 3.2.0',
-						]}
-					/>
+		<HeroBlock
+			content={
+				<Figure caption="Polyglot">
+					<HeroDemo />
 				</Figure>
-				<Heading className="mt-14" level={3}>
-					Just use:
-				</Heading>
-				<Figure caption="One command for all" className="mt-8">
-					<CodeLines
-						className="flex h-[52px] flex-col justify-center"
-						lines={['proto use']}
-					/>
-				</Figure>
-			</div>
-		</Columns>
-	);
-}
-
-function CheckBadge() {
-	return (
-		<span className="flex size-[18px] shrink-0 items-center justify-center rounded-[3px] bg-proto text-paper-50">
-			<Check className="size-3.5 stroke-3" />
-		</span>
-	);
-}
-
-function ManageThemAll() {
-	const audiences = [
-		'Full-stack developers juggling Node + Python + Go',
-		'Teams wanting consistent environments',
-		'CI/CD pipelines needing reliable tool versions',
-		'Anyone tired of version manager hell',
-	];
-
-	return (
-		<Columns>
-			<div>
-				<div className="px-6 pt-[60px] pb-16 md:px-12">
-					<Heading level={3}>
-						How many version managers are installed on your machine?
-					</Heading>
-					<Text className="mt-6" tone="muted">
-						If the answer is more than one, proto can help.
-					</Text>
-				</div>
-				<Divider />
-				<div className="px-6 pt-12 pb-16 md:px-12">
-					<Heading level={3}>proto is perfect for:</Heading>
-					<ul className="mt-12 space-y-[30px]">
-						{audiences.map((item) => (
-							<li
-								className="flex items-center gap-3 text-graphite-800 text-body dark:text-paper-50"
-								key={item}
-							>
-								<CheckBadge />
-								{item}
-							</li>
-						))}
-					</ul>
-				</div>
-			</div>
-
-			<div className="border-dashed border-olive border-t px-6 pt-[68px] pb-16 md:border-t-0 md:px-12">
-				<Heading level={3}>Built for the real world</Heading>
-				<div className="mt-10 space-y-6">
-					<div className={pill}>
-						<span>
-							Powers{' '}
-							<a className={link} href="/moon">
-								moon's
-							</a>{' '}
-							integrated toolchain
-						</span>
-					</div>
-					<div className={pill}>Battle-tested in complex monorepos</div>
-					<div className={pill}>Designed for team consistency</div>
-				</div>
-
-				<Heading className="mt-[72px]" level={3}>
-					Switching is painless
-				</Heading>
-				<div className="mt-8 space-y-6">
-					<div className={pill}>
-						<span>
-							Reads your existing <code className="font-mono">.nvmrc</code>{' '}
-							files
-						</span>
-					</div>
-					<div className={pill}>
-						Works alongside current tools during transition
-					</div>
-					<div className={pill}>5-minute migration guide for each tool</div>
-				</div>
-			</div>
-		</Columns>
-	);
-}
-
-function Benefits() {
-	const benefits = [
-		{
-			icon: <Zap className="fill-current" />,
-			title: 'Actually fast',
-			items: [
-				'Built in Rust (vs slow shell scripts)',
-				'Parallel downloads and installs',
-				'No startup overhead',
-			],
-		},
-		{
-			icon: <Target />,
-			title: 'Everything in one',
-			items: [
-				'800+ tools supported',
-				'Same commands regardless of language',
-				'Single config file format',
-			],
-		},
-		{
-			icon: <BrainCircuit />,
-			title: 'Smart detection',
-			items: [
+			}
+			footnote={
 				<>
-					Reads <code className="font-mono">.nvmrc</code>,{' '}
-					<code className="font-mono">.python-version</code>,{' '}
-					<code className="font-mono">package.json</code>, etc.
-				</>,
-				'Works with existing project configs',
-				'No migration required',
-			],
-		},
-	];
-
-	return (
-		<section className="grid gap-12 px-6 pt-[60px] pb-16 md:grid-cols-3 md:gap-8 md:px-12">
-			{benefits.map((benefit) => (
-				<div key={benefit.title}>
-					<Heading className="flex items-center gap-4" level={3}>
-						<span className="text-proto [&_svg]:size-6">{benefit.icon}</span>
-						{benefit.title}
-					</Heading>
-					<ul
-						className={cn(
-							'mt-5 ml-6 list-disc text-body-sm marker:text-xs',
-							muted,
-						)}
-					>
-						{benefit.items.map((item, i) => (
-							// biome-ignore lint/suspicious/noArrayIndexKey: static list
-							<li key={i}>{item}</li>
-						))}
-					</ul>
-				</div>
-			))}
-		</section>
+					Node.js, Bun, Deno, Python, Go, Rust,{' '}
+					<a className={link} href="/proto/docs/tool">
+						and 140+ more
+					</a>
+					.
+				</>
+			}
+			logo={<ProtoLogo />}
+			primaryAction={
+				<ButtonLink href="/proto/docs">
+					Get started
+					<Sparkle className="ml-3 size-5" />
+				</ButtonLink>
+			}
+			secondaryAction={
+				<ButtonLink href="#adopt" variant="secondary">
+					Coming from another?
+				</ButtonLink>
+			}
+			subtitle="proto is a version manager for every language. It installs any number of
+					versions side by side, and runs the one each project pins, on every machine."
+			title="Never switch versions by hand again"
+		/>
 	);
 }
 
-function Step({ children, title }: { children: ReactNode; title: string }) {
+function Facts() {
 	return (
-		<div className="min-w-0">
-			<Heading level={3}>{title}</Heading>
-			<div className="mt-6">{children}</div>
+		<FactsBlock
+			facts={[
+				'Written in Rust',
+				'macOS, Linux & Windows',
+				'MIT licensed',
+				'Free to use',
+			]}
+		/>
+	);
+}
+
+function Positioning() {
+	return (
+		<GridBlock
+			alternate
+			items={[
+				{
+					title: 'Too narrow: One per language',
+					body: 'nvm, pyenv, rbenv, and friends. Each has its own installer, shell setup, version file, and commands, and most stop at macOS and Linux.',
+				},
+				{
+					title: 'Just right: proto',
+					body: 'One CLI for every language, on every operating system. It reads the version files you already have, and adds a lockfile, checksums, and trust when your team needs them.',
+				},
+				{
+					title: 'Too heavy: Nix and containers',
+					body: 'Fully reproducible environments, once everyone has rebuilt their setup around a new language or a container image.',
+				},
+			]}
+		/>
+	);
+}
+
+function DetectionTable() {
+	const rows = [
+		{ dir: '~/projects/app', version: '24', source: '.prototools' },
+		{ dir: '~/projects/app/client', version: '>=20', source: 'package.json' },
+		{ dir: '~/projects/app/server', version: '20.18.0', source: '.nvmrc' },
+		{ dir: '~/projects/scripts', version: '18', source: '.nvmrc' },
+		{ dir: '~/projects', version: '22', source: '~/.proto/.prototools' },
+	];
+
+	return (
+		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
+			<table className="w-full whitespace-nowrap text-left">
+				<thead className={dim}>
+					<tr>
+						<th className="pr-6 pb-2 font-normal">Directory</th>
+						<th className="pr-6 pb-2 font-normal">Spec</th>
+						<th className="pb-2 font-normal">Source</th>
+					</tr>
+				</thead>
+				<tbody className={strong}>
+					{rows.map((row) => (
+						<tr key={row.dir}>
+							<td className="py-0.5 pr-6">{row.dir}</td>
+							<td className="py-0.5 pr-6 text-highlight">{row.version}</td>
+							<td className={cn('py-0.5', dim)}>{row.source}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
 		</div>
 	);
 }
 
-function GetStarted() {
-	const single = 'flex h-[52px] flex-col justify-center';
-
+function Detection() {
 	return (
-		<section className="px-6 pt-[60px] pb-16 md:px-12">
-			<Heading level={2}>Get started</Heading>
-			<Text className="mt-3" tone="muted">
-				proto works on your existing projects immediately, no configuration
-				required.
-			</Text>
-
-			<div className="mt-12 grid gap-12 lg:max-w-[1216px] lg:grid-cols-2 lg:gap-x-16">
-				<div className="min-w-0 space-y-12">
-					<Step title="Install proto for Linux, macOS, or WSL">
-						<Figure caption="Install on Unix">
-							<CodeLines
-								className={single}
-								lines={[
-									'bash <(curl -fsSL https://moonrepo.dev/install/proto.sh)',
-								]}
-							/>
-						</Figure>
-					</Step>
-					<Step title="Install for Windows">
-						<Figure caption="Install on Windows">
-							<CodeLines
-								className={single}
-								lines={['irm https://moonrepo.dev/install/proto.ps1 | iex']}
-							/>
-						</Figure>
-						<a
-							className={cn(
-								link,
-								'mt-3 inline-block text-body-sm text-olive dark:text-proto',
-							)}
-							href="/proto/docs"
-						>
-							Full instructions
-						</a>
-					</Step>
-				</div>
-				<div className="min-w-0 space-y-12">
-					<Step title="Install a tool">
-						<Figure caption="Install Node.js 18">
-							<CodeLines className={single} lines={['proto install node 18']} />
-						</Figure>
-					</Step>
-					<Step title="Run the tool">
-						<Figure caption="Run through proto">
-							<CodeLines
-								className="py-4 leading-[25px]"
-								lines={[
-									'node ./main.mjs',
-									null,
-									{ comment: 'Or with proto' },
-									'proto run node -- ./main.mjs',
-								]}
-							/>
-						</Figure>
-					</Step>
-				</div>
-			</div>
-
-			<ButtonLink className="mt-12" href="/proto/docs">
-				Full installation guide
-				<ArrowRight className="ml-3 size-5" />
-			</ButtonLink>
-		</section>
+		<FeatureBlock
+			bullets={[
+				<>
+					Reads <code className={code}>.nvmrc</code>,{' '}
+					<code className={code}>.python-version</code>,{' '}
+					<code className={code}>.ruby-version</code>,{' '}
+					<code className={code}>go.mod</code>,{' '}
+					<code className={code}>package.json</code>, and much more
+				</>,
+				<>
+					A nested <code className={code}>.prototools</code> overrides pins for
+					that directory
+				</>,
+				<>
+					<code className={code}>PROTO_NODE_VERSION=20 node</code> overrides the
+					version for a single command
+				</>,
+			]}
+			eyebrow="Version detection"
+			figure={
+				<Figure caption="Detected per directory" className="w-full">
+					<DetectionTable />
+				</Figure>
+			}
+			linkHref="/proto/docs/detection"
+			linkLabel="How detection works"
+			subtitle={
+				<>
+					Every time a tool runs, proto works out which version the current
+					directory needs, from a <code className={code}>.prototools</code> file
+					or from the files your projects already have. Change directory, and
+					the version changes with you.
+				</>
+			}
+			title="The right version in every directory"
+		/>
 	);
 }
 
-function LanguageSupport() {
-	const mark = 'text-graphite-800 dark:text-paper-100';
-	const logos = [
-		{
-			label: 'Deno',
-			node: <SquareDot className={cn('size-[88px]', mark)} strokeWidth={1.5} />,
-		},
-		{
-			label: 'Bun',
-			node: <Croissant className={cn('size-[88px]', mark)} strokeWidth={1.5} />,
-		},
-		{
-			label: 'Node.js',
-			node: <CircleDot className={cn('size-[88px]', mark)} strokeWidth={1.5} />,
-		},
-		{
-			label: 'Python',
-			node: (
-				<span className={cn('font-black font-display text-[40px]', mark)}>
-					PY
-				</span>
-			),
-		},
-		{
-			label: 'Go',
-			node: (
-				<span
-					className={cn('font-black font-display text-[40px] italic', mark)}
+function Team() {
+	return (
+		<FeatureBlock
+			bullets={[
+				<>
+					<code className={code}>.protolock</code> records the resolved version,
+					and the checksum of every download, for each platform
+				</>,
+				<>
+					<code className={code}>proto lock --platform</code> locks macOS,
+					Linux, and Windows from one machine
+				</>,
+				<>
+					<code className={code}>--immutable-lockfile</code> fails CI instead of
+					letting versions drift
+				</>,
+			]}
+			eyebrow="Teams & lockfiles"
+			figure={
+				<Figure caption="Lock it for everyone" className="w-full">
+					<CodeBlock
+						code={`# .prototools
+
+node = "24"
+pnpm = "10"
+
+[settings]
+lockfile = true`}
+						lang="toml"
+					/>
+					<div className="mt-4">
+						<CodeBlock
+							code={`# Lock every platform your team and CI use
+proto lock --platform arm64-macos,x64-linux,x64-windows
+
+# In CI, install exactly what's locked, or fail
+proto install --immutable-lockfile`}
+							lang="shell"
+						/>
+					</div>
+				</Figure>
+			}
+			linkHref="/proto/docs/advanced/lockfile"
+			linkLabel="How lockfiles work"
+			reversed
+			subtitle={
+				<>
+					Commit a <code className={code}>.prototools</code>, and a teammate's
+					setup is one <code className={code}>proto install</code>: every tool
+					the repository needs, installed in parallel. Turn on the lockfile, and
+					a pin like <code className={code}>node = "24"</code> means the same
+					release on every machine.
+				</>
+			}
+			title="The same versions everywhere, down to the checksum"
+		/>
+	);
+}
+
+/** A GitHub Actions workflow, before and after replacing the setup actions. */
+function WorkflowDiff() {
+	const lines: { change?: 'add' | 'remove'; text: string }[] = [
+		{ text: 'steps:' },
+		{ text: '  - uses: actions/checkout@v4' },
+		{ change: 'remove', text: '  - uses: actions/setup-node@v4' },
+		{ change: 'remove', text: '    with:' },
+		{ change: 'remove', text: "      node-version: '24'" },
+		{ change: 'remove', text: '  - uses: actions/setup-python@v5' },
+		{ change: 'remove', text: '    with:' },
+		{ change: 'remove', text: "      python-version: '3.13'" },
+		{ change: 'remove', text: '  - uses: actions/setup-go@v5' },
+		{ change: 'remove', text: '    with:' },
+		{ change: 'remove', text: "      go-version: '1.25'" },
+		{ change: 'add', text: '  - uses: moonrepo/setup-toolchain@v0' },
+		{ change: 'add', text: '    with:' },
+		{ change: 'add', text: '      auto-install: true' },
+	];
+
+	return (
+		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
+			<div className={cn('mb-3', dim)}># .github/workflows/ci.yml</div>
+			{lines.map((line, i) => (
+				<div
+					className={cn(
+						'whitespace-pre',
+						line.change === 'remove' && dim,
+						line.change === 'add' && 'text-highlight',
+						!line.change && strong,
+					)}
+					// biome-ignore lint/suspicious/noArrayIndexKey: static lines, some repeat
+					key={i}
 				>
-					GO
-				</span>
+					<span aria-hidden="true" className="mr-3 select-none">
+						{line.change === 'add' ? '+' : line.change === 'remove' ? '-' : ' '}
+					</span>
+					{line.text}
+				</div>
+			))}
+		</div>
+	);
+}
+
+function ContinuousIntegration() {
+	return (
+		<FeatureBlock
+			bullets={[
+				'Works on Linux, macOS, and Windows runners',
+				<>
+					Caches installed tools between runs, keyed on your{' '}
+					<code className={code}>.prototools</code> and{' '}
+					<code className={code}>.protolock</code>
+				</>,
+				'Other CI providers use the same install script you run locally',
+			]}
+			eyebrow="Continuous integration"
+			figure={
+				<Figure caption="One action for all of them" className="w-full">
+					<WorkflowDiff />
+				</Figure>
+			}
+			linkHref="/proto/docs/guides/ci"
+			linkLabel="Run proto in CI"
+			subtitle={
+				<>
+					On GitHub Actions,{' '}
+					<code className={code}>moonrepo/setup-toolchain</code> installs proto,
+					restores its store from the cache, and installs every pinned tool. One
+					step replaces a setup action per language, and CI runs the versions
+					your team runs locally.
+				</>
+			}
+			title="One setup step for every language"
+		/>
+	);
+}
+
+function Security() {
+	return (
+		<FeatureBlock
+			bullets={[
+				<>
+					Verifies SHA-256 and SHA-512 checksums, and minisign and PGP
+					signatures, without <code className={code}>gpg</code> installed
+				</>,
+				<>
+					A cloned repository can't set environment variables or load plugins
+					until you <code className={code}>proto trust</code> it
+				</>,
+				'Plugins run as sandboxed WebAssembly, with limited access to your file system',
+			]}
+			eyebrow="Trust & verification"
+			figure={
+				<Figure caption="Pins apply, the rest waits" className="w-full">
+					<CodeBlock
+						code={`# .prototools
+
+# Applied right away
+node = "24.11.0"
+
+# Ignored until you run \`proto trust\`
+[env]
+NODE_OPTIONS = "--require ./setup.js"
+
+[plugins.tools]
+my-tool = "https://example.com/my-tool.wasm"
+`}
+						lang="toml"
+					/>
+				</Figure>
+			}
+			linkHref="/proto/docs/trust"
+			linkLabel="How trust works"
+			reversed
+			subtitle="proto downloads tools from the internet and runs them on your machine, so it
+				checks every download against the checksum or signature its publisher
+				provides. If they don't match, nothing is unpacked."
+			title="Verified before anything runs"
+		/>
+	);
+}
+
+function Languages() {
+	const languages = [
+		{ icon: siNodedotjs, label: 'Node' },
+		{ icon: siBun, label: 'Bun' },
+		{ icon: siDeno, label: 'Deno' },
+		{ icon: siPython, label: 'Python' },
+		{ icon: siGo, label: 'Go' },
+		{ icon: siRust, label: 'Rust' },
+		{ icon: siSwift, label: 'Swift' },
+		{ icon: siKotlin, label: 'Kotlin' },
+		{ icon: siZig, label: 'Zig' },
+	];
+
+	return (
+		<ShowcaseBlock
+			action={
+				<ButtonLink href="/proto/docs/tool#built-in-tools" variant="secondary">
+					See supported tools
+				</ButtonLink>
+			}
+			footnote="Another 140+ tools are in the community and third-party plugin registries, and backends install any npm package or crate."
+			items={languages.map((language) => ({
+				icon: <BrandIcon className="size-12" icon={language.icon} />,
+				label: language.label,
+			}))}
+			subtitle="Node, Python, Go, Rust, and many more are built in, along with their
+				package managers, like npm, pnpm, and uv. Each one works
+				by name, with no plugin to configure."
+			title="Every language, one CLI"
+		/>
+	);
+}
+
+function Plugins() {
+	return (
+		<FeatureBlock
+			bullets={[
+				'Schema plugins get the same detection, checksums, and shims as built-in tools',
+				<>
+					<code className={code}>proto plugin search</code> finds plugins that
+					others have published
+				</>,
+			]}
+			eyebrow="Schema plugins"
+			figure={
+				<Figure caption="A whole plugin" className="w-full">
+					<CodeBlock
+						code={`# protostar.toml
+
+format = "2"
+
+[metadata]
+name = "Protostar"
+type = "cli"
+
+[resolve]
+git_url = "https://github.com/example/protostar"
+
+[platform.linux]
+download_name = "protostar-{arch}-unknown-linux-{libc}.tar.gz"
+
+[platform.macos]
+download_name = "protostar-{arch}-apple-darwin.tar.gz"
+
+[platform.windows]
+download_name = "protostar-{arch}-pc-windows-msvc.zip"
+
+[install]
+download_url = "https://github.com/example/protostar/releases/download/v{version}/{download_name}"
+`}
+						lang="toml"
+					/>
+				</Figure>
+			}
+			linkHref="/proto/docs/advanced/schema-plugin"
+			linkLabel="Write a plugin"
+			subtitle="Every tool is a plugin, so supporting a new one never waits on a proto
+				release. Describe a CLI that publishes prebuilt archives in a short TOML,
+				JSON, or YAML file, or write a WASM plugin for anything that needs real
+				logic."
+			title="Missing a tool? It's a TOML file away"
+		/>
+	);
+}
+
+function Agents() {
+	return (
+		<FeatureBlock
+			bullets={[
+				<>
+					Shims are executables on <code className={code}>PATH</code>, so they
+					work in an agent's non-interactive shell
+				</>,
+				'The CLI prints NDJSON instead of a terminal UI when it detects an agent',
+				<>
+					<code className={code}>proto mcp</code> lets agents install tools,
+					list versions, and read your project's config as JSON
+				</>,
+			]}
+			eyebrow="AI agents"
+			figure={
+				<Figure caption="Share it with the team" className="w-full">
+					<CodeBlock
+						code={`claude mcp add --scope project proto -- proto mcp`}
+						lang="shell"
+					/>
+					<div className="mt-4">
+						<CodeBlock
+							code={`{
+  "mcpServers": {
+    "proto": {
+      "command": "proto",
+      "args": ["mcp"]
+    }
+  }
+}`}
+							lang="json"
+						/>
+					</div>
+				</Figure>
+			}
+			linkHref="/proto/docs/guides/mcp"
+			linkLabel="Connect an agent"
+			reversed
+			subtitle="Coding agents run commands in fresh shells, which often skip the shell hooks
+				that tools like nvm rely on. proto's shims are plain executables, so an
+				agent runs the same version you do, and the CLI speaks JSON when it knows
+				an agent is asking."
+			title="Agents get the right version too"
+		/>
+	);
+}
+
+function Toolbox() {
+	const features = [
+		{
+			icon: <SquareTerminal />,
+			title: 'Shell activation',
+			body: (
+				<>
+					Update <code className={code}>PATH</code> and environment variables as
+					you change directories, with no shims in the way.
+				</>
 			),
+		},
+		{
+			icon: <Link2 />,
+			title: 'Binary linking',
+			body: (
+				<>
+					Link a specific version into{' '}
+					<code className={code}>~/.proto/bin</code>, for calls with no
+					detection overhead.
+				</>
+			),
+		},
+		{
+			icon: <Variable />,
+			title: 'Environment variables',
+			body: (
+				<>
+					Set <code className={code}>[env]</code> variables for a directory, or
+					load them from <code className={code}>.env</code> files.
+				</>
+			),
+		},
+		{
+			icon: <Tags />,
+			title: 'Ranges & aliases',
+			body: (
+				<>
+					Pin <code className={code}>24</code>,{' '}
+					<code className={code}>^24.1</code>, <code className={code}>lts</code>
+					, or an alias of your own.
+				</>
+			),
+		},
+		{
+			icon: <CircleFadingArrowUp />,
+			title: 'Outdated checks',
+			body: (
+				<>
+					<code className={code}>proto outdated --update</code> moves every pin
+					to its newest matching release.
+				</>
+			),
+		},
+		{
+			icon: <WifiOff />,
+			title: 'Offline mode',
+			body: 'Installed tools keep working without a connection, and downloads fail fast instead of hanging.',
+		},
+		{
+			icon: <Network />,
+			title: 'Proxies & mirrors',
+			body: 'Send downloads through an HTTP proxy, or rewrite their URLs to an internal mirror.',
+		},
+		{
+			icon: <Activity />,
+			title: 'OpenTelemetry',
+			body: 'Export traces, metrics, and logs over OTLP, to see how installs behave across CI.',
+		},
+		{
+			icon: <Stethoscope />,
+			title: 'Diagnostics',
+			body: (
+				<>
+					<code className={code}>proto diagnose</code> finds setup problems, and
+					explains how to fix each one.
+				</>
+			),
+		},
+		{
+			icon: <Pin />,
+			title: 'Pin proto itself',
+			body: (
+				<>
+					Pin proto in <code className={code}>.prototools</code> too, so
+					everyone runs the same release.
+				</>
+			),
+		},
+		{
+			icon: <Trash2 />,
+			title: 'Cleanup',
+			body: (
+				<>
+					<code className={code}>proto clean</code> removes the versions you
+					haven't used in 30 days.
+				</>
+			),
+		},
+		{
+			icon: <Snowflake />,
+			title: 'Nix flake',
+			body: 'Run proto from its flake, or add it to a NixOS or home-manager configuration.',
+		},
+	];
+
+	return <GridBlock items={features} wrap />;
+}
+
+function MoonBridge() {
+	return (
+		<HorizontalCtaBlock
+			primaryAction={
+				<ButtonLink href="/moon">
+					Meet moon
+					<ArrowRight className="ml-3 size-5" />
+				</ButtonLink>
+			}
+			secondaryAction={
+				<ButtonLink href="/moon/docs/toolchain" variant="secondary">
+					How moon uses proto
+				</ButtonLink>
+			}
+			subtitle={
+				<>
+					proto focuses on tool versions. moon, our build system, adds tasks,
+					caching, and affected detection on top, and reads the same{' '}
+					<code className={code}>.prototools</code>, so nothing changes about
+					how your tools are pinned.
+				</>
+			}
+			title="Need a task runner too?"
+		/>
+	);
+}
+
+function InstallTabs() {
+	const methods = [
+		{
+			value: 'unix',
+			label: 'macOS & Linux',
+			command: 'bash <(curl -fsSL https://moonrepo.dev/install/proto.sh)',
+		},
+		{
+			value: 'windows',
+			label: 'Windows',
+			command:
+				'irm https://moonrepo.dev/install/proto.ps1 | iex\n~\\.proto\\bin\\proto.exe setup',
 		},
 	];
 
 	return (
-		<section
-			className={cn(
-				'flex flex-col gap-12 px-6 py-16 md:px-12 lg:h-[309px] lg:flex-row lg:items-center lg:justify-between lg:py-0',
-				panel,
-			)}
-		>
-			<div>
-				<Heading level={2}>Language support</Heading>
-				<Text className="mt-3" tone="muted">
-					Plus 800+ more via{' '}
-					<a className={cn(link, 'dark:text-proto')} href="/proto/docs">
-						plugins
-					</a>
-				</Text>
-				<ButtonLink className="mt-8" href="/proto/docs" variant="secondary">
-					See all supported languages
-				</ButtonLink>
-			</div>
-
-			<div className="grid grid-cols-5 overflow-hidden rounded-[10px] border border-taupe border-dashed lg:w-[752px]">
-				{logos.map((logo, i) => (
-					<div
-						aria-label={logo.label}
-						className={cn(
-							'flex h-[140px] items-center justify-center border-taupe border-dashed',
-							i > 0 && 'border-l',
-						)}
-						key={logo.label}
-						role="img"
+		<Tabs.Root defaultValue="unix">
+			<Tabs.List className={cn(tabList, 'overflow-x-auto')}>
+				{methods.map((method) => (
+					<Tabs.Tab
+						className={cn(tab, 'whitespace-nowrap')}
+						key={method.value}
+						value={method.value}
 					>
-						<span className="flex origin-center scale-50 sm:scale-75 lg:scale-100">
-							{logo.node}
-						</span>
-					</div>
+						{method.label}
+					</Tabs.Tab>
 				))}
-			</div>
-		</section>
+			</Tabs.List>
+
+			{methods.map((method) => (
+				<Tabs.Panel className="mt-4" key={method.value} value={method.value}>
+					<CodeBlock code={method.command} lang="shell" />
+				</Tabs.Panel>
+			))}
+		</Tabs.Root>
+	);
+}
+
+function Adopt() {
+	return (
+		<StepsBlock
+			subtitle={
+				<>
+					proto reads the version files your projects already use, so there's
+					nothing to convert. Other version managers can stay installed while
+					you try it: whichever comes first on your{' '}
+					<code className={code}>PATH</code> wins.
+				</>
+			}
+			title="Keep your version files. Keep nvm, for now."
+		>
+			<Step number={1} title="Install proto">
+				<InstallTabs />
+			</Step>
+
+			<Step number={2} title="Install what your project needs">
+				<CodeBlock code="proto install" lang="shell" />
+				<Text className="mt-3" tone="muted" variant="small">
+					Reads <code className={code}>.prototools</code>, along with files like{' '}
+					<code className={code}>.nvmrc</code> and{' '}
+					<code className={code}>.python-version</code>.
+				</Text>
+			</Step>
+
+			<Step number={3} title="Pin anything that's missing">
+				<CodeBlock code={'proto pin node 24\nproto pin pnpm 10'} lang="shell" />
+				<Text className="mt-3" tone="muted" variant="small">
+					Writes each pin to the closest{' '}
+					<code className={code}>.prototools</code>.
+				</Text>
+			</Step>
+
+			<Step number={4} title="Share it with your team">
+				<CodeBlock
+					code={'git add .prototools\ngit commit -m "Pin tool versions"'}
+					lang="shell"
+				/>
+				<Text className="mt-3" tone="muted" variant="small">
+					Teammates run <code className={code}>proto install</code>, and get the
+					same versions.{' '}
+					<a className={link} href="/proto/docs/start/team">
+						Add a lockfile
+					</a>{' '}
+					to lock checksums too.
+				</Text>
+			</Step>
+		</StepsBlock>
+	);
+}
+
+function OpenSource() {
+	return (
+		<HorizontalCtaBlock
+			primaryAction={
+				<ButtonLink href="https://github.com/moonrepo/proto">
+					<BrandIcon className="mr-3 size-5" icon={siGithub} />
+					View on GitHub
+				</ButtonLink>
+			}
+			secondaryAction={
+				<ButtonLink href="/proto/changelog" variant="secondary">
+					Read the changelog
+				</ButtonLink>
+			}
+			subtitle="proto is MIT licensed, with no paid tier, and nothing to sign up for. Its
+				built-in plugins are open source too, so you can read exactly how each
+				tool is installed."
+			title="Open source. Free to use."
+		/>
+	);
+}
+
+function Faq() {
+	const questions = [
+		{
+			question: 'Do I have to convert my version files?',
+			answer: (
+				<>
+					No. proto reads <code className={code}>.nvmrc</code>,{' '}
+					<code className={code}>.node-version</code>,{' '}
+					<code className={code}>.python-version</code>,{' '}
+					<code className={code}>.ruby-version</code>,{' '}
+					<code className={code}>go.mod</code>,{' '}
+					<code className={code}>rust-toolchain.toml</code>, and{' '}
+					<code className={code}>package.json</code>, among others. Move pins
+					into <code className={code}>.prototools</code> when you want every
+					tool in one place.
+				</>
+			),
+		},
+		{
+			question: 'Can I keep nvm or pyenv installed?',
+			answer: (
+				<>
+					Yes. Whichever comes first on your <code className={code}>PATH</code>{' '}
+					wins, so put <code className={code}>~/.proto/shims</code> first when
+					you're ready to switch, and remove the others when you're done.
+				</>
+			),
+		},
+		{
+			question: 'Which platforms are supported?',
+			answer:
+				'macOS (Apple Silicon and Intel), Linux (x64 and ARM64, with glibc or musl), and Windows (x64), natively, without WSL. A few tools, like Ruby, are not available on Windows.',
+		},
+		{
+			question: 'Does proto run tasks or install packages?',
+			answer:
+				'No. proto manages the versions of your tools, and your package managers keep managing packages. For tasks, moon builds on proto, and reads the same configuration.',
+		},
+		{
+			question: 'How is proto different from asdf or mise?',
+			answer:
+				"asdf plugins are shell scripts, and asdf doesn't run on Windows. proto's plugins are sandboxed WebAssembly or a schema file, and run everywhere proto does. mise bundles tasks and machine setup into one CLI, while proto focuses on tool versions, and leaves tasks to moon.",
+		},
+		{
+			question: 'Does it work offline?',
+			answer:
+				"Yes. Tools you've already installed run without a connection. proto detects when you're offline, and fails early on anything that needs a download.",
+		},
+	];
+
+	return <FaqBlock questions={questions} />;
+}
+
+function FinalCta() {
+	return (
+		<VerticalCtaBlock
+			content={<InstallTabs />}
+			primaryAction={
+				<ButtonLink href="/proto/docs">
+					Get started
+					<ArrowRight className="ml-3 size-5" />
+				</ButtonLink>
+			}
+			secondaryAction={
+				<ButtonLink href="/proto/docs/start" variant="secondary">
+					Read the guide
+				</ButtonLink>
+			}
+			title="Your whole toolchain, one command away"
+		/>
 	);
 }
 
@@ -501,19 +980,56 @@ export function ProtoHome() {
 	return (
 		<>
 			<Hero />
-			<Hatch />
-			<SectionTitle>Simplify language tooling</SectionTitle>
-			<Simplify />
-			<Hatch />
-			<SectionTitle>One tool to manage them all</SectionTitle>
-			<ManageThemAll />
 			<Divider />
-			<SectionTitle>Core benefits</SectionTitle>
-			<Benefits />
+			<Facts />
 			<Hatch />
-			<GetStarted />
+
+			<HeadingBlock
+				title={
+					<>
+						Stop juggling <code className={cn(code, accent)}>nvm</code>,{' '}
+						<code className={cn(code, accent)}>pyenv</code>, and{' '}
+						<code className={cn(code, accent)}>rbenv</code>
+					</>
+				}
+			/>
 			<Divider />
-			<LanguageSupport />
+			<Positioning />
+			<Divider />
+			<Detection />
+			<Divider />
+			<Team />
+			<Divider />
+			<ContinuousIntegration />
+			<Divider />
+			<Security />
+			<Hatch />
+
+			<Languages />
+			<Hatch />
+
+			<Plugins />
+			<Divider />
+			<Agents />
+			<Hatch />
+
+			<HeadingBlock title="And the rest of the toolbox" />
+			<Divider />
+			<Toolbox />
+			<Hatch />
+
+			<MoonBridge />
+			<Hatch />
+
+			<Adopt />
+			<Divider />
+			<OpenSource />
+			<Hatch />
+
+			<Faq />
+			<Hatch />
+
+			<FinalCta />
 		</>
 	);
 }
