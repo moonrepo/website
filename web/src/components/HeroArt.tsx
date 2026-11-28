@@ -320,10 +320,10 @@ export function MoonHeroArt({ className }: { className?: string }) {
 				<Label x={earth.cx + 46} y={earth.cy}>
 					T+02:44:16
 				</Label>
-				<Label anchor="end" x={moon.cx - moon.r - 20} y={478}>
+				<Label anchor="end" x={moon.cx - moon.r - 20} y={562}>
 					Lunar orbit insertion
 				</Label>
-				<Label anchor="end" x={moon.cx - moon.r - 20} y={492}>
+				<Label anchor="end" x={moon.cx - moon.r - 20} y={576}>
 					Δv 0.92 km/s · apolune 314 km
 				</Label>
 			</g>
@@ -534,7 +534,7 @@ export function ProtoHeroArt({ className }: { className?: string }) {
 				<Label anchor="end" x={W - 24} y={444}>
 					Crux australis
 				</Label>
-				<Label x={30} y={540}>
+				<Label x={30} y={580}>
 					RA 06h 45m 08s · Dec −16° 42′
 				</Label>
 			</g>
