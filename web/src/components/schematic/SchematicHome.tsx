@@ -129,8 +129,8 @@ struct NavConfig {
 			linkLabel="Learn more about config"
 			subtitle={
 				<>
-					Derive <code className={code}>Config</code> on a struct or enum and let schematic
-					handle the layering, merging, and more.
+					Derive <code className={code}>Config</code> on a struct or enum and
+					let schematic handle the layering, merging, and more.
 				</>
 			}
 			title="Codify settings"
@@ -204,8 +204,7 @@ function Benefits() {
 					<li>Files, secure URLs, and inline code</li>
 					<li>Each layer is a typed partial</li>
 					<li>
-						Final config has no <code className={code}>Option</code>{' '}
-						unwrapping
+						Final config has no <code className={code}>Option</code> unwrapping
 					</li>
 				</ul>
 			),
@@ -229,8 +228,7 @@ function Benefits() {
 					<li>Config structs/enums double as schemas</li>
 					<li>No extra derive macros per output</li>
 					<li>
-						Custom renderers via{' '}
-						<code className={code}>SchemaRenderer</code>
+						Custom renderers via <code className={code}>SchemaRenderer</code>
 					</li>
 				</ul>
 			),

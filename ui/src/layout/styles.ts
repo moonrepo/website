@@ -25,5 +25,5 @@ export const wordmark =
 
 /** The `dark:` variant replaces `dark:text-*` colors it's merged with, like `Heading`'s. */
 export const icon = 'text-highlight dark:text-highlight';
-export const code = 'font-mono text-highlight';
+export const code = 'font-mono text-highlight dark:text-highlight';
 export const link = 'underline underline-offset-2';

@@ -16,9 +16,12 @@ import {
 	Activity,
 	ArrowRight,
 	CircleFadingArrowUp,
+	Globe,
 	Link2,
 	Network,
+	PackageCheck,
 	Pin,
+	ShieldCheck,
 	Snowflake,
 	Sparkle,
 	SquareTerminal,
@@ -554,6 +557,97 @@ function Languages() {
 	);
 }
 
+function PluginTraits() {
+	return (
+		<GridBlock
+			items={[
+				{
+					icon: <ShieldCheck />,
+					title: 'Sandboxed',
+					body: 'Each plugin runs in its own memory, and only reaches the parts of your file system that proto maps into it.',
+				},
+				{
+					icon: <Globe />,
+					title: 'Portable',
+					body: (
+						<>
+							One <code className={code}>.wasm</code> file runs on macOS, Linux,
+							and Windows, so a plugin is built once and works everywhere.
+						</>
+					),
+				},
+				{
+					icon: <PackageCheck />,
+					title: 'Independent',
+					body: 'A fix for a tool ships in its plugin, without waiting on a proto release, and you can pin the plugin version you trust.',
+				},
+			]}
+		/>
+	);
+}
+
+function WasmPlugins() {
+	return (
+		<FeatureBlock
+			bullets={[
+				<>
+					Written in Rust with <code className={code}>proto_pdk</code>,
+					implementing only the functions a tool needs
+				</>,
+				'Real code: parse version files, query APIs, verify signatures, or build from source',
+				'Loaded from GitHub releases, any URL, a local file, or an OCI registry',
+			]}
+			eyebrow="Tool & backend plugins"
+			figure={
+				<Figure caption="Part of a tool plugin" className="w-full">
+					<CodeBlock
+						code={`#[plugin_fn]
+pub fn load_versions(
+    Json(_): Json<LoadVersionsInput>,
+) -> FnResult<Json<LoadVersionsOutput>> {
+    let tags = load_git_tags("https://github.com/example/protostar")?
+        .into_iter()
+        .filter_map(|tag| tag.strip_prefix('v').map(String::from))
+        .collect();
+
+    Ok(Json(LoadVersionsOutput::from(tags)?))
+}
+
+#[plugin_fn]
+pub fn download_prebuilt(
+    Json(input): Json<DownloadPrebuiltInput>,
+) -> FnResult<Json<DownloadPrebuiltOutput>> {
+    let env = get_host_environment()?;
+    let version = &input.context.version;
+    let arch = env.arch.to_rust_arch();
+    let file = format!("protostar-{}-{arch}.tar.gz", env.os);
+    let base = format!("https://example.com/releases/v{version}");
+
+    Ok(Json(DownloadPrebuiltOutput {
+        checksum_url: Some(format!("{base}/SHASUMS256.txt")),
+        download_url: format!("{base}/{file}"),
+        ..Default::default()
+    }))
+}`}
+						lang="rust"
+					/>
+				</Figure>
+			}
+			linkHref="/wasm/docs/creating"
+			linkLabel="Create a WASM plugin"
+			subtitle={
+				<>
+					Every built-in tool and backend is a WASM plugin, and yours use the
+					same API. A tool plugin installs one tool. A backend plugin installs
+					from a whole ecosystem, like a package from a registry such as npm or
+					Cargo.
+				</>
+			}
+			title="Teach proto a tool, or a whole ecosystem"
+		/>
+	);
+}
+
 function Plugins() {
 	return (
 		<FeatureBlock
@@ -596,11 +690,11 @@ download_url = "https://github.com/example/protostar/releases/download/v{version
 				</Figure>
 			}
 			linkHref="/proto/docs/advanced/schema-plugin"
-			linkLabel="Write a plugin"
-			subtitle="Every tool is a plugin, so supporting a new one never waits on a proto
-				release. Describe a CLI that publishes prebuilt archives in a short TOML,
-				JSON, or YAML file, or write a WASM plugin for anything that needs real
-				logic."
+			linkLabel="Write a schema plugin"
+			reversed
+			subtitle="Most CLIs just publish prebuilt archives. Describe one in a short TOML,
+				JSON, or YAML file, and proto's built-in schema plugin does the rest, with
+				nothing to compile."
 			title="Missing a tool? It's a TOML file away"
 		/>
 	);
@@ -644,7 +738,6 @@ function Agents() {
 			}
 			linkHref="/proto/docs/guides/mcp"
 			linkLabel="Connect an agent"
-			reversed
 			subtitle="Coding agents run commands in fresh shells, which often skip the shell hooks
 				that tools like nvm rely on. proto's shims are plain executables, so an
 				agent runs the same version you do, and the CLI speaks JSON when it knows
@@ -1003,14 +1096,20 @@ export function ProtoHome() {
 			<ContinuousIntegration />
 			<Divider />
 			<Security />
+			<Divider />
+			<Agents />
 			<Hatch />
 
 			<Languages />
 			<Hatch />
 
-			<Plugins />
+			<HeadingBlock title="Every tool is a WebAssembly plugin" />
 			<Divider />
-			<Agents />
+			<PluginTraits />
+			<Divider />
+			<WasmPlugins />
+			<Divider />
+			<Plugins />
 			<Hatch />
 
 			<HeadingBlock title="And the rest of the toolbox" />
