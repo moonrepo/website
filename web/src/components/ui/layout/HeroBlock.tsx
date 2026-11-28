@@ -3,6 +3,7 @@ import { Text } from '@moonrepo/ui/components/Text';
 import { BlueprintGrid } from '@moonrepo/ui/layout/Frame';
 
 export interface HeroBlockProps {
+	art?: React.ReactNode;
 	logo: React.ReactNode;
 	primaryAction: React.ReactNode;
 	secondaryAction: React.ReactNode;
@@ -13,6 +14,7 @@ export interface HeroBlockProps {
 }
 
 export function HeroBlock({
+	art,
 	logo,
 	primaryAction,
 	secondaryAction,
@@ -24,6 +26,7 @@ export function HeroBlock({
 	return (
 		<section className="relative grid gap-12 px-6 pt-16 pb-16 md:px-12 md:pt-[96px] lg:min-h-[504px] lg:grid-cols-2">
 			<BlueprintGrid />
+			{art}
 
 			<div className="relative min-w-0">
 				{logo}

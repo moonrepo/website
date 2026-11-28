@@ -11,6 +11,7 @@ import {
 	Sparkle,
 } from 'lucide-react';
 import { CodeBlock } from '@/components/CodeBlock';
+import { SchematicHeroArt } from '../HeroArt';
 import { FeatureBlock } from '../ui/layout/FeatureBlock';
 import { GridBlock } from '../ui/layout/GridBlock';
 import { HeadingBlock } from '../ui/layout/HeadingBlock';
@@ -43,6 +44,7 @@ function SchematicLogo() {
 function Hero() {
 	return (
 		<HeroBlock
+			art={<SchematicHeroArt />}
 			content={
 				<Figure caption="Load layered config">
 					<CodeBlock

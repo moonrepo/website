@@ -39,6 +39,7 @@ import {
 } from 'simple-icons';
 import { BrandIcon } from '@/components/BrandIcon';
 import { CodeBlock } from '@/components/CodeBlock';
+import { MoonHeroArt } from '../HeroArt';
 import { FactsBlock } from '../ui/layout/FactsBlock';
 import { FaqBlock } from '../ui/layout/FaqBlock';
 import { FeatureBlock } from '../ui/layout/FeatureBlock';
@@ -274,6 +275,7 @@ tasks:
 function Hero() {
 	return (
 		<HeroBlock
+			art={<MoonHeroArt />}
 			content={
 				<Figure caption="To the moon">
 					<HeroDemo />

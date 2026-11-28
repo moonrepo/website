@@ -46,6 +46,7 @@ import {
 } from 'simple-icons';
 import { BrandIcon } from '@/components/BrandIcon';
 import { CodeBlock } from '@/components/CodeBlock';
+import { ProtoHeroArt } from '../HeroArt';
 import { FactsBlock } from '../ui/layout/FactsBlock';
 import { FaqBlock } from '../ui/layout/FaqBlock';
 import { FeatureBlock } from '../ui/layout/FeatureBlock';
@@ -201,6 +202,7 @@ go = "1.25"
 function Hero() {
 	return (
 		<HeroBlock
+			art={<ProtoHeroArt />}
 			content={
 				<Figure caption="Polyglot">
 					<HeroDemo />
