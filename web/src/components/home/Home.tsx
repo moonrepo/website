@@ -1,482 +1,639 @@
-import { ButtonLink, buttonClassName } from '@moonrepo/ui/components/Button';
+import { ButtonLink } from '@moonrepo/ui/components/Button';
 import { Heading } from '@moonrepo/ui/components/Heading';
 import { Text } from '@moonrepo/ui/components/Text';
 import { BlueprintGrid, Divider, Hatch } from '@moonrepo/ui/layout/Frame';
 import {
 	accent,
-	caps,
+	code,
 	dashed,
-	heading,
-	wordmark,
+	icon,
+	link,
+	panel,
 } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import {
+	ArrowDown,
 	ArrowRight,
-	CircleQuestionMark,
-	Columns3,
-	FileSearch,
-	FolderCode,
-	FolderX,
-	Hexagon,
-	Infinity as InfinityIcon,
-	RefreshCw,
-	Route as RouteIcon,
-	SquareCode,
+	Bot,
+	Braces,
+	Globe,
+	Layers,
+	Puzzle,
+	Scale,
+	SquareTerminal,
+	Workflow,
 	Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import {
+	siBun,
+	siDeno,
+	siDiscord,
+	siGithub,
+	siGo,
+	siKotlin,
+	siNodedotjs,
+	siPython,
+	siRust,
+	siSwift,
+	siZig,
+} from 'simple-icons';
+import { BrandIcon } from '@/components/BrandIcon';
+import { BlogMeta, BlogTags } from '@/components/blog';
+import { CodeBlock } from '@/components/CodeBlock';
+import { MoonLogo, ProtoLogo } from '@/components/ProductLogos';
+import type { BlogPost } from '@/lib/blog';
+import { DISCORD_URL, GITHUB_URL } from '@/lib/site';
 import { HomeHeroArt } from '../HeroArt';
+import { CheckBadge } from '../ui/CheckBadge';
+import { FaqBlock } from '../ui/layout/FaqBlock';
+import { GridBlock } from '../ui/layout/GridBlock';
+import { HeadingBlock } from '../ui/layout/HeadingBlock';
+import { HorizontalCtaBlock } from '../ui/layout/HorizontalCtaBlock';
+import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
 
-function ListCard({
-	items,
-	className,
-}: {
-	items: { icon: ReactNode; label: string }[];
-	className?: string;
-}) {
+const textLink = cn(
+	link,
+	'inline-flex items-center gap-2 text-body-sm text-olive dark:text-tangerine',
+);
+const card = 'bg-paper-200 dark:bg-graphite-surface';
+
+function Hero({ latest }: { latest?: BlogPost }) {
 	return (
-		<ul
-			className={cn(
-				'divide-y divide-olive overflow-hidden rounded-[14px] border border-olive bg-paper-200 dark:bg-graphite-surface',
-				className,
-			)}
-		>
-			{items.map((item) => (
-				<li
-					className="flex min-h-[62px] items-center gap-3 px-6 py-3 text-graphite-700 text-body dark:text-sand"
-					key={item.label}
-				>
-					<span
-						className={cn(
-							'flex size-5 items-center justify-center [&_svg]:size-5',
-							accent,
-						)}
-					>
-						{item.icon}
-					</span>
-					{item.label}
-				</li>
-			))}
-		</ul>
-	);
-}
-
-function Feature({
-	icon,
-	title,
-	children,
-}: {
-	icon: ReactNode;
-	title: string;
-	children: ReactNode;
-}) {
-	return (
-		<div>
-			<Heading className="flex items-center gap-3" level={3} size="card">
-				<span
-					className={cn(
-						'flex size-6 items-center justify-center [&_svg]:size-5',
-						accent,
-					)}
-				>
-					{icon}
-				</span>
-				{title}
-			</Heading>
-			<Text className="mt-3 pl-9" tone="muted" variant="small">
-				{children}
-			</Text>
-		</div>
-	);
-}
-
-// Sections
-
-function Hero() {
-	return (
-		<section className="relative h-[880px] overflow-hidden md:h-[700px]">
+		<section className="relative overflow-hidden h-[780px]">
 			<BlueprintGrid className="bottom-auto h-[560px]" />
 			<HomeHeroArt />
 
-			<div className="relative flex flex-col items-center px-6 pt-[120px] text-center">
-				<Heading className="max-w-[680px]" level={1} size="hero">
-					A new era of productivity tooling
-				</Heading>
-				<Text className="mt-6 max-w-[660px]" tone="muted" variant="lead">
-					The Rust-powered build system that makes monorepos manageable, no
-					matter what language you’re building in
-				</Text>
-				<Text
-					className="mt-3 flex items-center gap-2"
-					tone="muted"
-					variant="small"
-				>
-					Backed by
-					<span className="flex items-center gap-1.5 font-medium text-yc">
-						<span className="flex size-[22px] items-center justify-center bg-yc text-sm text-white">
-							Y
+			<div className="relative flex flex-col items-center px-6 pt-[88px] text-center md:pt-[96px]">
+				{latest && (
+					<a
+						className="inline-flex max-w-full items-center gap-3 rounded-full border border-taupe bg-paper-50 py-1.5 pr-4 pl-1.5 text-body-sm text-graphite-700 transition-colors hover:border-olive dark:border-graphite-500 dark:bg-graphite-surface dark:text-sand dark:hover:border-tangerine"
+						href={latest.url}
+					>
+						<span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 font-bold font-display text-caps-sm text-primary-fg uppercase">
+							New
 						</span>
-						Combinator
-					</span>
+						<span className="truncate">{latest.title}</span>
+						<ArrowRight className="size-4 shrink-0" />
+					</a>
+				)}
+
+				<Heading className="mt-7 max-w-[1000px]" level={1} size="hero">
+					Developer tools for codebases that keep growing
+				</Heading>
+
+				<Text className="mt-6 max-w-[700px]" tone="muted" variant="lead">
+					moonrepo builds open source, Rust-powered tools that manage your
+					toolchains, run only what changed, and scale from one project to a
+					monorepo, in any language.
 				</Text>
+
+				<div className="mt-9 flex flex-wrap justify-center gap-4 md:gap-6">
+					<ButtonLink href="#tools">
+						Explore the tools
+						<ArrowDown className="ml-3 size-5" />
+					</ButtonLink>
+					<ButtonLink href={GITHUB_URL} variant="secondary">
+						<BrandIcon className="mr-3 size-5" icon={siGithub} />
+						View on GitHub
+					</ButtonLink>
+				</div>
 			</div>
 		</section>
 	);
 }
 
-function ProblemSolution() {
-	return (
-		<section className="relative grid md:grid-cols-2">
-			<div className="hidden md:absolute md:inset-y-0 md:left-1/2 md:block md:border-l md:border-dashed md:border-olive" />
-
-			<div className="px-6 pt-[88px] pb-12 md:px-12 md:pb-24">
-				<Heading level={2} size="subtitle">
-					If you're dealing with...
-				</Heading>
-				<ListCard
-					className="mt-12"
-					items={[
-						{
-							icon: <span className="font-bold text-xs">1X</span>,
-							label: 'Slow builds in large codebases',
-						},
-						{
-							icon: <FolderX />,
-							label: 'Inconsistent tool versions across teams',
-						},
-						{
-							icon: <CircleQuestionMark />,
-							label: 'Complex deployment pipelines',
-						},
-					]}
-				/>
-			</div>
-
-			<div className="px-6 pt-12 pb-[88px] md:px-12 md:pt-[88px]">
-				<Heading level={2} size="subtitle">
-					moonrepo solves this by...
-				</Heading>
-				<ListCard
-					className="mt-12"
-					items={[
-						{
-							icon: <RefreshCw />,
-							label: 'Smart caching and incremental builds',
-						},
-						{ icon: <FolderCode />, label: 'Automated version management' },
-						{ icon: <InfinityIcon />, label: 'Streamlined CI/CD workflows' },
-					]}
-				/>
-			</div>
-		</section>
-	);
-}
-
-function WhatsIn() {
-	const steps = [
-		'Manage your tools with proto',
-		'Manage your builds with moon',
-		'Deploy faster',
-	];
-
-	return (
-		<section className="px-6 pt-14 pb-24 text-center md:px-12">
-			<Heading level={2}>What’s in moonrepo?</Heading>
-			<Text className="mx-auto mt-4 max-w-[640px]" tone="muted">
-				moonrepo is made up of two tools: moon and proto. Think of them as your
-				development workflow helpers.
-			</Text>
-
-			<div className="mt-16 flex flex-col items-center gap-4 md:flex-row md:gap-8">
-				{steps.map((step, i) => (
-					<div className="contents" key={step}>
-						{i > 0 && (
-							<ArrowRight
-								className={cn('size-5 shrink-0 rotate-90 md:rotate-0', accent)}
-							/>
-						)}
-						<div className="flex min-h-[46px] w-full flex-1 items-center justify-center rounded-md px-3 py-2 text-center border border-olive text-graphite-800 text-body dark:text-paper-50">
-							{step}
-						</div>
-					</div>
-				))}
-			</div>
-		</section>
-	);
-}
-
-function ToolIntro({
-	logo,
-	eyebrow,
-	title,
-	cta,
-	children,
-	href,
-	reverse,
-}: {
-	logo: ReactNode;
+interface ToolCardProps {
+	/** Classes of the bullet check badges, in the product's color. */
+	badgeClass: string;
+	body: string;
+	bullets: string[];
+	command: string;
+	docsHref: string;
 	eyebrow: string;
-	title: string;
-	cta: string;
-	children: ReactNode;
+	/** Classes of the eyebrow, in the product's color. */
+	eyebrowClass: string;
 	href: string;
-	reverse?: boolean;
-}) {
+	logo: ReactNode;
+	name: string;
+	title: string;
+}
+
+function ToolCard({
+	badgeClass,
+	body,
+	bullets,
+	command,
+	docsHref,
+	eyebrow,
+	eyebrowClass,
+	href,
+	logo,
+	name,
+	title,
+}: ToolCardProps) {
+	const wrapperClass = name === 'proto' ? 'theme-proto' : 'theme-moon';
+
 	return (
-		<div className={cn(reverse && 'md:order-2')}>
+		<div className={cn('min-w-0', wrapperClass)}>
 			<div className="flex h-[125px] items-center px-6 md:px-12">{logo}</div>
-			<div className={cn('relative border-t', dashed)}>
-				<span
-					className={cn(
-						'absolute -top-[3px] size-[5px] bg-olive',
-						reverse ? '-right-[3px]' : '-left-[3px]',
-					)}
-				/>
-			</div>
-			<div className="px-6 pt-[70px] pb-16 md:px-12">
-				<p className={cn(caps, accent)}>{eyebrow}</p>
-				<Heading className="mt-2" level={2} size="subtitle">
+
+			<div className={cn('border-t px-6 pt-12 pb-16 md:px-12', dashed)}>
+				<Text className={eyebrowClass} tone="inherit" variant="tech">
+					{eyebrow}
+				</Text>
+				<Heading className="mt-4" level={3} size="subtitle">
 					{title}
 				</Heading>
-				<Text className="mt-6 max-w-[575px] text-graphite-700 dark:text-sand">
-					{children}
+				<Text className="mt-6" tone="muted">
+					{body}
 				</Text>
-				<ButtonLink className="mt-6" href={href}>
-					{cta}
-				</ButtonLink>
-			</div>
-		</div>
-	);
-}
 
-function Logo({ name, color }: { name: string; color: string }) {
-	return (
-		<div className="flex items-center gap-7">
-			<span className={cn('size-[66px] rounded-full', color)} />
-			<span className={cn(heading, wordmark, 'text-display-1')}>{name}</span>
+				<ul className="mt-8 space-y-4">
+					{bullets.map((bullet) => (
+						<li
+							className="flex gap-3 text-body-sm text-graphite-800 dark:text-paper-50"
+							key={bullet}
+						>
+							<CheckBadge className={cn('mt-[3px]', badgeClass)} />
+							<span>{bullet}</span>
+						</li>
+					))}
+				</ul>
+
+				<div className="mt-8">
+					<CodeBlock code={command} lang="shell" />
+				</div>
+
+				<div className="mt-8 flex flex-wrap items-center gap-6">
+					<ButtonLink href={href} size="sm">
+						Explore {name}
+						<ArrowRight className="ml-3 size-5" />
+					</ButtonLink>
+					<a className={textLink} href={docsHref}>
+						Read the docs
+					</a>
+				</div>
+			</div>
 		</div>
 	);
 }
 
 function Tools() {
 	return (
-		<>
-			<section className="relative grid md:grid-cols-2">
-				<div className="hidden md:absolute md:inset-y-0 md:left-1/2 md:block md:border-l md:border-dashed md:border-olive" />
-				<ToolIntro
-					cta="Build fast with moon"
-					eyebrow="Your smart build system"
-					href="/moon"
-					logo={<Logo color="bg-moon" name="MOON" />}
-					title="Supercharge your codebase"
-				>
-					For repositories with multiple projects, any number of languages, and
-					team members constantly pushing changes, moon will help simplify the
-					experience of working in and maintaining a complex monorepo.
-				</ToolIntro>
-				<div className="flex flex-col gap-11 px-6 pt-20 pb-16 md:px-12">
-					<Feature icon={<RouteIcon />} title="Efficient task orchestration">
-						Never run the same task twice. With our smart hashing, robust
-						caching, and efficient task execution, moon will avoid unnecessary
-						work.
-					</Feature>
-					<Feature icon={<Columns3 />} title="Better project organization">
-						Neatly organize your codebase, declare ownership information, and
-						simplify project discovery.
-					</Feature>
-					<Feature
-						icon={<SquareCode />}
-						title="Integrated development environment"
-					>
-						With our integrated toolchain, development environments will be spun
-						up in minutes, ensuring the exact tools and versions are used across
-						developers and machines.
-					</Feature>
-				</div>
-			</section>
+		<section className="relative grid lg:grid-cols-2">
+			<div
+				className={cn(
+					'hidden lg:absolute lg:inset-y-0 lg:left-1/2 lg:block lg:border-l',
+					dashed,
+				)}
+			/>
 
-			<Divider />
+			<ToolCard
+				badgeClass="bg-moon-600 text-white dark:bg-moon-400 dark:text-graphite-800"
+				body="A build system for monorepos in any language. It installs your tools, runs only what changed, and shares its cache with your team and CI."
+				bullets={[
+					'Affected detection and task caching, locally and remotely',
+					'Pinned toolchains for Node.js, Go, Rust, Python, and more',
+					'Task inheritance, code generation, and Docker support',
+				]}
+				command="moon run :build --affected"
+				docsHref="/moon/docs"
+				eyebrow="Build system"
+				eyebrowClass="text-moon-700 dark:text-moon-300"
+				href="/moon"
+				logo={<MoonLogo />}
+				name="moon"
+				title="Never run the same task twice"
+			/>
 
-			<section className="relative grid md:grid-cols-2">
-				<div className="hidden md:absolute md:inset-y-0 md:left-1/2 md:block md:border-l md:border-dashed md:border-olive" />
-				<ToolIntro
-					cta="Keep organized with proto"
-					eyebrow="Your tool version manager"
+			<div className={cn('border-t lg:border-t-0', dashed)}>
+				<ToolCard
+					badgeClass="bg-proto-600 text-white dark:bg-proto-400 dark:text-graphite-800"
+					body="A version manager for every language. It installs any number of versions side by side, and runs the one each project pins, on every machine."
+					bullets={[
+						'Node.js, Bun, Deno, Python, Go, Rust, and more, built in',
+						'Reads the version files you already have, like .nvmrc',
+						'A lockfile, checksums, and trust for teams',
+					]}
+					command="proto pin node 24"
+					docsHref="/proto/docs"
+					eyebrow="Version manager"
+					eyebrowClass="text-proto-800 dark:text-proto-300"
 					href="/proto"
-					logo={<Logo color="bg-proto" name="PROTO" />}
-					reverse
-					title="Automate your environments"
-				>
-					Remove the hassle of managing and enforcing specific versions of
-					programming languages across teams or projects. With proto, our modern
-					version manager, your workflow is automated away through a single
-					tool.
-				</ToolIntro>
-				<div className="flex flex-col gap-11 px-6 pt-24 pb-16 md:order-1 md:px-12">
-					<Feature icon={<Hexagon />} title="Multi-language support">
-						Manage versions of multiple languages and dependency managers
-						through a single interface. A single source of truth.
-					</Feature>
-					<Feature icon={<FileSearch />} title="Contextual version detection">
-						Detects and infers versions and semantics from a language's
-						ecosystem for maximum compatibility and interoperability.
-					</Feature>
-					<Feature icon={<Zap />} title="Lightspeed interface">
-						Download, install, and run tools with lightspeed, thanks to our Rust
-						based foundation.
-					</Feature>
-				</div>
-			</section>
-		</>
-	);
-}
-
-function Planet() {
-	return (
-		<svg
-			aria-hidden="true"
-			className="h-auto w-full max-w-[420px]"
-			fill="none"
-			viewBox="0 0 420 360"
-		>
-			<circle
-				className="fill-paper-100 dark:fill-graphite-900"
-				cx="210"
-				cy="180"
-				r="167"
-				stroke="var(--color-olive)"
-				strokeWidth="2"
-			/>
-			<ellipse
-				cx="210"
-				cy="180"
-				rx="205"
-				ry="34"
-				stroke="var(--color-olive)"
-				strokeDasharray="8 6"
-				strokeWidth="2"
-				transform="rotate(40 210 180)"
-			/>
-			<path
-				d="M388 30l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z M18 300l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"
-				stroke="var(--color-olive)"
-				strokeLinejoin="round"
-				strokeWidth="1.5"
-			/>
-		</svg>
-	);
-}
-
-function SimpleVersion() {
-	const tile = buttonClassName({
-		className: 'pointer-events-none shrink-0 border-olive',
-		size: 'icon',
-		variant: 'secondary',
-	});
-
-	return (
-		<section className="grid items-center gap-12 bg-paper-200 px-6 py-24 md:grid-cols-2 md:px-12 dark:bg-graphite-900">
-			<div>
-				<Heading level={2}>The simple version</Heading>
-				<ul className="mt-10 divide-y divide-olive overflow-hidden rounded-[14px] border border-olive bg-paper-300 dark:bg-graphite-800">
-					<li className="flex min-h-[72px] items-center gap-3 px-6 py-3 text-graphite-700 text-body dark:text-paper-50">
-						<span className={tile}>
-							<span className="size-4 rounded-full bg-moon" />
-						</span>
-						moon keeps your builds fast
-					</li>
-					<li className="flex min-h-[72px] items-center gap-3 px-6 py-3 text-graphite-700 text-body dark:text-paper-50">
-						<span className={tile}>
-							<span className="size-0 border-x-8 border-x-transparent border-b-[14px] border-b-proto" />
-						</span>
-						proto keeps your tools organized
-					</li>
-				</ul>
-				<p className="mt-10 max-w-[580px] text-base text-graphite-700 leading-6 dark:text-sand">
-					Together, they eliminate a lot of the tedious setup work so you can
-					focus on actually writing code. They're especially helpful once you
-					move beyond single-file scripts to working on real applications with
-					teammates.
-				</p>
-			</div>
-			<div className="flex justify-center">
-				<Planet />
+					logo={<ProtoLogo />}
+					name="proto"
+					title="Never switch versions by hand again"
+				/>
 			</div>
 		</section>
 	);
 }
 
-function Languages() {
-	const langs = [
-		'Bun',
-		'Deno',
-		'Node.js',
-		'Python',
-		'PHP',
-		'Ruby',
-		'Rust',
-		'Go',
+function Packages() {
+	const items = [
+		{
+			icon: <Puzzle />,
+			title: 'WASM plugins',
+			tag: 'Platform',
+			body: 'Extend moon and proto with plugins written in Rust that compiles to WebAssembly.',
+			href: '/wasm/docs',
+			label: 'Plugin docs',
+		},
+		{
+			icon: <Braces />,
+			title: 'Schematic',
+			tag: 'Rust crate',
+			body: 'Layered configuration and schemas. Load, merge, and validate config, then generate types from the same structs.',
+			href: '/schematic',
+			label: 'Explore schematic',
+		},
+		{
+			icon: <SquareTerminal />,
+			title: 'Starbase',
+			tag: 'Rust crate',
+			body: 'The framework for command line apps and developer tools that moon and proto are built on.',
+			href: 'https://github.com/moonrepo/starbase',
+			label: 'View on GitHub',
+		},
+		{
+			icon: <Workflow />,
+			title: 'GitHub Actions',
+			tag: 'CI',
+			body: (
+				<>
+					<code className={code}>setup-toolchain</code>,{' '}
+					<code className={code}>setup-rust</code>, and{' '}
+					<code className={code}>run-report-action</code> bring the same tools
+					and run reports into your workflows.
+				</>
+			),
+			href: '/moon/docs/guides/ci',
+			label: 'Set up CI',
+		},
 	];
 
 	return (
-		<section className="px-6 pt-24 pb-32 text-center md:px-12">
-			<Heading className="mx-auto max-w-[640px]" level={2}>
-				Supporting your favorite languages and frameworks
-			</Heading>
-			<Text className="mt-6" tone="muted">
-				moonrepo is designed to work with your existing tools:
-			</Text>
-
-			<div className="mt-16 grid grid-cols-2 overflow-hidden rounded-xl border border-dashed border-olive bg-paper-200 md:grid-cols-4 dark:bg-graphite-surface">
-				{langs.map((lang, i) => (
+		<section>
+			<div className="grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+				{items.map((item) => (
 					<div
 						className={cn(
-							'flex h-[180px] items-center justify-center border-dashed border-olive font-black font-display text-display-2 text-graphite-800 dark:text-paper-50',
-							i % 2 === 1 && 'border-l',
-							i % 4 !== 0 && 'md:border-l',
-							i % 4 === 0 && 'md:border-l-0',
-							i >= 2 && 'border-t',
-							i < 4 && 'md:border-t-0',
-							i >= 4 && 'md:border-t',
+							'-mt-px -ml-px flex flex-col border-t border-l px-6 py-10 md:px-8',
+							dashed,
 						)}
-						key={lang}
+						key={item.title}
 					>
-						{lang}
+						<Heading className="flex items-center gap-3" level={3} size="card">
+							<span className={cn('[&_svg]:size-6', icon)}>{item.icon}</span>
+							{item.title}
+						</Heading>
+						<Text className="mt-2" tone="muted" variant="tech">
+							{item.tag}
+						</Text>
+						<Text className="mt-4" tone="muted" variant="small">
+							{item.body}
+						</Text>
+						<a className={cn(textLink, 'mt-auto pt-6')} href={item.href}>
+							{item.label}
+							<ArrowRight className="size-4" />
+						</a>
+					</div>
+				))}
+			</div>
+		</section>
+	);
+}
+
+function Together() {
+	const steps = [
+		{
+			label: '1 · Configure',
+			labelClass: accent,
+			title: 'schematic',
+			body: (
+				<>
+					Configure your environment. Pin tools in{' '}
+					<code className={code}>.prototools</code> files, and tasks in{' '}
+					<code className={code}>.moon</code>.
+				</>
+			),
+		},
+		{
+			label: '2 · Install',
+			labelClass: 'text-proto-800 dark:text-proto-300',
+			title: 'proto',
+			body: 'Installs every pinned tool, the same way on macOS, Linux, and Windows.',
+		},
+		{
+			label: '3 · Build',
+			labelClass: 'text-moon-700 dark:text-moon-300',
+			title: 'moon',
+			body: 'Runs the tasks your change affects, and restores the rest from cache.',
+		},
+		{
+			label: '4 · Test',
+			labelClass: accent,
+			title: 'CI',
+			body: (
+				<>
+					<code className={code}>setup-toolchain</code> installs the toolchains,
+					and <code className={code}>moon ci</code> runs what changed.
+				</>
+			),
+		},
+	];
+
+	return (
+		<section className={cn('px-6 pt-[60px] pb-16 md:px-12', panel)}>
+			<Heading level={2}>Better together</Heading>
+
+			<div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]">
+				{steps.map((step, i) => (
+					<div className="contents" key={step.label}>
+						{i > 0 && (
+							<ArrowRight
+								aria-hidden="true"
+								className={cn(
+									'size-5 rotate-90 self-center justify-self-center lg:rotate-0',
+									accent,
+								)}
+							/>
+						)}
+						<div
+							className={cn(
+								'rounded-[10px] border border-dashed border-olive p-6',
+								card,
+							)}
+						>
+							<Text className={step.labelClass} tone="inherit" variant="tech">
+								{step.label}
+							</Text>
+							<Heading className="mt-3" level={3} size="card">
+								{step.title}
+							</Heading>
+							<Text className="mt-3" tone="muted" variant="small">
+								{step.body}
+							</Text>
+						</div>
 					</div>
 				))}
 			</div>
 
-			<Text className="mt-10" tone="muted">
-				...and 800+ more.
-			</Text>
+			<div className="grid md:grid-cols-2 md:gap-12 mt-6">
+				<div>
+					<CodeBlock
+						code={`proto install    # from .prototools
+moon run :build  # skips cached work
+moon ci          # runs what changed`}
+						lang="shell"
+					/>
+				</div>
 
-			<div className="mt-16 flex justify-center gap-6">
-				<ButtonLink href="/moon/docs/toolchain" variant="secondary">
-					moon support
-				</ButtonLink>
-				<ButtonLink href="/proto/docs" variant="secondary">
-					proto support
-				</ButtonLink>
+				<div>
+					<div
+						className={cn(
+							'flex flex-col gap-4 p-4 sm:flex-row sm:items-center',
+							panel,
+						)}
+					>
+						<Puzzle className={cn('size-6 shrink-0', icon)} />
+						<Text className="flex-1" variant="small">
+							<strong>WASM plugins extend every step:</strong> new tools for
+							proto, and new toolchains and extensions for moon.{' '}
+							<a className={cn(textLink, 'shrink-0')} href="/wasm/docs">
+								Documentation
+								<ArrowRight className="size-4" />
+							</a>
+						</Text>
+					</div>
+				</div>
 			</div>
 		</section>
 	);
 }
 
-/** The moonrepo homepage sections, without the site header and footer. */
-export function Home() {
+function Principles() {
+	return (
+		<GridBlock
+			items={[
+				{
+					icon: <Zap />,
+					title: 'Rust, top to bottom',
+					body: 'The CLIs and the libraries they share are written in Rust, and run on macOS, Linux, and Windows.',
+				},
+				{
+					icon: <Globe />,
+					title: 'Any language',
+					body: 'Node.js, Bun, Deno, Go, Rust, Python, and more are built-in, with anything else easily pluggable.',
+				},
+				{
+					icon: <Puzzle />,
+					title: 'Extensible with WASM',
+					body: 'Every proto tool and moon toolchain is a WebAssembly plugin. Write your own in any language that compiles to WASM.',
+				},
+				{
+					icon: <Layers />,
+					title: 'Adopt one step at a time',
+					body: 'proto reads the version files you already have, and moon only manages the projects you point it at.',
+				},
+				{
+					icon: <Bot />,
+					title: 'Ready for agents',
+					body: (
+						<>
+							<code className={code}>moon mcp</code> and{' '}
+							<code className={code}>proto mcp</code> give coding agents your
+							projects, tasks, and tools as JSON.
+						</>
+					),
+				},
+				{
+					icon: <Scale />,
+					title: 'Open source, free to use',
+					body: 'MIT licensed, with no paid tier and nothing to sign up for.',
+				},
+			]}
+			wrap
+		/>
+	);
+}
+
+function Languages() {
+	const languages = [
+		{ icon: siNodedotjs, label: 'Node' },
+		{ icon: siBun, label: 'Bun' },
+		{ icon: siDeno, label: 'Deno' },
+		{ icon: siPython, label: 'Python' },
+		{ icon: siGo, label: 'Go' },
+		{ icon: siRust, label: 'Rust' },
+		{ icon: siSwift, label: 'Swift' },
+		{ icon: siKotlin, label: 'Kotlin' },
+		{ icon: siZig, label: 'Zig' },
+	];
+
+	return (
+		<ShowcaseBlock
+			action={
+				<div className="flex flex-wrap gap-4">
+					<ButtonLink
+						href="/proto/docs/tool#built-in-tools"
+						variant="secondary"
+					>
+						proto tools
+					</ButtonLink>
+					<ButtonLink href="/moon/docs/toolchain" variant="secondary">
+						moon toolchains
+					</ButtonLink>
+				</div>
+			}
+			footnote="Another 140+ tools are in the community and third-party plugin registries, and backends install any npm package or crate."
+			items={languages.map((language) => ({
+				icon: <BrandIcon className="size-12" icon={language.icon} />,
+				label: language.label,
+			}))}
+			subtitle="proto installs Node, Python, Go, Rust, and many more by name, and moon
+				builds on them with toolchains for the most popular languages. Anything
+				else with a command still runs as a task."
+			title="Every language, one ecosystem"
+		/>
+	);
+}
+
+function OpenSource() {
+	return (
+		<HorizontalCtaBlock
+			primaryAction={
+				<ButtonLink href={GITHUB_URL}>
+					<BrandIcon className="mr-3 size-5" icon={siGithub} />
+					View on GitHub
+				</ButtonLink>
+			}
+			secondaryAction={
+				<ButtonLink href={DISCORD_URL} variant="secondary">
+					<BrandIcon
+						className="mr-3 h-5 w-auto"
+						icon={siDiscord}
+						viewBox="0 2.85 24 18.3"
+					/>
+					Join Discord
+				</ButtonLink>
+			}
+			subtitle="Every tool and library is MIT licensed and developed on GitHub. Ask
+				questions and share what you're building on Discord."
+			title="Built in the open"
+		/>
+	);
+}
+
+function Latest({ posts }: { posts: BlogPost[] }) {
+	return (
+		<section className="px-6 pt-[60px] pb-16 md:px-12">
+			<div className="flex flex-wrap items-baseline justify-between gap-4">
+				<Heading level={2}>What’s new</Heading>
+				<a className={textLink} href="/blog">
+					All posts
+					<ArrowRight className="size-4" />
+				</a>
+			</div>
+
+			<div className="mt-10 grid gap-6 md:grid-cols-3">
+				{posts.map((post) => (
+					<article
+						className={cn(
+							'flex flex-col rounded-[14px] border border-olive/50 p-7 dark:border-graphite-500',
+							card,
+						)}
+						key={post.url}
+					>
+						<BlogMeta post={post} />
+						<Heading className="mt-3" level={3} size="card">
+							<a className="hover:underline" href={post.url}>
+								{post.title}
+							</a>
+						</Heading>
+						{post.description && (
+							<Text className="mt-3 line-clamp-3" tone="muted" variant="small">
+								{post.description}
+							</Text>
+						)}
+						<BlogTags className="mt-auto pt-6" tags={post.tags} />
+					</article>
+				))}
+			</div>
+		</section>
+	);
+}
+
+function Faq() {
+	return (
+		<FaqBlock
+			questions={[
+				{
+					question: 'Do I need both moon and proto?',
+					answer: (
+						<>
+							No. Each works on its own: proto manages tool versions, and moon
+							runs your tasks. When you use both, moon reads the same{' '}
+							<code className={code}>.prototools</code>, so versions are pinned
+							in one place.
+						</>
+					),
+				},
+				{
+					question: 'Which one should I start with?',
+					answer:
+						'If you’re juggling language versions across projects, start with proto. If CI is slow, or your repository has many projects, start with moon. You can add the other later.',
+				},
+				{
+					question: 'Is there a paid tier?',
+					answer:
+						'No. Every tool and library is MIT licensed, and every feature is free. You can even host moon’s remote cache yourself.',
+				},
+				{
+					question: 'Do I need to know Rust?',
+					answer:
+						'No. moon and proto are command line tools configured with plain files, and plugins can be written in any language that compiles to WebAssembly. Rust only matters if you use schematic or starbase in your own projects.',
+				},
+			]}
+		/>
+	);
+}
+
+export function Home({ posts = [] }: { posts?: BlogPost[] }) {
 	return (
 		<>
-			<Hero />
+			<Hero latest={posts[0]} />
 			<Divider />
-			<ProblemSolution />
 			<Hatch />
-			<WhatsIn />
+
+			<HeadingBlock id="tools" title="Everything we build" />
 			<Divider />
 			<Tools />
 			<Divider />
-			<SimpleVersion />
+			<Packages />
+			<Divider />
+			<Together />
 			<Hatch />
+
+			<HeadingBlock title="What every tool shares" />
+			<Divider />
+			<Principles />
+			<Hatch />
+
 			<Languages />
+			<Hatch />
+
+			{posts.length > 0 && (
+				<>
+					<Latest posts={posts} />
+					<Hatch />
+				</>
+			)}
+
+			<OpenSource />
+			<Divider />
+			<Faq />
 		</>
 	);
 }
