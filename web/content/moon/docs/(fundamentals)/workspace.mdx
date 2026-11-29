@@ -164,14 +164,14 @@ project, so ownership lives next to the code it describes. The workspace's
 [`codeowners`](/moon/api/WorkspaceConfig#codeowners) setting adds rules of its own, and controls how
 the file is generated:
 
-- [`globalPaths`](/moon/api/CodeownersConfig#globalpaths) - Owners for paths outside of projects,
+- [`globalPaths`](/moon/api/CodeownersConfig#globalpaths) <TypeLabel type="Record<string, string[]>" /> - Owners for paths outside of projects,
   like the workspace root. They're written before project rules (see
   [ordering](../guides/codeowners.mdx#ordering)).
-- [`orderBy`](/moon/api/CodeownersConfig#orderby) - Order project rules by `file-source` (the
+- [`orderBy`](/moon/api/CodeownersConfig#orderby) <TypeLabel type="enum" /> - Order project rules by `file-source` (the
   default) or `project-id`.
-- [`requiredApprovals`](/moon/api/CodeownersConfig#requiredapprovals) - The number of approvals
+- [`requiredApprovals`](/moon/api/CodeownersConfig#requiredapprovals) <TypeLabel type="number" /> - The number of approvals
   required for every path (GitLab only).
-- [`sync`](/moon/api/CodeownersConfig#sync) - Generate the file automatically during workspace
+- [`sync`](/moon/api/CodeownersConfig#sync) <TypeLabel type="boolean" /> - Generate the file automatically during workspace
   syncing.
 
 <ConfigTabs
@@ -220,20 +220,20 @@ Before running a task, moon hashes everything that can affect its result, like i
 the hash matches a previous run, moon restores the cached outputs instead of running the task. The
 [`hasher`](/moon/api/WorkspaceConfig#hasher) setting tunes how this works:
 
-- [`walkStrategy`](/moon/api/HasherConfig#walkstrategy) - How a project's files are collected. With
+- [`walkStrategy`](/moon/api/HasherConfig#walkstrategy) <TypeLabel type="enum" /> - How a project's files are collected. With
   `vcs` (the default), moon asks Git for the project's tracked, modified, and untracked files, which
   skips ignored files and is faster than walking the file system. With `glob`, the file system is
   walked. Globs are always walked for projects at the workspace root, for inputs outside the task's
   project, and when Git is unavailable.
-- [`optimization`](/moon/api/HasherConfig#optimization) - With `accuracy` (the default), toolchains
+- [`optimization`](/moon/api/HasherConfig#optimization) <TypeLabel type="enum" /> - With `accuracy` (the default), toolchains
   hash dependency versions from lockfiles. With `performance`, the version ranges from manifests are
   hashed instead, which is faster but misses upgrades within the same range (see
   [parsing manifest and lock files](./toolchain.mdx#parsing-manifest-and-lock-files)).
-- [`ignorePatterns`](/moon/api/HasherConfig#ignorepatterns) - Globs for files to leave out of every
+- [`ignorePatterns`](/moon/api/HasherConfig#ignorepatterns) <TypeLabel type="string[]" /> - Globs for files to leave out of every
   hash, like generated files that change on every run. They're matched against workspace-relative
   paths, so `docs/**` matches the `docs` directory at the workspace root, while `**/*.snap` matches
   files in any directory.
-- [`warnOnMissingInputs`](/moon/api/HasherConfig#warnonmissinginputs) - Logs a warning when an
+- [`warnOnMissingInputs`](/moon/api/HasherConfig#warnonmissinginputs) <TypeLabel type="boolean" /> - Logs a warning when an
   input file doesn't exist (enabled by default). Files matching
   [`ignoreMissingPatterns`](/moon/api/HasherConfig#ignoremissingpatterns), which defaults to `.env`
   files, are never warned about.
@@ -260,17 +260,17 @@ how processes behave:
 
 - [`syncWorkspace`](/moon/api/PipelineConfig#syncworkspace),
   [`syncProjects`](/moon/api/PipelineConfig#syncprojects), and
-  [`syncProjectDependencies`](/moon/api/PipelineConfig#syncprojectdependencies) - Toggle syncing
+  [`syncProjectDependencies`](/moon/api/PipelineConfig#syncprojectdependencies) <TypeLabel type="boolean | Id[]" /> - Toggle syncing
   before tasks run. See [syncing operations](./toolchain.mdx#syncing-operations).
-- [`installDependencies`](/moon/api/PipelineConfig#installdependencies) - Toggle installing
+- [`installDependencies`](/moon/api/PipelineConfig#installdependencies) <TypeLabel type="boolean | Id[]" /> - Toggle installing
   dependencies before tasks run, for all toolchains or a list of toolchain IDs. See
   [installing dependencies](./toolchain.mdx#installing-and-deduping-dependencies).
-- [`killProcessThreshold`](/moon/api/PipelineConfig#killprocessthreshold) - How long, in
+- [`killProcessThreshold`](/moon/api/PipelineConfig#killprocessthreshold) <TypeLabel type="number" /> - How long, in
   milliseconds, to wait for running tasks to exit after moon receives a signal (like pressing
   Ctrl+C), before killing them. Defaults to `2000`, and `0` lets them run to completion.
-- [`logRunningCommand`](/moon/api/PipelineConfig#logrunningcommand) - Log each task's command and
+- [`logRunningCommand`](/moon/api/PipelineConfig#logrunningcommand) <TypeLabel type="boolean" /> - Log each task's command and
   arguments when it runs.
-- [`inheritColorsForPipedTasks`](/moon/api/PipelineConfig#inheritcolorsforpipedtasks) - Pass moon's
+- [`inheritColorsForPipedTasks`](/moon/api/PipelineConfig#inheritcolorsforpipedtasks) <TypeLabel type="boolean" /> - Pass moon's
   color settings to tasks, so tools keep their colored output even though moon pipes it. Enabled by
   default.
 
@@ -299,11 +299,11 @@ garbage collects task outputs, in the background. Otherwise, run
 
 The [`cache`](/moon/api/WorkspaceConfig#cache) setting configures the local store of task outputs:
 
-- [`cas.maxSize`](/moon/api/CacheCasConfig#maxsize) - The maximum size of the store, like `10gb`.
+- [`cas.maxSize`](/moon/api/CacheCasConfig#maxsize) <TypeLabel type="number" /> - The maximum size of the store, like `10gb`.
   When exceeded, the least recently used outputs are evicted. Unlimited by default.
-- [`cas.verifyIntegrity`](/moon/api/CacheCasConfig#verifyintegrity) - Verify outputs on every read,
+- [`cas.verifyIntegrity`](/moon/api/CacheCasConfig#verifyintegrity) <TypeLabel type="boolean" /> - Verify outputs on every read,
   which is slower, but detects corruption on disk.
-- [`sharedWorktreeCache`](/moon/api/CacheConfig#sharedworktreecache) - Share task outputs between
+- [`sharedWorktreeCache`](/moon/api/CacheConfig#sharedworktreecache) <TypeLabel type="boolean" /> - Share task outputs between
   the Git worktrees of a repository, so switching worktrees doesn't rebuild everything. Hash
   fingerprints and state are still kept per worktree.
 
@@ -364,9 +364,9 @@ a cloud-hosted one like Depot.
 The [`notifier`](/moon/api/WorkspaceConfig#notifier) setting reports on runs, which is handy for
 long builds you don't want to watch:
 
-- [`terminalNotifications`](/moon/api/NotifierConfig#terminalnotifications) - Show an operating
+- [`terminalNotifications`](/moon/api/NotifierConfig#terminalnotifications) <TypeLabel type="enum" /> - Show an operating
   system notification when the pipeline succeeds or fails, or when a task fails.
-- [`webhookUrl`](/moon/api/NotifierConfig#webhookurl) - Send pipeline events to a secure URL, like
+- [`webhookUrl`](/moon/api/NotifierConfig#webhookurl) <TypeLabel type="string" /> - Send pipeline events to a secure URL, like
   a CI dashboard or chat integration.
 
 <ConfigTabs
@@ -413,8 +413,6 @@ Settings not covered above:
 - [`telemetry`](/moon/api/WorkspaceConfig#telemetry) <TypeLabel type="boolean" /> - Collect
   anonymous usage information, and check for new moon versions. Defaults to `true`, and can be
   disabled with `MOON_TELEMETRY=false`.
-- [`$schema`](/moon/api/WorkspaceConfig#schema) <TypeLabel type="string" /> - The JSON schema used
-  by editors for validation and autocompletion. See [schema validation](./config.mdx#schema-validation).
 
 ### Sharing configuration
 

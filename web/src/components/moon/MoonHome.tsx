@@ -2,14 +2,7 @@ import { Tabs } from '@base-ui/react/tabs';
 import { ButtonLink } from '@moonrepo/ui/components/Button';
 import { Text } from '@moonrepo/ui/components/Text';
 import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
-import {
-	code,
-	codeBox,
-	heading,
-	link,
-	tech,
-	wordmark,
-} from '@moonrepo/ui/layout/styles';
+import { code, codeBox, link, tech } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import {
 	ArrowRight,
@@ -39,6 +32,7 @@ import {
 } from 'simple-icons';
 import { BrandIcon } from '@/components/BrandIcon';
 import { CodeBlock } from '@/components/CodeBlock';
+import { MoonLogo } from '@/components/ProductLogos';
 import { MoonHeroArt } from '../HeroArt';
 import { FactsBlock } from '../ui/layout/FactsBlock';
 import { FaqBlock } from '../ui/layout/FaqBlock';
@@ -50,19 +44,6 @@ import { HorizontalCtaBlock } from '../ui/layout/HorizontalCtaBlock';
 import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
 import { Step, StepsBlock } from '../ui/layout/StepsBlock';
 import { VerticalCtaBlock } from '../ui/layout/VerticalCtaBlock';
-
-function MoonLogo() {
-	return (
-		<div className="flex items-center gap-7">
-			<span className="relative size-[72px]">
-				<span className="absolute bottom-0 left-0 size-16 rounded-full bg-moon" />
-				<span className="absolute top-[14px] left-[30px] size-6 rounded-full bg-moon-800/60" />
-				<span className="absolute top-0 right-0 size-7 rounded-full bg-[#c7b3f7] dark:bg-paper-100" />
-			</span>
-			<span className={cn(heading, wordmark, 'text-display-1')}>MOON</span>
-		</div>
-	);
-}
 
 // The 4 squares that prefix each line of moon's pipeline output
 const checkpoints = {

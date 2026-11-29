@@ -2,15 +2,7 @@ import { Tabs } from '@base-ui/react/tabs';
 import { ButtonLink } from '@moonrepo/ui/components/Button';
 import { Text } from '@moonrepo/ui/components/Text';
 import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
-import {
-	accent,
-	code,
-	codeBox,
-	heading,
-	link,
-	tech,
-	wordmark,
-} from '@moonrepo/ui/layout/styles';
+import { accent, code, codeBox, link, tech } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import {
 	Activity,
@@ -46,6 +38,7 @@ import {
 } from 'simple-icons';
 import { BrandIcon } from '@/components/BrandIcon';
 import { CodeBlock } from '@/components/CodeBlock';
+import { ProtoLogo } from '@/components/ProductLogos';
 import { ProtoHeroArt } from '../HeroArt';
 import { FactsBlock } from '../ui/layout/FactsBlock';
 import { FaqBlock } from '../ui/layout/FaqBlock';
@@ -57,19 +50,6 @@ import { HorizontalCtaBlock } from '../ui/layout/HorizontalCtaBlock';
 import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
 import { Step, StepsBlock } from '../ui/layout/StepsBlock';
 import { VerticalCtaBlock } from '../ui/layout/VerticalCtaBlock';
-
-function ProtoLogo() {
-	return (
-		<div className="flex items-center gap-7">
-			<span className="relative size-[72px]">
-				<span className="absolute bottom-0 left-0 size-[66px] rounded-full bg-proto" />
-				<span className="absolute top-[22px] left-[24px] h-8 w-3 rotate-[30deg] rounded-full bg-proto-800/70" />
-				<Sparkle className="absolute -top-1 -right-1 size-8 fill-proto-300 text-proto-300 dark:fill-paper-100 dark:text-paper-100" />
-			</span>
-			<span className={cn(heading, wordmark, 'text-display-1')}>PROTO</span>
-		</div>
-	);
-}
 
 const dim = 'text-taupe dark:text-graphite-500';
 const strong = 'text-graphite-700 dark:text-paper-50';
