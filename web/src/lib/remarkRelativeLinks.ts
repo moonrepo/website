@@ -22,9 +22,31 @@ function isRelativeFileLink(href: string): boolean {
 	);
 }
 
+const BLOG_DIR = path.join(CONTENT_DIR, 'blog');
+
+// Blog posts can override their file name with a `slug` in frontmatter,
+// mirroring `slugsFromData('slug')` in `blogSource`
+function readFrontmatterSlug(filePath: string): string | undefined {
+	const frontmatter = fs
+		.readFileSync(filePath, 'utf8')
+		.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+
+	return frontmatter
+		?.match(/^slug:\s*["']?(.+?)["']?\s*$/m)?.[1]
+		.replace(/^\/+|\/+$/g, '');
+}
+
 // Mirrors Fumadocs page conventions: `(group)` folders and `index` files
 // don't contribute to the slug, and each collection folder is its base URL.
 function fileToUrl(filePath: string): string {
+	if (filePath.startsWith(BLOG_DIR + path.sep)) {
+		const slug = readFrontmatterSlug(filePath);
+
+		if (slug) {
+			return `/blog/${slug}`;
+		}
+	}
+
 	const segments = path
 		.relative(CONTENT_DIR, filePath)
 		.replace(/\.mdx?$/, '')

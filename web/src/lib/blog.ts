@@ -3,6 +3,8 @@ import { pageSchema } from 'fumadocs-core/source/schema';
 import { z } from 'zod';
 
 export const blogPageSchema = pageSchema.extend({
+	/** URL segment, when it differs from the file name, see `blogSource` */
+	slug: z.string().optional(),
 	/** publish date, posts are sorted by it */
 	date: z.iso.date().or(z.date()).optional(),
 	tags: z.array(z.string()).optional(),
