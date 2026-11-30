@@ -1,0 +1,28 @@
+---
+title: "proto v0.25 - Linux arm64 gnu and musl support"
+description: "This is a very small release that primarily adds support for Linux arm64 targets."
+date: 2023-12-11
+icon: Package
+tags: [proto, linux, musl, gnu, arm64]
+authors: [milesj]
+---
+
+This is a very small release that primarily adds support for Linux arm64 targets.
+
+Thanks to [cargo-dist](https://github.com/axodotdev/cargo-dist), we can now build and distribute
+arm64 binaries with relative ease. When building the binary, libraries are statically linked to
+ensure that the binary can run on any Linux distribution.
+
+You can download the binary from the official
+[GitHub release](https://github.com/moonrepo/proto/releases/tag/v0.21.0) or by running the
+[Bash installation script](../proto/docs/index.mdx#macos-linux-and-wsl).
+
+## Other changes
+
+View the [official release](https://github.com/moonrepo/proto/releases/tag/v0.25.0) for a full list
+of changes.
+
+- Added a [`proto debug config`](../proto/docs/commands/debug/config.mdx) command, to debug all loaded
+  configs and the final merged config.
+- Added a `PROTO_BYPASS_VERSION_CHECK` environment variable, to bypass loading and checking of
+  versions.

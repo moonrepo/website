@@ -48,4 +48,10 @@ export const blogAuthors: Record<string, BlogAuthor> = {
 		url: 'https://github.com/milesj',
 		image: 'https://github.com/milesj.png',
 	},
+	jpoz: {
+		name: 'James Pozdena',
+		title: 'Founder',
+		url: 'https://github.com/jpoz',
+		image: 'https://github.com/jpoz.png',
+	},
 };
