@@ -9,7 +9,7 @@ import {
 	BlogMeta,
 	BlogPage,
 	BlogPostNav,
-	BlogRecentPosts,
+	BlogSidebar,
 	BlogTags,
 } from '@/components/blog';
 import { BlogLayout } from '@/components/blog/layout';
@@ -101,7 +101,7 @@ function Page() {
 	return (
 		<BlogLayout
 			beforeTitle={<BlogMeta post={post} spread />}
-			sidebar={<BlogRecentPosts current={post.url} posts={posts} />}
+			sidebar={<BlogSidebar current={post.url} posts={posts} />}
 			title={post.title}
 			titleActions={
 				<PageActions
