@@ -1,12 +1,19 @@
 import { Heading } from '@moonrepo/ui/components/Heading';
-import { muted } from '@moonrepo/ui/layout/styles';
+import { BlueprintGrid } from '@moonrepo/ui/layout/Frame';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { ChangelogPagination, ChangelogTimeline } from '@/components/changelog';
-import { SiteLayout } from '@/components/SiteLayout';
-import { loadChangelog } from '@/lib/changelog';
+import { useFumadocsLoader } from 'fumadocs-core/source/client';
+import { DocsDescription, DocsPage } from 'fumadocs-ui/page';
+import { type Components, toJsxRuntime } from 'hast-util-to-jsx-runtime';
+import { useMemo } from 'react';
+import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
+import { ChangelogTimeline } from '@/components/changelog';
+import { ProductDocsLayout } from '@/components/ProductDocsLayout';
+import { type ChangelogContent, loadChangelog } from '@/lib/changelog';
 import { seo } from '@/lib/meta';
-import { isProduct, PRODUCT_THEMES, PRODUCTS } from '@/lib/products';
+import { isProduct, PRODUCTS } from '@/lib/products';
+import { productSources } from '@/lib/source';
+import { getMdxComponents } from '@/mdxComponents';
 
 // Releases of a product, paginated, like `/moon/changelog/2`.
 export const Route = createFileRoute('/$product/changelog/{-$page}')({
@@ -46,46 +53,81 @@ const serverLoader = createServerFn({
 			? await loadChangelog(product, page)
 			: undefined;
 
-		if (!changelog || changelog.entries.length === 0) {
+		if (!isProduct(product) || !changelog || changelog.entries.length === 0) {
 			throw notFound();
 		}
 
-		return changelog;
+		const source = productSources[product];
+
+		return {
+			...changelog,
+			product,
+			pageTree: await source.serializePageTree(source.getPageTree()),
+		};
 	});
 
+function changelogHref(product: string, page: number) {
+	return page > 1 ? `/${product}/changelog/${page}` : `/${product}/changelog`;
+}
+
 function Page() {
-	const { product } = Route.useParams();
-	const { entries, nextPage, page } = Route.useLoaderData();
-	const title = isProduct(product) ? PRODUCTS[product].title : product;
-	const href = (page: number) =>
-		page > 1 ? `/${product}/changelog/${page}` : `/${product}/changelog`;
+	const { entries, nextPage, page, pageTree, product } = useFumadocsLoader(
+		Route.useLoaderData(),
+	);
+	const { title } = PRODUCTS[product];
+	const changelog = useMemo(
+		() => ({ entries, url: changelogHref(product, page) }),
+		[entries, page, product],
+	);
 
 	return (
-		<SiteLayout
-			theme={isProduct(product) ? PRODUCT_THEMES[product] : undefined}
+		<ProductDocsLayout
+			changelog={changelog}
+			pageTree={pageTree}
+			product={product}
 		>
-			<div className="mx-auto flex w-full max-w-[900px] flex-col gap-10 px-6 py-14 md:px-12">
-				<header>
+			<DocsPage
+				breadcrumb={{ enabled: false }}
+				footer={{
+					items: {
+						previous:
+							page > 1
+								? {
+										name: 'Newer releases',
+										description: `Page ${page - 1}`,
+										url: changelogHref(product, page - 1),
+									}
+								: undefined,
+						next: nextPage
+							? {
+									name: 'Older releases',
+									description: `Page ${nextPage}`,
+									url: changelogHref(product, nextPage),
+								}
+							: undefined,
+					},
+				}}
+			>
+				<div className="relative isolate flex flex-col gap-4 border-b pb-6">
+					<BlueprintGrid className="-inset-x-8 -top-14 -z-10" />
 					<Heading level={1}>{title} changelog</Heading>
-					<p className={`${muted} mt-3`}>
+					<DocsDescription className="mb-0">
 						Release notes for every version of {title}.
-					</p>
-				</header>
+					</DocsDescription>
+				</div>
 				<ChangelogTimeline
-					entries={entries.map(({ date, html, ...entry }) => ({
+					entries={entries.map(({ content, date, ...entry }) => ({
 						...entry,
-						date: new Date(date),
-						body: (
-							// biome-ignore lint/security/noDangerouslySetInnerHtml: rendered from release notes on the server
-							<div dangerouslySetInnerHTML={{ __html: html }} />
-						),
+						date: date ? new Date(date) : undefined,
+						body: toJsxRuntime(content as ChangelogContent, {
+							components: getMdxComponents() as Components,
+							Fragment,
+							jsx,
+							jsxs,
+						}),
 					}))}
 				/>
-				<ChangelogPagination
-					newer={page > 1 ? href(page - 1) : undefined}
-					older={nextPage ? href(nextPage) : undefined}
-				/>
-			</div>
-		</SiteLayout>
+			</DocsPage>
+		</ProductDocsLayout>
 	);
 }

@@ -1,16 +1,35 @@
 import { githubReleases } from '@fumadocs/changelog/github';
 import { rehypeCode } from 'fumadocs-core/mdx-plugins/rehype-code';
 import { remarkGfm } from 'fumadocs-core/mdx-plugins/remark-gfm';
-import { toHtml } from 'hast-util-to-html';
+import type { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
-import { CHANGELOG_REPOS, type Product } from '@/lib/products';
+import {
+	CHANGELOG_REPOS,
+	type ChangelogRepo,
+	type Product,
+} from '@/lib/products';
+
+export type ChangelogContent = Parameters<typeof toJsxRuntime>[0];
+
+/** a serializable `ChangelogContent`, to send from the server */
+export interface ChangelogNode {
+	children?: ChangelogNode[];
+	properties?: Record<
+		string,
+		boolean | number | string | (number | string)[] | null | undefined
+	>;
+	tagName?: string;
+	type: string;
+	value?: string;
+}
 
 export interface ChangelogPage {
 	entries: {
-		date: string;
-		html: string;
+		/** release notes, rendered with the docs' MDX components on the client */
+		content: ChangelogNode;
+		date?: string;
 		id: string;
 		title: string;
 		url?: string;
@@ -24,8 +43,34 @@ const processor = unified()
 	.use(remarkRehype)
 	.use(rehypeCode, { fallbackLanguage: 'plaintext' });
 
-async function renderMarkdown(content: string): Promise<string> {
-	return toHtml(await processor.run(processor.parse(content)));
+// Release notes start their sections at different levels, so shift them to
+// start at `h3`, below the release's own `h2`, like the sections of a doc
+function shiftHeadings(root: ChangelogContent) {
+	const headings: { tagName: string }[] = [];
+	const visit = (node: ChangelogContent) => {
+		if (node.type === 'element' && /^h[1-6]$/.test(node.tagName)) {
+			headings.push(node);
+		}
+		if ('children' in node) node.children.forEach(visit);
+	};
+	visit(root);
+
+	const min = Math.min(...headings.map((node) => Number(node.tagName[1])));
+	for (const node of headings) {
+		node.tagName = `h${Math.min(6, Number(node.tagName[1]) - min + 3)}`;
+	}
+}
+
+async function renderMarkdown(content: string): Promise<ChangelogNode> {
+	const root = await processor.run(processor.parse(content));
+	shiftHeadings(root);
+
+	// Positions aren't needed for rendering, and would double the payload
+	return JSON.parse(
+		JSON.stringify(root, (key, value) =>
+			key === 'position' ? undefined : value,
+		),
+	);
 }
 
 // Release notes are followed by cargo-dist's install and download
@@ -36,6 +81,8 @@ function stripReleaseBoilerplate(content: string): string {
 		.replace(/^##\s+Release Notes\s*$/m, '')
 		.trim();
 }
+
+const PER_PAGE = 20;
 
 const cache = new Map<string, Promise<ChangelogPage>>();
 
@@ -64,23 +111,28 @@ export function loadChangelog(
 }
 
 async function fetchChangelog(
-	repo: { owner: string; repo: string },
+	repo: ChangelogRepo,
 	page: number,
 ): Promise<ChangelogPage> {
+	if (repo.file) {
+		return fetchChangelogFile(repo, page);
+	}
+
 	const { entries, nextPage } = await githubReleases({
-		...repo,
+		owner: repo.owner,
+		repo: repo.repo,
 		page,
-		perPage: 20,
+		perPage: PER_PAGE,
 		token: process.env.GITHUB_TOKEN,
 	});
 
 	return {
 		entries: await Promise.all(
 			entries.map(async (entry) => ({
-				date: entry.date.toISOString(),
-				html: await renderMarkdown(
+				content: await renderMarkdown(
 					stripReleaseBoilerplate(entry.content ?? ''),
 				),
+				date: entry.date.toISOString(),
 				id: entry.id,
 				// Releases are named by their version, like `2.6.5`, so use the tag
 				title: entry.id,
@@ -88,5 +140,115 @@ async function fetchChangelog(
 			})),
 		),
 		nextPage,
+	};
+}
+
+interface ChangelogFileEntry {
+	content: string;
+	version: string;
+}
+
+const files = new Map<string, Promise<ChangelogFileEntry[]>>();
+
+// A `CHANGELOG.md` with a `## <version>` section per version, newest first
+async function readChangelogFile({
+	owner,
+	repo,
+	file,
+}: ChangelogRepo): Promise<ChangelogFileEntry[]> {
+	const res = await fetch(
+		`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${file?.path}`,
+	);
+
+	if (!res.ok) {
+		throw new Error(
+			`Failed to fetch ${owner}/${repo} changelog: ${res.status}`,
+		);
+	}
+
+	return (await res.text())
+		.split(/^## /m)
+		.slice(1)
+		.map((section) => {
+			const [heading, ...lines] = section.split('\n');
+
+			return { content: lines.join('\n').trim(), version: heading.trim() };
+		});
+}
+
+const crateDates = new Map<string, Promise<Map<string, string>>>();
+
+// Publish dates of a crate's versions, as changelog files aren't dated
+async function readCrateDates(crate: string): Promise<Map<string, string>> {
+	const dates = new Map<string, string>();
+	let query: string | null = '?per_page=100';
+
+	while (query) {
+		const res = await fetch(
+			`https://crates.io/api/v1/crates/${crate}/versions${query}`,
+			{ headers: { 'User-Agent': 'moonrepo-website (moonrepo.dev)' } },
+		);
+
+		if (!res.ok) {
+			throw new Error(`Failed to fetch ${crate} versions: ${res.status}`);
+		}
+
+		const data: {
+			meta: { next_page: string | null };
+			versions: { created_at: string; num: string }[];
+		} = await res.json();
+
+		for (const version of data.versions) {
+			dates.set(version.num, version.created_at);
+		}
+
+		query = data.meta.next_page;
+	}
+
+	return dates;
+}
+
+function cached<T>(
+	map: Map<string, Promise<T>>,
+	key: string,
+	load: () => Promise<T>,
+) {
+	let result = map.get(key);
+
+	if (!result) {
+		result = load();
+		result.catch(() => map.delete(key));
+		map.set(key, result);
+	}
+
+	return result;
+}
+
+async function fetchChangelogFile(
+	repo: ChangelogRepo,
+	page: number,
+): Promise<ChangelogPage> {
+	const key = `${repo.owner}/${repo.repo}`;
+	const crate = repo.file?.crate ?? repo.repo;
+	const [versions, dates] = await Promise.all([
+		cached(files, key, () => readChangelogFile(repo)),
+		// Dates are nice to have, so don't fail the changelog without them
+		cached(crateDates, crate, () => readCrateDates(crate)).catch(
+			() => new Map<string, string>(),
+		),
+	]);
+	const start = (page - 1) * PER_PAGE;
+
+	return {
+		entries: await Promise.all(
+			versions.slice(start, start + PER_PAGE).map(async (entry) => ({
+				content: await renderMarkdown(entry.content),
+				date: dates.get(entry.version),
+				id: `v${entry.version}`,
+				title: `v${entry.version}`,
+				url: `https://github.com/${key}/releases/tag/${repo.file?.tagPrefix ?? 'v'}${entry.version}`,
+			})),
+		),
+		nextPage: start + PER_PAGE < versions.length ? page + 1 : undefined,
 	};
 }
