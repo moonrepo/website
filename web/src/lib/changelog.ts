@@ -208,6 +208,26 @@ async function readCrateDates(crate: string): Promise<Map<string, string>> {
 	return dates;
 }
 
+const tags = new Map<string, Promise<Set<string>>>();
+
+// Not every version in a changelog file was tagged
+async function readTags({ owner, repo, file }: ChangelogRepo) {
+	const res = await fetch(
+		`https://api.github.com/repos/${owner}/${repo}/git/matching-refs/tags/${file?.tagPrefix ?? ''}`,
+		process.env.GITHUB_TOKEN
+			? { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } }
+			: undefined,
+	);
+
+	if (!res.ok) {
+		throw new Error(`Failed to fetch ${owner}/${repo} tags: ${res.status}`);
+	}
+
+	const refs: { ref: string }[] = await res.json();
+
+	return new Set(refs.map(({ ref }) => ref.replace('refs/tags/', '')));
+}
+
 function cached<T>(
 	map: Map<string, Promise<T>>,
 	key: string,
@@ -230,13 +250,24 @@ async function fetchChangelogFile(
 ): Promise<ChangelogPage> {
 	const key = `${repo.owner}/${repo.repo}`;
 	const crate = repo.file?.crate ?? repo.repo;
-	const [versions, dates] = await Promise.all([
+	const [versions, dates, tagNames] = await Promise.all([
 		cached(files, key, () => readChangelogFile(repo)),
 		// Dates are nice to have, so don't fail the changelog without them
 		cached(crateDates, crate, () => readCrateDates(crate)).catch(
 			() => new Map<string, string>(),
 		),
+		cached(tags, key, () => readTags(repo)).catch(() => new Set<string>()),
 	]);
+	const tagPrefix = repo.file?.tagPrefix ?? 'v';
+	// Link to the version's tag, or its section of the changelog file when it
+	// wasn't tagged, which GitHub anchors without dots, like `#0213`
+	const versionUrl = (version: string) =>
+		tagNames.has(`${tagPrefix}${version}`)
+			? `https://github.com/${key}/releases/tag/${tagPrefix}${version}`
+			: `https://github.com/${key}/blob/HEAD/${repo.file?.path}#${version
+					.toLowerCase()
+					.replace(/[^\w\- ]/g, '')
+					.replace(/ /g, '-')}`;
 	const start = (page - 1) * PER_PAGE;
 
 	return {
@@ -246,7 +277,7 @@ async function fetchChangelogFile(
 				date: dates.get(entry.version),
 				id: `v${entry.version}`,
 				title: `v${entry.version}`,
-				url: `https://github.com/${key}/releases/tag/${repo.file?.tagPrefix ?? 'v'}${entry.version}`,
+				url: versionUrl(entry.version),
 			})),
 		),
 		nextPage: start + PER_PAGE < versions.length ? page + 1 : undefined,
