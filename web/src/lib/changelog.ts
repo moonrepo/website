@@ -84,7 +84,67 @@ function stripReleaseBoilerplate(content: string): string {
 
 const PER_PAGE = 20;
 
-const cache = new Map<string, Promise<ChangelogPage>>();
+const DAY = 24 * 60 * 60 * 1000;
+
+// Long enough to not retry on every request while GitHub is rate limiting
+const RETRY_AFTER = 5 * 60 * 1000;
+
+interface CacheEntry<T> {
+	data?: T;
+	expires: number;
+	result: Promise<T>;
+}
+
+// Caches for a day, and serves the stale data while refreshing it, or when
+// the refresh fails. Failures without stale data are cached briefly.
+function cached<T>(
+	map: Map<string, CacheEntry<T>>,
+	key: string,
+	load: () => Promise<T>,
+	shouldCache: (data: T) => boolean = () => true,
+): Promise<T> {
+	const entry = map.get(key);
+
+	if (entry && Date.now() < entry.expires) {
+		return entry.result;
+	}
+
+	const stale = entry?.data;
+	const refresh = load().then(
+		(data) => {
+			if (shouldCache(data)) {
+				map.set(key, {
+					data,
+					expires: Date.now() + DAY,
+					result: Promise.resolve(data),
+				});
+			} else {
+				map.delete(key);
+			}
+
+			return data;
+		},
+		(error: unknown) => {
+			const result =
+				stale === undefined ? Promise.reject(error) : Promise.resolve(stale);
+			result.catch(() => {});
+			map.set(key, {
+				data: stale,
+				expires: Date.now() + RETRY_AFTER,
+				result,
+			});
+
+			return result;
+		},
+	);
+	const result = stale === undefined ? refresh : Promise.resolve(stale);
+
+	map.set(key, { data: stale, expires: Number.POSITIVE_INFINITY, result });
+
+	return result;
+}
+
+const pages = new Map<string, CacheEntry<ChangelogPage>>();
 
 /** A page of a product's releases, newest first. Server only. */
 export function loadChangelog(
@@ -97,17 +157,13 @@ export function loadChangelog(
 		return;
 	}
 
-	const key = `${product}:${page}`;
-	let result = cache.get(key);
-
-	if (!result) {
-		result = fetchChangelog(repo, page);
-		// Don't cache failures, like hitting the rate limit
-		result.catch(() => cache.delete(key));
-		cache.set(key, result);
-	}
-
-	return result;
+	// Pages past the end are empty, so don't keep those around
+	return cached(
+		pages,
+		`${product}:${page}`,
+		() => fetchChangelog(repo, page),
+		(data) => data.entries.length > 0,
+	);
 }
 
 async function fetchChangelog(
@@ -148,7 +204,7 @@ interface ChangelogFileEntry {
 	version: string;
 }
 
-const files = new Map<string, Promise<ChangelogFileEntry[]>>();
+const files = new Map<string, CacheEntry<ChangelogFileEntry[]>>();
 
 // A `CHANGELOG.md` with a `## <version>` section per version, newest first
 async function readChangelogFile({
@@ -176,7 +232,7 @@ async function readChangelogFile({
 		});
 }
 
-const crateDates = new Map<string, Promise<Map<string, string>>>();
+const crateDates = new Map<string, CacheEntry<Map<string, string>>>();
 
 // Publish dates of a crate's versions, as changelog files aren't dated
 async function readCrateDates(crate: string): Promise<Map<string, string>> {
@@ -208,7 +264,7 @@ async function readCrateDates(crate: string): Promise<Map<string, string>> {
 	return dates;
 }
 
-const tags = new Map<string, Promise<Set<string>>>();
+const tags = new Map<string, CacheEntry<Set<string>>>();
 
 // Not every version in a changelog file was tagged
 async function readTags({ owner, repo, file }: ChangelogRepo) {
@@ -226,22 +282,6 @@ async function readTags({ owner, repo, file }: ChangelogRepo) {
 	const refs: { ref: string }[] = await res.json();
 
 	return new Set(refs.map(({ ref }) => ref.replace('refs/tags/', '')));
-}
-
-function cached<T>(
-	map: Map<string, Promise<T>>,
-	key: string,
-	load: () => Promise<T>,
-) {
-	let result = map.get(key);
-
-	if (!result) {
-		result = load();
-		result.catch(() => map.delete(key));
-		map.set(key, result);
-	}
-
-	return result;
 }
 
 async function fetchChangelogFile(
