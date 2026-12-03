@@ -95,13 +95,13 @@ interface CacheEntry<T> {
 	result: Promise<T>;
 }
 
-// Caches for a day, and serves the stale data while refreshing it, or when
-// the refresh fails. Failures without stale data are cached briefly.
+// Serves the stale data while refreshing it, or when the refresh fails.
+// Failures without stale data are cached briefly.
 function cached<T>(
 	map: Map<string, CacheEntry<T>>,
 	key: string,
 	load: () => Promise<T>,
-	shouldCache: (data: T) => boolean = () => true,
+	ttl: (data: T) => number,
 ): Promise<T> {
 	const entry = map.get(key);
 
@@ -112,15 +112,11 @@ function cached<T>(
 	const stale = entry?.data;
 	const refresh = load().then(
 		(data) => {
-			if (shouldCache(data)) {
-				map.set(key, {
-					data,
-					expires: Date.now() + DAY,
-					result: Promise.resolve(data),
-				});
-			} else {
-				map.delete(key);
-			}
+			map.set(key, {
+				data,
+				expires: Date.now() + ttl(data),
+				result: Promise.resolve(data),
+			});
 
 			return data;
 		},
@@ -128,11 +124,7 @@ function cached<T>(
 			const result =
 				stale === undefined ? Promise.reject(error) : Promise.resolve(stale);
 			result.catch(() => {});
-			map.set(key, {
-				data: stale,
-				expires: Date.now() + RETRY_AFTER,
-				result,
-			});
+			map.set(key, { data: stale, expires: Date.now() + RETRY_AFTER, result });
 
 			return result;
 		},
@@ -144,67 +136,104 @@ function cached<T>(
 	return result;
 }
 
-const pages = new Map<string, CacheEntry<ChangelogPage>>();
+interface Release {
+	content: string;
+	date?: string;
+	id: string;
+	title: string;
+	url?: string;
+}
+
+interface Releases {
+	/** Whether optional data, like dates, loaded too */
+	complete: boolean;
+	entries: Release[];
+}
+
+// Every release of a product, so that its pages are split from the same list,
+// and don't skip or repeat releases when a new one is published
+const releases = new Map<string, CacheEntry<Releases>>();
+
+const rendered = new WeakMap<Release, Promise<ChangelogNode>>();
+
+function renderRelease(release: Release): Promise<ChangelogNode> {
+	let result = rendered.get(release);
+
+	if (!result) {
+		result = renderMarkdown(release.content);
+		rendered.set(release, result);
+	}
+
+	return result;
+}
 
 /** A page of a product's releases, newest first. Server only. */
-export function loadChangelog(
+export async function loadChangelog(
 	product: Product,
 	page: number,
-): Promise<ChangelogPage> | undefined {
+): Promise<ChangelogPage | undefined> {
 	const repo = CHANGELOG_REPOS[product];
 
 	if (!repo) {
 		return;
 	}
 
-	// Pages past the end are empty, so don't keep those around
-	return cached(
-		pages,
-		`${product}:${page}`,
-		() => fetchChangelog(repo, page),
-		(data) => data.entries.length > 0,
+	const { entries } = await cached(
+		releases,
+		product,
+		() => (repo.file ? readFileReleases(repo) : readGitHubReleases(repo)),
+		(data) => (data.complete ? DAY : RETRY_AFTER),
 	);
-}
-
-async function fetchChangelog(
-	repo: ChangelogRepo,
-	page: number,
-): Promise<ChangelogPage> {
-	if (repo.file) {
-		return fetchChangelogFile(repo, page);
-	}
-
-	const { entries, nextPage } = await githubReleases({
-		owner: repo.owner,
-		repo: repo.repo,
-		page,
-		perPage: PER_PAGE,
-		token: process.env.GITHUB_TOKEN,
-	});
+	const start = (page - 1) * PER_PAGE;
 
 	return {
 		entries: await Promise.all(
-			entries.map(async (entry) => ({
-				content: await renderMarkdown(
-					stripReleaseBoilerplate(entry.content ?? ''),
-				),
+			entries.slice(start, start + PER_PAGE).map(async (entry) => ({
+				...entry,
+				content: await renderRelease(entry),
+			})),
+		),
+		nextPage: start + PER_PAGE < entries.length ? page + 1 : undefined,
+	};
+}
+
+async function readGitHubReleases({
+	owner,
+	repo,
+}: ChangelogRepo): Promise<Releases> {
+	const entries: Release[] = [];
+	let page: number | undefined = 1;
+
+	while (page) {
+		const result = await githubReleases({
+			owner,
+			repo,
+			page,
+			perPage: 100,
+			token: process.env.GITHUB_TOKEN,
+		});
+
+		for (const entry of result.entries) {
+			entries.push({
+				content: stripReleaseBoilerplate(entry.content ?? ''),
 				date: entry.date.toISOString(),
 				id: entry.id,
 				// Releases are named by their version, like `2.6.5`, so use the tag
 				title: entry.id,
 				url: entry.url,
-			})),
-		),
-		nextPage,
-	};
+			});
+		}
+
+		page = result.nextPage;
+	}
+
+	return { complete: true, entries };
 }
 
 interface ChangelogFileEntry {
 	content: string;
 	version: string;
 }
-
-const files = new Map<string, CacheEntry<ChangelogFileEntry[]>>();
 
 // A `CHANGELOG.md` with a `## <version>` section per version, newest first
 async function readChangelogFile({
@@ -231,8 +260,6 @@ async function readChangelogFile({
 			return { content: lines.join('\n').trim(), version: heading.trim() };
 		});
 }
-
-const crateDates = new Map<string, CacheEntry<Map<string, string>>>();
 
 // Publish dates of a crate's versions, as changelog files aren't dated
 async function readCrateDates(crate: string): Promise<Map<string, string>> {
@@ -264,8 +291,6 @@ async function readCrateDates(crate: string): Promise<Map<string, string>> {
 	return dates;
 }
 
-const tags = new Map<string, CacheEntry<Set<string>>>();
-
 // Not every version in a changelog file was tagged
 async function readTags({ owner, repo, file }: ChangelogRepo) {
 	const res = await fetch(
@@ -284,42 +309,34 @@ async function readTags({ owner, repo, file }: ChangelogRepo) {
 	return new Set(refs.map(({ ref }) => ref.replace('refs/tags/', '')));
 }
 
-async function fetchChangelogFile(
-	repo: ChangelogRepo,
-	page: number,
-): Promise<ChangelogPage> {
+async function readFileReleases(repo: ChangelogRepo): Promise<Releases> {
 	const key = `${repo.owner}/${repo.repo}`;
 	const crate = repo.file?.crate ?? repo.repo;
 	const [versions, dates, tagNames] = await Promise.all([
-		cached(files, key, () => readChangelogFile(repo)),
-		// Dates are nice to have, so don't fail the changelog without them
-		cached(crateDates, crate, () => readCrateDates(crate)).catch(
-			() => new Map<string, string>(),
-		),
-		cached(tags, key, () => readTags(repo)).catch(() => new Set<string>()),
+		readChangelogFile(repo),
+		// Dates and tags are nice to have, so don't fail the changelog without them
+		readCrateDates(crate).catch(() => undefined),
+		readTags(repo).catch(() => undefined),
 	]);
 	const tagPrefix = repo.file?.tagPrefix ?? 'v';
 	// Link to the version's tag, or its section of the changelog file when it
 	// wasn't tagged, which GitHub anchors without dots, like `#0213`
 	const versionUrl = (version: string) =>
-		tagNames.has(`${tagPrefix}${version}`)
+		tagNames?.has(`${tagPrefix}${version}`)
 			? `https://github.com/${key}/releases/tag/${tagPrefix}${version}`
 			: `https://github.com/${key}/blob/HEAD/${repo.file?.path}#${version
 					.toLowerCase()
 					.replace(/[^\w\- ]/g, '')
 					.replace(/ /g, '-')}`;
-	const start = (page - 1) * PER_PAGE;
 
 	return {
-		entries: await Promise.all(
-			versions.slice(start, start + PER_PAGE).map(async (entry) => ({
-				content: await renderMarkdown(entry.content),
-				date: dates.get(entry.version),
-				id: `v${entry.version}`,
-				title: `v${entry.version}`,
-				url: versionUrl(entry.version),
-			})),
-		),
-		nextPage: start + PER_PAGE < versions.length ? page + 1 : undefined,
+		complete: dates !== undefined && tagNames !== undefined,
+		entries: versions.map((entry) => ({
+			content: entry.content,
+			date: dates?.get(entry.version),
+			id: `v${entry.version}`,
+			title: `v${entry.version}`,
+			url: versionUrl(entry.version),
+		})),
 	};
 }
