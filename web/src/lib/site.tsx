@@ -62,7 +62,10 @@ export const headerProps: Omit<HeaderProps, 'onSearch'> = {
 				productItem('wasm', ['docs']),
 			],
 		},
-		{ label: 'Packages', items: [productItem('schematic', ['docs'])] },
+		{
+			label: 'Packages',
+			items: [productItem('schematic', ['docs', 'changelog'])],
+		},
 		{ href: '/blog', icon: <Newspaper />, label: 'Blog' },
 		{
 			href: GITHUB_URL,
