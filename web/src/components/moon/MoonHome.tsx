@@ -54,11 +54,7 @@ import { VerticalCtaBlock } from '../ui/layout/VerticalCtaBlock';
 function MoonLogo() {
 	return (
 		<div className="flex items-center gap-7">
-			<span className="relative size-[72px]">
-				<span className="absolute bottom-0 left-0 size-16 rounded-full bg-moon" />
-				<span className="absolute top-[14px] left-[30px] size-6 rounded-full bg-moon-800/60" />
-				<span className="absolute top-0 right-0 size-7 rounded-full bg-[#c7b3f7] dark:bg-paper-100" />
-			</span>
+			<img alt="" className="size-[72px]" src="/brand/moon/icon.svg" />
 			<span className={cn(heading, wordmark, 'text-display-1')}>MOON</span>
 		</div>
 	);

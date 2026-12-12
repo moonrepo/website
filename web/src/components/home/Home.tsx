@@ -249,10 +249,10 @@ function ToolIntro({
 	);
 }
 
-function Logo({ name, color }: { name: string; color: string }) {
+function Logo({ name, src }: { name: string; src: string }) {
 	return (
 		<div className="flex items-center gap-7">
-			<span className={cn('size-[66px] rounded-full', color)} />
+			<img alt="" className="size-[72px]" src={src} />
 			<span className={cn(heading, wordmark, 'text-display-1')}>{name}</span>
 		</div>
 	);
@@ -267,7 +267,7 @@ function Tools() {
 					cta="Build fast with moon"
 					eyebrow="Your smart build system"
 					href="/moon"
-					logo={<Logo color="bg-moon" name="MOON" />}
+					logo={<Logo name="MOON" src="/brand/moon/icon.svg" />}
 					title="Supercharge your codebase"
 				>
 					For repositories with multiple projects, any number of languages, and
@@ -303,7 +303,7 @@ function Tools() {
 					cta="Keep organized with proto"
 					eyebrow="Your tool version manager"
 					href="/proto"
-					logo={<Logo color="bg-proto" name="PROTO" />}
+					logo={<Logo name="PROTO" src="/brand/proto/icon.svg" />}
 					reverse
 					title="Automate your environments"
 				>

@@ -2,14 +2,7 @@ import { ButtonLink } from '@moonrepo/ui/components/Button';
 import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
 import { code, heading, wordmark } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
-import {
-	ArrowRight,
-	Braces,
-	FileCode,
-	Layers,
-	ShieldCheck,
-	Sparkle,
-} from 'lucide-react';
+import { ArrowRight, FileCode, Layers, ShieldCheck } from 'lucide-react';
 import { CodeBlock } from '@/components/CodeBlock';
 import { SchematicHeroArt } from '../HeroArt';
 import { FeatureBlock } from '../ui/layout/FeatureBlock';
@@ -26,12 +19,11 @@ const link = 'underline underline-offset-2';
 function SchematicLogo() {
 	return (
 		<div className="flex items-center gap-5 md:gap-7">
-			<span className="relative size-[72px] shrink-0">
-				<span className="absolute bottom-0 left-0 flex size-[66px] items-center justify-center rounded-full bg-olive dark:bg-tangerine">
-					<Braces className="size-8 text-paper-50 dark:text-graphite-800" />
-				</span>
-				<Sparkle className="absolute -top-1 -right-1 size-8 fill-tangerine text-tangerine dark:fill-paper-100 dark:text-paper-100" />
-			</span>
+			<img
+				alt=""
+				className="size-[72px] shrink-0"
+				src="/brand/schematic/icon.svg"
+			/>
 			<span
 				className={cn(heading, wordmark, 'text-display-2 md:text-display-1')}
 			>
