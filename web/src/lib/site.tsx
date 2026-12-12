@@ -7,8 +7,8 @@ import { BrandIcon } from '@/components/BrandIcon';
 import { PRODUCTS, type Product } from '@/lib/products';
 import { BLOG_FEED_PATH } from '@/lib/rss';
 
-const DISCORD_URL = 'https://discord.gg/qCh9MEynv2';
-const GITHUB_URL = 'https://github.com/moonrepo';
+export const DISCORD_URL = 'https://discord.gg/qCh9MEynv2';
+export const GITHUB_URL = 'https://github.com/moonrepo';
 const X_URL = 'https://x.com/tothemoonrepo';
 
 const SECTIONS = {
@@ -62,7 +62,10 @@ export const headerProps: Omit<HeaderProps, 'onSearch'> = {
 				productItem('wasm', ['docs']),
 			],
 		},
-		{ label: 'Packages', items: [productItem('schematic', ['docs'])] },
+		{
+			label: 'Packages',
+			items: [productItem('schematic', ['docs', 'changelog'])],
+		},
 		{ href: '/blog', icon: <Newspaper />, label: 'Blog' },
 		{
 			href: GITHUB_URL,

@@ -23,11 +23,18 @@ import {
 	ChevronRightIcon,
 	CornerLeftUpIcon,
 	FileTextIcon,
+	NewspaperIcon,
+	TagsIcon,
 	TextIcon,
 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
+import { siGithub, siRss } from 'simple-icons';
 import type { BlogAuthor, BlogPost, BlogTag } from '../../lib/blog';
 import { cn } from '../../lib/cn';
+import { BLOG_FEED_PATH } from '../../lib/rss';
+import { GITHUB_URL } from '../../lib/site';
+import { BrandIcon } from '../BrandIcon';
+import { blogColumn } from './layout';
 import { BlogPanel } from './panel';
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
@@ -44,7 +51,7 @@ export function BlogCards({
 	...props
 }: ComponentProps<'div'> & { posts: BlogPost[] }) {
 	return (
-		<div {...props} className={cn('max-w-[820px] space-y-[70px]', className)}>
+		<div {...props} className={cn('space-y-[70px]', className)}>
 			{posts.map((post) => (
 				<BlogCard key={post.url} post={post} />
 			))}
@@ -114,49 +121,109 @@ export function BlogMeta({
 	);
 }
 
-/** the latest posts, for the sidebar */
-export function BlogRecentPosts({
+const sidebarItem =
+	'relative flex flex-row items-start gap-2 rounded-lg p-2 text-start wrap-anywhere transition-colors [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0';
+
+function BlogSidebarLink({
+	active,
+	children,
+	href,
+}: {
+	active?: boolean;
+	children: ReactNode;
+	href: string;
+}) {
+	return (
+		<Link
+			className={cn(
+				sidebarItem,
+				active
+					? 'bg-fd-primary/10 text-fd-primary'
+					: 'text-fd-muted-foreground hover:bg-fd-accent/50 hover:text-fd-accent-foreground/80 hover:transition-none',
+			)}
+			data-active={active}
+			href={href}
+		>
+			{children}
+		</Link>
+	);
+}
+
+/** the blog's navigation and latest posts, styled like the docs sidebar */
+export function BlogSidebar({
 	posts,
 	current,
 	limit = 5,
 }: {
 	posts: BlogPost[];
-	/** URL of the current post */
+	/** URL of the current page */
 	current?: string;
 	limit?: number;
 }) {
 	return (
-		<>
-			<h2 className={cn(caps, 'text-graphite-800 dark:text-paper-50')}>
-				Recent posts
-			</h2>
-			<ul className="mt-5 space-y-3">
-				{posts.slice(0, limit).map((post) => (
-					<li key={post.url}>
-						<Link
-							className={cn(
-								'flex gap-3 text-body-sm',
-								post.url === current
-									? accent
-									: 'text-graphite-700 hover:text-graphite-800 dark:text-paper-100 dark:hover:text-tangerine',
-							)}
+		<div className="flex h-full flex-col text-sm">
+			<div className="flex p-4 pb-2 max-md:hidden">
+				<Link
+					className="me-auto inline-flex h-[30px] items-center gap-2.5 font-medium text-[0.9375rem]"
+					href="/blog"
+				>
+					Blog
+				</Link>
+			</div>
+			<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 max-md:px-0">
+				<div className="flex flex-col gap-0.5">
+					<BlogSidebarLink active={current === '/blog'} href="/blog">
+						<NewspaperIcon />
+						All posts
+					</BlogSidebarLink>
+					<BlogSidebarLink
+						active={current?.startsWith('/blog/tags')}
+						href="/blog/tags"
+					>
+						<TagsIcon />
+						Tags
+					</BlogSidebarLink>
+					<p className="mt-6 mb-1 px-2 text-fd-foreground">Recent posts</p>
+					{posts.slice(0, limit).map((post) => (
+						<BlogSidebarLink
+							active={post.url === current}
 							href={post.url}
+							key={post.url}
 						>
 							{post.icon ? (
 								<span
-									className="mt-[3px] size-[18px] shrink-0 [&>svg]:size-full"
+									className="mt-0.5 size-4 shrink-0 [&>svg]:size-full"
 									// biome-ignore lint/security/noDangerouslySetInnerHtml: Lucide SVG rendered on the server
 									dangerouslySetInnerHTML={{ __html: post.icon }}
 								/>
 							) : (
-								<FileTextIcon className="mt-[3px] size-[18px] shrink-0" />
+								<FileTextIcon />
 							)}
-							{post.title}
-						</Link>
-					</li>
-				))}
-			</ul>
-		</>
+							<span className="line-clamp-2">{post.title}</span>
+						</BlogSidebarLink>
+					))}
+				</div>
+			</div>
+			<div className="flex flex-col p-4 pt-2 max-md:px-0">
+				<div className="flex items-center rounded-lg border bg-fd-secondary/50 p-0.5 text-fd-muted-foreground">
+					{[
+						{ href: GITHUB_URL, icon: siGithub, label: 'GitHub' },
+						{ href: BLOG_FEED_PATH, icon: siRss, label: 'RSS feed' },
+					].map(({ href, icon, label }) => (
+						<a
+							aria-label={label}
+							className="inline-flex items-center justify-center rounded-md p-1.5 transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+							href={href}
+							key={label}
+							rel={href.startsWith('http') ? 'noreferrer noopener' : undefined}
+							target={href.startsWith('http') ? '_blank' : undefined}
+						>
+							<BrandIcon className="size-4" icon={icon} />
+						</a>
+					))}
+				</div>
+			</div>
+		</div>
 	);
 }
 
@@ -170,7 +237,8 @@ export function BlogPage({ toc, className, ...props }: BlogPageProps) {
 		<article
 			{...props}
 			className={cn(
-				'flex min-w-0 flex-1 flex-col gap-10 px-6 pt-10 pb-16 md:px-12',
+				blogColumn,
+				'flex flex-col gap-10',
 				// room for the panel
 				toc && 'pb-28 xl:pb-16',
 				className,
@@ -182,7 +250,7 @@ export function BlogPage({ toc, className, ...props }: BlogPageProps) {
 	return (
 		<TOCProvider toc={toc}>
 			<div className="flex">
-				{article}
+				<div className="min-w-0 flex-1">{article}</div>
 				<BlogTOC />
 			</div>
 			<BlogPanel className="xl:hidden" />
@@ -197,7 +265,7 @@ export function BlogTOC() {
 
 	return (
 		<div
-			className="sticky top-(--site-header-height) flex h-[calc(100dvh-var(--site-header-height))] w-[268px] shrink-0 flex-col self-start pt-10 pe-6 max-xl:hidden"
+			className="sticky top-(--site-header-height) flex h-[calc(100dvh-var(--site-header-height))] w-[268px] shrink-0 flex-col self-start pt-10 pe-4 pb-2 max-xl:hidden"
 			id="nd-toc"
 		>
 			<h3
@@ -223,10 +291,7 @@ export function BlogHeader(props: ComponentProps<'div'>) {
 	return (
 		<div
 			{...props}
-			className={cn(
-				'flex max-w-[820px] flex-col items-start gap-5',
-				props.className,
-			)}
+			className={cn('flex flex-col items-start gap-5', props.className)}
 		/>
 	);
 }
@@ -353,12 +418,7 @@ export function BlogDate({
 
 /** adds typography styles */
 export function BlogBody(props: ComponentProps<'div'>) {
-	return (
-		<div
-			{...props}
-			className={cn('prose min-w-0 max-w-[820px]', props.className)}
-		/>
-	);
+	return <div {...props} className={cn('prose min-w-0', props.className)} />;
 }
 
 /** links to the newer and older posts */
@@ -374,7 +434,7 @@ export function BlogPostNav({
 		<nav
 			{...props}
 			className={cn(
-				'grid max-w-[820px] gap-8 border-t pt-8 sm:grid-cols-2',
+				'grid gap-8 border-t pt-8 sm:grid-cols-2',
 				dashed,
 				className,
 			)}

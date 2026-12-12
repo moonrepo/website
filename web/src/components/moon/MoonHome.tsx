@@ -2,14 +2,7 @@ import { Tabs } from '@base-ui/react/tabs';
 import { ButtonLink } from '@moonrepo/ui/components/Button';
 import { Text } from '@moonrepo/ui/components/Text';
 import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
-import {
-	code,
-	codeBox,
-	heading,
-	link,
-	tech,
-	wordmark,
-} from '@moonrepo/ui/layout/styles';
+import { code, codeBox, link, tech } from '@moonrepo/ui/layout/styles';
 import { cn } from '@moonrepo/ui/utils/cn';
 import {
 	ArrowRight,
@@ -39,6 +32,7 @@ import {
 } from 'simple-icons';
 import { BrandIcon } from '@/components/BrandIcon';
 import { CodeBlock } from '@/components/CodeBlock';
+import { MoonLogo } from '@/components/ProductLogos';
 import { MoonHeroArt } from '../HeroArt';
 import { FactsBlock } from '../ui/layout/FactsBlock';
 import { FaqBlock } from '../ui/layout/FaqBlock';
@@ -50,15 +44,6 @@ import { HorizontalCtaBlock } from '../ui/layout/HorizontalCtaBlock';
 import { ShowcaseBlock } from '../ui/layout/ShowcaseBlock';
 import { Step, StepsBlock } from '../ui/layout/StepsBlock';
 import { VerticalCtaBlock } from '../ui/layout/VerticalCtaBlock';
-
-function MoonLogo() {
-	return (
-		<div className="flex items-center gap-7">
-			<img alt="" className="size-[72px]" src="/brand/moon/icon.svg" />
-			<span className={cn(heading, wordmark, 'text-display-1')}>MOON</span>
-		</div>
-	);
-}
 
 // The 4 squares that prefix each line of moon's pipeline output
 const checkpoints = {

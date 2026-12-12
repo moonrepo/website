@@ -1,12 +1,18 @@
 import type { ChangelogEntry } from '@fumadocs/changelog';
-import Link from 'fumadocs-core/link';
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import { tech } from '@moonrepo/ui/layout/styles';
+import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
+import { Heading } from 'fumadocs-ui/components/heading';
+import { DocsBody } from 'fumadocs-ui/page';
+import { ScrollTextIcon } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
+import { CHANGELOG_REPOS, type Product } from '../lib/products';
 
-export interface ChangelogTimelineEntry extends ChangelogEntry {
+export interface ChangelogTimelineEntry extends Omit<ChangelogEntry, 'date'> {
 	/** rendered content, replaces `content` */
 	body?: ReactNode;
+	/** when it was released, if known */
+	date?: Date;
 }
 
 const monthFormat = new Intl.DateTimeFormat('en-US', {
@@ -14,110 +20,130 @@ const monthFormat = new Intl.DateTimeFormat('en-US', {
 	year: 'numeric',
 	timeZone: 'UTC',
 });
-const dayFormat = new Intl.DateTimeFormat('en-US', {
+const dateFormat = new Intl.DateTimeFormat('en-US', {
 	month: 'short',
 	day: 'numeric',
+	year: 'numeric',
 	timeZone: 'UTC',
 });
 
-export function ChangelogTimeline({
-	entries,
-}: {
-	entries: ChangelogTimelineEntry[];
-}) {
-	const months = new Map<string, ChangelogTimelineEntry[]>();
-	for (const entry of [...entries].sort(
-		(a, b) => b.date.getTime() - a.date.getTime(),
-	)) {
-		const month = monthFormat.format(entry.date);
+/**
+ * consecutive entries grouped by their month, like `December 2026`, in order;
+ * undated entries are grouped under an empty month
+ */
+export function groupByMonth<T>(
+	entries: T[],
+	getDate: (entry: T) => Date | undefined,
+): [string, T[]][] {
+	const months = new Map<string, T[]>();
+	for (const entry of entries) {
+		const date = getDate(entry);
+		const month = date ? monthFormat.format(date) : '';
 		const items = months.get(month);
 		if (items) items.push(entry);
 		else months.set(month, [entry]);
 	}
 
-	return (
-		<div className="flex flex-col gap-8">
-			{Array.from(months, ([month, items]) => (
-				<section key={month}>
-					<h2 className="sticky top-(--site-header-height) z-1 bg-fd-background/80 py-4 text-sm font-medium text-fd-muted-foreground backdrop-blur-sm">
-						{month}
-					</h2>
-					<ol className="ms-3 border-s ps-6">
-						{items.map((entry) => (
-							<ChangelogItem entry={entry} key={entry.id} />
-						))}
-					</ol>
-				</section>
-			))}
-		</div>
-	);
+	return Array.from(months);
 }
 
-function ChangelogItem({ entry }: { entry: ChangelogTimelineEntry }) {
-	const versions = entry.versions?.filter(
-		({ name, version }) => `${name}@${version}` !== entry.title,
-	);
+export interface ChangelogTreePage {
+	entries: { date?: string; id: string; title: string }[];
+	/** URL of the current changelog page, like `/moon/changelog/2` */
+	url: string;
+}
 
+/**
+ * Adds the changelog to a product's page tree as a root folder, so that it's
+ * a section like `docs` and `api`. On a changelog page, pass its releases to
+ * list them in the sidebar, grouped by month.
+ */
+export function withChangelog(
+	tree: Root,
+	product: Product,
+	page?: ChangelogTreePage,
+): Root {
+	if (!CHANGELOG_REPOS[product]) return tree;
+
+	const url = page?.url ?? `/${product}/changelog`;
+	const folder: Folder = {
+		$id: 'changelog',
+		type: 'folder',
+		name: 'Changelog',
+		description: 'Latest releases and changes',
+		icon: <ScrollTextIcon />,
+		root: true,
+		// Matches the current page, so that the folder is active on any page
+		index: { $id: 'changelog/index', type: 'page', name: 'Changelog', url },
+		children: page
+			? groupByMonth(page.entries, (entry) =>
+					entry.date ? new Date(entry.date) : undefined,
+				).flatMap(([month, items]): Node[] => [
+					...(month
+						? [
+								{
+									$id: `changelog/${month}`,
+									type: 'separator',
+									name: month,
+								} as const,
+							]
+						: []),
+					...items.map(
+						(entry): Node => ({
+							$id: `changelog/${entry.id}`,
+							type: 'page',
+							name: entry.title,
+							url: `${url}#${entry.id}`,
+						}),
+					),
+				])
+			: [],
+	};
+
+	return {
+		...tree,
+		// The layout only refreshes the tree when its ID changes
+		$id: `${tree.$id ?? product}:${url}`,
+		children: [...tree.children, folder],
+	};
+}
+
+/**
+ * Releases as sections of a doc: a numbered `h2` per release, followed by its
+ * notes, which are direct children of `.prose` to get the docs' styles.
+ */
+export function ChangelogTimeline({
+	entries,
+}: {
+	entries: ChangelogTimelineEntry[];
+}) {
 	return (
-		<li className="scroll-mt-28 pb-10 last:pb-0" id={entry.id}>
-			<div className="mb-2 flex flex-wrap items-center gap-1.5">
-				<time
-					className="relative pe-2 text-xs font-medium text-fd-primary tabular-nums"
-					dateTime={entry.date.toISOString()}
-				>
-					<span className="absolute -start-6 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fd-primary rtl:translate-x-1/2" />
-					{dayFormat.format(entry.date)}
-				</time>
-				{versions?.map(({ name, version }) => (
-					<span
-						className="rounded-md border bg-fd-secondary px-1.5 py-0.5 font-mono text-xs text-fd-secondary-foreground"
-						key={name}
-					>
-						{name}@{version}
-					</span>
-				))}
-			</div>
-			<h3 className="mb-4 font-semibold">
-				{entry.url ? (
-					<a className="hover:text-fd-primary" href={entry.url}>
+		<DocsBody>
+			{entries.map((entry) => (
+				<Fragment key={entry.id}>
+					<Heading as="h2" id={entry.id}>
 						{entry.title}
-					</a>
-				) : (
-					entry.title
-				)}
-			</h3>
-			<div className="prose prose-sm text-fd-muted-foreground">
-				{entry.body}
-			</div>
-		</li>
-	);
-}
-
-/** links to the pages of newer and older entries */
-export function ChangelogPagination({
-	newer,
-	older,
-	className,
-	...props
-}: ComponentProps<'nav'> & { newer?: string; older?: string }) {
-	if (!newer && !older) return;
-	const linkClass =
-		'inline-flex items-center gap-1.5 rounded-lg border bg-fd-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground';
-
-	return (
-		<nav {...props} className={cn('flex flex-row', className)}>
-			{newer && (
-				<Link className={linkClass} href={newer}>
-					<ChevronLeftIcon className="size-4 rtl:rotate-180" />
-					Newer
-				</Link>
-			)}
-			{older && (
-				<Link className={cn(linkClass, 'ms-auto')} href={older}>
-					Older
-					<ChevronRightIcon className="size-4 rtl:rotate-180" />
-				</Link>
-			)}
-		</nav>
+					</Heading>
+					<p
+						className={cn(
+							tech,
+							'not-prose -mt-3 mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-fd-muted-foreground',
+						)}
+					>
+						{entry.date && (
+							<time dateTime={entry.date.toISOString()}>
+								{dateFormat.format(entry.date)}
+							</time>
+						)}
+						{entry.url && (
+							<a className="ms-auto hover:text-fd-primary" href={entry.url}>
+								View on GitHub
+							</a>
+						)}
+					</p>
+					{entry.body}
+				</Fragment>
+			))}
+		</DocsBody>
 	);
 }

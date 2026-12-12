@@ -335,13 +335,13 @@ When using the object format for dependencies, you can also specify parameters t
 
 - [`target`](/moon/api/TaskDependencyConfig#target) <TypeLabel type="string" /> _(required)_ - The [target](./target.mdx) of the dependency task(s).
 - [`args`](/moon/api/TaskDependencyConfig#args) <TypeLabel type="string[]" /> - A list of additional arguments to append to the task's [`command`](#command) when it's executed.
-- [`env`](/moon/api/TaskDependencyConfig#env) <TypeLabel type="Record<string, string>" /> - A map of additional variables to merge into the task's environment when it's executed. Like the task's own [`env`](#environment-variables), these don't override system variables unless the dependency enables [`options.envOverride`](#overriding).
-- [`optional`](/moon/api/TaskDependencyConfig#optional) <TypeLabel type="boolean" /> - Controls how this dependency is treated during task inheritance. When `false` (the default), will error if the task does not exist. When `true`, will be ignored if the task does not exist. This does _not_ allow the task to fail during execution.
-- `type` <TypeLabel type="required | cleanup | wait" /> - Controls _when_ the dependency runs in relation to the task. Defaults to `required`. See [dependency types](#dependency-types).
 - [`cacheStrategy`](/moon/api/TaskDependencyConfig#cachestrategy) <TypeLabel type="hash | ignored | outputs" /> - Controls how changes to this dependency invalidate the current task's cache. Supports the following values:
   - `hash` - Any change to the dependency's hash invalidates this task.
   - `ignored` - The dependency never invalidates this task's cache, and acts as a sequencing edge only.
   - `outputs` - Only changes to the dependency's _output files_ invalidate this task, not changes to its inputs. Useful for build tasks that only care about what a dependency produced.
+- [`env`](/moon/api/TaskDependencyConfig#env) <TypeLabel type="Record<string, string>" /> - A map of additional variables to merge into the task's environment when it's executed. Like the task's own [`env`](#environment-variables), these don't override system variables unless the dependency enables [`options.envOverride`](#overriding).
+- [`optional`](/moon/api/TaskDependencyConfig#optional) <TypeLabel type="boolean" /> - Controls how this dependency is treated during task inheritance. When `false` (the default), will error if the task does not exist. When `true`, will be ignored if the task does not exist. This does _not_ allow the task to fail during execution.
+- [`type`](/moon/api/TaskDependencyConfig#type) <TypeLabel type="required | cleanup | wait" /> - Controls _when_ the dependency runs in relation to the task. Defaults to `required`. See [dependency types](#dependency-types).
 
 <Callout>
   When `cacheStrategy` is omitted, it resolves to `hash` if the dependency
@@ -821,7 +821,7 @@ File group inputs allow you to reference the [`fileGroups`](./project.mdx#file-g
 
 When using the URI or object formats, the following parameters are supported:
 
-- [`format`](/moon/api/FileGroupInput#format) <TypeLabel type="string" /> - The format that all paths within the file group should be resolved to when included as an input. If the file group contains glob patterns, they will walk the file system. Supports one of the following values:
+- [`format`](/moon/api/FileGroupInput#format) <TypeLabel type="enum" /> - The format that all paths within the file group should be resolved to when included as an input. If the file group contains glob patterns, they will walk the file system. Supports one of the following values:
   - `static` _(default)_ - Returns the paths as-is.
   - `dirs` - Returns only directories. Will walk the file system if needed.
   - `envs` - Returns only environment variables.
@@ -1233,7 +1233,194 @@ When using the URI or object formats, the following parameters are supported:
 </Tab>
 </Tabs>
 
-## Affected files
+## Checks
+
+Checks are shell scripts that run _before_ the
+task itself, and depending on the type of check, can skip the task, fail it
+before it starts, or feed extra data into its hash. They're defined with the
+[`checks`](/moon/api/TaskConfig#checks) setting, where each entry pairs a
+`check` type with the `script` to run.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      deploy: {
+        command: "deploy-app",
+        checks: [
+          { check: "requirement", script: "command -v aws" },
+          { check: "fingerprint", script: "aws sts get-caller-identity" },
+        ],
+      },
+    },
+  }}
+/>
+
+<Callout>
+  When tasks are inherited or extended, [`options.mergeChecks`](#options)
+  controls how the check lists are combined, using the same merge strategies as
+  the other `merge*` options.
+</Callout>
+
+### Conditions
+
+The task is _skipped_ when every condition passes, and runs as normal otherwise. Use this to guard a task behind an environment check.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      deploy: {
+        command: "deploy-app",
+        checks: [
+          { check: "condition", script: "./scripts/already-deployed.sh" },
+        ],
+      },
+    },
+  }}
+/>
+
+### Requirements
+
+The task fails and does not run when the check fails. Use this to assert a precondition, such as a required tool being installed.
+
+A check can also be written as a plain string, which is shorthand for a `requirement`:
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      deploy: {
+        command: "deploy-app",
+        checks: ["command -v aws"],
+      },
+    },
+  }}
+/>
+
+### Fingerprints
+
+The task fails and does not run when the check fails; otherwise the script's output is mixed into the task's hash. Use this to make a task cache-aware of state that isn't a file, such as a remote schema version.
+
+A `fingerprint` check can narrow _what_ is hashed with its [`hash`](/moon/api/TaskCheckFingerprintConfig#hash) field, which accepts
+`exit-code`, `stdout`, `stderr`, or a boolean (`true`, the default, hashes all output).
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      build: {
+        command: "build-app",
+        checks: [
+          {
+            check: "fingerprint",
+            script: "get-schema-version",
+            hash: "stdout",
+          },
+        ],
+      },
+    },
+  }}
+/>
+
+## Tags
+
+Tasks can be categorized with the
+[`tags`](/moon/api/TaskConfig#tags) setting, in the same spirit as [project
+tags](./project.mdx#tags). Task tags are inherited alongside the rest of the
+task, and [`options.mergeTags`](#options) controls how they're combined when a
+task is extended.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      lint: {
+        command: "eslint",
+        tags: ["quality"],
+      },
+      typecheck: {
+        command: "tsc --noEmit",
+        tags: ["quality"],
+      },
+    },
+  }}
+/>
+
+Once tagged, tasks can be referenced as a group:
+
+- In [targets](./target.mdx), through the task tag scope — `~:#quality` selects every `quality` tagged
+  task in the current project, and `app:#quality` does the same for the `app` project.
+- In [MQL](../advanced/query-lang.mdx), through the `taskTag` field.
+- On the command line, with `moon query tasks --tags quality`.
+
+## Toolchains
+
+Toolchains are a very important concept for tasks, as they define the runtime environment in which a task executes. By specifying a toolchain for a task, you can ensure that it runs in the correct environment with the necessary tools, executables, and more.
+
+With that said, we suggest _not configuring toolchains explicitly_ for tasks, and instead rely on our internal detection mechanism, which inherits from the project, and is detected based on manifest, lock, and config files, and executable names.
+
+If for some reason you do need to explicitly configure a toolchain for a task, you can do so with the [`toolchains`](/moon/api/TaskConfig#toolchains) setting, which accepts a list of toolchain identifier(s) defined in [`.moon/toolchains.config`](./toolchain.mdx).
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      example: {
+        toolchains: ["javascript", "node"],
+      },
+    },
+  }}
+/>
+
+The resolved list is ordered as configured (or
+inherited from the project), followed by any toolchains they
+[require](./toolchain.mdx#requiring-other-toolchains), like `npm` for
+`javascript`. Order matters, as the first toolchain takes precedence when
+toolchains [extend the task](./toolchain.mdx#extending-tasks) or [activate their
+environment](./toolchain.mdx#installing-with-proto), and it's what the
+`$taskToolchain` [token](../advanced/tokens.mdx) expands to.
+
+## Presets
+
+Presets are simply a collection or pre-configured options for common use cases. They help to reduce the amount of configuration needed for common task types, and provide a consistent experience across projects and teams.
+
+The following presets are currently available, and the options they pre-configure. They can be defined with the [`preset`](/moon/api/TaskConfig#preset) setting.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      dev: {
+        command: "start-dev-server",
+        preset: "server",
+      },
+    },
+  }}
+/>
+
+### `server`
+
+For long-running processes (development servers, etc).
+
+- [`cache`](/moon/api/TaskOptionsConfig#cache) -> false
+- [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle) -> `stream`
+- [`persistent`](#persistent) -> true
+- [`priority`](/moon/api/TaskOptionsConfig#priority) -> `low`
+- [`runInCI`](#local-only) -> false
+
+### `utility`
+
+For interactive, one-off utility commands.
+
+- [`cache`](/moon/api/TaskOptionsConfig#cache) -> false
+- [`interactive`](#interactive) -> true
+- [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle) -> `stream`
+- [`runInCI`](#local-only) -> `skip`
+
+## Other features
+
+### Affected files
 
 Linters, formatters, and similar tools can be much faster when they only process the files that
 changed. The [`options.affectedFiles`](/moon/api/TaskOptionsConfig#affectedfiles) option passes a
@@ -1320,137 +1507,176 @@ For more control, the option also accepts an object with the following settings:
   }}
 />
 
-## Checks
+### Cache controls
 
-Checks are shell scripts that run _before_ the
-task itself, and depending on the type of check, can skip the task, fail it
-before it starts, or feed extra data into its hash. They're defined with the
-[`checks`](/moon/api/TaskConfig#checks) setting, where each entry pairs a
-`check` type with the `script` to run.
+Every task is cached by default. When a task's [hash](../advanced/cache.mdx#hashing) matches a
+previous successful run, moon restores its outputs and console output from the cache, instead of
+running the command again (see [hydrating](../advanced/cache.mdx#hydrating)). The
+[`options.cache`](/moon/api/TaskOptionsConfig#cache) option controls where results are cached, using
+one of the following values:
 
-Three types are supported:
-
-- [`condition`](/moon/api/TaggedTaskCheck#condition) - The task is _skipped_ when every condition passes, and runs as normal otherwise.
-  Use this to guard a task behind an environment check.
-- [`requirement`](/moon/api/TaggedTaskCheck#requirement) - The task fails and does not run when the check fails. Use this to assert a
-  precondition, such as a required tool being installed.
-- [`fingerprint`](/moon/api/TaggedTaskCheck#fingerprint) - The task fails and does not run when the check fails; otherwise the script's
-  output is mixed into the task's hash. Use this to make a task cache-aware of state that isn't a
-  file, such as a remote schema version.
-
-<ConfigTabs
-  file="moon"
-  config={{
-    tasks: {
-      deploy: {
-        command: "deploy-app",
-        checks: [
-          { check: "requirement", script: "command -v aws" },
-          { check: "fingerprint", script: "aws sts get-caller-identity" },
-        ],
-      },
-    },
-  }}
-/>
-
-A check can also be written as a plain string, which is shorthand for a `requirement`:
-
-<ConfigTabs
-  file="moon"
-  config={{
-    tasks: {
-      deploy: {
-        command: "deploy-app",
-        checks: ["command -v aws"],
-      },
-    },
-  }}
-/>
-
-A `fingerprint` check can narrow _what_ is hashed with its [`hash`](/moon/api/TaskCheckFingerprintConfig#hash) field, which accepts
-`exit-code`, `stdout`, `stderr`, or a boolean (`true`, the default, hashes all output).
+- `true` - Uses both the local cache, and the [remote cache](../guides/remote-cache.mdx) when
+  configured. This is the default.
+- `"local"` - Only uses the local cache, like for outputs that are too large, or too
+  machine-specific, to share.
+- `"remote"` - Only uses the remote cache.
+- `false` - Disables caching, so the command runs every time. Disable it for tasks with side
+  effects, like deploys, that must never be skipped. The `server` and `utility` [presets](#presets)
+  disable it as well.
 
 <ConfigTabs
   file="moon"
   config={{
     tasks: {
       build: {
-        command: "build-app",
-        checks: [
-          {
-            check: "fingerprint",
-            script: "get-schema-version",
-            hash: "stdout",
-          },
-        ],
+        command: "vite build",
+        outputs: ["dist"],
+        options: {
+          cache: "local",
+        },
+      },
+      deploy: {
+        command: "wrangler deploy",
+        options: {
+          cache: false,
+        },
       },
     },
   }}
 />
 
-When tasks are inherited or extended, [`options.mergeChecks`](#options)
-controls how the check lists are combined, using the same merge strategies as the other
-`merge*` options.
+Sometimes a task's result depends on something its [inputs](#inputs) don't capture, and its cached
+results need to be thrown away. The [`options.cacheKey`](/moon/api/TaskOptionsConfig#cachekey)
+option is included in the task's hash, so changing its value produces a new hash, which invalidates
+the task's existing results in both the local and remote caches.
 
-## Tags
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      build: {
+        command: "vite build",
+        outputs: ["dist"],
+        options: {
+          cacheKey: "v2",
+        },
+      },
+    },
+  }}
+  comments={{
+    cacheKey: "Bump to invalidate the cache",
+  }}
+/>
 
-Tasks can be categorized with the
-[`tags`](/moon/api/TaskConfig#tags) setting, in the same spirit as [project
-tags](./project.mdx#tags). Task tags are inherited alongside the rest of the
-task, and [`options.mergeTags`](#options) controls how they're combined when a
-task is extended.
+Cached results are reused for as long as the hash is unchanged. To limit that, set
+[`options.cacheLifetime`](/moon/api/TaskOptionsConfig#cachelifetime) to a duration, like `30m`,
+`1h`, or `7d`. Once it has elapsed since the task last ran, or since its cached result was stored,
+the task runs again, even with the same hash. This is useful for tasks that pull data
+from outside the repository, like generating types from a remote API schema.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      codegen: {
+        command: "openapi-typescript https://api.example.com/openapi.json -o src/api.ts",
+        outputs: ["src/api.ts"],
+        options: {
+          cacheLifetime: "1d",
+        },
+      },
+    },
+  }}
+/>
+
+To bypass the cache for a single run, pass `--force` to [`moon run`](../commands/run.mdx) (see
+[caching](../commands/overview.mdx#caching)).
+
+### Graph behavior
+
+A task's [dependencies](#dependencies) run in parallel by default, each starting as soon as it's
+ready. When they must run in a specific order, like migrating a database before seeding it, disable
+[`options.runDepsInParallel`](/moon/api/TaskOptionsConfig#rundepsinparallel), and the dependencies
+run in the order they're listed in `deps`. Each dependency's own dependencies are ordered too, so
+they only start once the previous dependency has completed.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      "test-e2e": {
+        command: "playwright test",
+        deps: ["migrate", "seed"],
+        options: {
+          runDepsInParallel: false,
+        },
+      },
+    },
+  }}
+  comments={{
+    deps: "`seed` only starts once `migrate` has completed",
+  }}
+/>
+
+Only `required` dependencies are ordered, as a `wait` dependency only needs to start, and a
+`cleanup` dependency runs after the task (see [dependency types](#dependency-types)). A
+[persistent](#persistent) dependency never completes, so it doesn't hold up the dependencies listed
+after it.
+
+Two more options decide whether a task is added to the graph at all, for specific commands:
+
+- [`options.runInCI`](/moon/api/TaskOptionsConfig#runinci) - Whether the task runs in CI, like with
+  [`moon ci`](../commands/ci.mdx). See [local only](#local-only).
+- [`options.runInSyncPhase`](/moon/api/TaskOptionsConfig#runinsyncphase) - Whether
+  [`moon sync`](../commands/sync.mdx) runs the task. See [sync phase](#sync-phase).
+
+### On failure
+
+When a task's command fails, its action fails, and the pipeline either bails or continues, depending
+on the command (see [failures](../advanced/action-pipeline.mdx#failures)). The
+[`options.onFailure`](/moon/api/TaskOptionsConfig#onfailure) option changes what a failure means for
+the task, using one of the following values:
+
+- `"allow"` - The task may fail without failing the pipeline. Its action is still recorded as
+  failed, and a warning is logged, but nothing else is stopped. This suits advisory checks, like a
+  new lint rule that's still being rolled out.
+- `"expect"` - The task must fail. Its action passes when the command fails, and fails when the
+  command passes, which suits checks that are known to be broken. Once the underlying issue is
+  fixed, the task fails as a reminder to remove the option.
 
 <ConfigTabs
   file="moon"
   config={{
     tasks: {
       lint: {
-        command: "eslint",
-        tags: ["quality"],
+        command: "eslint .",
+        options: {
+          onFailure: "allow",
+        },
       },
-      typecheck: {
-        command: "tsc --noEmit",
-        tags: ["quality"],
-      },
-    },
-  }}
-/>
-
-Once tagged, tasks can be referenced as a group:
-
-- In [targets](./target.mdx), through the task tag scope — `~:#quality` selects every `quality` tagged
-  task in the current project, and `app:#quality` does the same for the `app` project.
-- In [MQL](../advanced/query-lang.mdx), through the `taskTag` field.
-- On the command line, with `moon query tasks --tags quality`.
-
-## Toolchains
-
-Toolchains are a very important concept for tasks, as they define the runtime environment in which a task executes. By specifying a toolchain for a task, you can ensure that it runs in the correct environment with the necessary tools, executables, and more.
-
-With that said, we suggest _not configuring toolchains explicitly_ for tasks, and instead rely on our internal detection mechanism, which inherits from the project, and is detected based on manifest, lock, and config files, and executable names.
-
-If for some reason you do need to explicitly configure a toolchain for a task, you can do so with the [`toolchains`](/moon/api/TaskConfig#toolchains) setting, which accepts a list of toolchain identifier(s) defined in [`.moon/toolchains.config`](./toolchain.mdx).
-
-<ConfigTabs
-  file="moon"
-  config={{
-    tasks: {
-      example: {
-        toolchains: ["javascript", "node"],
+      "test-legacy": {
+        command: "vitest run legacy",
+        options: {
+          onFailure: "expect",
+        },
       },
     },
   }}
 />
 
-The resolved list is ordered as configured (or
-inherited from the project), followed by any toolchains they
-[require](./toolchain.mdx#requiring-other-toolchains), like `npm` for
-`javascript`. Order matters, as the first toolchain takes precedence when
-toolchains [extend the task](./toolchain.mdx#extending-tasks) or [activate their
-environment](./toolchain.mdx#installing-with-proto), and it's what the
-`$taskToolchain` [token](../advanced/tokens.mdx) expands to.
+A few rules keep these results trustworthy:
 
-## Output style
+- A task that allows failure can't be depended on by other tasks, as its result can't be relied
+  on, except as a `cleanup` [dependency](#dependency-types).
+- An expected failure must be a normal failure. Exit codes `126` (not executable) and `127` (command
+  not found), and processes killed by a signal, aren't the failure that was expected, so they still
+  fail the task.
+- An expected failure is never cached, so a fix is never hidden by a cached result, and a task that
+  unexpectedly passes isn't [retried](#pipeline-behavior).
+
+See [action failures](./action.mdx#failures) for how these are reported.
+
+### Output style
 
 The [`options.outputStyle`](/moon/api/TaskOptionsConfig#outputstyle) setting controls how a task's
 output is displayed in the console, using one of the following values:
@@ -1482,79 +1708,155 @@ $ moon ci :test :lint --output-style buffer-only-failure
   remain attached to the terminal.
 </Callout>
 
-## Presets
+### Pipeline behavior
 
-Presets are simply a collection or pre-configured options for common use cases. They help to reduce the amount of configuration needed for common task types, and provide a consistent experience across projects and teams.
+Flaky tasks, like end-to-end tests that rely on the network, can be retried with
+[`options.retryCount`](/moon/api/TaskOptionsConfig#retrycount). A failing task runs again, up to that
+many additional times, and passes as soon as an attempt succeeds, in which case its action is marked
+as [flaky](./action.mdx#flaky-actions). Each attempt is told which attempt it is through
+[environment variables](../advanced/env-vars.mdx#during-retries). Tasks aren't retried while the
+pipeline is aborting.
 
-The following presets are currently available, and the options they pre-configure. They can be defined with the [`preset`](/moon/api/TaskConfig#preset) setting.
+The [`options.timeout`](/moon/api/TaskOptionsConfig#timeout) option is the maximum time, in seconds,
+that each attempt can run for, up to 1 week (`604800`). When exceeded, the command is cancelled, and
+the attempt is marked as `TimedOut` (see [statuses](./action.mdx#statuses)), which counts as a
+failure, so it's retried like any other. A value of `0` disables the timeout, which is useful for
+removing a timeout inherited from [`.moon/tasks/*.config`](./task-inheritance.mdx#configuration).
 
 <ConfigTabs
   file="moon"
   config={{
     tasks: {
-      dev: {
-        command: "start-dev-server",
-        preset: "server",
+      "test-e2e": {
+        command: "playwright test",
+        options: {
+          retryCount: 2,
+          timeout: 600,
+        },
+      },
+    },
+  }}
+  comments={{
+    retryCount: "Up to 3 attempts in total",
+    timeout: "10 minutes per attempt",
+  }}
+/>
+
+When more tasks are ready to run than the pipeline has free slots,
+[`options.priority`](/moon/api/TaskOptionsConfig#priority) decides which start first: `critical`,
+`high`, `normal` (the default), or `low`. Priority never overrides dependency order, and only picks
+between tasks that are ready, though for `critical` and `high` tasks, moon also dispatches their
+dependencies first, so they become ready sooner (see
+[dispatching](../advanced/action-pipeline.mdx#dispatching)). The `server` [preset](#presets) uses
+`low`, so long-running processes don't delay other work.
+
+Tasks run from their project's root by default. For tools that must run from the repository root,
+enable [`options.runFromWorkspaceRoot`](/moon/api/TaskOptionsConfig#runfromworkspaceroot) to run
+from the workspace root instead. File paths that moon expands from [tokens](../advanced/tokens.mdx),
+like `@group(sources)`, are then relative to the workspace root as well.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      typecheck: {
+        command: "tsc --build",
+        options: {
+          runFromWorkspaceRoot: true,
+        },
       },
     },
   }}
 />
 
-### `server`
+### Process shell
 
-For long-running processes (development servers, etc).
+Tasks run their command within a shell by default, so that shell syntax in `command` and `args`,
+like globs and environment variable substitution, works as expected (see
+[supported syntax](#supported-syntax)). The shell is configured per operating system:
 
-- [`cache`](/moon/api/TaskOptionsConfig#cache) -> false
-- [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle) -> `stream`
-- [`persistent`](#persistent) -> true
-- [`priority`](/moon/api/TaskOptionsConfig#priority) -> `low`
-- [`runInCI`](#local-only) -> false
+- [`options.unixShell`](/moon/api/TaskOptionsConfig#unixshell)
+  <TypeLabel type="bash | elvish | fish | ion | murex | nu | pwsh | sh | xonsh | zsh" /> - The shell
+  on Linux and macOS. Defaults to `bash`.
+- [`options.windowsShell`](/moon/api/TaskOptionsConfig#windowsshell)
+  <TypeLabel type="bash | elvish | fish | murex | nu | powershell | pwsh | xonsh" /> - The shell on
+  Windows. Defaults to `pwsh` (PowerShell 7+), while `powershell` is Windows PowerShell.
 
-### `utility`
+For example, to use the same syntax on every operating system, run tasks with `bash` on Windows as
+well, like through Git Bash:
 
-For interactive, one-off utility commands.
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      build: {
+        command: "./scripts/build.sh",
+        options: {
+          windowsShell: "bash",
+        },
+      },
+    },
+  }}
+/>
 
-- [`cache`](/moon/api/TaskOptionsConfig#cache) -> false
-- [`interactive`](#interactive) -> true
-- [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle) -> `stream`
-- [`runInCI`](#local-only) -> `skip`
+Disable [`options.shell`](/moon/api/TaskOptionsConfig#shell) to run the command directly instead,
+which finds the executable through the native `PATH`. Shell syntax is then passed through as-is, so
+a glob reaches the tool unexpanded, and the tool can expand it itself. Tasks that use
+[`script`](#script) always run in a shell, as a script is shell syntax.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      format: {
+        command: "prettier --check **/*.md",
+        options: {
+          shell: false,
+        },
+      },
+    },
+  }}
+  comments={{
+    shell: "Prettier receives the `**/*.md` glob as-is",
+  }}
+/>
 
 ## Options
 
 Tasks support various options that can be configured to control their behavior, all of which exist under the [`options`](/moon/api/TaskConfig#options) setting.
 
-| Property                                                                   | Type                                           | Description                                                                                                                                                                                                                       |
-| -------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`affectedFiles`](/moon/api/TaskOptionsConfig#affectedfiles)               | `TaskOptionAffectedFilesEntry`                 | The pattern in which affected files will be passed to the task.                                                                                                                                                                   |
-| [`cache`](/moon/api/TaskOptionsConfig#cache)                               | `TaskOptionCache`                              | Cache the `outputs` of the task for incremental builds. Defaults to `true` if outputs are configured for the task.                                                                                                                |
-| [`cacheKey`](/moon/api/TaskOptionsConfig#cachekey)                         | `string`                                       | A custom key to include in the cache hashing process. Can be used to invalidate local and remote caches.                                                                                                                          |
-| [`cacheLifetime`](/moon/api/TaskOptionsConfig#cachelifetime)               | `string`                                       | Lifetime to cache the task itself, in the format of "1h", "30m", etc. If not defined, caches live forever, or until inputs change.                                                                                                |
-| [`envFile`](/moon/api/TaskOptionsConfig#envfile)                           | `TaskOptionEnvFile`                            | Loads and sets environment variables from the `.env` file(s) when running the task.                                                                                                                                               |
-| [`envOverride`](#overriding)                                               | `TaskOptionEnvOverride`                        | Override system environment variables with the task's `env`, instead of only setting them when missing. When a list of variable names, only those variables will be overridden.                                                   |
-| [`inferInputs`](/moon/api/TaskOptionsConfig#inferinputs)                   | `boolean`                                      | Automatically infer inputs from file groups or environment variables that were utilized within `command`, `script`, `args`, and `env`.                                                                                            |
-| [`interactive`](/moon/api/TaskOptionsConfig#interactive)                   | `boolean`                                      | Marks the task as interactive, so that it will run in isolation, and have direct access to stdin.                                                                                                                                 |
-| [`internal`](/moon/api/TaskOptionsConfig#internal)                         | `boolean`                                      | Marks the task as internal, which disables it from being ran from the command line, but can still be depended on by other tasks.                                                                                                  |
-| [`merge`](/moon/api/TaskOptionsConfig#merge)                               | `MergeStrategy`                                | The default strategy to use when merging `args`, `deps`, `env`, `inputs`, or `outputs` with an inherited task. Can be overridden with the other field-specific merge options.                                                     |
-| [`mergeArgs`](/moon/api/TaskOptionsConfig#mergeargs)                       | `MergeStrategy`                                | The strategy to use when merging `args` with an inherited task.                                                                                                                                                                   |
-| [`mergeChecks`](/moon/api/TaskOptionsConfig#mergechecks)                   | `MergeStrategy`                                | The strategy to use when merging `checks` with an inherited task.                                                                                                                                                                 |
-| [`mergeDeps`](/moon/api/TaskOptionsConfig#mergedeps)                       | `MergeStrategy`                                | The strategy to use when merging `deps` with an inherited task.                                                                                                                                                                   |
-| [`mergeEnv`](/moon/api/TaskOptionsConfig#mergeenv)                         | `MergeStrategy`                                | The strategy to use when merging `env` with an inherited task.                                                                                                                                                                    |
-| [`mergeInputs`](/moon/api/TaskOptionsConfig#mergeinputs)                   | `MergeStrategy`                                | The strategy to use when merging `inputs` with an inherited task.                                                                                                                                                                 |
-| [`mergeOutputs`](/moon/api/TaskOptionsConfig#mergeoutputs)                 | `MergeStrategy`                                | The strategy to use when merging `outputs` with an inherited task.                                                                                                                                                                |
-| [`mergeTags`](/moon/api/TaskOptionsConfig#mergetags)                       | `MergeStrategy`                                | The strategy to use when merging `tags` with an inherited task.                                                                                                                                                                   |
-| [`mergeToolchains`](/moon/api/TaskOptionsConfig#mergetoolchains)           | `MergeStrategy`                                | The strategy to use when merging `toolchains` with an inherited task.                                                                                                                                                             |
-| [`mutex`](/moon/api/TaskOptionsConfig#mutex)                               | `string`                                       | Creates an exclusive lock on a virtual resource, preventing other tasks using the same resource from running concurrently.                                                                                                        |
-| [`onFailure`](/moon/api/TaskOptionsConfig#onfailure)                       | `TaskOptionOnFailure`                          | How a failure of the task affects the action pipeline. When `allow`, the task can fail without failing the pipeline. When `expect`, the task must fail, and fails the pipeline if it passes. An expected failure is never cached. |
-| [`os`](/moon/api/TaskOptionsConfig#os)                                     | `TaskOperatingSystem \| TaskOperatingSystem[]` | The operating system in which to only run this task on.                                                                                                                                                                           |
-| [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle)                   | `TaskOutputStyle`                              | The style in which task output will be printed to the console.                                                                                                                                                                    |
-| [`persistent`](/moon/api/TaskOptionsConfig#persistent)                     | `boolean`                                      | Marks the task as persistent (continuously running). This is ideal for watchers, servers, or never-ending processes.                                                                                                              |
-| [`priority`](/moon/api/TaskOptionsConfig#priority)                         | `TaskPriority`                                 | Marks the task with a certain priority, which determines the order in which it is ran within the action pipeline.                                                                                                                 |
-| [`retryCount`](/moon/api/TaskOptionsConfig#retrycount)                     | `number`                                       | The number of times a failing task will be retried to succeed.                                                                                                                                                                    |
-| [`runDepsInParallel`](/moon/api/TaskOptionsConfig#rundepsinparallel)       | `boolean`                                      | Runs direct task dependencies (via `deps`) in sequential order. Each dependency's own dependency subtree is also ordered, so that transitive dependencies run after the preceding direct dependency.                              |
-| [`runFromWorkspaceRoot`](/moon/api/TaskOptionsConfig#runfromworkspaceroot) | `boolean`                                      | Runs the task from the workspace root, instead of the project root.                                                                                                                                                               |
-| [`runInCI`](/moon/api/TaskOptionsConfig#runinci)                           | `TaskOptionRunInCI`                            | Whether to run the task in CI or not, when executing `moon ci`, `moon check`, or `moon run`. Defaults to `true` for `build` and `test` tasks that aren't persistent.                                                              |
-| [`runInSyncPhase`](/moon/api/TaskOptionsConfig#runinsyncphase)             | `boolean`                                      | Runs the task automatically when executing `moon sync`.                                                                                                                                                                           |
-| [`shell`](/moon/api/TaskOptionsConfig#shell)                               | `boolean`                                      | Runs the task within a shell. When not defined, runs the task directly while relying on native `PATH` resolution.                                                                                                                 |
-| [`timeout`](/moon/api/TaskOptionsConfig#timeout)                           | `number`                                       | The maximum time in seconds that a task can run before being cancelled.                                                                                                                                                           |
-| [`unixShell`](/moon/api/TaskOptionsConfig#unixshell)                       | `TaskUnixShell`                                | The shell to run the task in when on a Unix-based machine.                                                                                                                                                                        |
-| [`windowsShell`](/moon/api/TaskOptionsConfig#windowsshell)                 | `TaskWindowsShell`                             | The shell to run the task in when on a Windows machine.                                                                                                                                                                           |
+| Property                                                                   | Type                                           | Description                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`affectedFiles`](/moon/api/TaskOptionsConfig#affectedfiles)               | `TaskOptionAffectedFilesEntry`                 | The pattern in which affected files will be passed to the task.                                                                                                                                                                                                   |
+| [`cache`](/moon/api/TaskOptionsConfig#cache)                               | `TaskOptionCache`                              | Cache the task's run and its `outputs` for incremental builds. When `local` or `remote`, only that cache is used. Defaults to `true`, except for the `server` and `utility` presets.                                                                              |
+| [`cacheKey`](/moon/api/TaskOptionsConfig#cachekey)                         | `string`                                       | A custom key to include in the cache hashing process. Can be used to invalidate local and remote caches.                                                                                                                                                          |
+| [`cacheLifetime`](/moon/api/TaskOptionsConfig#cachelifetime)               | `string`                                       | Lifetime to cache the task itself, in the format of "1h", "30m", etc. If not defined, caches live forever, or until inputs change.                                                                                                                                |
+| [`envFile`](/moon/api/TaskOptionsConfig#envfile)                           | `TaskOptionEnvFile`                            | Loads and sets environment variables from the `.env` file(s) when running the task.                                                                                                                                                                               |
+| [`envOverride`](#overriding)                                               | `TaskOptionEnvOverride`                        | Override system environment variables with the task's `env`, instead of only setting them when missing. When a list of variable names, only those variables will be overridden. `PATH` is never overridden, as it would remove toolchain paths.                   |
+| [`inferInputs`](/moon/api/TaskOptionsConfig#inferinputs)                   | `boolean`                                      | Automatically infer inputs from file groups or environment variables that were utilized within `command`, `script`, `args`, and `env`.                                                                                                                            |
+| [`interactive`](/moon/api/TaskOptionsConfig#interactive)                   | `boolean`                                      | Marks the task as interactive, so that it will run in isolation, and have direct access to stdin. Interactive tasks always stream their output, never run in CI, and can't be persistent.                                                                         |
+| [`internal`](/moon/api/TaskOptionsConfig#internal)                         | `boolean`                                      | Marks the task as internal, which disables it from being ran from the command line, but can still be depended on by other tasks.                                                                                                                                  |
+| [`merge`](/moon/api/TaskOptionsConfig#merge)                               | `MergeStrategy`                                | The default strategy to use when merging `args`, `checks`, `deps`, `env`, `inputs`, `outputs`, `tags`, and `toolchains` with an inherited task. Can be overridden with the other field-specific merge options. Each field defaults to `append`.                   |
+| [`mergeArgs`](/moon/api/TaskOptionsConfig#mergeargs)                       | `MergeStrategy`                                | The strategy to use when merging `args` with an inherited task.                                                                                                                                                                                                   |
+| [`mergeChecks`](/moon/api/TaskOptionsConfig#mergechecks)                   | `MergeStrategy`                                | The strategy to use when merging `checks` with an inherited task.                                                                                                                                                                                                 |
+| [`mergeDeps`](/moon/api/TaskOptionsConfig#mergedeps)                       | `MergeStrategy`                                | The strategy to use when merging `deps` with an inherited task.                                                                                                                                                                                                   |
+| [`mergeEnv`](/moon/api/TaskOptionsConfig#mergeenv)                         | `MergeStrategy`                                | The strategy to use when merging `env` with an inherited task.                                                                                                                                                                                                    |
+| [`mergeInputs`](/moon/api/TaskOptionsConfig#mergeinputs)                   | `MergeStrategy`                                | The strategy to use when merging `inputs` with an inherited task.                                                                                                                                                                                                 |
+| [`mergeOutputs`](/moon/api/TaskOptionsConfig#mergeoutputs)                 | `MergeStrategy`                                | The strategy to use when merging `outputs` with an inherited task.                                                                                                                                                                                                |
+| [`mergeTags`](/moon/api/TaskOptionsConfig#mergetags)                       | `MergeStrategy`                                | The strategy to use when merging `tags` with an inherited task.                                                                                                                                                                                                   |
+| [`mergeToolchains`](/moon/api/TaskOptionsConfig#mergetoolchains)           | `MergeStrategy`                                | The strategy to use when merging `toolchains` with an inherited task.                                                                                                                                                                                             |
+| [`mutex`](/moon/api/TaskOptionsConfig#mutex)                               | `string`                                       | Creates an exclusive lock on a virtual resource, preventing other tasks using the same resource from running concurrently.                                                                                                                                        |
+| [`onFailure`](/moon/api/TaskOptionsConfig#onfailure)                       | `TaskOptionOnFailure`                          | How a failure of the task affects the action pipeline. When `allow`, the task can fail without failing the pipeline. When `expect`, the task must fail, and fails the pipeline if it passes. An expected failure is never cached.                                 |
+| [`os`](/moon/api/TaskOptionsConfig#os)                                     | `TaskOperatingSystem \| TaskOperatingSystem[]` | The operating system(s) to only run the task on. On other systems, the task does nothing.                                                                                                                                                                         |
+| [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle)                   | `TaskOutputStyle`                              | The style in which task output will be printed to the console.                                                                                                                                                                                                    |
+| [`persistent`](/moon/api/TaskOptionsConfig#persistent)                     | `boolean`                                      | Marks the task as persistent (continuously running). This is ideal for watchers, servers, or never-ending processes.                                                                                                                                              |
+| [`priority`](/moon/api/TaskOptionsConfig#priority)                         | `TaskPriority`                                 | Marks the task with a certain priority, which determines the order in which it is ran within the action pipeline. Defaults to `normal`.                                                                                                                           |
+| [`retryCount`](/moon/api/TaskOptionsConfig#retrycount)                     | `number`                                       | The number of times a failing task will be retried to succeed.                                                                                                                                                                                                    |
+| [`runDepsInParallel`](/moon/api/TaskOptionsConfig#rundepsinparallel)       | `boolean`                                      | Runs direct task dependencies (via `deps`) in parallel. When disabled, they run in sequential order, and each dependency's own dependency subtree is also ordered, so that transitive dependencies run after the preceding direct dependency. Defaults to `true`. |
+| [`runFromWorkspaceRoot`](/moon/api/TaskOptionsConfig#runfromworkspaceroot) | `boolean`                                      | Runs the task from the workspace root, instead of the project root.                                                                                                                                                                                               |
+| [`runInCI`](/moon/api/TaskOptionsConfig#runinci)                           | `TaskOptionRunInCI`                            | Whether to run the task in CI or not, when executing `moon ci`, `moon check`, or `moon run`. Defaults to `true` for `build` and `test` tasks that aren't persistent.                                                                                              |
+| [`runInSyncPhase`](/moon/api/TaskOptionsConfig#runinsyncphase)             | `boolean`                                      | Runs the task automatically when executing `moon sync`.                                                                                                                                                                                                           |
+| [`shell`](/moon/api/TaskOptionsConfig#shell)                               | `boolean`                                      | Runs the task within a shell. When disabled, runs the command directly, relying on native `PATH` resolution. Defaults to `true`, and is always enabled for tasks that use `script`.                                                                               |
+| [`timeout`](/moon/api/TaskOptionsConfig#timeout)                           | `number`                                       | The maximum time in seconds that a task can run before being cancelled, up to 1 week (`604800`). A value of `0` disables the timeout, which can be used to remove an inherited timeout.                                                                           |
+| [`unixShell`](/moon/api/TaskOptionsConfig#unixshell)                       | `TaskUnixShell`                                | The shell to run the task in when on a Unix-based machine. Defaults to `bash`.                                                                                                                                                                                    |
+| [`windowsShell`](/moon/api/TaskOptionsConfig#windowsshell)                 | `TaskWindowsShell`                             | The shell to run the task in when on a Windows machine. Defaults to `pwsh`.                                                                                                                                                                                       |

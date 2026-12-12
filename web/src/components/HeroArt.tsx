@@ -1049,23 +1049,6 @@ export function HomeHeroArt({ className }: { className?: string }) {
 				stroke={color.orange}
 				strokeWidth={1.5}
 			/>
-			<ellipse
-				cx={360}
-				cy={653}
-				fill={color.pink}
-				fillOpacity={0.2}
-				rx={56}
-				ry={9}
-				stroke={color.pink}
-			/>
-			<ellipse
-				cx={360}
-				cy={653}
-				rx={36}
-				ry={4}
-				stroke={color.pink}
-				strokeDasharray="2 3"
-			/>
 
 			{/* Ringed planet */}
 			<Ringed cx={155} cy={135} r={58} />

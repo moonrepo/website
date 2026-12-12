@@ -1,7 +1,6 @@
 import { Heading } from '@moonrepo/ui/components/Heading';
-import { BlueprintGrid, BlueprintScope } from '@moonrepo/ui/layout/Frame';
+import { BlueprintGrid } from '@moonrepo/ui/layout/Frame';
 import { tech } from '@moonrepo/ui/layout/styles';
-import { useProductTheme } from '@moonrepo/ui/theme';
 import { cn } from '@moonrepo/ui/utils/cn';
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
@@ -9,25 +8,15 @@ import { flattenTree } from 'fumadocs-core/page-tree';
 import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import type { TOCItemType } from 'fumadocs-core/toc';
 import type { CompiledMDXProperties } from 'fumadocs-mdx';
-import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { Breadcrumb } from 'fumadocs-ui/layouts/docs/page/slots/breadcrumb';
-import { SearchTrigger } from 'fumadocs-ui/layouts/shared/slots/search-trigger';
 import { DocsBody, DocsDescription, DocsPage } from 'fumadocs-ui/page';
 import { Suspense } from 'react';
-import { DocsSidebarTabs } from '@/components/DocsSidebarTabs';
 import { PageActions } from '@/components/PageActions';
-import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
+import { ProductDocsLayout } from '@/components/ProductDocsLayout';
 import browserCollections from '@/generated/browser';
 import { readingMinutes } from '@/lib/blog';
-import { baseOptions } from '@/lib/layout.shared';
 import { excerpt, seo } from '@/lib/meta';
-import {
-	isProduct,
-	PRODUCT_THEMES,
-	PRODUCTS,
-	type Product,
-} from '@/lib/products';
+import { isProduct, PRODUCTS, type Product } from '@/lib/products';
 import { productSources } from '@/lib/source';
 import { getMdxComponents } from '@/mdxComponents';
 
@@ -172,42 +161,16 @@ function Page() {
 	const { minutes, product, path, pageTree, url } = useFumadocsLoader(
 		Route.useLoaderData(),
 	);
-	const themeClass = useProductTheme(PRODUCT_THEMES[product]);
-	const base = baseOptions();
 
 	return (
-		<BlueprintScope className={themeClass}>
-			<SiteHeader />
-			<DocsLayout
-				{...base}
-				// Offset the sticky sidebar and TOC below the header on desktop,
-				// while Fumadocs' own sub-navigation sticks on mobile
-				containerProps={{
-					className: 'md:[--fd-banner-height:var(--site-header-height)]',
-				}}
-				nav={{ ...base.nav, title: 'Documentation' }}
-				// The product and section switchers are rendered in the banner,
-				// since the built-in tabs can only switch between root folders
-				// of the same page tree, and each product has its own
-				sidebar={{
-					banner: <DocsSidebarTabs product={product} tree={pageTree} />,
-				}}
-				// The header has its own search and theme toggle, so only keep
-				// the small search trigger for the mobile sub-navigation
-				slots={{ searchTrigger: { full: () => null, sm: SearchTrigger } }}
-				tabs={false}
-				themeSwitch={{ enabled: false }}
-				tree={pageTree}
-			>
-				<Suspense>
-					{clientLoaders[product].useContent(path, {
-						file: `${product}/${path}`,
-						minutes,
-						url,
-					})}
-				</Suspense>
-			</DocsLayout>
-			<SiteFooter />
-		</BlueprintScope>
+		<ProductDocsLayout pageTree={pageTree} product={product}>
+			<Suspense>
+				{clientLoaders[product].useContent(path, {
+					file: `${product}/${path}`,
+					minutes,
+					url,
+				})}
+			</Suspense>
+		</ProductDocsLayout>
 	);
 }

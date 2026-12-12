@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { BlogBackLink, BlogRecentPosts, BlogTagCards } from '@/components/blog';
-import { BlogLayout } from '@/components/blog/layout';
+import { BlogBackLink, BlogSidebar, BlogTagCards } from '@/components/blog';
+import { BlogLayout, blogColumn } from '@/components/blog/layout';
 import { getTags } from '@/lib/blog';
 import { loadBlogPosts } from '@/lib/blogPosts';
 import { seo } from '@/lib/meta';
@@ -31,11 +31,11 @@ function Page() {
 	return (
 		<BlogLayout
 			beforeTitle={<BlogBackLink href="/blog" />}
-			sidebar={<BlogRecentPosts posts={posts} />}
+			sidebar={<BlogSidebar current="/blog/tags" posts={posts} />}
 			title="Tags"
 		>
-			<div className="px-6 pt-14 pb-16 md:px-12">
-				<BlogTagCards className="max-w-[820px]" tags={tags} />
+			<div className={blogColumn}>
+				<BlogTagCards tags={tags} />
 			</div>
 		</BlogLayout>
 	);

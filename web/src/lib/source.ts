@@ -1,5 +1,6 @@
 import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
+import { slugsFromData } from 'fumadocs-core/source/plugins/slugs';
 // import * as icons from 'lucide-static';
 import { toFumadocsSource } from 'fumadocs-mdx/runtime/server';
 import { blog, moon, proto, schematic, wasm } from '@/generated/server';
@@ -39,6 +40,9 @@ export type ProductSource = (typeof productSources)[Product];
 export const blogSource = loader({
 	source: toFumadocsSource(blog, []),
 	baseUrl: '/blog',
+	// A `slug` in frontmatter overrides the file name, so posts can keep the
+	// URLs of the previous site, like `moon-v0.13.mdx` at `/blog/v0.13`
+	slugs: slugsFromData('slug'),
 });
 
 export const blogAuthors: Record<string, BlogAuthor> = {
@@ -47,5 +51,11 @@ export const blogAuthors: Record<string, BlogAuthor> = {
 		title: 'Founder',
 		url: 'https://github.com/milesj',
 		image: 'https://github.com/milesj.png',
+	},
+	jpoz: {
+		name: 'James Pozdena',
+		title: 'Founder',
+		url: 'https://github.com/jpoz',
+		image: 'https://github.com/jpoz.png',
 	},
 };
