@@ -4,7 +4,6 @@ import { Suspense } from 'react';
 import {
 	BlogAuthors,
 	BlogBody,
-	BlogDescription,
 	BlogHeader,
 	BlogMeta,
 	BlogPage,
