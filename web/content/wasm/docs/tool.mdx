@@ -477,13 +477,14 @@ pub fn native_uninstall(
 
 Returns where to download a prebuilt version of the tool for the current
 [host environment](./host-env.mdx), which is how most tools are installed. proto downloads the
-`download_url` (which is subject to proto's `url-rewrites` setting) into the tool's temporary
-directory, verifies it, and installs it:
+`download_url` (which is subject to proto's `url-rewrites` setting, and must be a secure `https://`
+URL) into the tool's temporary directory, verifies it, and installs it:
 
-- **Archives** (like `.zip`, `.tar.gz`, and `.tar.xz`) are unpacked into the install directory.
-  When the archive's contents are nested within a folder, set `archive_prefix` to that folder's
-  name, and it's removed while unpacking. To unpack it yourself, implement
-  [`unpack_archive`](#unpack_archive).
+- **Archives** (like `.zip`, `.tar.gz`, and `.tar.xz`) are unpacked into a temporary directory, which
+  is moved into the install directory once complete. When the archive's contents are nested within a
+  folder, set `archive_prefix` to that folder's name, and it's removed while unpacking. The install
+  fails when the tool's primary executable doesn't exist afterwards, like when the prefix doesn't
+  match. To unpack it yourself, implement [`unpack_archive`](#unpack_archive).
 - **Other files** are treated as the tool's executable, and are moved into the install directory,
   named after the tool's ID, and made executable.
 
@@ -495,8 +496,9 @@ checksum is provided, proto generates one for the lockfile instead. Implement
 [`verify_checksum`](#verify_checksum) to verify it yourself.
 
 The output also supports `download_name` and `checksum_name` for when the file name can't be
-extracted from the URL, `http_headers` to include in requests, and a `post_script` (relative to the
-install directory) to execute after installing.
+extracted from the URL (only the file name is used, without any directories), `http_headers` to
+include in requests, and a `post_script` (relative to the install directory) to execute after
+installing, which proto makes executable first.
 
 ```rust
 #[plugin_fn]
@@ -672,8 +674,9 @@ versions. The output contains the following:
 
 - `exes` - A map of executable names to an
   [`ExecutableConfig`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.ExecutableConfig.html),
-  with a path relative to the install directory (not a virtual path). One executable should be the
-  `primary`, which proto runs for the tool. Without one, proto looks for an executable named after
+  with a path relative to the install directory (not a virtual path), which must stay within it.
+  Names must be a single file name, and can't be `proto` or `proto-shim`, which are reserved for
+  proto itself. One executable should be the `primary`, which proto runs for the tool. Without one, proto looks for an executable named after
   the tool's ID at the root of the install directory. proto creates a bin (a symlink in `~/.proto/bin`) and a
   shim (in `~/.proto/shims`) for each executable, which can be disabled with `no_bin` and
   `no_shim`. Executables that must be run by another, like a JavaScript file with `node`, can set a
@@ -681,10 +684,12 @@ versions. The output contains the following:
 - `exes_dirs` - Directories, relative to the install directory, that contain more executables,
   which are added to `PATH` when running the tool, but don't get bins or shims.
 - `globals_lookup_dirs` - Directories that packages installed globally may be in, like
-  `$HOME/go/bin`. Environment variables are expanded (along with `~`, `$HOME`, `$PROTO_HOME`, and
-  `$TOOL_DIR`), and a directory with an undefined variable is skipped. All of them that exist are
-  added to `PATH`, and the first that contains files (otherwise the last) is passed to
-  [`activate_environment`](#activate_environment) as the `globals_dir`.
+  `$HOME/go/bin`. Environment variables are expanded, in any case (along with `~` at the start,
+  `$HOME`, `$PROTO_HOME`, and `$TOOL_DIR`), and a directory whose variable is undefined or empty, or
+  that isn't an absolute path once expanded, is skipped. All of them that exist are added to `PATH`
+  (except those already on it, which keep their position), and the first that contains files
+  (otherwise the last) is passed to [`activate_environment`](#activate_environment) as the
+  `globals_dir`.
 - `globals_prefix` - A prefix that the executables of global packages share, like `cargo-`.
 
 ```rust

@@ -52,12 +52,29 @@ A few things to keep in mind:
   ones already set in your shell, once the [`.prototools`](<../(fundamentals)/config.mdx>) is
   [trusted](<../(fundamentals)/trust.mdx#security-sensitive-settings>).
 
-The command goes after a `--` separator, and runs directly, without a shell. When it contains pipes
-(`|`), `&&`, or redirects, or runs a `.ps1`, `.cmd`, or `.bat` script, proto runs it through your
-current shell. Variables and globs alone don't count, so pass `--shell` when a command relies on
-them. Your own shell parses the command line first, so anything unquoted after `&&` or `|` runs
-outside the environment. Quote the whole script as one argument, and pass `--raw`, as shown above.
+The command goes after a `--` separator, and runs directly, without a shell, so its arguments are
+passed through exactly as written. Shell syntax within an argument, like `;`, `$(...)`, or a `$VAR`,
+is never interpreted, which keeps arguments from untrusted sources, like a branch name, safe. Your
+current shell is only used in these cases:
+
+- An argument is exactly a shell operator: `|`, `||`, `&&`, `;`, `>`, `>>`, `<`, `2>`, `2>>`, or
+  `2>&1`. Every other argument is still quoted, so a redirect must be its own argument, like `>`
+  `out.txt` rather than `>out.txt`.
+- The command runs a `.ps1`, `.cmd`, or `.bat` script.
+- `--raw` is passed, which hands the command line to the shell as-is, so it can use variables,
+  globs, and any other syntax.
+
+Your own shell parses the command line first, so anything unquoted after `&&` or `|` runs outside
+the environment. Quote the whole script as one argument, and pass `--raw`, as shown above.
 `proto exec` exits with the command's exit code.
+
+```shell
+# Pipe through the current shell, with each argument quoted
+$ proto exec node -- node build.js "|" tee build.log
+
+# Expand variables and globs, by passing the script to the shell as-is
+$ proto exec node --raw -- 'node scripts/$TARGET.js src/*.ts'
+```
 
 Use [`proto run`](./run.mdx) instead when a tool should behave exactly as if you'd typed its name,
 with version detection and [`auto-install`](<../(fundamentals)/config.mdx#auto-install>). For an
@@ -73,10 +90,11 @@ interactive session with a set of tools, use [`proto shell`](./shell.mdx).
 
 ## Options
 
-- `--raw` - Insert the command into the shell's command line as-is, instead of quoting each argument
-  that contains a space. Pass the whole script as a single quoted argument, so the shell interprets
-  its syntax.
-- `--shell` <TypeLabel type="ash | bash | dash | elvish | fish | ion | murex | nu | powershell | pwsh | sh | xonsh | zsh" /> - Always execute the command through this shell. Without it, the
+- `--raw` - Run the command through a shell, and insert it into the shell's command line as-is,
+  instead of quoting each argument. Pass the whole script as a single quoted argument, so the shell
+  interprets its syntax, like variables and globs.
+- `--shell` <TypeLabel type="ash | bash | dash | elvish | fish | ion | murex | nu | powershell | pwsh | sh | xonsh | zsh" /> - Always execute the command through this shell. Arguments are still
+  quoted, so variables and globs aren't expanded unless you also pass `--raw`. Without it, the
   command only runs through a shell when it needs one, using the shell detected from your
   environment.
 - `--tools-from-config` - Also add every tool pinned in the

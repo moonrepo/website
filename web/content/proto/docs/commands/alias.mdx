@@ -49,8 +49,8 @@ and to remove one, run [`proto unalias`](./unalias.mdx).
 - `<CONTEXT>` - The [identifier](<../(fundamentals)/(plugin)/tool.mdx#tool-identifiers>) of the tool
   to add the alias to, or a backend-prefixed one.
 - `<ALIAS>` - Name of the alias. It must start with a letter, followed by letters, digits, `-`, `_`,
-  `.`, `/`, or `\`. Avoid names that look like versions, as they're never resolved as
-  aliases.
+  `.`, `/`, or `\`. Names that are read as a version, like `v1`, `x`, or `canary`, are rejected, as
+  they would never resolve to the alias. Scoped names like `lts-20` are allowed.
 - `<SPEC>` - The [version specification](<../(fundamentals)/version-spec.mdx>) the alias maps to: a
   version, requirement, range, or another alias, but not the alias itself. Quote specs that contain
   shell characters.

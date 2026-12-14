@@ -30,11 +30,14 @@ network changes:
 - **Resolving versions** - A partial version, like `20`, or an alias, like `lts`, is resolved against
   the tool's cached list of available versions, however old it is. A fully-qualified version, like
   `20.10.0`, or a version recorded in a [lockfile](../advanced/lockfile.mdx), doesn't need the list
-  at all. When a tool's list has never been cached, resolving fails.
+  at all. When a tool's list has never been cached, a partial version resolves to an installed
+  version that satisfies it, and only aliases you've defined in
+  [`.prototools`](<../(fundamentals)/config.mdx>) can be resolved.
 - **Plugins** - Downloaded [plugins](<../(fundamentals)/(plugin)/plugin.mdx>) are used for as long as
   you're offline, even once they're older than
   [`cache-duration`](<../(fundamentals)/config.mdx#cache-duration>). A plugin that hasn't been
-  downloaded yet can't be loaded, unless it's a local file.
+  downloaded yet can't be loaded, unless it's a local file. Community tools are found in the
+  community registry that was cached when you were last online.
 - **Background requests** - The check for a newer version of proto, and
   [telemetry](<../(fundamentals)/config.mdx#telemetry>), are skipped.
 

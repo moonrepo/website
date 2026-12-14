@@ -66,10 +66,9 @@ proto has nothing from the publisher to verify against:
 
 Reinstalling a version that's already installed, with [`proto install --force`](../commands/install.mdx),
 is compared against the checksum recorded when it was first installed, even without a lockfile. It
-also downloads the archive and its checksum file again <VersionLabel version="0.64.0" />, as they
-currently exist upstream, instead of reusing copies from the
-[HTTP cache](./http.mdx#response-caching). To check every locked checksum against upstream without
-installing anything, run [`proto lock --force`](./lockfile.mdx#locking-without-installing).
+also downloads the archive and its checksum file again, as they currently exist upstream, as
+downloads are never [cached](./http.mdx#response-caching). To check every locked checksum against
+upstream without installing anything, run [`proto lock --force`](../commands/lock.mdx).
 
 ## SHA checksums
 

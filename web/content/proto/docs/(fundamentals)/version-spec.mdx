@@ -360,10 +360,12 @@ $ proto unalias node work
 ```
 
 - **Naming** - A name must start with a letter, followed by letters, digits, `-`, `_`, `.`, `/`, or
-  `\`. [`proto alias`](../commands/alias.mdx) rejects other names, and an alias that maps to itself.
+  `\`, and can't be read as a version, as described below.
+  [`proto alias`](../commands/alias.mdx) rejects other names, and an alias that maps to itself.
 - **Precedence** - Custom aliases are looked up before the tool's own, so a custom alias with the
   same name, like `stable`, takes its place.
-- **Chaining** - An alias can map to another alias, like `ci = "work"`.
+- **Chaining** - An alias can map to another alias, like `ci = "work"`. Aliases that refer back to
+  themselves, like `a = "b"` and `b = "a"`, fail with an error that names them.
 - **Merging** - Aliases from every loaded [`.prototools`](./config.mdx) are merged, like other
   [`[tools.<id>]`](./config.mdx#tools) settings, so an alias in a parent directory's config
   applies to every directory below it. An alias in the global
@@ -377,10 +379,12 @@ $ proto unalias node work
 
 <Callout type="warning">
   A name is only used as an alias when it isn't a version, requirement, or
-  range. [`proto alias`](../commands/alias.mdx) accepts names like `v2` (the
-  requirement `~2`), `x` (any version), `work-2024` (a scoped requirement), and
-  `canary`, but they're never resolved as aliases. Choose names that don't look
-  like versions.
+  range, so names like `v2` (the requirement `~2`), `x` (any version), and
+  `canary` would never resolve to the alias.
+  [`proto alias`](../commands/alias.mdx) rejects them, and
+  [`proto diagnose`](../commands/diagnose.mdx) warns about existing ones in your
+  configs. The exception is a scoped name, like `lts-20` or `work-2024.1`, which
+  resolves to the alias of the same name when one is defined.
 </Callout>
 
 ## Version scopes
@@ -427,8 +431,8 @@ or `>=temurin-17 <temurin-22`.
   scope. A spec that mixes scopes, like `temurin-17 || zulu-21`, has no single scope to load them
   for.
 - **Watch out for dashed names.** A name followed by a dash and a number, like `node-20`, is a
-  scoped requirement, not an [alias](#aliases). Only when the part after the dash isn't a version,
-  like `lts-iron`, is it an alias.
+  scoped requirement, not an [alias](#aliases), unless an alias with exactly that name is
+  defined. When the part after the dash isn't a version, like `lts-iron`, it's always an alias.
 
 ## Choosing a spec
 

@@ -44,9 +44,7 @@ retry-count = 5
 <Callout>
   A few requests don't go through this client. Tools that load their versions
   from Git tags run `git ls-remote`, which uses Git's own network settings, like
-  `http.proxy` and `http.sslCAInfo`. And proto's own update check, used by
-  [`proto upgrade`](../commands/upgrade.mdx) and the background version check,
-  honors the proxy environment variables, but not `[settings.http]`.
+  `http.proxy` and `http.sslCAInfo`.
 </Callout>
 
 ## Proxies
@@ -85,6 +83,24 @@ secure-proxies = ["http://proxy.corp.internal:8080"]
 
 A proxy that requires a login accepts it in the URL, like `http://user:password@proxy:8080`. Keep
 credentials out of committed files.
+
+## Insecure URLs
+
+proto only downloads from secure `https://` URLs, as a download and
+its checksum fetched over plain `http://` can both be replaced in transit. A request to an `http://`
+URL fails, as does a redirect from a secure URL to an insecure one. This applies to tool archives and
+their checksum files, [builds from source](../guides/build-from-source.mdx), the sources of
+backends, and plugins, and it's checked after [URL rewrites](#url-rewrites) are applied, so a rewrite
+can't downgrade a download either. Loopback hosts, like `localhost` and `127.0.0.1`, are always
+allowed.
+
+If you must download from a mirror without TLS, enable
+[`allow-insecure-urls`](<../(fundamentals)/config.mdx#allow-insecure-urls>):
+
+```toml title="~/.prototools"
+[settings.http]
+allow-insecure-urls = true
+```
 
 ## Certificates
 
@@ -163,6 +179,9 @@ limit, set a GitHub token in one of the following environment variables, checked
 $ export GITHUB_TOKEN="$(gh auth token)"
 ```
 
+When you've hit the limit, or the token is invalid, loading a plugin fails with an error that says
+so, and what to do about it.
+
 The token is only sent to the GitHub API, as a bearer token, and needs no scopes for public
 repositories. On GitHub Actions, the `GITHUB_TOKEN` secret that every workflow receives works as-is.
 `PROTO_GITHUB_TOKEN` is also used by proto's own update check, which reads the latest release of
@@ -179,10 +198,11 @@ proto caches what it downloads, so that repeat commands don't hit the network:
 - **HTTP responses** - Responses to `GET` and `HEAD` requests are cached in
   `~/.proto/cache/requests-v2`, following the caching headers that servers send, like
   `Cache-Control` and `ETag`, for up to 7 days. This includes the requests that plugins make to load
-  available versions. The cache is disabled inside Docker containers, and
-  [`proto install --force`](../commands/install.mdx) and [`proto lock --force`](../commands/lock.mdx)
-  skip it <VersionLabel version="0.64.0" /> for tool archives and their checksum files, so they're
-  verified as they currently exist upstream.
+  available versions. Downloads, like tool archives and their checksum files, aren't cached, so
+  installing a version again downloads it again. Neither are requests that send headers, like
+  credentials from `.netrc`, or the npm token that plugins send to load versions, so credentials
+  are never written to disk. The cache is
+  disabled inside Docker containers.
 - **Available versions** - Each tool's list of available versions is cached for 12 hours, in
   `~/.proto/tools/<id>/remote-versions.json`. When loading the list fails, proto falls back to the
   cached list, even when it's older. Set `PROTO_CACHE=off` to ignore the cache, and load the list
@@ -193,7 +213,8 @@ proto caches what it downloads, so that repeat commands don't hit the network:
 - **Registries** - The registries of
   [community tools](<../(fundamentals)/(plugin)/tool.mdx#community-tools>) and third-party plugins,
   used to look up tools by ID and by [`proto plugin search`](../commands/plugin/search.mdx), are
-  cached for 24 hours, in `~/.proto/cache/registry`.
+  cached for 24 hours, in `~/.proto/cache/registry`. When a registry can't be refreshed, the cached
+  one is used, with a warning.
 
 When you're offline, proto uses whatever it has cached, regardless of age. See
 [offline mode](../guides/offline-mode.mdx) for how it detects that. To remove cached responses,

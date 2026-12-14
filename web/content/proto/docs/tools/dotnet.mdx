@@ -1,0 +1,231 @@
+---
+title: .NET
+---
+
+import { TypeLabel } from "@/components/TypeLabel";
+
+[.NET](https://dotnet.microsoft.com/) is Microsoft's free, open-source, and cross-platform developer
+platform, for building apps with C#, F#, and Visual Basic.
+It's an unstable [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the
+`dotnet` ID, so it works without configuring a plugin, but proto prints a warning when installing
+it.
+
+proto installs .NET SDKs from the archives that Microsoft publishes for each release. An SDK is
+self-contained: it includes the `dotnet` command, the runtimes it ships with, and its templates, so
+each project can pin the SDK it builds with, and every developer and CI job uses the same one. proto
+also reads the SDK that a repository declares in `global.json`, and points `DOTNET_ROOT` at the
+version it runs.
+
+## Prerequisites
+
+- **A supported platform** - SDKs are published for Linux (x64, arm64, and ARM, with glibc or
+  musl), macOS (x64 and arm64), and Windows (x64, arm64, and x86). Other platforms fail with an
+  unsupported platform error, and not every release is published for every platform. On Apple
+  silicon, SDKs before 6.0 install the x64 build, which runs through Rosetta, as Microsoft doesn't
+  publish an arm64 build for them.
+
+Versions are loaded from Microsoft's release metadata over HTTPS, so Git isn't required.
+
+## Installation
+
+Install .NET with [`proto install`](../commands/install.mdx), and pin a version with
+[`proto pin`](../commands/pin.mdx), or with the `--pin` option while installing:
+
+```shell
+# Install the detected version, or the latest when none is detected
+$ proto install dotnet
+
+# Install an exact SDK, and pin it to the closest .prototools
+$ proto install dotnet 10.0.100 --pin
+
+# Install the newest LTS release, and pin the alias
+$ proto install dotnet lts --pin
+
+# List the available versions
+$ proto versions dotnet
+```
+
+```toml title=".prototools"
+dotnet = "10.0.100"
+```
+
+Versions are SDK versions, like `10.0.100`, not runtime versions, like `10.0.0`. Besides versions
+and ranges, .NET supports the `latest`, `lts`, `sts`, and `preview`
+[aliases](#versions--aliases), but not `canary`, and it can't be built from source.
+
+.NET provides the `dotnet` executable, which is available as a
+[shim](<../(fundamentals)/workflows.mdx#shims>), and through
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>). It isn't
+[linked as a binary](<../(fundamentals)/workflows.mdx#binary-linking>) in `~/.proto/bin`, as
+`dotnet` locates its runtimes relative to its own path, which fails through a symlink.
+
+```shell
+# Create and run a console app
+$ dotnet new console -o hello
+$ dotnet run --project hello
+
+# Run a command with a specific SDK
+$ proto run dotnet 8.0.404 -- --version
+```
+
+## Configuration
+
+.NET is configured in the `[tools.dotnet]` table of
+[`.prototools`](<../(fundamentals)/config.mdx>). Like other
+[tool settings](<../(fundamentals)/config.mdx#tools>), these only apply from a project's
+[`.prototools`](<../(fundamentals)/config.mdx>) once it's [trusted](<../(fundamentals)/trust.mdx>).
+
+### `metadata-url`
+
+<TypeLabel type="string" /> - The base URL of the release metadata that
+versions, download URLs, and checksums are loaded from. Defaults to
+`https://builds.dotnet.microsoft.com/dotnet/release-metadata`.
+
+proto requests `releases-index.json`, and `<channel>/releases.json` for each channel, like
+`8.0/releases.json`, from this URL. Point it at a mirror for networks that can't reach Microsoft's
+servers. As the metadata also lists each archive's URL, a mirror can rewrite those URLs to point at
+itself, or you can use [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>).
+
+```toml title=".prototools"
+[tools.dotnet]
+metadata-url = "https://mirror.example.com/dotnet/release-metadata"
+```
+
+### `dist-url`
+
+<TypeLabel type="string" /> - A URL template that SDK archives are downloaded
+from, instead of the URL in the release metadata. Not set by default.
+
+It supports the following placeholders:
+
+- `{version}` - The SDK version being installed, like `8.0.404`.
+- `{rid}` - Microsoft's identifier of the platform, like `linux-x64`, `linux-musl-arm64`,
+  `osx-arm64`, or `win-x64`.
+- `{extension}` - The archive's extension, `zip` on Windows, and `tar.gz` otherwise.
+
+```toml title=".prototools"
+[tools.dotnet]
+dist-url = "https://mirror.example.com/dotnet/{version}/dotnet-sdk-{version}-{rid}.{extension}"
+```
+
+The checksums in the release metadata describe Microsoft's archives, so archives downloaded from a
+`dist-url` aren't verified against them. proto records a checksum of the first download instead
+(see [checksums](#checksums)). Prefer [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>)
+when your mirror serves the same archives, as they're then still verified.
+
+## Core features
+
+### Execution environment
+
+Whenever .NET runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+[`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+
+- Sets `DOTNET_ROOT` to the directory of the version it runs, like
+  `~/.proto/tools/dotnet/10.0.100`. `dotnet` itself doesn't need it, but MSBuild, the SDK resolvers,
+  and the launchers of [global tools](#global-tools) do, to find the SDK.
+- Adds the directories of [global tools](#global-tools) to `PATH`.
+
+### Global tools
+
+`dotnet tool install --global` installs tools into `$DOTNET_CLI_HOME/.dotnet/tools` when
+`DOTNET_CLI_HOME` is set, and `~/.dotnet/tools` otherwise. proto adds these directories to `PATH`
+whenever .NET runs through proto, and with
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>). They're outside the
+[store](<../(fundamentals)/store.mdx>), and shared by every SDK version.
+
+```shell
+# Install a global tool, then run it
+$ dotnet tool install --global dotnet-ef
+$ dotnet-ef --version
+```
+
+A global tool's launcher needs `DOTNET_ROOT` to find the SDK, so run global tools from an activated
+shell, or through [`proto exec`](../commands/exec.mdx). Local tools, installed with a tool manifest
+and run with `dotnet tool run`, work through the shim anywhere.
+
+### Version files
+
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+[detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a .NET version from the `sdk` of a
+[`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json), the file that
+the `dotnet` command itself reads to select an SDK. Its `version` must be a full SDK version, and
+proto reads its `rollForward` policy, case-insensitively, the same way `dotnet` does:
+
+```json title="global.json"
+{
+  "sdk": {
+    "version": "8.0.404",
+    "rollForward": "latestFeature"
+  }
+}
+```
+
+| `rollForward`                      | Detected version                       |
+| ---------------------------------- | -------------------------------------- |
+| `disable`                          | `8.0.404`, exactly                     |
+| `patch`, `latestPatch`, or not set | `>=8.0.404 && <8.0.500`, the same band |
+| `feature`, `latestFeature`         | `~8.0.404`, any newer 8.0 SDK          |
+| `minor`, `latestMinor`             | `^8.0.404`, any newer 8.x SDK          |
+| `major`, `latestMajor`             | `>=8.0.404`, any newer SDK             |
+
+Comments in the file are allowed. A file whose `version` isn't a full SDK version, like `8.0`, or
+whose `rollForward` isn't one of the above, is ignored by `dotnet`, and pins nothing for proto
+either. `allowPrerelease` isn't read.
+
+To write a version to `global.json` instead of [`.prototools`](<../(fundamentals)/config.mdx>), pass
+`--tool-native` to [`proto pin`](../commands/pin.mdx). It sets `sdk.version` in an existing
+`global.json`, but never creates one, as the file holds other settings too. Only a full version can
+be written, so pass `--resolve` to pin what an alias or requirement resolves to. Comments in the file
+aren't kept. [`proto unpin --tool-native`](../commands/unpin.mdx) removes the version again.
+
+```shell
+$ proto pin dotnet lts --resolve --tool-native
+```
+
+## Ecosystem
+
+### Versions & aliases
+
+Versions are listed from Microsoft's release metadata, which covers every published SDK back to
+1.0, including previews. The following [aliases](<../(fundamentals)/version-spec.mdx#aliases>)
+follow .NET's release cadence:
+
+- `latest` - The newest SDK of the newest generally available channel.
+- `lts` - The newest SDK of the newest supported long-term support channel.
+- `sts` - The newest SDK of the newest supported standard-term support channel.
+- `preview` - The newest SDK of the upcoming channel, while it's in preview or a release candidate.
+
+Previews, like `10.0.100-rc.2.25502.107`, are pre-releases, so they're only used when pinned as a
+full version, or through the `preview` alias.
+
+### Feature bands
+
+The hundreds digit of an SDK's patch version is its feature band, like the `4` in `8.0.404`. Bands
+are parallel product lines, not a sequence: `8.0.404` and `8.0.125` are both current, and neither
+replaces the other. A requirement for a channel, like `8.0`, resolves to the newest SDK of the
+highest band, which may not be the band your repository uses, so proto warns about it.
+
+- `8.0` - The newest SDK of the highest 8.0 band.
+- `8.0.404` - Exactly this SDK.
+- `>=8.0.400 && <8.0.500` - The newest SDK of the 4xx band.
+
+Pin an exact SDK, or a range for a single band, to stay on the band you build with:
+
+```toml title=".prototools"
+dotnet = ">=8.0.400 && <8.0.500"
+```
+
+### Checksums
+
+Microsoft publishes a SHA-512 checksum for each archive in the release metadata, which proto
+verifies every download against. When the metadata lists none, like a mirror that's missing them,
+or when using [`dist-url`](#dist-url), proto warns, and records a checksum of the first download
+instead (see [tools without checksums](../advanced/checksums.mdx#tools-without-checksums)).
+
+## Caveats
+
+- **SDKs only** - proto installs SDKs, which include the runtimes they ship with. Standalone
+  runtimes can't be installed on their own.
+- **No binary** - As `dotnet` isn't linked in `~/.proto/bin`, keep `~/.proto/shims` on your `PATH`,
+  or use [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>).

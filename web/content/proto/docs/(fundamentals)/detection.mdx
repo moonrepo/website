@@ -103,14 +103,14 @@ Which files are checked also depends on the command's
 `--config-mode local` only checks the working directory, and `--config-mode global` only checks
 the global config. In [environment mode](./config.mdx#environment-mode),
 [`.prototools.<env>`](./config.mdx) is checked before [`.prototools`](./config.mdx) in each
-directory.
+directory, and both are checked before the directory's [ecosystem files](#4-ecosystem-files), so
+setting `PROTO_ENV` never lets an ecosystem file win over a pin.
 
 <Callout>
   A [`.prototools`](./config.mdx) that hasn't been [trusted](./trust.mdx) only
-  applies pins for built-in tools, and tools using the built-in `npm` and
-  `cargo` backends. Pins for tools loaded from other plugins, tools using the
-  `asdf` backend, and proto itself are skipped, as if they weren't there, until
-  the file is trusted.
+  applies pins for built-in tools. Pins for tools loaded from other plugins,
+  tools using a backend, like `npm:typescript`, and proto itself are skipped, as
+  if they weren't there, until the file is trusted.
 </Callout>
 
 ### 4. Ecosystem files
@@ -123,16 +123,22 @@ repository with an `.nvmrc`, or a `package.json` with `engines`, works with prot
 
 In each directory, files are checked in the order the plugin lists them, and the first with a
 version wins. Files that are empty, or that don't declare a version for the tool, like a
-`package.json` without the relevant fields, are skipped, while an invalid version is an error. A
+`package.json` without the relevant fields, are skipped, while an invalid version is an error.
+Commands that detect every tool at once, like [`proto status`](../commands/status.mdx) and
+[shell activation](./workflows.mdx#shell-activation), warn about the error, and skip the tool. A
 plugin can also ignore directories, such as anything within `node_modules` for the JavaScript
-tools, so that a dependency's `package.json` never decides which version you run.
+tools, so that a dependency's `package.json` never decides which version you run. Only directories
+with exactly that name are ignored, along with everything within them, so a `node_modules_backup`
+directory isn't.
 
 <VersionLabel version="0.64.0" /> Plain version files, like `.nvmrc` or
 `.python-version`, can contain comments, like other version managers allow. The
 version is read from the first line with content, skipping blank lines and
-comments, which is everything after a `#` or `//`. proto does this for plugins
-that don't parse their files themselves, and the built-in plugins follow the
-same rules. A file with nothing but comments is skipped, like an empty one.
+comments, which is everything after a `#` or `//`. A byte order mark at the
+start of the file, which some Windows editors add, is skipped too. proto does
+this for plugins that don't parse their files themselves, and the built-in
+plugins follow the same rules. A file with nothing but comments is skipped, like
+an empty one.
 
 ```text title=".nvmrc"
 # The current LTS, bump with the rest of the team

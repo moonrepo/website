@@ -9,7 +9,7 @@ A mapping of file paths and file globs to owners.
 | Variant | Type | Description |
 | --- | --- | --- |
 | [`list`](#list) | `string[]` | A list of file paths and glob patterns. The owner of these is the project-level `defaultOwner`. |
-| [`map`](#map) | `Record<string, string[]>` | A map of file paths and glob patterns to owners. |
+| [`map`](#map) | `Record<string, string[] \| null>` | A map of file paths and glob patterns to owners. Passing `null` will mark the path as having no owners. |
 
 ## Variants
 
@@ -27,7 +27,8 @@ is the project-level `defaultOwner`.
 ### `map`
 
 A map of file paths and glob patterns to owners.
+Passing `null` will mark the path as having no owners.
 
 | Attribute | Value |
 | --- | --- |
-| Type | `Record<string, string[]>` |
+| Type | `Record<string, string[] \| null>` |

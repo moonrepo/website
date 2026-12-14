@@ -59,9 +59,9 @@ Besides versions and ranges, Ruby supports the `latest`
 Pass `--build` to [`proto install`](../commands/install.mdx) to
 [build Ruby from source](../guides/build-from-source.mdx), instead of downloading a prebuilt. It's
 supported on every platform except Windows. proto compiles Ruby with rbenv's
-[ruby-build](https://github.com/rbenv/ruby-build), which it clones into
-`~/.proto/builders/ruby-build` on the first build, and pulls its latest changes before every build
-after that, so new Ruby releases can be built as soon as ruby-build supports them.
+[ruby-build](https://github.com/rbenv/ruby-build), which it clones fresh for every build, and
+removes once the version is installed, so new Ruby releases can be built as soon as ruby-build
+supports them.
 
 ```shell
 # Build a specific version from source

@@ -162,7 +162,7 @@ export function BlogSidebar({
 }) {
 	return (
 		<div className="flex h-full flex-col text-sm">
-			<div className="flex p-4 pb-2 max-md:hidden">
+			<div className="flex p-4 pb-0 max-md:hidden">
 				<Link
 					className="me-auto inline-flex h-[30px] items-center gap-2.5 font-medium text-[0.9375rem]"
 					href="/blog"
@@ -183,7 +183,7 @@ export function BlogSidebar({
 						<TagsIcon />
 						Tags
 					</BlogSidebarLink>
-					<p className="mt-6 mb-1 px-2 text-fd-foreground">Recent posts</p>
+					<p className="mt-6 mb-1 text-fd-foreground">Recent posts</p>
 					{posts.slice(0, limit).map((post) => (
 						<BlogSidebarLink
 							active={post.url === current}

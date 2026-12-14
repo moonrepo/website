@@ -30,6 +30,9 @@ $ proto install node lts
 # Install, then pin the resolved version as your default
 $ proto install node 24 --pin global
 
+# Install, then pin the alias itself, so it follows new LTS releases
+$ proto install node lts --pin
+
 # Build Python from source, instead of downloading a prebuilt
 $ proto install python 3.13 --build
 
@@ -55,16 +58,19 @@ When a tool fails, its full log is written to `proto-<id>-install.log` in the cu
 the command exits with a non-zero code.
 
 Installing a version doesn't [pin](<../(fundamentals)/config.mdx#pinning-versions>) it, so unless an
-existing pin matches it, shims won't run it. Pass `--pin` to pin the resolved version, or enable
+existing pin matches it, shims won't run it. Pass `--pin` to pin it, or enable
 [`pin-latest`](<../(fundamentals)/config.mdx#pin-latest>) to pin it automatically when installing
-`latest`. As `--pin` accepts an optional value, place it after the tool and version: in
+`latest`. Like [`proto pin`](./pin.mdx), `--pin` keeps an alias as written, like `lts`, while
+`latest` and requirements, like `24`, are pinned as the version they resolved to. To pin the version
+an alias resolved to instead, run [`proto pin node lts --resolve`](./pin.mdx) after installing. As
+`--pin` accepts an optional value, place it after the tool and version: in
 `proto install node --pin 24`, `24` is read as the location, and the command fails.
 
 When a [lockfile](../advanced/lockfile.mdx) applies to a tool, installs follow it: a locked version
 is installed instead of the newest match (see [version
 resolution](../advanced/lockfile.mdx#version-resolution)), the download must match the locked
-checksum, and fresh installs are recorded in the `.protolock`. A version installed before you
-enabled the lockfile isn't recorded until you reinstall it with `--force`. In CI, pass
+checksum, and installs are recorded in the `.protolock`, including versions that were already
+installed, with the checksum that was verified when they were installed. In CI, pass
 `--immutable-lockfile`, so the lockfile decides what's installed instead of being changed by the
 install (see [immutable lockfiles](../advanced/lockfile.mdx#immutable-lockfiles)).
 
@@ -89,14 +95,17 @@ shim installs a missing version. To remove a version, run [`proto uninstall`](./
   prebuilt, which may ask to install missing system packages first. When installing every tool,
   tools that can't be built from source are skipped.
 - `--force` - Reinstall versions that are already installed. The download is still compared to the
-  checksum recorded for the version, when one exists.
+  checksum recorded for the version, when one exists, and if the reinstall fails, the previous
+  install is restored.
 - `--immutable-lockfile` - Treat [lockfiles](../advanced/lockfile.mdx) as read-only, and fail when a
-  version has no record for your platform. Can also be set with `PROTO_IMMUTABLE_LOCKFILE`.
+  version has no record for your platform, or its record has no checksum to verify the download
+  with. Can also be set with `PROTO_IMMUTABLE_LOCKFILE`.
 - `--no-build` - Download a prebuilt instead of building from source, for tools that build from
   source by default. When installing every tool, tools without a prebuilt are skipped.
-- `--pin` <TypeLabel type="closest | global | local | user" /> - After installing, pin the resolved
-  version to the [`.prototools`](<../(fundamentals)/config.mdx>) at this
-  [location](<../(fundamentals)/config.mdx#writing-to-a-file>). Defaults to `closest`.
+- `--pin` <TypeLabel type="closest | global | local | user" /> - After installing, pin the version
+  (or alias) to the [`.prototools`](<../(fundamentals)/config.mdx>) at this
+  [location](<../(fundamentals)/config.mdx#writing-to-a-file>). Defaults to `closest`, and takes
+  precedence over [`pin-latest`](<../(fundamentals)/config.mdx#pin-latest>).
 - `--quiet` - Hide the install's progress output, except for errors.
 - `--update-lockfile` - Ignore each specification's [lockfile](../advanced/lockfile.mdx) record,
   resolve it again, and replace the record with the result.

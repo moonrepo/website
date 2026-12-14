@@ -109,9 +109,15 @@ variable comes from your environment, not a file, it applies whether or not the 
 | `PROTO_BUILD_INSTALL_SYSTEM_PACKAGES` | [`build.install-system-packages`](<../(fundamentals)/config.mdx#install-system-packages>) | Boolean                                                      |
 | `PROTO_BUILD_WRITE_LOG_FILE`          | [`build.write-log-file`](<../(fundamentals)/config.mdx#write-log-file>)                   | Boolean                                                      |
 
+Usage [`telemetry`](<../(fundamentals)/config.mdx#telemetry>) is also disabled when `DO_NOT_TRACK`
+is set to anything but an empty value, `0`, or `false`, following the
+[Console Do Not Track](https://consoledonottrack.com) convention.
+
 Other settings, like [`[settings.http]`](<../(fundamentals)/config.mdx#settingshttp>),
 [`lockfile`](<../(fundamentals)/config.mdx#lockfile>), and
 [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>), can only be configured in a file.
+[`[settings.trust]`](<../(fundamentals)/config.mdx#settingstrust>) has no variables at all, as a
+trusted config could otherwise set them in your shell through activation.
 
 ### Version overrides
 
@@ -162,8 +168,8 @@ directories. See [moving the store](<../(fundamentals)/store.mdx#moving-the-stor
 
 | Variable              | Description                                                                                                                                                                                                                                                         |
 | :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PROTO_TRUSTED_PATHS` | Directories whose configs are [trusted automatically](<../(fundamentals)/trust.mdx#automatically-trusted>), separated by `:` (or `;` on Windows). Use absolute paths.                                                                                               |
-| `CI`                  | When set to any value other than `false`, proto is running in CI, and every config is trusted. Variables of CI providers, like `GITHUB_ACTIONS` or `GITLAB_CI`, are detected too. In CI, prompts are also skipped. See [trust in CI](../guides/ci.mdx#trust-in-ci). |
+| `PROTO_TRUSTED_PATHS` | Directories whose configs are [trusted automatically](<../(fundamentals)/trust.mdx#trust-settings>), separated by `:` (or `;` on Windows). Relative paths are ignored with a warning, so use absolute paths.                                                       |
+| `CI`                  | When set to any value other than `false`, proto is running in CI, and every config is trusted. Variables of CI providers, like `JENKINS_URL`, don't trust configs, so set `CI=true` on providers that don't set it. In CI, prompts are also skipped. See [trust in CI](../guides/ci.mdx#trust-in-ci). |
 
 Neither variable has an effect when it was set by shell activation, from a config's
 [`[env]`](<../(fundamentals)/config.mdx#env>), so a config can't use them to trust itself.
@@ -192,7 +198,7 @@ variables too, so a variable that's already set takes precedence over them.
 | `PROTO_OFFLINE`                |                                                                                   | Skip detection: `true` or `1` forces offline mode, and `false` or `0` forces online mode. Any other value is ignored. |
 | `PROTO_OFFLINE_HOSTS`          | [`custom-hosts`](<../(fundamentals)/config.mdx#custom-hosts>)                     | Additional hosts to check, as a comma-separated list of `host:port`.                                                  |
 | `PROTO_OFFLINE_OVERRIDE_HOSTS` | [`override-default-hosts`](<../(fundamentals)/config.mdx#override-default-hosts>) | Only check the hosts in `PROTO_OFFLINE_HOSTS`, not the default hosts and DNS servers.                                 |
-| `PROTO_OFFLINE_TIMEOUT`        | [`timeout`](<../(fundamentals)/config.mdx#timeout>)                               | How long to wait for each check, in milliseconds. Defaults to `750`.                                                  |
+| `PROTO_OFFLINE_TIMEOUT`        | [`timeout`](<../(fundamentals)/config.mdx#timeout>)                               | How long to wait for each check, in milliseconds. Defaults to `750`, which is also used for an invalid value.         |
 | `PROTO_OFFLINE_IP_VERSION`     |                                                                                   | Only check the default DNS servers over IPv4 (`4`) or IPv6 (`6`), instead of both.                                    |
 
 When an AI agent runs proto in a sandbox that reports its network policy, like one with networking

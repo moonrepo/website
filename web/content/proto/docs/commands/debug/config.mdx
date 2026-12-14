@@ -21,6 +21,9 @@ $ PROTO_ENV=production proto debug config
 # Print the same information as JSON, for scripts
 $ proto debug config --json
 
+# Include credentials, like proxy passwords
+$ proto debug config --reveal
+
 # Dump proto's internal data structures to a file, to attach to a bug report
 $ proto debug config --raw 2> config.txt
 ```
@@ -33,6 +36,12 @@ normalized. A file that hasn't been
 printed without its security-sensitive settings, so the output matches what's actually applied. When
 a project file enables a [`lockfile`](<../../(fundamentals)/config.mdx#lockfile>), the `.protolock`
 it owns is printed right after it.
+
+As the output is often pasted into issues, credentials are replaced with `<redacted>`: the user and
+password of proxy URLs in [`[settings.http]`](<../../(fundamentals)/config.mdx#settingshttp>), and
+the values of [`[env]`](<../../(fundamentals)/config.mdx#env>) variables (including those of tools
+and backends) whose names suggest a secret, like `API_TOKEN` or `DB_PASSWORD`. Pass `--reveal` to
+print them.
 
 The final configuration includes every default, the built-in plugins, and any settings overridden by
 environment variables, so it's a quick way to check which plugin a tool
@@ -51,4 +60,6 @@ down a problem.
 
 - `--raw` - Dump proto's internal data structures, in Rust's debug format, instead of TOML. It's
   printed to stderr, and takes precedence over `--json`. It's verbose and mostly useful when
-  reporting a bug, so redirect it to a file.
+  reporting a bug, so redirect it to a file. Credentials aren't redacted, so remove them before
+  sharing it.
+- `--reveal` - Print credentials as-is, instead of `<redacted>`.

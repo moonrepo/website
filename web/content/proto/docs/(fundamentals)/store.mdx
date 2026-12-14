@@ -48,7 +48,6 @@ $ proto debug env
 ├── backends/            # Sources acquired by backends
 │   └── <backend>/<id>/
 ├── bin/                 # proto, proto-shim, and linked tool executables
-├── builders/            # Build tools for building from source
 ├── cache/               # HTTP responses and plugin registry data
 │   ├── registry/
 │   └── requests-v2/
@@ -78,10 +77,9 @@ Directories are created when they're first needed, so a new store only contains 
 - `bin/` - The `proto` and `proto-shim` executables. With
   [binary linking](./workflows.mdx#binary-linking), it also holds symlinks to the executables of
   installed tools (copies on Windows without Developer Mode or administrator privileges).
-- `builders/` - Git checkouts of the build tools a plugin needs when
-  [building from source](../guides/build-from-source.mdx), like `ruby-build`.
 - `cache/` - Cached responses to HTTP requests (`requests-v2`, not used inside Docker containers),
-  and the lists of available plugins (`registry`) used to look up community tools and by
+  excluding downloads and requests with credentials (see
+  [response caching](../advanced/http.mdx#response-caching)), and the lists of available plugins (`registry`) used to look up community tools and by
   [`proto plugin search`](../commands/plugin/search.mdx), which are refreshed daily.
 - `plugins/` - Downloaded plugin files, `.wasm` for WASM plugins, or `.toml`, `.json`, or `.yaml`
   for schema plugins. Each file is named after the plugin's ID and a hash of its
@@ -91,8 +89,11 @@ Directories are created when they're first needed, so a new store only contains 
   a hard link to `proto-shim` <VersionLabel version="0.64.0" />, and `registry.json`, which tells
   `proto-shim` which tool each shim belongs to, along with any arguments or environment variables to
   apply.
-- `temp/` - In-progress downloads, staged in a directory per tool and version, which is removed once
-  the install finishes. The directory is also a lock, so when multiple processes install the same
+- `temp/` - In-progress downloads and unpacks, staged in a directory per tool and version, which is
+  removed once the install finishes. A prebuilt is only moved into its inventory once it's completely
+  unpacked, so an interrupted install never leaves a partial version behind. When
+  [building from source](../guides/build-from-source.mdx), build tools like `ruby-build` are
+  cloned here too. The directory is also a lock, so when multiple processes install the same
   version at once, only one downloads it. It also holds the downloads of
   [`proto lock`](../commands/lock.mdx), plugin download locks, and the time of proto's last update
   check.
@@ -268,7 +269,7 @@ The optional argument is the target to clean, which defaults to `all`. Age is me
 
 - `tools` - Installed versions that haven't been used within `--days`. See
   [stale versions](#stale-versions).
-- `plugins` - Downloaded plugins that haven't been read within `--days`. They're downloaded again
+- `plugins` - Downloaded plugins that haven't been used within `--days`. They're downloaded again
   the next time they're needed.
 - `temp` - Files directly in `temp` that haven't been read within `--days`. Its directories are
   left alone, as in-progress installs manage them.
@@ -290,7 +291,8 @@ current configuration. It removes a version when either:
   leftovers of an interrupted install. These are removed regardless of age.
 - Its [last used](#last-used) timestamp is older than `--days`.
 
-A version with no `.last-used` file, because it was installed but never run through proto, is
+A version that another process is installing at the same time is skipped. A version with no
+`.last-used` file, because it was installed but never run through proto, is
 never removed by age. Neither is a version marked as `no_clean`:
 
 ```shell
@@ -303,17 +305,16 @@ never edits your configuration. Pins in [`.prototools`](./config.mdx) files, and
 [lockfiles](../advanced/lockfile.mdx), are kept, as the version may still be pinned in a repository
 and used on other machines.
 
-proto's own versions, in `tools/proto`, are checked separately, by when their `proto` executable was
-last accessed. Tools with an [inventory outside the store](#custom-locations) are skipped.
+proto's own versions, in `tools/proto`, are checked separately, and are only stale when neither their
+last used timestamp nor their `proto` executable's access time is within `--days`. Tools with an [inventory outside the store](#custom-locations) are skipped.
 
 ### Automatic cleaning
 
 Instead of running [`proto clean`](../commands/clean.mdx) yourself, enable the
 [`auto-clean`](./config.mdx#auto-clean) setting (or the `PROTO_AUTO_CLEAN` environment variable).
 proto then cleans every target, with the default of 30 days and without prompting, after each run of
-[`proto activate`](../commands/activate.mdx), [`proto install`](../commands/install.mdx),
-[`proto outdated`](../commands/outdated.mdx), [`proto regen`](../commands/regen.mdx), and
-[`proto status`](../commands/status.mdx).
+[`proto install`](../commands/install.mdx), [`proto outdated`](../commands/outdated.mdx),
+[`proto regen`](../commands/regen.mdx), and [`proto status`](../commands/status.mdx).
 
 ```toml title=".prototools"
 [settings]
@@ -323,8 +324,8 @@ auto-clean = true
 Cleaning is a preference for your machine, rather than for a repository, so set it in your user
 config, [`~/.prototools`](./config.mdx#where-to-configure). Avoid the global config,
 `~/.proto/.prototools`, as most of the commands that clean, like
-[`proto install`](../commands/install.mdx) and [`proto activate`](../commands/activate.mdx), don't
-load it. It's also a [security-sensitive setting](./trust.mdx#security-sensitive-settings), so a
+[`proto install`](../commands/install.mdx) and [`proto status`](../commands/status.mdx), don't load
+it. It's also a [security-sensitive setting](./trust.mdx#security-sensitive-settings), so a
 project's [`.prototools`](./config.mdx) must be trusted before it applies.
 
 In CI, the store is usually cached between runs, so tools and plugins aren't downloaded every time.
@@ -336,7 +337,9 @@ cache is saved (prompts are skipped in CI), or enable `auto-clean`. See
 
 To remove a version right away, regardless of when it was last used, run
 [`proto uninstall`](../commands/uninstall.mdx) with the tool and version. Without a version, it
-removes every version of the tool, along with its entire inventory.
+removes every version of the tool that proto installed, along with its inventory in `tools`. For a
+tool with an [inventory outside the store](#custom-locations), like Rust, only the versions proto
+installed are removed, and everything else in that directory is left alone.
 
 ```shell
 # Remove a single version
@@ -348,5 +351,6 @@ $ proto uninstall node
 
 Uninstalling a version removes its directory and manifest entry, and its executables from `bin`.
 Executables shared across versions, like `node`, are re-pointed to the highest remaining version,
-and removing the last version also removes the tool's shims. Unlike cleaning, it also removes the
+and removing the last version also removes the tool's shims. Shims and executables owned by another
+tool with the same name, like `pnpm` when both `pnpm` and `npm:pnpm` are installed, are left alone. Unlike cleaning, it also removes the
 version's records from lockfiles, and matching pins from [`.prototools`](./config.mdx) files.

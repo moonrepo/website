@@ -30,8 +30,10 @@ $ proto clean --yes --json
 An item is stale when it hasn't been used within `--days` (30 by default). For tool versions, that's
 the [last used](<../(fundamentals)/store.mdx#last-used>) timestamp that proto records each time it
 runs a version, so a version that has never run through proto, or was installed with
-`PROTO_NO_CLEAN` set, is never removed by age. For everything else, it's when the file was last
-accessed. See [stale versions](<../(fundamentals)/store.mdx#stale-versions>) for the full rules.
+`PROTO_NO_CLEAN` set, is never removed by age. For plugins, it's when proto last loaded them, and
+for everything else, when the file was last accessed. Versions that another process is installing
+at the same time are always kept. See [stale versions](<../(fundamentals)/store.mdx#stale-versions>)
+for the full rules.
 
 Only tools that proto can load where you run the command are checked: every
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>), and every tool configured in
@@ -53,9 +55,8 @@ to install the version again when it's needed.
 
 To clean without having to remember, enable the
 [`auto-clean`](<../(fundamentals)/config.mdx#auto-clean>) setting. proto then cleans every target,
-with the default of 30 days and without prompting, after [`proto activate`](./activate.mdx),
-[`proto install`](./install.mdx), [`proto outdated`](./outdated.mdx), [`proto regen`](./regen.mdx), and
-[`proto status`](./status.mdx). See [automatic
+with the default of 30 days and without prompting, after [`proto install`](./install.mdx),
+[`proto outdated`](./outdated.mdx), [`proto regen`](./regen.mdx), and [`proto status`](./status.mdx). See [automatic
 cleaning](<../(fundamentals)/store.mdx#automatic-cleaning>).
 
 ## Arguments

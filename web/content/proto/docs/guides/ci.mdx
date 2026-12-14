@@ -12,13 +12,14 @@ versions you run locally. This guide builds on [running in CI](../start/team.mdx
 and covers setting proto up on GitHub Actions and other providers, caching the store between runs,
 and making the [lockfile](../advanced/lockfile.mdx) the source of truth.
 
-proto detects CI from the `CI` environment variable, set to any value other than `false`, or from a
-provider's own variables, like `GITHUB_ACTIONS`, `GITLAB_CI`, or `BUILDKITE`. Most providers set
-these for you, and when proto detects them:
+proto detects CI from environment variables that most providers set for you:
 
-- Every configuration is [trusted](#trust-in-ci), so security-sensitive settings apply without
-  running [`proto trust`](../commands/trust.mdx).
-- [Prompts](../commands/overview.mdx#prompts) are skipped, and use their default answer. For
+- When `CI` is set to any value other than `false`, every configuration is
+  [trusted](#trust-in-ci), so security-sensitive settings apply without running
+  [`proto trust`](../commands/trust.mdx). A provider's own variables, like `JENKINS_URL`, don't
+  count, so on a provider that doesn't set `CI`, like Jenkins, set `CI=true` yourself.
+- When `CI`, or a provider's own variables, like `GITHUB_ACTIONS`, `GITLAB_CI`, or `BUILDKITE`, are
+  set, [prompts](../commands/overview.mdx#prompts) are skipped, and use their default answer. For
   example, [`proto clean`](../commands/clean.mdx) removes stale versions without asking.
 
 ## GitHub Actions
@@ -40,7 +41,7 @@ jobs:
       - uses: moonrepo/setup-toolchain@v0
         with:
           auto-install: true
-          proto-version: "0.64.0"
+          proto-version: "0.65.0"
       - run: pnpm install
       - run: pnpm test
 ```
@@ -88,7 +89,7 @@ directories to `PATH`, and run [`proto install`](../commands/install.mdx). The m
 
 ```shell
 # Install a specific version of proto, without editing a shell profile
-$ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) 0.64.0 --no-modify-profile
+$ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) 0.65.0 --no-modify-profile
 
 # Make proto, and the tools it installs, available
 $ export PATH="$HOME/.proto/shims:$HOME/.proto/bin:$PATH"
@@ -155,7 +156,7 @@ default:
       - .proto/tools
       - .proto/plugins
   before_script:
-    - bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) 0.64.0 --no-modify-profile
+    - bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) 0.65.0 --no-modify-profile
     - export PATH="$PROTO_HOME/shims:$PROTO_HOME/bin:$PATH"
     - proto install
   after_script:
