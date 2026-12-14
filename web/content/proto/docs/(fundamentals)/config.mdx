@@ -83,6 +83,10 @@ working outside of your home directory, like in some CI and Docker environments,
 way up to the filesystem root instead, and the user file isn't loaded. Which of these files are
 actually loaded depends on the [resolution mode](#resolution-modes).
 
+On macOS and Linux, a `.prototools` (or `.protolock`) created by another user in a directory that
+anyone can write to, like `/tmp`, is ignored, so another user can't change the tools you run in
+every directory below it.
+
 ### Where to configure?
 
 The user and global files look alike, but they have different jobs: the user file holds your
@@ -95,8 +99,8 @@ personal settings, and the global file holds fallback versions. We suggest the f
   security-sensitive settings only apply once it's [trusted](./trust.mdx).
 - **User** - Personal settings that apply to everything you work on, like
   [HTTP proxies and certificates](#settingshttp), [offline detection](#settingsoffline),
-  [`auto-install`](#auto-install), [`telemetry`](#telemetry), [shell aliases](#shell-aliases), and
-  plugins you use everywhere. It's loaded whenever you're working within your home directory.
+  [`auto-install`](#auto-install), [`telemetry`](#telemetry), [trusted paths](#settingstrust),
+  [shell aliases](#shell-aliases), and plugins you use everywhere. It's loaded whenever you're working within your home directory.
 - **Global** - Fallback versions, used in any directory where no other file pins the tool. This is
   the file that [`proto pin --to global`](../commands/pin.mdx) and
   [`proto install --pin global`](../commands/install.mdx) write to.
@@ -317,13 +321,18 @@ the flexibility of requirements while still getting reproducible installs, enabl
 [lockfiles](../advanced/lockfile.mdx).
 
 Versions can also be pinned while installing, with the `--pin` option of
-[`proto install`](../commands/install.mdx), which pins the resolved version and accepts a
-[location](#writing-to-a-file), or automatically with the [`pin-latest`](#pin-latest) setting. To
-remove a pin, run [`proto unpin`](../commands/unpin.mdx).
+[`proto install`](../commands/install.mdx), which accepts a [location](#writing-to-a-file), or
+automatically with the [`pin-latest`](#pin-latest) setting. Like
+[`proto pin`](../commands/pin.mdx), `--pin` keeps an alias as written, like `lts`, while `latest`
+and requirements, like `24`, are pinned as the version they resolved to. To remove a pin, run
+[`proto unpin`](../commands/unpin.mdx).
 
 ```shell
 # Install, then pin the resolved version, like 24.11.0, to the closest .prototools
 $ proto install node 24 --pin
+
+# Install, then pin the alias itself
+$ proto install node lts --pin
 ```
 
 With `--tool-native`, [`proto pin`](../commands/pin.mdx) and [`proto unpin`](../commands/unpin.mdx)
@@ -366,8 +375,7 @@ are [security-sensitive](./trust.mdx#security-sensitive-settings). In a project 
 they're ignored until you trust the file with [`proto trust`](../commands/trust.mdx), while your
 user and global files are always trusted. Only the following are applied from an untrusted file:
 
-- Pins for [built-in tools](<./(plugin)/tool.mdx#built-in-tools>), and for tools from the built-in
-  `npm` and `cargo` backends.
+- Pins for [built-in tools](<./(plugin)/tool.mdx#built-in-tools>).
 - [Version aliases](#tools-aliases).
 - The [`detect-strategy`](#detect-strategy), [`lockfile`](#lockfile), [`pin-latest`](#pin-latest),
   and [`telemetry`](#telemetry) settings.
@@ -394,8 +402,8 @@ them during [version detection](./detection.mdx#3-local-configuration) whenever 
 [`proto install`](../commands/install.mdx) without arguments installs a version of every pinned
 tool. The `proto` key pins proto itself (see [pinning proto](#pinning-proto)).
 
-Pins for tools without a built-in plugin, like community tools and `asdf` tools, and for `proto`
-itself, require [trust](#available-settings).
+Pins for tools without a built-in plugin, like community tools, for tools from any backend, like
+`"npm:typescript"`, and for `proto` itself, require [trust](#available-settings).
 
 ### `[env]`
 
@@ -477,14 +485,14 @@ root-cert = "./certs/corporate.pem"
 ```
 
 Apart from `detect-strategy`, `lockfile`, `pin-latest`, and `telemetry`, every setting requires
-[trust](#available-settings).
+[trust](#available-settings). [`[settings.trust]`](#settingstrust) is the exception, as it's only
+applied from your user and global files.
 
 #### `auto-clean`
 
 <TypeLabel type="boolean" />
 
-When enabled, proto cleans up the store once
-[`proto activate`](../commands/activate.mdx), [`proto install`](../commands/install.mdx),
+When enabled, proto cleans up the store once [`proto install`](../commands/install.mdx),
 [`proto outdated`](../commands/outdated.mdx), [`proto regen`](../commands/regen.mdx), or
 [`proto status`](../commands/status.mdx) has finished, before the command exits. Like
 [`proto clean`](../commands/clean.mdx), but without prompting, it cleans every target: tool
@@ -537,7 +545,9 @@ builtin-tools = ["node", "npm", "pnpm"]
 <TypeLabel type="number" />
 
 How long, in seconds, a downloaded [plugin](<./(plugin)/plugin.mdx>) is cached, before it's
-considered stale and downloaded again. Set to `0` to disable the cache, so plugins are downloaded
+considered stale and downloaded again. Only plugins that can change are downloaded again, like a
+`latest` release, or a file on a `main` branch. A plugin with an explicit version or tag, like
+`github://org/repo@v1.2.3`, is kept as is. Set to `0` to disable the cache, so plugins are downloaded
 every time (unless you're offline). Defaults to 180 days. Also set with `PROTO_CACHE_DURATION`.
 
 ```toml title=".prototools"
@@ -592,8 +602,12 @@ lockfile = true
 <TypeLabel type="closest | global | local | user" />
 
 When a tool is installed with the `latest` alias, including when no version is provided or
-detected, automatically pin the resolved version to this [location](#writing-to-a-file). Not set by
-default, so nothing is pinned. Also set with `PROTO_PIN_LATEST`.
+detected, automatically pin the resolved version to this [location](#writing-to-a-file). An explicit
+`--pin` passed to [`proto install`](../commands/install.mdx) takes precedence. Not set by default,
+so nothing is pinned. Also set with `PROTO_PIN_LATEST`.
+
+As any config can set it, proto never [trusts](./trust.mdx) the file it pins to because of this
+setting, unlike when you choose the file with `--pin`.
 
 ```toml title=".prototools"
 [settings]
@@ -625,7 +639,7 @@ upgrading proto, which helps us prioritize tools, and find broken versions and p
 includes the tool, its version and plugin, proto's version, and your operating system and
 architecture. Data isn't sent when you're offline. See
 [the source](https://github.com/moonrepo/proto/blob/master/crates/cli/src/telemetry.rs) for every
-field sent. Defaults to `true`. Also set with `PROTO_TELEMETRY`.
+field sent. Defaults to `true`. Also set with `PROTO_TELEMETRY`, and disabled by `DO_NOT_TRACK`.
 
 ```toml title=".prototools"
 [settings]
@@ -711,6 +725,20 @@ precedence file that defines the table replaces it entirely.
 
 Accept invalid TLS certificates, instead of failing. This is an escape hatch of last resort, so
 prefer [`root-cert`](#root-cert). Defaults to `false`.
+
+#### `allow-insecure-urls`
+
+<TypeLabel type="boolean" />
+
+Allow downloads from, and redirects to, insecure `http://` URLs, like a mirror without TLS. These are
+rejected by default, as a download and its checksum can be replaced in transit. Loopback hosts, like
+`localhost` and `127.0.0.1`, are always allowed. Defaults to `false`. See
+[insecure URLs](../advanced/http.mdx#insecure-urls).
+
+```toml title=".prototools"
+[settings.http]
+allow-insecure-urls = true
+```
 
 #### `proxies`
 
@@ -800,6 +828,40 @@ override-default-hosts = true
 
 How long to wait for each host to respond, in milliseconds. Defaults to `750`. Also set with
 `PROTO_OFFLINE_TIMEOUT`.
+
+### `[settings.trust]`
+
+Trusts project configs without running
+[`proto trust`](../commands/trust.mdx) in each one. These settings are only applied from your user
+(`~/.prototools`) and global (`~/.proto/.prototools`) files, and are ignored in every other file,
+even a trusted one, as a repository would otherwise trust itself. See
+[trust settings](./trust.mdx#trust-settings).
+
+#### `dangerously-allow-all`
+
+<TypeLabel type="boolean" />
+
+Trust every config on this machine, including those in repositories you clone in the future, which
+can then run code on your machine. Only enable it where everything is already trusted, like a dev
+container or a throwaway VM. Defaults to `false`.
+
+```toml title="~/.proto/.prototools"
+[settings.trust]
+dangerously-allow-all = true
+```
+
+#### `paths`
+
+<TypeLabel type="string[]" />
+
+Directories in which every config is trusted, like the directory you clone your company's
+repositories into. Paths must be absolute, or start with `~` for your home directory. Paths from the
+user and global files are combined.
+
+```toml title="~/.prototools"
+[settings.trust]
+paths = ["~/work"]
+```
 
 ### `[plugins]`
 
@@ -911,7 +973,8 @@ file = "frontend/.env"
 <TypeLabel type="string" />
 
 A [plugin locator](../../../wasm/docs/plugin-locators.mdx) for the tool, which takes precedence over
-[`[plugins]`](#plugins).
+[`[plugins]`](#plugins). It can't be set for `proto` itself, as proto installs and upgrades itself
+with its own plugin.
 
 ```toml title=".prototools"
 [tools.my-tool]
@@ -1075,6 +1138,10 @@ also a quick way to check which plugin a tool loads, or which value a setting en
 merged with the current [resolution mode](#resolution-modes), so pass `--config-mode` to compare
 what different commands see. Environment variables that override settings, like
 `PROTO_AUTO_INSTALL`, are applied to it too.
+
+As this output is often pasted into issues, credentials are replaced with `<redacted>`, like the
+password of a proxy URL, or an `[env]` variable whose name suggests a secret, like `API_TOKEN`. Pass
+`--reveal` to print them.
 
 For a short list of the files proto found, run [`proto debug env`](../commands/debug/env.mdx),
 which prints them as config sources. Both commands list every file they find, whichever resolution

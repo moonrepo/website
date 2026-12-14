@@ -78,8 +78,9 @@ $ proto clean trust
 
 [`proto untrust`](../commands/untrust.mdx) removes the record for exactly that path. Untrusting a
 file doesn't untrust a directory that contains it, and vice versa. When a config is still trusted
-through a parent directory, `PROTO_TRUSTED_PATHS`, or CI, proto says so, including which
-[`proto untrust`](../commands/untrust.mdx) to run for a parent directory.
+through a parent directory, `PROTO_TRUSTED_PATHS`, the [trust settings](#trust-settings), or CI,
+proto says so, including which [`proto untrust`](../commands/untrust.mdx) to run for a parent
+directory.
 
 ## Security-sensitive settings
 
@@ -119,22 +120,23 @@ Everything else **requires trust**:
   trust when its plugin isn't built into proto, or runs third-party code:
   - `proto` itself, as [pinning proto](./config.mdx#pinning-proto) decides which proto binary runs.
     Otherwise, an untrusted pin could switch to an older proto that doesn't check trust at all.
-  - Tools using the [asdf backend](../backends/asdf.mdx), like `"asdf:terraform"`, as it clones and
-    runs third-party scripts.
+  - Tools from any [backend](<./(plugin)/backend.mdx>), even a built-in one, as the config chooses
+    the package. The [npm](../backends/npm.mdx) and [cargo](../backends/cargo.mdx) backends run the
+    package's install or build scripts, and the [asdf](../backends/asdf.mdx) backend clones and runs
+    third-party scripts.
   - Tools without a built-in plugin, like [community tools](<./(plugin)/tool.mdx#community-tools>), as their
     plugin is loaded from a registry.
 
-For example, an untrusted copy of this config only pins `node` and `typescript`, defines the `work`
-alias, and enables the lockfile:
+For example, an untrusted copy of this config only pins `node`, defines the `work` alias, and
+enables the lockfile:
 
 ```toml title=".prototools"
 # Safe
 node = "24.11.0"
-"npm:typescript" = "5.9.3" # The npm backend is built in
 
 # Requires trust
-proto = "0.63.2"
-"other-backend:terraform" = "1.9.0" # A third-party backend
+proto = "0.65.0"
+"npm:typescript" = "5.9.3" # Installing runs the package's scripts
 
 # Requires trust
 [env]
@@ -209,30 +211,24 @@ Some configs are trusted without running [`proto trust`](../commands/trust.mdx):
 - **Settings you add with proto** - When a proto command adds the first security-sensitive setting
   to a config, like [`proto plugin add`](../commands/plugin/add.mdx) registering a plugin, or
   [`proto pin`](../commands/pin.mdx) pinning a community tool, proto trusts that file, as you added
-  the setting yourself. Only that file is trusted, not its directory. A config that already had
-  untrusted settings stays untrusted, so running a command in a cloned repository never trusts
-  settings you haven't reviewed.
-- **CI** - When proto detects CI, from a `CI` environment variable with any value other than
-  `false`, or a CI provider's own variables, every config is trusted. In CI, the checked out
-  repository is the code being built, and there's no one around to run
-  [`proto trust`](../commands/trust.mdx). See [trust in CI](../guides/ci.mdx#trust-in-ci).
-- **Trusted paths** - Every config within a directory listed in the `PROTO_TRUSTED_PATHS`
-  environment variable is trusted. Separate directories with `:` (or `;` on Windows), and use
-  absolute paths. See [environment variables](../advanced/env-vars.mdx#trust).
-
-```shell
-# In your shell profile
-export PROTO_TRUSTED_PATHS="$HOME/work:/workspaces"
-```
+  the setting yourself, and warns that it did. Only that file is trusted, not its directory, and
+  only when you chose the file, with [`proto pin`](../commands/pin.mdx),
+  [`proto plugin add`](../commands/plugin/add.mdx), or
+  [`proto install --pin`](../commands/install.mdx). A file chosen by the
+  [`pin-latest`](./config.mdx#pin-latest) setting isn't trusted, as an untrusted config can set it.
+  A config that already had untrusted settings stays untrusted, so running a command in a cloned
+  repository never trusts settings you haven't reviewed.
+- **CI** - When the `CI` environment variable is set to any value other than `false`, every config
+  is trusted. In CI, the checked out repository is the code being built, and there's no one around
+  to run [`proto trust`](../commands/trust.mdx). A CI provider's own variables, like `JENKINS_URL`,
+  don't count. See [trust in CI](../guides/ci.mdx#trust-in-ci).
+- **Trusted paths** - Every config within a directory listed in the
+  [trust settings](#trust-settings) of your user or global config, or in the `PROTO_TRUSTED_PATHS`
+  environment variable, is trusted.
 
 Neither `CI` nor `PROTO_TRUSTED_PATHS` counts when it was set by proto's shell activation, from a
 config's [`[env]`](./config.mdx#env). Otherwise, a trusted config could trust every directory you
 change into after it.
-
-Automatic trust trades safety for convenience, so use it deliberately. `PROTO_TRUSTED_PATHS` suits
-directories where every repository comes from a source you already trust, like your company's
-repositories, or a dev container whose workspace is the code it builds. Avoid broad directories like
-`~` or `~/Projects`, where you also clone repositories to try them out.
 
 <Callout type="warning">
   If a `CI` variable leaks into your interactive shell, for example from your
@@ -241,6 +237,53 @@ repositories, or a dev container whose workspace is the code it builds. Avoid br
   it detects CI in an interactive terminal. Remove the variable, or set
   `CI=false` to turn off detection.
 </Callout>
+
+### Trust settings
+
+To trust the repositories in a directory without running [`proto trust`](../commands/trust.mdx) in
+each one, list it in the [`[settings.trust]`](./config.mdx#settingstrust) of your user
+(`~/.prototools`) or global (`~/.proto/.prototools`) config. Set it once per machine, for example
+from an onboarding script, your dotfiles, or a container image.
+
+```toml title="~/.prototools"
+[settings.trust]
+paths = ["~/work", "/workspaces"]
+```
+
+Every config within these directories is trusted, including repositories cloned into them later.
+Paths must be absolute, or start with `~` for your home directory, and relative paths are ignored
+with a warning.
+
+To trust every config on the machine, enable `dangerously-allow-all` instead. As it also trusts
+repositories you clone in the future, which can then run code on your machine, only enable it where
+everything is already trusted, like a dev container or a throwaway VM.
+
+```toml title="~/.proto/.prototools"
+[settings.trust]
+dangerously-allow-all = true
+```
+
+Trust settings only apply from configs you own, and are ignored in every other config, even a
+trusted one, as a cloned repository would otherwise trust itself. proto warns when a project config
+sets them. Since the user config is only loaded when you're
+[within your home directory](./config.mdx#locations), use the global config for directories outside
+of it, like a dev container's `/workspaces`.
+
+The `PROTO_TRUSTED_PATHS` environment variable works the same way as `paths`, for when you can't
+edit a config, like in a one-off script. Separate directories with `:` (or `;` on Windows). Relative
+paths, like `.`, are ignored with a warning, as they would trust whichever directory a command runs
+in. See [environment variables](../advanced/env-vars.mdx#trust).
+
+```shell
+$ export PROTO_TRUSTED_PATHS="$HOME/work:/workspaces"
+```
+
+Automatic trust trades safety for convenience, so use it deliberately. Trusted paths suit
+directories where every repository comes from a source you already trust, like your company's
+repositories, or a dev container whose workspace is the code it builds. Avoid broad directories like
+`~` or `~/Projects`, where you also clone repositories to try them out.
+[`proto diagnose`](../commands/diagnose.mdx) warns when `dangerously-allow-all` is enabled, or when
+`paths` includes your home directory.
 
 ## How trust works
 
@@ -251,11 +294,12 @@ directory and checks each local [`.prototools`](./config.mdx) (and
 trusted if any of the following apply, checked in order:
 
 1. proto is running in CI.
-2. The config is within a directory listed in `PROTO_TRUSTED_PATHS`.
-3. The config file itself was trusted.
-4. The config's directory, or any of its parent directories, was trusted.
+2. The `dangerously-allow-all` [trust setting](#trust-settings) is enabled.
+3. The config is within a directory listed in `PROTO_TRUSTED_PATHS`, or the `paths` trust setting.
+4. The config file itself was trusted.
+5. The config's directory, or any of its parent directories, was trusted.
 
-The first 2 are covered in [automatically trusted](#automatically-trusted). The check runs in every
+The first 3 are covered in [automatically trusted](#automatically-trusted). The check runs in every
 proto process that loads configuration: every command, every [shim](./workflows.mdx#shims) (which
 runs [`proto run`](../commands/run.mdx)), and every run of the shell activation hook. Trust isn't
 cached between commands, so trusting or untrusting takes effect on the next one.
@@ -278,7 +322,7 @@ few consequences:
   itself a symlink isn't followed, so it can't borrow the trust of the config it points to.
 
 A record outlives the directory it points to. If you delete a trusted repository, then clone a
-different one to the same path, the new one would be trusted too.
-[`proto clean`](../commands/clean.mdx) removes records whose path no longer exists
-([`proto clean trust`](../commands/clean.mdx) cleans only those), and a record that can't be read is
-treated as untrusted.
+different one to the same path, the new one would be trusted too. So
+[`proto trust`](../commands/trust.mdx) and [`proto clean`](../commands/clean.mdx) remove records
+whose path no longer exists ([`proto clean trust`](../commands/clean.mdx) cleans only those), and a
+record that can't be read is treated as untrusted.

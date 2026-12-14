@@ -244,6 +244,10 @@ configured, like its proxies and certificates. Most failures come down to one of
 - **GitHub limits requests** - Plugins with a `github://` locator are resolved through the GitHub
   API, which limits unauthenticated requests, especially in CI. Set `GITHUB_TOKEN`. See
   [GitHub authentication](../advanced/http.mdx#github-authentication).
+- **An `http://` URL is rejected** - Plugins, versions, and downloads must use `https://`, as
+  plain HTTP can be tampered with in transit. For a mirror that only serves HTTP, enable
+  [`allow-insecure-urls`](<../(fundamentals)/config.mdx#allow-insecure-urls>). See
+  [insecure URLs](../advanced/http.mdx#insecure-urls).
 - **Downloads must come from a mirror** - Rewrite URLs with
   [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>), and check with `--log trace` that
   your patterns match. See [URL rewrites](../advanced/http.mdx#url-rewrites).
@@ -298,7 +302,8 @@ Run [`proto debug config`](../commands/debug/config.mdx) to see what proto read 
    [`proto run`](../commands/run.mdx).
 
 When you've changed a plugin, but proto still uses the old one, it's because downloaded plugins are
-cached for [`cache-duration`](<../(fundamentals)/config.mdx#cache-duration>). Changing the locator
-downloads the new plugin, but a new release at the same locator isn't picked up until the cache
-expires. Remove the cached plugins with
+cached. Changing the locator downloads the new plugin. A locator with an explicit version, like
+`github://org/repo@v1.2.3`, is never downloaded again, as it can't change, while one that follows the
+latest release only picks up a new release once it's older than
+[`cache-duration`](<../(fundamentals)/config.mdx#cache-duration>). Remove the cached plugins with
 [`proto clean plugins --days 0`](../commands/clean.mdx) to download them again.

@@ -15,11 +15,12 @@ You rarely run this command yourself. Your MCP client spawns `proto mcp` and tal
 and stdout (see [setup](../guides/mcp.mdx#setup) for registering it with your client). Started by
 hand, it prints nothing and waits for a client to send messages.
 
-Configuration is loaded once, at startup, relative to the directory the client starts the server in
+Configuration is loaded for every request, relative to the directory the client starts the server in
 (usually the open project), in the [`upwards-global`](<../(fundamentals)/config.mdx#upwards-global>)
 resolution mode unless you pass [`--config-mode`](./overview.mdx#global-options). So changes to a
 [`.prototools`](<../(fundamentals)/config.mdx>), including a version pinned through the server
-itself, aren't visible to the agent until the client restarts the server.
+itself, and [`proto trust`](./trust.mdx) or [`proto untrust`](./untrust.mdx), apply from the next
+request, without restarting the server.
 
 ```shell
 # Start the server (normally spawned by your MCP client)

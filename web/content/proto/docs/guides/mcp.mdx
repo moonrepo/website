@@ -23,21 +23,31 @@ Your client starts [`proto mcp`](../commands/mcp.mdx) as a child process, and ta
 and stdout. You don't run the server yourself: the client starts it when it needs it, and stops it
 when it's done.
 
-- **Configuration is loaded once** - When the server starts, it loads the
+- **Configuration is loaded for every request** - The server loads the
   [`.prototools`](<../(fundamentals)/config.mdx>) files that apply to the directory the client starts
   it in, usually the open project. It uses the
   [`upwards-global`](<../(fundamentals)/config.mdx#upwards-global>) resolution mode, so your global
   pins are included, unless you pass the global `--config-mode` option. Changes made while it runs,
-  including pins made through the server, aren't visible until the client restarts it.
+  including pins made through the server, apply from the next request, and a config that becomes
+  invalid fails the request.
 - **Trust applies as usual** - Security-sensitive settings in untrusted configs are ignored, like
   they are for every other command. The server has no way to trust a config, so an agent can't
   enable those settings on its own. Run [`proto trust`](../commands/trust.mdx) yourself (see
   [trust](<../(fundamentals)/trust.mdx>)).
-- **Errors go back to the agent** - When a tool call fails, like when a version doesn't exist, the
-  agent receives proto's error message as the result, so it can correct the call and try again.
+- **Agents can't install arbitrary tools** - As an agent may act on untrusted input, like
+  instructions in a file it has read, [`install_tool`](#install_tool) only installs
+  [built-in tools](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>), and tools that a trusted
+  config already configures, never proto itself.
+- **Credentials stay out** - Credentials in your configuration, like proxy passwords and `[env]`
+  variables whose names suggest a secret, are replaced with `<redacted>` in what the server returns.
+- **Errors go back to the agent** - When a tool call fails, like when a version doesn't exist, or an
+  argument is invalid, the agent receives proto's error message as the result, so it can correct the
+  call and try again.
 
-[`install_tool`](#install_tool) and [`uninstall_tool`](#uninstall_tool) change what's installed on
-your machine, so consider keeping your client's approval prompt for them.
+Each tool declares whether it's read-only, like [`get_config`](#get_config), or destructive, like
+[`install_tool`](#install_tool) and [`uninstall_tool`](#uninstall_tool), which change what's
+installed on your machine. Clients use this to decide which calls to approve automatically, but
+consider keeping your client's approval prompt for the destructive ones.
 
 ## Setup
 
@@ -130,23 +140,34 @@ version.
 ### `get_config`
 
 Returns the merged configuration for the server's directory: every pin, setting, and plugin that
-applies, as [`proto debug config`](../commands/debug/config.mdx) shows it. It takes no inputs. Read
+applies, as [`proto debug config`](../commands/debug/config.mdx) shows it, with credentials
+redacted. It takes no inputs. Read
 the [`proto://config`](#available-resources) resource to also see which files it was merged from.
 
 ### `install_tool`
 
 Installs a version of a tool, like [`proto install`](../commands/install.mdx) does for a single
 tool. A version that's already installed is skipped, and [lockfiles](../advanced/lockfile.mdx) are
-followed like they are for the command.
+followed like they are for the command, including
+[`PROTO_IMMUTABLE_LOCKFILE`](../advanced/lockfile.mdx#immutable-lockfiles).
+
+Only [built-in tools](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) can be installed, and
+tools that are already pinned, or have a plugin, in a trusted config. Anything else, like a backend
+package or a [community tool](<../(fundamentals)/(plugin)/tool.mdx#community-tools>) that isn't
+configured, and proto itself, is refused, with a message that tells the agent to ask you to install
+it.
 
 - `tool` <TypeLabel type="string" /> - The tool to install. Required.
 - `spec` <TypeLabel type="string" /> - The [version specification](<../(fundamentals)/version-spec.mdx>)
   to install, like `24`, `24.11.0`, or `lts`. Defaults to `latest`. Unlike
   [`proto install`](../commands/install.mdx), the version configured for the directory isn't used,
   so pass it explicitly.
-- `pin` <TypeLabel type="boolean" /> - Pin the resolved version, like `24.11.0`, to the
-  [closest](<../(fundamentals)/config.mdx#closest>) [`.prototools`](<../(fundamentals)/config.mdx>).
-  Defaults to `false`.
+- `pin` <TypeLabel type="boolean" /> - Pin the version to the
+  [closest](<../(fundamentals)/config.mdx#closest>) [`.prototools`](<../(fundamentals)/config.mdx>),
+  like `--pin` does for [`proto install`](../commands/install.mdx): an alias like `lts` is pinned as
+  is, and anything else as the version it resolved to, like `24.11.0`. The config isn't
+  [trusted](<../(fundamentals)/trust.mdx>) because of it. Can't be combined with
+  `PROTO_IMMUTABLE_LOCKFILE`. Defaults to `false`.
 - `force` <TypeLabel type="boolean" /> - Reinstall the version, even when it's already installed.
   Defaults to `false`.
 
@@ -186,13 +207,14 @@ the version that the specification resolved to.
 ## Available resources
 
 Resources are read-only JSON documents that a client can add to an agent's context. Like the tools,
-they're loaded for the server's directory.
+they're loaded for the server's directory. Each has a short name, a title, and a description, which
+clients show when you pick one.
 
-| URI              | Name            | Contents                                                                                                                                                                                                                                                                                                                                 |
-| :--------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `proto://config` | Configuration   | The working directory, the [resolution mode](<../(fundamentals)/config.mdx#resolution-modes>), the [`.prototools`](<../(fundamentals)/config.mdx>) files that were loaded, and the configuration they merge into. Like [`proto debug config`](../commands/debug/config.mdx).                                                             |
-| `proto://env`    | Environment     | The working directory, the store directory, the [environment mode](<../(fundamentals)/config.mdx#environment-mode>), the variables of [`[env]`](<../(fundamentals)/config.mdx#env>) and the `.env` files it loads, the version of proto, and the operating system and architecture. Like [`proto debug env`](../commands/debug/env.mdx). |
-| `proto://tools`  | Installed tools | Every tool that has a version pinned, with its directory in the store, and its installed versions.                                                                                                                                                                                                                                       |
+| URI              | Name     | Title           | Contents                                                                                                                                                                                                                                                                                                                                                                                               |
+| :--------------- | :------- | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `proto://config` | `config` | Configuration   | The working directory, the [resolution mode](<../(fundamentals)/config.mdx#resolution-modes>), the [`.prototools`](<../(fundamentals)/config.mdx>) files that were loaded, and the configuration they merge into, with credentials redacted. Like [`proto debug config`](../commands/debug/config.mdx).                                                                                                |
+| `proto://env`    | `env`    | Environment     | The working directory, the store directory, the [environment mode](<../(fundamentals)/config.mdx#environment-mode>), the `.env` files that [`[env]`](<../(fundamentals)/config.mdx#env>) loads, the names of the variables that proto sets (in `envVars`, without their values), the version of proto, and the operating system and architecture. Like [`proto debug env`](../commands/debug/env.mdx). |
+| `proto://tools`  | `tools`  | Installed tools | Every tool installed in the [store](<../(fundamentals)/store.mdx>), keyed by its directory name, which is its identifier (except for backend tools, like `npm__typescript`), with its directory and installed versions.                                                                                                                                                                                |
 
 ## Troubleshooting
 
@@ -208,13 +230,13 @@ $ proto mcp --info
 - **The server doesn't start** - The client most likely can't find `proto`, so use its absolute path
   as the command (see [setup](#setup)). Running the same command in a terminal, from your project,
   shows any error it fails with.
-- **The agent sees outdated configuration** - The server loads configuration once, so restart it
-  after editing a [`.prototools`](<../(fundamentals)/config.mdx>), or after pinning a version
-  through it. Most clients can restart a single server from their MCP settings.
 - **The agent sees the wrong configuration** - Read the [`proto://config`](#available-resources)
   resource, whose `workingDir` and `configFiles` show where the server started, and which files it
   loaded. If a file is loaded, but its settings are ignored, it's likely not trusted (see
   [settings are ignored](./troubleshooting.mdx#settings-aliases-or-plugins-are-ignored)).
+- **A tool can't be installed** - [`install_tool`](#install_tool) refuses tools that aren't built in
+  or configured by a trusted config. Pin the tool in a [`.prototools`](<../(fundamentals)/config.mdx>)
+  and trust it, or install it yourself with [`proto install`](../commands/install.mdx).
 - **A tool call fails** - The agent receives the error, but the details are in proto's logs. The
   server writes them to stderr, which your client may hide, so write them to a file instead, by
   adding the [logging options](./troubleshooting.mdx#logging) to the server's arguments. Use an

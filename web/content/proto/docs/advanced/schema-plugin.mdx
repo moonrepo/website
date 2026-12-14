@@ -499,10 +499,11 @@ the tool provides, to create shims and binaries for them. The `locate` section c
 the output of [`locate_executables`](../../../wasm/docs/tool.mdx#locate_executables):
 
 - `exes` <TypeLabel type="Record<string, object>" /> - Executables, keyed by the name of their shim
-  and binary, with the following settings:
+  and binary, which must be a single file name, other than `proto` and `proto-shim`. Each supports
+  the following settings:
   - `exe_path` <TypeLabel type="string" /> - Path to the executable, relative to the install
-    directory. `.exe` is added on Windows when the path has no extension, so `bin/protostar` works
-    on every platform.
+    directory, and within it. `.exe` is added on Windows when the path has no extension, so
+    `bin/protostar` works on every platform.
   - `primary` <TypeLabel type="boolean" /> - Whether it's the primary executable, which
     [`proto run`](../commands/run.mdx) runs by default. Only one executable can be primary.
   - `no_bin` <TypeLabel type="boolean" /> - Don't create a binary in `~/.proto/bin`.
@@ -556,7 +557,8 @@ following settings tell proto where those packages' executables are, so that
   removed when listing them, like `cargo-` for Cargo.
 
 Directories support environment variables, like `$PROTOSTAR_HOME`, and are skipped when a variable
-isn't set. `~` and `$HOME` are your home directory, `$PROTO_HOME` is proto's
+isn't set, or when the directory isn't an absolute path once expanded. A leading `~` and `$HOME` are
+your home directory, `$PROTO_HOME` is proto's
 [store](<../(fundamentals)/store.mdx>), and `$TOOL_DIR` is the install directory of the version.
 
 <SchemaTabs

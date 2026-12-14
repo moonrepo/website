@@ -5,16 +5,21 @@ title: proto trust
 Trust a local [`.prototools`](<../(fundamentals)/config.mdx>) file, or every config within a
 directory, so that proto applies their [security-sensitive
 settings](<../(fundamentals)/trust.mdx#security-sensitive-settings>): environment variables, shell
-aliases, plugins, and pins for tools without a built-in plugin. Until a config is trusted, proto
+aliases, plugins, and pins for backend tools and tools without a built-in plugin. Until a config is
+trusted, proto
 ignores those settings, applies the rest, and warns about what it skipped. It's proto's equivalent
 of `direnv allow`. See [trust & safety](<../(fundamentals)/trust.mdx>) for the full model.
 
 Run it after you clone a repository and read its [`.prototools`](<../(fundamentals)/config.mdx>), or
 when proto warns that it ignored a config's settings ([`proto status`](./status.mdx) lists the
 untrusted configs that apply where you are). You don't need it for your own user and global configs,
-in [CI](../guides/ci.mdx#trust-in-ci), within the directories listed in
+in [CI](../guides/ci.mdx#trust-in-ci), within the directories listed in your
+[trust settings](<../(fundamentals)/trust.mdx#trust-settings>) or
 [`PROTO_TRUSTED_PATHS`](../advanced/env-vars.mdx#trust), or for settings that a proto command added
 for you, as those are [trusted automatically](<../(fundamentals)/trust.mdx#automatically-trusted>).
+To trust every repository you clone into a directory, like `~/work`, list it in the
+[`paths`](<../(fundamentals)/config.mdx#paths>) trust setting instead of running this command in
+each one.
 
 ```shell
 # Trust the current directory
@@ -48,11 +53,12 @@ the sensitive settings it will now apply. Check that it's what you expected, and
 warning, as it trusts every config within your home directory, including repositories you clone in
 the future.
 
-Trust follows the path, not the content, so edits to a trusted config are applied without trusting
+Trust is recorded by path, not content, so edits to a trusted config are applied without trusting
 it again. Review changes to [`.prototools`](<../(fundamentals)/config.mdx>) in pull requests like
-any other code that runs on your machine. After deleting a trusted repository, run
-[`proto clean trust`](./clean.mdx) to remove its record, before something else is cloned to the same path and
-inherits its trust. See [how trust works](<../(fundamentals)/trust.mdx#how-trust-works>) for more
+any other code that runs on your machine. A record also outlives the path, so a different repository
+cloned to the path of a deleted one would inherit its trust. To prevent that, this command removes
+the records of paths that no longer exist, and lists them. [`proto clean trust`](./clean.mdx) does
+the same, without trusting anything. See [how trust works](<../(fundamentals)/trust.mdx#how-trust-works>) for more
 details.
 
 ## Arguments

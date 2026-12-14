@@ -154,7 +154,9 @@ The [`download_from_url`](https://docs.rs/warpgate_pdk/latest/warpgate_pdk/fn.do
 function downloads a file from a URL straight to a destination file on the host, using the
 `download_file` host function. Unlike [sending a request](#sending-requests), the response body
 is streamed to disk and never passes through WASM memory, which avoids allocating the entire file
-in the guest. This is ideal for large artifacts, like archives and installers.
+in the guest. This is ideal for large artifacts, like archives and installers. The destination must
+be within the directories that plugins can access (see [virtual paths](./virtual-paths.mdx)),
+otherwise the download fails.
 
 ```rust
 let temp_dir = VirtualPath::new("/moon/temp");

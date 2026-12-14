@@ -52,8 +52,12 @@ A few rules apply to the setting:
 <Callout type="warning">
   A `.protolock` belongs to the [`.prototools`](<../(fundamentals)/config.mdx>)
   next to it. When that file doesn't enable `lockfile`, or doesn't exist, proto
-  deletes the `.protolock` the next time it loads configuration from that
-  directory. Disabling the setting removes the lockfile.
+  deletes the `.protolock` the next time you run a command that writes to
+  lockfiles: [`proto install`](../commands/install.mdx) (without
+  `--immutable-lockfile`), [`proto lock`](../commands/lock.mdx),
+  [`proto pin`](../commands/pin.mdx), [`proto unpin`](../commands/unpin.mdx),
+  or [`proto uninstall`](../commands/uninstall.mdx). Disabling the setting
+  removes the lockfile.
 </Callout>
 
 ## How it works
@@ -195,9 +199,9 @@ the version you installed. proto looks for a record with the same specification 
 3. **No record** - The specification is resolved as usual, to the newest matching version, and
    installing it adds a record.
 
-A record is only added when the version is actually downloaded. If it's already installed,
-[`proto install`](../commands/install.mdx) skips it without recording it, so reinstall it with
-`--force` to add its record.
+A version that's already installed, like one installed before you enabled the lockfile, or by
+another project, is recorded too, with the checksum that was verified when it was installed, without
+downloading it again.
 
 To move a specification forward, re-resolve it and replace its record with `--update-lockfile`:
 
@@ -217,8 +221,8 @@ records new ones. Or record them all at once, without installing anything, with
 
 Every install computes a checksum of the downloaded archive, after verifying it against the
 [checksum or signature](./checksums.mdx) that the tool publishes. When the lockfile has a record for
-the version on the current platform, proto then compares the two, and fails the install when they
-differ:
+the version on the current platform, proto then compares the two, before anything is unpacked or
+run, and fails the install when they differ:
 
 ```text
 Checksum mismatch for https://nodejs.org/dist/v24.11.0/node-v24.11.0-darwin-arm64.tar.xz!
@@ -273,7 +277,8 @@ $ proto lock --platform arm64-macos,x64-linux
 ```
 
 Without `--platform`, proto locks the current platform, plus every platform that already has a
-record for the tool. That's the quick way to fill in the checksums that changing a pin drops, like
+record for the tool, including records that are missing a checksum. That's the quick way to fill in
+the checksums that changing a pin drops, like
 after [`proto outdated --update`](../commands/outdated.mdx), as every platform moves to the new
 version in one go. With `--platform`, proto locks exactly the platforms you list, instead.
 
@@ -321,6 +326,10 @@ In this mode, proto never writes to the lockfile, and instead of adding a record
 - Only other [variants](#variants) <VersionLabel version="0.64.0" /> of the version have a record
   for this platform, so the build this machine downloaded can't be verified. The error names the
   build that's missing.
+- The record has no checksum, so the download can't be verified. Changing a pin, like with
+  [`proto pin`](../commands/pin.mdx) or [`proto outdated --update`](../commands/outdated.mdx), drops
+  the checksums of every platform, so run [`proto lock`](../commands/lock.mdx) afterwards to
+  record them again.
 
 Checksum mismatches fail as always. Each error explains the fix: run
 [`proto install`](../commands/install.mdx) without `--immutable-lockfile`, on the platform in

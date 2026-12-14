@@ -71,12 +71,16 @@ On every call, [`proto run`](../commands/run.mdx) then:
 3. Prepares the tool's process: applies [`[env]`](./config.mdx#env) and
    [`[tools.*.env]`](./config.mdx#tools-env) variables (see
    [order of precedence](./config.mdx#order-of-precedence)), prepends the tool's executable
-   directories to `PATH`, along with its globals directories, where the executables of globally
+   directories to `PATH`, followed by its globals directories, where the executables of globally
    installed packages live, and sets `PROTO_NODE_VERSION` to the resolved version, so child
    processes, like a script that spawns `node`, use the same version. Tools that it
    [requires](./config.mdx#tools-requires), like Node.js for npm, are added to the environment the
    same way.
 4. Runs the tool's executable with your arguments.
+
+A globals directory that's already on your `PATH`, like `~/.local/bin`, which many programs install
+into, isn't prepended again. It keeps the position you gave it, so it doesn't shadow the directories
+before it. Activation and [`proto exec`](../commands/exec.mdx) follow the same rule.
 
 On macOS and Linux, the shim and proto each replace their own process instead of spawning a child,
 so signals like `Ctrl+C` go straight to the tool, and no extra processes linger. On Windows, where
@@ -230,10 +234,12 @@ Each time the hook runs, proto:
 2. Loads the [`.prototools`](./config.mdx) files in the current directory and its parents, and
    selects the tools with a configured version.
 3. [Detects](./detection.mdx) the version of each tool, as shims do.
-4. Prepends each tool's executable and globals directories to `PATH`. A version that isn't
-   installed is skipped, as activation never installs anything.
+4. Prepends each tool's executable directories to `PATH`, followed by their globals directories. A
+   version that isn't installed is skipped, as activation never installs anything.
 5. Exports [`[env]`](./config.mdx#env) and [`[tools.*.env]`](./config.mdx#tools-env) variables, and
-   defines [shell aliases](#shell-aliases).
+   defines [shell aliases](#shell-aliases). Values are set as-is, and a variable whose name isn't a
+   valid shell variable name (letters, digits, and underscores, not starting with a digit) is
+   skipped with a warning.
 6. Puts a [pinned proto version](./config.mdx#pinning-proto) (an exact version) on `PATH`, and sets
    `PROTO_HOME` when it isn't set.
 7. Appends `~/.proto/shims` and `~/.proto/bin` after the tool directories, so tools that weren't
@@ -252,7 +258,7 @@ A few things to keep in mind:
   for those.
 - A local [`.prototools`](./config.mdx) must be [trusted](./trust.mdx) before activation applies its
   [security-sensitive settings](./trust.mdx#security-sensitive-settings), like `[env]` variables,
-  shell aliases, and pins for `proto`, asdf tools, and tools without a built-in plugin. Until then,
+  shell aliases, and pins for `proto`, backend tools, and tools without a built-in plugin. Until then,
   activation skips them, and warns about the untrusted file once per shell session.
 
 ### Setup

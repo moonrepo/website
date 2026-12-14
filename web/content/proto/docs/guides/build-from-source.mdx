@@ -65,7 +65,8 @@ proto then works through the build in steps, printing each one as it goes:
    `cargo` or `git`. When anything is missing, the build stops, and lists what to install.
 3. **Source** - Downloads the tool's source archive, or clones its Git repository. Archive URLs go
    through [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>), so they can come from a
-   [mirror](../advanced/http.mdx#url-rewrites).
+   [mirror](../advanced/http.mdx#url-rewrites). Insecure `http://` URLs are
+   [rejected](../advanced/http.mdx#insecure-urls) before the build starts.
 4. **Build** - Runs the tool's build commands, like `./configure` and `make`, in the version's
    directory in the [store](<../(fundamentals)/store.mdx>).
 
@@ -120,13 +121,15 @@ proto first updates the package manager's index, like `apt update`, then install
 package with a single command, like `apt install --install-recommends <packages>`. After the prompt,
 these commands run in your terminal, so you can confirm them, and enter your password for `sudo`.
 
-The prompt is skipped when you pass [`--yes`](../commands/overview.mdx#prompts), and in CI, and its
-default is used: install as the current user, or in CI, with `sudo` (or `doas`) when either is
-available. The package manager is then told not to ask either, like with `apt install -y`.
+The prompt defaults to installing with `sudo` (or `doas`) when either is available and you aren't
+root, and otherwise as the current user. It's skipped when you pass
+[`--yes`](../commands/overview.mdx#prompts), and in CI, where that default is used. The package
+manager is then told not to ask either, like with `apt install -y`, and apt runs with
+`DEBIAN_FRONTEND=noninteractive`, so packages like `tzdata` don't wait for input.
 
 When installing several tools at once, like with [`proto install --build`](../commands/install.mdx),
 or with `--quiet`, there's no prompt at all. Missing packages are then only installed in CI, with
-`sudo` (or `doas`), and otherwise the build continues without them.
+the same default, and otherwise the build continues without them.
 
 To never install system packages, disable
 [`install-system-packages`](<../(fundamentals)/config.mdx#install-system-packages>). proto then
@@ -142,15 +145,17 @@ install-system-packages = false
 
 proto detects your system's package manager:
 
-- **Linux** - From the `ID` in `/etc/os-release`: `apt` on Debian, Ubuntu, Linux Mint, Pop!\_OS,
-  Kali, and deepin, `dnf` on Fedora, `yum` on CentOS and RHEL, `pacman` on Arch and Manjaro, and
-  `apk` on Alpine.
+- **Linux** - From the distribution in `/etc/os-release`: `apt` on Debian, Ubuntu, Linux Mint,
+  Pop!\_OS, elementary OS, Kali, and deepin, `dnf` on Fedora, `yum` on CentOS and RHEL, `pacman` on
+  Arch and Manjaro, and `apk` on Alpine. Distributions derived from one of these, like Rocky Linux,
+  AlmaLinux, or Amazon Linux, are matched by the distributions they're like (the `ID_LIKE` field).
+  Otherwise, the first of `apt-get`, `dnf`, `yum`, `pacman`, and `apk` on `PATH` is used.
 - **macOS** - `brew`, when Homebrew is on `PATH`.
 - **Windows** - `choco`, or else `scoop`, when on `PATH`.
 - **BSD** - `pkg`, or else `pkgin`, when on `PATH`.
 
-When none is detected, like on a distribution that isn't listed above, such as Rocky Linux or
-Amazon Linux, no system packages are installed. Choose one for your operating system with
+When none is detected, proto warns, and no system packages are installed. Choose one for your
+operating system with
 [`system-package-manager`](<../(fundamentals)/config.mdx#system-package-manager>), which also
 overrides a detected one:
 

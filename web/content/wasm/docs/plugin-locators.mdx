@@ -60,9 +60,10 @@ github://moonrepo/example-repo@v1.2.3
 ### Monorepos
 
 If you're targeting releases in a monorepo, append the project name after the repository. The
-project name is used as a tag prefix, and will match `<name>@<version>` or `<name>-<version>` tags.
-The first matching tag is used, but only the first 100 tags returned by the GitHub API are searched,
-so we suggest targeting a specific tag here too.
+project name is used as a tag prefix, and will match `<name>@<version>` or `<name>-<version>` tags,
+like `project-name-v1.2.3`, but not the tags of another project with the same prefix, like
+`project-name-other-v1.2.3`. The first matching tag is used, but only the first 1,000 tags returned
+by the GitHub API are searched, so we suggest targeting a specific tag here too.
 
 ```
 github://moonrepo/example-repo/project-name
@@ -133,7 +134,15 @@ Plugins located by GitHub, URL, or registry are downloaded and cached in `~/.moo
 or `~/.proto/plugins` (proto, or the `PROTO_PLUGINS_DIR` environment variable). Each plugin is
 cached by its locator, so changing the locator, like bumping a tag, downloads the new plugin.
 
-A cached plugin is considered stale after 180 days, and is then re-downloaded. To change this, set
-proto's `cache-duration` setting in [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>)
-(in seconds), or the `PROTO_CACHE_DURATION` environment variable, both of which moon also respects.
-A duration of `0` disables caching. When offline, stale plugins are used as-is.
+A plugin with an explicit version or tag, like `github://moonrepo/example-repo@v1.2.3` or
+`registry://ghcr.io/moonrepo/unpack_extension:1.0.4`, can't change, so it's never downloaded again.
+Other plugins are considered stale after 180 days, and are then re-downloaded: `github://` and
+`registry://` locators without a tag (or with `latest`), and URLs that contain `latest`, or a
+`master` or `main` branch on a Git host. To change the duration, set proto's `cache-duration`
+setting in [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) (in seconds), or the
+`PROTO_CACHE_DURATION` environment variable, both of which moon also respects. A duration of `0`
+re-downloads every plugin whenever it's loaded.
+
+A stale plugin is only replaced once the new download succeeds. If it fails, or when offline, the
+cached plugin is used as-is. Downloads that aren't a valid plugin, like an error page returned by a
+proxy, are never cached.
