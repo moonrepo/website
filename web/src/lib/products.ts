@@ -1,5 +1,5 @@
 import type { ProductTheme } from '@moonrepo/ui/theme';
-import { FileCogIcon, MoonIcon, PuzzleIcon, SparklesIcon } from 'lucide-react';
+import { BoltIcon, MoonIcon, PuzzleIcon, SparklesIcon } from 'lucide-react';
 
 // Kept separate from `source.ts`, so that routes can validate products
 // on the client without bundling the content collections.
@@ -18,7 +18,7 @@ export const PRODUCTS = {
 	schematic: {
 		title: 'schematic',
 		description: 'Layered configuration and schema modeling for Rust',
-		icon: FileCogIcon,
+		icon: BoltIcon,
 	},
 	wasm: {
 		title: 'wasm',
