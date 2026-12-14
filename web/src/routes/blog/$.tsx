@@ -82,7 +82,6 @@ const clientLoader = browserCollections.blog.createClientLoader({
 		return (
 			<BlogPage toc={toc}>
 				<BlogHeader>
-					<BlogDescription>{post.description}</BlogDescription>
 					<BlogAuthors authors={post.authors} />
 					<BlogTags tags={post.tags} />
 				</BlogHeader>
