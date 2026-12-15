@@ -10,7 +10,8 @@ your workspace.
 
 To automate most of the migration process, we've created the
 [`moon migrate v3`](../../commands/migrate/v3.mdx) command, which migrates the settings that have
-been renamed or removed in `.moon/workspace.*`, `.moon/tasks/**/*`, and `moon.*` configuration files.
+been renamed or removed in `.moon/workspace.*`, `.moon/toolchains.*`, `.moon/tasks/**/*`, and
+`moon.*` configuration files.
 Only files that change are rewritten, which strips their comments, so run it against a clean working
 tree and review the diff.
 
@@ -28,6 +29,7 @@ in the sections below:
 - Projects with more than one [`moon.*` file](#configuration-moon).
 - [Code generation templates](#code-generation) and custom `Dockerfile` templates.
 - [Execution plans](#execution-plans).
+- Third-party toolchain plugins, which must be rebuilt against the new [plugin API](#plugin-api).
 
 Removed settings fail validation, so moon will point out any that were missed.
 
@@ -77,6 +79,13 @@ $ moon run app:build --no-dependencies --dependents deep
 - The JSON output of `moon query affected` replaced the `upstream`, `downstream`, and `projects`
   fields of an affected task, and the `upstream` and `downstream` fields of an affected project,
   with a single `dependencies` field, the affected dependencies that it was reached through.
+
+#### `moon sync`, `moon sync projects`
+
+- Now respect the [`pipeline.syncProjects`](/moon/api/PipelineConfig#syncprojects) and
+  [`pipeline.syncWorkspace`](/moon/api/PipelineConfig#syncworkspace) settings, which previously only
+  applied when running tasks. The `SyncProject` and `SyncWorkspace` actions are always in the action
+  graph, and are skipped when disabled.
 
 ### JSON output
 
@@ -160,6 +169,13 @@ from `.moon/workspace.config` by `moon migrate v3`, as unknown settings fail val
   of merging every project config file in the project. If a project has more than one, merge them
   into a single file by hand.
 
+### Relationships
+
+- Project [constraints](/moon/api/WorkspaceConfig#constraints) are now enforced for every
+  relationship between 2 projects. When a project depended on another more than once (like by its
+  ID and an alias) with different scopes, only one of those relationships was checked, so a
+  violation that went unreported now fails.
+
 ## Tasks
 
 ### Configuration: `moon.*`, `.moon/tasks/*`
@@ -191,6 +207,34 @@ overrode an inherited value, the inherited value now applies, so review those ta
   }}
 />
 
+- Replaced the `mutex` task option with a [`lock`](<../../(fundamentals)/task.mdx#locks>) option,
+  that accepts an object with a `type` and `name`. A `mutex` lock allows 1 task at a time within
+  the moon process (the previous behavior), a `semaphore` lock allows up to `permits` tasks at a
+  time, and a `file` lock allows 1 task at a time across every moon process in the workspace.
+
+`moon migrate v3` replaces `mutex` with an equivalent `mutex` lock, except in Pkl files. An empty
+`mutex` is removed with a warning, as a lock requires a name.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      "test-db": {
+        command: "vitest run --dir tests/db",
+        options: {
+          lock: { type: "mutex", name: "database" },
+        },
+      },
+    },
+  }}
+  comments={{
+    lock: "Previously `mutex: database`",
+  }}
+/>
+
+Run reports record the time spent waiting on a lock as a `lock-acquisition` operation, instead of
+`mutex-acquisition`.
+
 ### Output style
 
 A task's [`outputStyle`](<../../(fundamentals)/task.mdx#output-style>) option is now applied to
@@ -198,6 +242,25 @@ primary targets (those passed on the command line), which previously ignored it 
 their output. For example, a task configured with `outputStyle: "none"` no longer prints its output
 when ran directly. Tasks without a configured style behave as before, and the `--output-style`
 option still overrides the style for every task.
+
+### Affected by manifests and lockfiles
+
+Tasks are now [affected](../../advanced/affected.mdx) by changes to the manifests and lockfiles of
+their toolchains, like `package.json` and `yarn.lock`, in the project root, or in any parent
+directory up to the workspace root. They're inherited as an
+[affected only](<../../(fundamentals)/task.mdx#affected-only>) input, like
+`.../{Cargo.lock,Cargo.toml}`, so they don't change the task's hash. Tasks that disable their inputs
+with `inputs: []` don't inherit them.
+
+As a result, more tasks may be affected in [`moon ci`](../../commands/ci.mdx) and `--affected` runs
+when only a manifest or lockfile changed.
+
+### Process containment
+
+Tasks (and their checks) now run in a process group (Unix) or job object (Windows) of their own,
+so terminating a task, when the pipeline aborts, moon receives a signal, or the task times out, also
+terminates the processes that it started. Interactive tasks aren't contained on Unix, as they read
+from the terminal.
 
 ## Code generation
 
@@ -231,11 +294,159 @@ This also applies to custom `Dockerfile` templates, configured with
 
 ## Toolchains
 
-- [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>) files within the workspace are
-  always trusted by proto, while other local files, like one in a parent directory, must be trusted
-  with [`proto trust`](../../../../proto/docs/commands/trust.mdx) before their security-sensitive
-  settings are applied (see
+### Configuration: `.moon/toolchains.*`
+
+The Python, Ruby, and Nub toolchains have been stabilized, and must now be configured with their
+stable identifier. The `unstable_` identifiers no longer resolve to a built-in plugin, and fail to
+load without a [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator.
+
+| Before            | After                                          |
+| :---------------- | :--------------------------------------------- |
+| `unstable_nub`    | [`nub`](../../toolchains/javascript/nub.mdx)   |
+| `unstable_pip`    | [`pip`](../../toolchains/python/pip.mdx)       |
+| `unstable_poetry` | [`poetry`](../../toolchains/python/poetry.mdx) |
+| `unstable_python` | [`python`](../../toolchains/python/index.mdx)  |
+| `unstable_ruby`   | [`ruby`](../../toolchains/ruby.mdx)            |
+| `unstable_uv`     | [`uv`](../../toolchains/python/uv.mdx)         |
+
+<ConfigTabs
+  file=".moon/toolchains"
+  config={{
+    python: {
+      version: "3.14.0",
+      packageManager: "uv",
+    },
+    uv: {},
+  }}
+  comments={{
+    python: "Previously `unstable_python`",
+    uv: "Previously `unstable_uv`",
+  }}
+/>
+
+The identifiers must also be renamed in the [`toolchains`](/moon/api/ProjectConfig#toolchains)
+settings of projects, the [`toolchains`](/moon/api/TaskConfig#toolchains) of tasks, and
+[`inheritedBy`](/moon/api/InheritedTasksConfig#inheritedby) conditions, which `moon migrate v3` does
+for you, except in Pkl files. The `unstable_` identifiers of third-party toolchains are left as-is.
+
+An invalid toolchain, like one without a value (`pnpm:`), an invalid version, or an invalid
+identifier, now fails to load the configuration file, instead of silently loading no toolchains at
+all. The same applies to extensions in `.moon/extensions.*`, and toolchains in `moon.*`.
+
+### Toolchain requirements
+
+- Installing dependencies no longer implicitly waits for the toolchains that a toolchain requires,
+  and that are set up after it. Toolchains now order each of their requirements explicitly (see
+  [requiring other toolchains](<../../(fundamentals)/toolchain.mdx#requiring-other-toolchains>)),
+  and the built-in toolchains have been updated accordingly.
+- The toolchains of a project and task now include the toolchains that their toolchains require,
+  recursively, and a task's are resolved with its project's toolchain settings. Tasks whose
+  toolchains change have a new hash.
+- [`moon toolchain add`](../../commands/toolchain/add.mdx) now also adds the toolchains that a
+  toolchain needs, like `javascript` for `bun` or `deno`.
+- The [Nub toolchain](../../toolchains/javascript/nub.mdx) now requires the `node` toolchain, like
+  the other package managers.
+- A task now finds a toolchain's executables before those of the toolchains it requires, so a task
+  that runs `npm` finds the configured npm, instead of the npm that Node.js bundles.
+
+### Hashing and installing dependencies
+
+After upgrading, some tasks have a new hash, and dependencies are installed once more in every
+dependencies root.
+
+- A task is now hashed with the version that its toolchain resolved to while being set up (like
+  `22.12.0`), instead of the configured version (like `~22`).
+- Dependencies are now installed again when any of a toolchain's lockfiles change, instead of only
+  the first that exists, and when the settings or configuration files of the toolchains that it
+  requires change, like `.npmrc`.
+- Dependencies that inherit their version from the workspace, like Cargo's `workspace = true`, are
+  now hashed with the workspace's version, from any scope.
+- The `InstallDependencies` actions are now always in the action graph, and are skipped when
+  disabled with [`pipeline.installDependencies`](/moon/api/PipelineConfig#installdependencies). The
+  dependencies root is still located, so tasks are hashed with it, and its environment is still set
+  up.
+- Disabling dependency installs, with `pipeline.installDependencies` or a toolchain's
+  [`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) setting, no longer
+  stops the toolchain from being set up before tasks.
+
+### Dependencies roots
+
+The environment setup and dependency install of a dependencies root, like a pnpm or Cargo
+workspace, now always run with the toolchain settings of the project at the root (the
+[root project](../root-project.mdx)), or the workspace's when there isn't one. A member project that
+overrides a toolchain's `version` only sets up its own version to run its own tasks. Run
+[`moon layout-graph --info`](../../commands/layout-graph.mdx) to see the dependencies root of each
+project (see [layout graph](../../advanced/layout-graph.mdx)).
+
+### Behavior changes
+
+- **[Rust](../../toolchains/rust.mdx)** - When `version` is a fully-qualified version or channel,
+  tasks now run with that toolchain by setting `RUSTUP_TOOLCHAIN`, which overrides
+  `rust-toolchain.toml`. Bare task commands are no longer rewritten to `cargo <command>` when the
+  command exists on its own, like `make`.
+- **[Go](../../toolchains/go.mdx)** - The toolchain no longer treats `vendor` as its vendor
+  directory, and the `vendorDir` setting is deprecated. When `version` is configured, tasks run with
+  `GOTOOLCHAIN=local` (unless set on the host), so a `go.mod` that requires a newer Go fails with
+  Go's error, instead of Go downloading it.
+- **[Node.js](../../toolchains/javascript/node.mdx)** - The default Docker image when `version`
+  isn't configured is now `node:lts`.
+- **[Yarn](../../toolchains/javascript/yarn.mdx)** - The `plugins` setting is deprecated, as it never
+  ran. Yarn 4 and later bundle the official plugins. For Yarn 2 and 3, commit `.yarn/plugins` and
+  `.yarnrc.yml`.
+- **[Python](../../toolchains/python/index.mdx)** - The virtual environment is now recreated when
+  its Python doesn't match `version`. The pip `version` setting is deprecated, as it never did
+  anything.
+- **[Ruby](../../toolchains/ruby.mdx)** - `frozen` is now applied with `BUNDLE_FROZEN` on the
+  install command, instead of being persisted in `.bundle/config`. Checkouts that were set up by
+  moon v2 stay frozen until you run `bundle config unset --local frozen`. `bundlePath` is now only
+  read from `.moon/toolchains.config`.
+
+### Plugin API
+
+The [toolchain plugin API](../../../../wasm/docs/toolchain.mdx) has changed, and third-party
+toolchains built against moon v2 must be updated and rebuilt.
+
+- `define_requirements` now returns `requires` as a list of `ToolchainRequirement`s, each with an
+  `id`, and a `setup_toolchain`, `setup_environment`, and `install_dependencies` phase (`before` or
+  `after`), along with an optional `inherits_root_from`. The `for_setup_environment` and
+  `for_setup_toolchain` fields have been removed. A toolchain whose install runs another toolchain
+  must require it with an `install_dependencies` phase of `before`.
+- Removed the `installed` field from `SetupToolchainOutput`, and the `toolchain_workspace_config`
+  field from `SyncProjectInput`. Use the PDK's `load_toolchain_config` function instead.
+- `MoonContext::get_absolute_path` now resolves a relative path from the workspace root, instead of
+  the current working directory.
+- Inherited dependencies, like Cargo's `[workspace.dependencies]`, are only resolved from the new
+  `inheritable_dependencies` field of `ParseManifestOutput`.
+- An operation that's returned with an `error` now fails the action, instead of being discarded.
+
+### proto
+
+- moon now uses proto v0.65, which only applies the security-sensitive settings of a local
+  [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>), like `[env]`, `[plugins]`,
+  and `[tools.*]`, once it's trusted. As moon already runs the workspace's tasks, `.prototools`
+  files within the workspace are always trusted, while other local files, like one in a parent
+  directory, must be trusted with [`proto trust`](../../../../proto/docs/commands/trust.mdx) (see
   [installing with proto](<../../(fundamentals)/toolchain.mdx#installing-with-proto>)).
-- Disabling dependency installs, with [`pipeline.installDependencies`](/moon/api/PipelineConfig#installdependencies)
-  or a toolchain's [`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies)
-  setting, no longer stops the toolchain from being set up before tasks.
+
+## Cache
+
+- Task outputs are now always stored in the local content-addressable store (`.moon/cache/blobs`),
+  and the `.tar.gz` archive cache has been removed. Previously archived outputs aren't migrated, so
+  the first run of each task after upgrading misses the local cache, unless its outputs are in a
+  [remote cache](../remote-cache.mdx).
+- Hash fingerprints are now stored in a local objects store (`.moon/cache/objects`), along with the
+  VCS hooks, version check, and workspace graph states, which were in `.moon/cache/states`. They're
+  never shared between worktrees.
+- The cached workspace graph is now stored in `.moon/cache/blobs`, alongside task outputs.
+
+See the [cache engine](../../advanced/cache.mdx#folder-structure) for the new structure.
+
+## Other changes
+
+- HCL configuration files now fail to parse when a string contains a `\b`, `\f`, or `\/` escape,
+  as they aren't valid HCL escape sequences.
+- The [`unpack` extension](../../extensions/unpack.mdx) replaced the `--prefix` argument (which was
+  ignored) with `--components`, which strips the provided number of leading directories from
+  unpacked files.
+- The `owners.requiredApprovals` setting now only applies to GitLab, as the `bitbucket-legacy`
+  provider has been removed.

@@ -118,6 +118,24 @@ async fn finds_root_from_nested_dir() {
 The wrapper methods fill in the `context` field of each input for you, and convert paths (like
 `starting_dir` above) into virtual paths, so pass real paths within the sandbox.
 
+To configure a toolchain, as if in
+[`.moon/toolchains.config`](<../../moon/docs/(fundamentals)/toolchain.mdx#configuration>), use
+`create_toolchain_with_config`, and insert the settings as `moon_toolchain_config`. They're passed
+to `register_toolchain` (reflected in the wrapper's `metadata`), and returned by
+`get_toolchain_config`. Other inputs aren't filled in, so pass their `toolchain_config` yourself.
+
+```rust
+use serde_json::json;
+
+let plugin = sandbox
+    .create_toolchain_with_config("example", |config| {
+        config.insert("moon_toolchain_config", json!({ "vendorDir": "deps" }));
+    })
+    .await;
+
+assert_eq!(plugin.metadata.vendor_dir_name.unwrap(), "deps");
+```
+
 If a toolchain also implements the [tool](./tool.mdx) functions, the wrapper's `tool` field
 contains a [proto wrapper](#proto) for testing them.
 

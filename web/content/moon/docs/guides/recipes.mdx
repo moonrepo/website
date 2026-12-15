@@ -568,8 +568,9 @@ On other operating systems, the task does nothing.
 
 ### Prevent tasks from running at the same time
 
-Tasks that share a [`mutex`](/moon/api/TaskOptionsConfig#mutex) never run concurrently, like tests
-that use the same database.
+Tasks that share a [`lock`](/moon/api/TaskOptionsConfig#lock) never run concurrently, like tests
+that use the same database. Use a `file` lock instead of a `mutex` lock to also include tasks running
+in other moon processes (see [locks](<../(fundamentals)/task.mdx#locks>)).
 
 <ConfigTabs
   file="moon"
@@ -577,7 +578,7 @@ that use the same database.
     tasks: {
       example: {
         options: {
-          mutex: "database",
+          lock: { type: "mutex", name: "database" },
         },
       },
     },

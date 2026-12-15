@@ -102,7 +102,7 @@ time inside an action actually went.
 The operation types are:
 
 - `HashGeneration` - Computing the [hash](../advanced/cache.mdx) from the task's inputs.
-- `MutexAcquisition` - Waiting on a task's [`options.mutex`](/moon/api/TaskOptionsConfig#mutex) lock.
+- `LockAcquisition` - Waiting to acquire a task's [lock](./task.mdx#locks).
 - `OutputHydration` - Restoring cached outputs, instead of executing.
 - `ProcessExecution` - Running a child process that isn't the task itself.
 - `TaskExecution` - Running the task's own command or script. One per attempt.
@@ -112,6 +112,10 @@ The operation types are:
 
 Reading these in order tells the story of a task: hash the inputs, and either hydrate the outputs
 from cache, or execute and then archive what was produced.
+
+An operation that fails records its error, which is included in the [report](#reports). When a
+plugin returns a failed operation with an error, like a sync or toolchain setup step, the action
+fails too.
 
 ## Reports
 

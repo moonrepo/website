@@ -25,12 +25,6 @@ uv support is shared with the [Python toolchain](./index.mdx), which creates the
 and reads `pyproject.toml` and `uv.lock` when its `packageManager` setting is `uv`. This page covers everything that's
 specific to uv, wherever it's implemented.
 
-<Callout type="warning">
-  The uv toolchain is **unstable**, so it's enabled with the `unstable_uv`
-  identifier instead of `uv`. Its settings and behavior may change between moon
-  releases.
-</Callout>
-
 ## Prerequisites
 
 Before enabling the uv toolchain, make sure you have the following:
@@ -87,7 +81,7 @@ of a uv workspace when projects need dependencies that can't be resolved togethe
 
 In this layout, each project is its own dependencies root. moon only installs dependencies for projects whose tasks are
 running, and each project can pin a different uv version through [project overrides](#project-overrides) (or a
-different Python version through an override of `unstable_python`).
+different Python version through an override of `python`).
 
 #### uv workspaces
 
@@ -108,48 +102,48 @@ project that matches its `members` globs is a member.
 ```
 
 In this layout, the workspace root is the dependencies root of every member, so members share the root's `uv.lock`,
-`.venv`, and a single install, and the root doesn't need to be a moon project. This is the most efficient layout for a
-monorepo.
+`.venv`, and a single install that syncs every member, and the root doesn't need to be a moon project. This is the most
+efficient layout for a monorepo.
 
 See [locating dependencies root](#locating-dependencies-root) for how the root is found.
 
 ## Installation
 
 The uv toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required.
-Enable it by adding an `unstable_uv` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by
-running [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
+Enable it by adding a `uv` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
+[`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
 
 ```shell
-# Add the Python toolchain, and select uv as the package manager
-$ moon toolchain add unstable_python
+# Add the Python toolchain, select uv as the package manager, and add the uv toolchain
+$ moon toolchain add python
 
-# Add the uv toolchain, answering each prompt
-$ moon toolchain add unstable_uv
+# Add the uv toolchain, and the Python toolchain that it requires, answering each prompt
+$ moon toolchain add uv
 
-# Add the uv toolchain with default settings
-$ moon toolchain add unstable_uv --yes
+# Add them with default settings
+$ moon toolchain add uv --yes
 ```
 
-When adding `unstable_python`, `uv` is selected as the package manager automatically if the current directory contains
-a `uv.lock` or `uv.toml`, even when Poetry or pip files exist too. If no package manager files exist, you're prompted
-to choose one.
+Each command adds both toolchains, as each requires the other. When adding `python`, `uv` is selected as the package
+manager automatically if the current directory contains a `uv.lock` or `uv.toml`, even when Poetry or pip files exist
+too, or a `pyproject.toml` with a `[tool.uv]` table. Otherwise, you're prompted to choose one, which defaults to `uv`
+when the Python toolchain is added for the uv toolchain.
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       version: "3.13.1",
       packageManager: "uv",
     },
-    unstable_uv: {
-      version: "0.8.0",
+    uv: {
+      version: "0.9.0",
     },
   }}
 />
 
-Both entries are required, as each toolchain requires the other. When one is missing, moon fails with an error like
-"Toolchain unstable_python requires the toolchain unstable_uv, but it has not been configured!". Refer to the
-[Python toolchain](./index.mdx) for its settings, like `version` and `venvName`.
+When one of the entries is missing, moon fails with an error like "Toolchain python requires the toolchain uv, but it
+has not been configured!". Refer to the [Python toolchain](./index.mdx) for its settings.
 
 Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install uv for you (see
 [tool management](#tier-3-tool-management)).
@@ -158,54 +152,45 @@ To install with uv's pip interface (`uv pip install`) instead of `uv sync`, see 
 
 ## Configuration
 
-The following settings are available under the `unstable_uv` entry of
+The following settings are available under the `uv` entry of
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>). The Python toolchain reads `syncArgs` and `venvArgs`
 when it creates the virtual environment and installs dependencies, so they only apply when `packageManager` is `uv`
 (or `uv-pip`, for `venvArgs`).
 
 - `syncArgs` <TypeLabel type="string[]" /> - Arguments appended to every `uv sync` command, including the production
-  install during [`moon docker prune`](../../commands/docker/prune.mdx). Replaces the default arguments below. Defaults
-  to `[]`. See [installing and deduping dependencies](#installing-and-deduping-dependencies).
+  install during [`moon docker prune`](../../commands/docker/prune.mdx). Defaults to `[]`. See
+  [installing and deduping dependencies](#installing-and-deduping-dependencies).
 - `venvArgs` <TypeLabel type="string[]" /> - Arguments appended to the `uv venv` command that creates the virtual
-  environment. Replaces the default arguments below. Defaults to `[]`. See
-  [setting up the environment](#setting-up-the-environment).
+  environment. Defaults to `[]`. See [setting up the environment](#setting-up-the-environment).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of uv to download and
   install through proto. When not defined, the `uv` binary on your `PATH` is used.
 
-When `syncArgs` or `venvArgs` is empty, moon passes its own default arguments to that command instead:
+After your own arguments, moon appends the following to every uv command it runs (`uv venv`, `uv sync`, and
+`uv pip install`), unless you already pass them:
 
-- `--no-managed-python` and `--no-python-downloads` - Only when the Python toolchain has a `version`
-  (configured or inherited from
-  [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>)). These ensure uv uses the
-  Python that moon installed, instead of a Python that uv manages or downloads itself.
+- `--no-managed-python` and `--no-python-downloads` - Only when the Python toolchain has a `version` (configured or
+  inherited from [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>)). These ensure uv uses the Python
+  that moon installed, instead of a Python that uv manages or downloads itself. To use uv's own Python instead, pass
+  `--managed-python` (or `--python-preference`).
 - `--no-progress` - Always, to keep the output of moon's actions readable.
-
-Configuring your own arguments _replaces_ these defaults, so include them in your list if you still need them.
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_uv: {
-      version: "0.8.0",
-      syncArgs: [
-        "--all-packages",
-        "--no-managed-python",
-        "--no-python-downloads",
-        "--no-progress",
-      ],
+    uv: {
+      version: "0.9.0",
+      syncArgs: ["--all-extras"],
+      venvArgs: ["--seed"],
     },
-  }}
-  comments={{
-    syncArgs: "Repeats moon's defaults, as custom arguments replace them",
   }}
 />
 
 Dependencies are installed by the Python toolchain, so configure
-[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) on `unstable_python`, not `unstable_uv`.
+[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) on `python`, not `uv`.
 
 ### Project overrides
 
-Projects can override these settings with the `unstable_uv` entry of the
+Projects can override these settings with the `uv` entry of the
 [`toolchains`](/moon/api/ProjectConfig#toolchains) setting in their [`moon.config`](<../../(fundamentals)/project.mdx>),
 as described in [project overrides](<../../(fundamentals)/toolchain.mdx#project-overrides>).
 
@@ -213,15 +198,9 @@ as described in [project overrides](<../../(fundamentals)/toolchain.mdx#project-
   file="moon"
   config={{
     toolchains: {
-      unstable_uv: {
-        version: "0.7.0",
-        syncArgs: [
-          "--extra",
-          "ml",
-          "--no-managed-python",
-          "--no-python-downloads",
-          "--no-progress",
-        ],
+      uv: {
+        version: "0.8.0",
+        syncArgs: ["--extra", "ml"],
       },
     },
   }}
@@ -230,8 +209,8 @@ as described in [project overrides](<../../(fundamentals)/toolchain.mdx#project-
   }}
 />
 
-When disabling `unstable_uv` for a project and the Python toolchain's `packageManager` is `uv`, disable
-`unstable_python` for the project as well, as it requires `unstable_uv`.
+When disabling `uv` for a project and the Python toolchain's `packageManager` is `uv`, disable `python` for the
+project as well, as it requires `uv`.
 
 ## Core features
 
@@ -240,39 +219,34 @@ When disabling `unstable_uv` for a project and the Python toolchain's `packageMa
 Setting the Python toolchain's `packageManager` to `uv-pip` uses uv's
 [pip interface](https://docs.astral.sh/uv/pip/) instead of its project interface, for projects that manage dependencies
 with requirements files rather than `uv.lock`, but want uv's speed. Enable it with the `packageManager` setting of
-`unstable_python`, and it runs when setting up the environment and installing dependencies.
-
-<Callout type="warning">
-  `uv-pip` doesn't currently work. The Python toolchain requires a toolchain
-  named `unstable_uv-pip` for it, which isn't a built-in toolchain, so moon
-  fails with an error like "Toolchain unstable_python requires the toolchain
-  unstable_uv-pip, but it has not been configured!". Use `uv` instead.
-</Callout>
+`python`, and it runs when setting up the environment and installing dependencies.
 
 It differs from `uv` as follows:
 
 - **Dependencies root** - Located like with pip: a `pylock.toml` or `requirements.txt` takes priority, then a
   `pyproject.toml` or `requirements.in`. uv workspaces aren't supported.
-- **Environment setup** - Uses `uv venv`, with `venvArgs` (or the default arguments) from `unstable_uv`.
-- **Installation** - Runs `uv pip install` from the dependencies root, with `-r requirements.txt` (or
-  `-r requirements.in`) and `-c constraints.txt` when those files exist, followed by `installArgs` from `unstable_pip`
-  (see the [pip toolchain](./pip.mdx)). `syncArgs` and the default arguments aren't used.
-- **Production installs** - pip has no concept of production dependencies, so
-  [`moon docker prune`](../../commands/docker/prune.mdx) reinstalls everything.
+- **Environment setup** - Uses `uv venv`, with `venvArgs` from `uv`, followed by moon's default arguments.
+- **Installation** - Runs `uv pip install` from the dependencies root, like the [pip toolchain](./pip.mdx) does, but
+  with `-r pylock.toml` ahead of `-r requirements.txt` when a `pylock.toml` exists. Without requirements files, a
+  project is installed from its `pyproject.toml`, along with its `dev` dependency group outside production.
+  `installArgs` from `pip` and moon's default arguments are appended, while `syncArgs` isn't used.
+- **Production installs** - Requirements files have no concept of production dependencies, so
+  [`moon docker prune`](../../commands/docker/prune.mdx) installs everything in them.
 
-Because settings are read from both toolchains, `unstable_uv` and `unstable_pip` must both be enabled.
+Because settings are read from both toolchains, the Python toolchain requires both `uv` and `pip`, and both must be
+enabled.
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       packageManager: "uv-pip",
     },
-    unstable_pip: {
+    pip: {
       installArgs: ["--compile-bytecode"],
     },
-    unstable_uv: {
-      version: "0.8.0",
+    uv: {
+      version: "0.9.0",
     },
   }}
 />
@@ -285,12 +259,12 @@ A project is associated with the uv toolchain when its root directory contains a
 `pyproject.toml`, `uv.lock`, or `uv.toml`. Since a `pyproject.toml` alone matches, every Python project with a manifest
 is associated with uv while the toolchain is enabled.
 
-A task is associated with the uv toolchain when its command (or the first word of its script) is `uv` (not `uvx`).
+A task is associated with the uv toolchain when its command (or the first word of its script) is `uv` or `uvx`.
 
 Through [requirements](#requiring-other-toolchains), projects and tasks associated with uv are associated with the
-Python toolchain as well. When scoping [task inheritance](<../../(fundamentals)/task-inheritance.mdx>) with
-[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains), use the stable `uv` identifier, as inheritance is
-matched against stable identifiers.
+Python toolchain as well. To share tasks between uv projects, scope
+[task inheritance](<../../(fundamentals)/task-inheritance.mdx>) with
+[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains).
 
 <ConfigTabs
   file=".moon/tasks/uv"
@@ -307,31 +281,38 @@ matched against stable identifiers.
       },
     },
   }}
-  comments={{
-    toolchains: "Not `unstable_uv`!",
-  }}
 />
+
+Changes to a `pyproject.toml` or `uv.lock`, in the project's root or any parent directory (like the uv workspace
+root), also [affect](<../../(fundamentals)/toolchain.mdx#affecting-tasks>) the tasks that use uv, unless a task sets
+`inputs: []`.
 
 ### Docker integration
 
 The uv toolchain integrates with the following steps of the
 [Docker workflow](../../guides/docker.mdx):
 
-- [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `pyproject.toml`, `uv.lock`, and `uv.toml`.
+- [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `pyproject.toml`, `uv.lock`, and `uv.toml`,
+  along with the [Python toolchain's files](./index.mdx#docker-integration).
+- [`moon docker setup`](../../commands/docker/setup.mdx) - Installs only third-party packages, with
+  `uv sync --no-install-local` (uv 0.8.14 or later), as the configs skeleton has no sources to build your local
+  packages from. The next install after the sources are copied installs them.
 - [`moon docker prune`](../../commands/docker/prune.mdx) - The [Python toolchain](./index.mdx#docker-integration)
-  handles this for uv, and installs production dependencies with `uv sync --package <name> --no-dev`, with a
-  `--package` argument for the alias (`pyproject.toml` name) of each focused project, followed by `syncArgs` (or the
-  default arguments).
+  handles this for uv, and installs production dependencies with `uv sync --package <name> --no-default-groups`, with a
+  `--package` argument for the package name of each focused project, followed by `syncArgs` and the default arguments.
+  Every default group, like `dev`, is removed from the environment.
 
 ### Version detection
 
 When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the uv version from the following
 files, and uses the first match:
 
-1. `uv.toml` - The `required-version` field.
+1. `uv.toml` - The `required-version` field. When a `uv.toml` exists without one, detection stops, as uv ignores
+   `[tool.uv]` in `pyproject.toml` when there's a `uv.toml`.
 2. `pyproject.toml` - The `required-version` field of the `[tool.uv]` table.
 
-PEP 440 specifiers are converted to moon's version syntax, so `~=0.8` becomes `~0.8`, and `==0.8.0` becomes `=0.8.0`.
+PEP 440 specifiers are converted to moon's version syntax, so `==0.8.0` becomes `=0.8.0`, and `~=0.8` allows any 0.x
+release from 0.8.
 
 ```toml title="pyproject.toml"
 [tool.uv]
@@ -350,40 +331,56 @@ virtual environment is created.
 
 Before a task in a uv project runs, moon:
 
-1. Installs Python, if a version is configured for `unstable_python`.
-2. Installs uv, if a version is configured for `unstable_uv`.
+1. Installs Python, if a version is configured for `python`.
+2. Installs uv, if a version is configured for `uv`.
 3. Creates the virtual environment (see [setting up the environment](#setting-up-the-environment)).
 4. Installs dependencies (see [installing and deduping dependencies](#installing-and-deduping-dependencies)).
 5. Runs the task.
 
 ### Extending projects
 
-The [Python toolchain](./index.mdx#extending-projects) handles this for uv. Only the standard `[project]` table of
-`pyproject.toml` is read, so dependencies that are only listed in `[dependency-groups]` or `[tool.uv]`
-`dev-dependencies` don't become project dependencies.
+The [Python toolchain](./index.mdx#extending-projects) handles this for uv. Requirements in `dependencies` and
+`optional-dependencies` become `production` dependencies, and those in `[dependency-groups]` and
+`tool.uv.dev-dependencies` become `development` dependencies.
 
-For a local package to become a project dependency, list it in `dependencies` by name only, without a version specifier
-or URL. Then mark it as a workspace source in `[tool.uv.sources]`, so that uv installs it from the repository:
+A requirement refers to a local package when it has a source in `[tool.uv.sources]`, so that uv installs it from the
+repository, or otherwise when it has no version specifier or URL. A `workspace = true` source links to the project
+with that package name, and a `path` source links to the project at that path. Members inherit the sources of their
+workspace root's `pyproject.toml`, and their own take precedence.
 
 ```toml title="packages/api/pyproject.toml"
 [project]
 name = "api"
 version = "1.0.0"
-dependencies = ["utils", "fastapi>=0.115"]
+dependencies = ["utils>=1.0", "fastapi>=0.115"]
+
+[dependency-groups]
+dev = ["testing"]
 
 [tool.uv.sources]
 utils = { workspace = true }
+testing = { path = "../../tools/testing", editable = true }
 ```
 
-Here, `api` depends on the `utils` project, while `fastapi` is treated as an external package.
+Here, `api` has a `production` dependency on the `utils` project, and a `development` dependency on the `testing`
+project, while `fastapi` is treated as an external package.
 
 ### Extending tasks
 
 The [Python toolchain](./index.mdx#extending-tasks) handles this for uv. For every command that moon runs with the
-Python toolchain, including tasks that run `uv` and the `uv venv` and `uv sync` commands, the virtual environment's
-`bin` directory (`Scripts` on Windows) is prepended to `PATH`. That's why tools like `pytest` run without activating the
-environment, or wrapping them in `uv run`. If you do use `uv run`, pass `--no-sync`, as moon has already synced the
-environment.
+Python toolchain, including tasks that run `uv` and the `uv venv` and `uv sync` commands, the virtual environment is
+activated: its `bin` directory (`Scripts` on Windows) is prepended to `PATH`, and `VIRTUAL_ENV` is set. That's why
+tools like `pytest` run without activating the environment, or wrapping them in `uv run`. If you do use `uv run`, pass
+`--no-sync`, as moon has already synced the environment.
+
+moon also sets the following environment variables for uv:
+
+- `UV_PYTHON` - The Python toolchain's `version`, when it's a version or a partial version.
+  uv otherwise picks its Python from `.python-version` or `requires-python` before `PATH`, so it could use (or
+  download) a different Python than moon's. A requirement with a range, like `^3.12` or `>=3.11`, leaves the choice to
+  uv.
+- `UV_PROJECT_ENVIRONMENT` - The virtual environment, when the Python toolchain's `venvName` isn't `.venv`, so that
+  `uv sync` and `uv run` use it instead of creating a `.venv`.
 
 ### Locating dependencies root
 
@@ -397,8 +394,10 @@ are installed. For each project, moon walks up from the project's root and uses 
 3. Otherwise, a `pyproject.toml`. This is only checked when no directory matched the previous steps.
 
 If none is found, moon doesn't create an environment or install anything for the project. When the root defines a uv
-workspace, only the root and projects matching its `members` globs (and none of its `exclude` globs) belong to it, and
-other projects are skipped (see [caveats](#caveats)).
+workspace, only the root and projects matching its `members` globs (and none of its `exclude` globs) belong to it.
+Other projects are placed [outside](../../advanced/layout-graph.mdx#roles) of the root, so the root doesn't install
+their dependencies (see [caveats](#caveats)). Run [`moon layout-graph --info`](../../commands/layout-graph.mdx) to see
+each project's role.
 
 ```toml title="pyproject.toml"
 [project]
@@ -412,46 +411,55 @@ members = ["packages/*"]
 ### Installing and deduping dependencies
 
 The [Python toolchain](./index.mdx#installing-and-deduping-dependencies) handles this for uv when
-`packageManager` is `uv`. It runs the following from the dependencies root, with `syncArgs` appended (or the default
-arguments, see [configuration](#configuration)):
+`packageManager` is `uv`. It runs `uv sync` from the dependencies root, followed by `syncArgs` and moon's default
+arguments (see [configuration](#configuration)). moon also adds the following, unless `syncArgs` already controls them:
+
+- `--all-packages` - At the root of a uv workspace, so that every member is synced. Without it, `uv sync` at a root
+  with its own `[project]` table only syncs the root package, and uninstalls the other members. Skipped when `syncArgs`
+  has `--all-packages` or `--package`.
+- `--locked` - In CI, when a `uv.lock` exists, so that a stale lockfile fails the install, instead of being silently
+  re-locked. Skipped when `syncArgs` has `--locked` or `--frozen`, or the `UV_LOCKED` or `UV_FROZEN` environment
+  variable is set.
 
 ```shell
-# Install dependencies, with the default arguments when Python has a `version`
-$ uv sync --no-managed-python --no-python-downloads --no-progress
+# Install dependencies in a uv workspace, when Python has a `version`
+$ uv sync --all-packages --no-managed-python --no-python-downloads --no-progress
 
-# Install dependencies, with `syncArgs` set to `["--all-packages", "--no-progress"]`
-$ uv sync --all-packages --no-progress
+# Install dependencies in CI, with `syncArgs` set to `["--all-extras"]`
+$ uv sync --locked --all-extras --no-progress
 ```
 
-moon re-installs when the `uv.lock`, the dependencies in `pyproject.toml` files, or the Python toolchain's settings
-change. Changes to `unstable_uv` settings aren't tracked (see the [Python toolchain's caveats](./index.mdx#caveats)).
+moon re-installs when the `uv.lock` (or any other lockfile in the dependencies root), the dependencies in
+`pyproject.toml` files, the settings of the `python` and `uv` toolchains, or `uv.toml` change.
 
 ### Parsing manifest and lock files
 
 The [Python toolchain](./index.mdx#parsing-manifest-and-lock-files) handles this for uv when `packageManager` is
 `uv`. When hashing a task, it parses the `uv.lock` in the dependencies root, and reads the version of every locked
-package, along with the SHA-256 checksum of its source distribution, or otherwise of its first wheel. Each requirement
-with a version specifier in the `dependencies` field of the project's `[project]` table (like `fastapi>=0.115`) is
-resolved against it, and the locked checksum (or the version, if it has no distributions) is included in the task's
-hash. Updating a locked dependency only invalidates the tasks of projects that depend on it.
+package, along with the SHA-256 checksum of its source distribution, or otherwise of its first wheel. Every dependency
+the project declares, in `[project]`, `[dependency-groups]`, `tool.uv.dev-dependencies`, and
+`[build-system].requires`, is resolved against it, and the locked checksum (or the version, if it has no
+distributions) is included in the task's hash. Updating a locked dependency only invalidates the tasks of projects
+that depend on it.
 
 ### Setting up the environment
 
 The [Python toolchain](./index.mdx#setting-up-the-environment) handles this for uv when `packageManager` is `uv` or
-`uv-pip`. It creates the virtual environment in the dependencies root, with `venvArgs` appended (or the default
-arguments, see [configuration](#configuration)):
+`uv-pip`. It creates the virtual environment in the dependencies root, followed by `venvArgs` and moon's default
+arguments (see [configuration](#configuration)):
 
 ```shell
 # Create the virtual environment, from the dependencies root
-$ uv venv .venv
+$ uv venv .venv --no-progress
 ```
 
 The directory name is the Python toolchain's `venvName` (`.venv` by default). `uv sync` then installs into this
-environment, as uv uses the `.venv` in the project or workspace root by default.
+environment, as uv uses the `.venv` in the project or workspace root by default, or the environment that moon sets in
+`UV_PROJECT_ENVIRONMENT` for any other name (see [extending tasks](#extending-tasks)).
 
-If the directory already exists, it's left as-is. To recreate it whenever moon re-runs environment setup, for example
-after the Python `version` changes, add `--clear` to `venvArgs`, along with the default arguments. Adding `--clear`
-itself also recreates the environment without reinstalling dependencies, so run `uv sync` yourself once afterwards.
+If the directory already exists, it's left as-is, unless it was created with a Python that doesn't match the Python
+toolchain's `version`, in which case it's recreated. To recreate it whenever moon re-runs environment setup, add
+`--clear` to `venvArgs`. Either way, dependencies are installed into the new environment right after.
 
 ## Tier 3: Tool management
 
@@ -463,8 +471,8 @@ reused.
 
 - Fully-qualified (`0.8.0`) and partial (`0.8`) versions, and the `latest` alias, are resolved against the Git tags of
   the [astral-sh/uv](https://github.com/astral-sh/uv) repository. Canary releases aren't supported.
-- Archives are downloaded from uv's GitHub releases for Linux (x64 and arm64, glibc and musl), macOS (x64 and arm64),
-  and Windows (x64), and verified against their published SHA-256 checksum.
+- Archives are downloaded from uv's GitHub releases for Linux, macOS, and Windows, and verified against their published
+  SHA-256 checksum.
 - uv is installed into proto's store (for example, `~/.proto/tools/uv/0.8.0`), which is shared with
   proto, so a version installed with
   [`proto install uv`](../../../../proto/docs/commands/install.mdx) is reused.
@@ -474,29 +482,8 @@ The `uv venv` and `uv sync` commands that the Python toolchain runs also use the
 
 ## Caveats
 
-- **`uv-pip` mode fails.** The Python toolchain requires a toolchain named `unstable_uv-pip` for it, which doesn't
-  exist, so moon fails with a "requires the toolchain unstable_uv-pip" error. Use `uv` instead. See
-  [`uv-pip` mode](#uv-pip-mode).
 - **Parent lockfiles take priority.** The search for a `uv.lock` covers every parent directory before a
   `pyproject.toml` is considered. A project without its own `uv.lock`, nested below a directory with one (such as the
   workspace root), resolves to that directory, and won't have dependencies installed for it unless it's a member of
   that directory's uv workspace, even though its tasks use the parent's `.venv`. Add the project to the workspace's
   `members`, or give it its own `uv.lock`.
-- **Keep the virtual environment at `.venv`.** uv installs into the `.venv` in the project or workspace root by default.
-  If you change the Python toolchain's `venvName`, moon creates the environment with that name, but `uv sync` and
-  `uv pip install` still use `.venv`, unless you configure uv to match (for example, with the `UV_PROJECT_ENVIRONMENT`
-  environment variable).
-- **Only one lockfile is tracked.** Only the first of `pylock.toml`, `constraints.txt`, `requirements.txt`,
-  `Pipfile.lock`, `poetry.lock`, or `uv.lock` that exists in the dependencies root is checked for changes. With a
-  `requirements.txt` exported with `uv export` next to `uv.lock`, updating only `uv.lock` doesn't trigger a reinstall.
-  Run `uv sync` yourself.
-- **Settings require `packageManager: "uv"`.** `syncArgs` and `venvArgs` are only read by the Python toolchain when its
-  `packageManager` is `uv` (or `uv-pip`, for `venvArgs`). With any other value, or none, they have no effect, and moon
-  never runs `uv sync`.
-- **Custom arguments replace the defaults.** Setting `syncArgs` or `venvArgs` drops `--no-managed-python`,
-  `--no-python-downloads`, and `--no-progress` from that command. Without the first two, uv may use a different Python
-  than the one moon installed.
-- **Workspace roots only sync themselves.** When the workspace root is a package itself (it has a `[project]` table),
-  `uv sync` only installs the root package and its dependencies. Add `--all-packages` to `syncArgs` to install the
-  dependencies of every member, and run `uv sync --all-packages` once yourself, as changing `syncArgs` doesn't trigger
-  a reinstall.

@@ -127,6 +127,32 @@ Use [`exclude`](/moon/api/ProjectWorkspaceInheritedTasksConfig#exclude) instead 
 specific tasks. See [filtering what a project inherits](<../(fundamentals)/task-inheritance.mdx#filtering-what-a-project-inherits>)
 for more information.
 
+### Toolchain overrides apply to the whole workspace
+
+When the workspace root is also the root of a dependencies workspace, like a pnpm or Cargo
+workspace, the root project owns it. The environment setup and dependency install of that
+workspace, which every member shares, run with the root project's toolchain settings, including a
+version it [overrides](<../(fundamentals)/toolchain.mdx#project-overrides>) in its `moon.config`,
+instead of the settings in [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>).
+
+<ConfigTabs
+  file="moon"
+  config={{
+    toolchains: {
+      node: {
+        version: "24.12.0",
+      },
+    },
+  }}
+  comments={{
+    node: "Installs dependencies for every member with Node.js 24.12.0",
+  }}
+/>
+
+Members still run their own tasks with their own versions. Run
+[`moon layout-graph --info`](../commands/layout-graph.mdx) to see the version that each root uses
+(see [layout graph](../advanced/layout-graph.mdx#versions-and-configuration)).
+
 ### Depending on the root project
 
 Tasks in other projects can depend on tasks in the root project, like `deps: ["root:setup"]`. In

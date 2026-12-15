@@ -31,7 +31,7 @@ Toolchains are enabled in [`.moon/toolchains.config`](<../(fundamentals)/toolcha
 top-level key is a toolchain ID. The easiest way to add one is with
 [`moon toolchain add`](../commands/toolchain/add.mdx), which detects a version from your
 repository, prompts for the toolchain's settings, and writes the entry for you (creating the file
-if needed).
+if needed), along with any other toolchains that it needs.
 
 Choose your ecosystem below. Most languages need a single toolchain, while ecosystems like
 JavaScript and Python combine a language toolchain with one for the runtime or package manager.
@@ -39,7 +39,7 @@ JavaScript and Python combine a language toolchain with one for the runtime or p
 <Tabs
   groupId="toolchain"
   persist
-  items={["Node.js", "Bun", "Deno", "Go", "Python", "Ruby", "Rust", "Custom toolchain"]}
+  items={["Node.js", "Bun", "Deno", ".NET", "Go", "Python", "Ruby", "Rust", "Custom toolchain"]}
 >
 <Tab>
 
@@ -49,8 +49,7 @@ manages the runtime, and a package manager toolchain, like [pnpm](../toolchains/
 manages the package manager.
 
 ```shell
-$ moon toolchain add javascript
-$ moon toolchain add node
+# Also adds the `javascript` and `node` toolchains
 $ moon toolchain add pnpm
 ```
 
@@ -81,7 +80,7 @@ files and installs dependencies, while the [Bun](../toolchains/javascript/bun.md
 manages Bun itself, as both the runtime and package manager.
 
 ```shell
-$ moon toolchain add javascript
+# Also adds the `javascript` toolchain
 $ moon toolchain add bun
 ```
 
@@ -105,7 +104,7 @@ manages Deno itself, while the [JavaScript toolchain](../toolchains/javascript/i
 as its package manager to install dependencies.
 
 ```shell
-$ moon toolchain add javascript
+# Also adds the `javascript` toolchain
 $ moon toolchain add deno
 ```
 
@@ -117,6 +116,27 @@ $ moon toolchain add deno
     },
     deno: {
       version: "2.9.0",
+    },
+  }}
+/>
+
+</Tab>
+<Tab>
+
+The [.NET toolchain](../toolchains/dotnet.mdx) evaluates `*.csproj`, `*.fsproj`, and `*.vbproj`
+files with MSBuild, to infer relationships from `ProjectReference` items, and `build`, `test`,
+`run`, and `publish` tasks. It restores dependencies with `dotnet restore`, and manages the .NET
+SDK.
+
+```shell
+$ moon toolchain add dotnet
+```
+
+<ConfigTabs
+  file=".moon/toolchains"
+  config={{
+    dotnet: {
+      version: "10.0.100",
     },
   }}
 />
@@ -145,22 +165,21 @@ $ moon toolchain add go
 
 The [Python toolchain](../toolchains/python/index.mdx) manages virtual environments and the Python
 version, while a package manager toolchain, like [uv](../toolchains/python/uv.mdx), installs
-dependencies. Python support is still being developed, so its toolchain IDs are prefixed with
-`unstable_`.
+dependencies.
 
 ```shell
-$ moon toolchain add unstable_python
-$ moon toolchain add unstable_uv
+# Also adds the `python` toolchain
+$ moon toolchain add uv
 ```
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       version: "3.13.1",
       packageManager: "uv",
     },
-    unstable_uv: {
+    uv: {
       version: "0.8.0",
     },
   }}
@@ -170,17 +189,16 @@ $ moon toolchain add unstable_uv
 <Tab>
 
 The [Ruby toolchain](../toolchains/ruby.mdx) integrates with `Gemfile` files, installs gems with
-Bundler, and can infer relationships between projects from `path:` gems. Ruby support is still being
-developed, so its toolchain ID is prefixed with `unstable_`.
+Bundler, and can infer relationships between projects from `path:` gems.
 
 ```shell
-$ moon toolchain add unstable_ruby
+$ moon toolchain add ruby
 ```
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_ruby: {
+    ruby: {
       version: "3.4.7",
     },
   }}

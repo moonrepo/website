@@ -14,7 +14,8 @@ The pnpm toolchain integrates [pnpm](https://pnpm.io) into moon. With it enabled
   way, so upgrading a dependency only invalidates the tasks of projects that declare it.
 - Associates projects and tasks that use pnpm with the toolchain, and copies pnpm's files into Docker
   skeletons.
-- Keeps the `packageManager` field in `package.json` aligned with the configured pnpm version.
+- Keeps the `packageManager` (or `devEngines.packageManager`) field in `package.json` aligned with
+  the configured pnpm version.
 
 Enable it whenever your repository uses pnpm, whether that's a pnpm workspace or a single
 `package.json` with a `pnpm-lock.yaml`.
@@ -37,8 +38,7 @@ Before enabling the pnpm toolchain, make sure you have the following:
   global install or Corepack.
 - **`package.json`** - At the root of your package or workspace. Workspaces also need a
   `pnpm-workspace.yaml` that lists their `packages`.
-- **Version-gated behavior** - Deduping with `pnpm dedupe` requires pnpm v7.26 or later, and
-  lockfile parsing requires the lockfile format written by pnpm v9 and later. See
+- **Version-gated behavior** - Deduping with `pnpm dedupe` requires pnpm v7.26 or later. See
   [caveats](#caveats) for details.
 
 ### Repository structure
@@ -108,8 +108,9 @@ $ moon toolchain add pnpm
 $ moon toolchain add pnpm --yes
 ```
 
-The pnpm toolchain is used together with the `javascript` and `node` toolchains, so enable them as
-well.
+The pnpm toolchain is used together with the JavaScript toolchain, which installs dependencies with
+it, and the Node.js toolchain, which runs it. When they aren't configured yet,
+[`moon toolchain add pnpm`](../../commands/toolchain/add.mdx) adds them as well.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -129,9 +130,10 @@ well.
 Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install pnpm for you
 (see [tool management](#tier-3-tool-management)).
 
-When running `moon toolchain add javascript`, `packageManager` is detected from the `packageManager`
-field in `package.json`, or from an existing `pnpm-lock.yaml` or `pnpm-workspace.yaml` (lockfiles of
-other package managers are checked first).
+When the JavaScript toolchain is added, its `packageManager` is detected from the `packageManager`
+or `devEngines.packageManager` field in `package.json`, or from an existing `pnpm-lock.yaml` or
+`pnpm-workspace.yaml` (lockfiles of other package managers are checked first). When it's added for
+pnpm, its prompt otherwise defaults to `pnpm`.
 
 ## Configuration
 
@@ -140,11 +142,13 @@ The following settings are available under the `pnpm` entry of
 
 - `installArgs` <TypeLabel type="string[]" /> - Arguments to append to the `pnpm install` command
   that installs dependencies, including the production installs run by
-  [`moon docker prune`](../../commands/docker/prune.mdx). They aren't passed to `pnpm dedupe`.
-  Defaults to `[]`.
+  [`moon docker prune`](../../commands/docker/prune.mdx). They aren't passed to `pnpm dedupe`, so
+  settings that change the `node_modules` layout, like `nodeLinker` and `shamefullyHoist`, belong in
+  `pnpm-workspace.yaml` instead. Defaults to `[]`.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  pnpm to download and install through proto. When not defined, the `pnpm` binary on your `PATH` is
-  used. The version also determines [version-gated behavior](#caveats).
+  pnpm to download and install through [proto](../../../../proto/docs/index.mdx). When not
+  defined, the `pnpm` binary on your `PATH` is used. The version also determines
+  [version-gated behavior](#caveats).
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -189,25 +193,42 @@ default), it writes each project's moon dependencies, like
 [`dependsOn`](/moon/api/ProjectConfig#dependson), to the project's `package.json`, formatted with its
 `dependencyVersionFormat` setting.
 
-pnpm supports every format, including the `link:` and `workspace:` protocols, so the configured
-format is written as is. As `workspace` is the default, pnpm projects are synced with `workspace:*`
-unless you configure another format.
+pnpm only links a workspace package through the `workspace:` protocol (or a `link:` or `file:`
+path), and installs other versions from the registry, so the formats without a protocol are written
+as their `workspace:` equivalent:
+
+| Format          | Written as    |
+| --------------- | ------------- |
+| `star`          | `workspace:*` |
+| `version`       | `workspace:*` |
+| `version-caret` | `workspace:^` |
+| `version-tilde` | `workspace:~` |
+
+The `file`, `link`, `workspace`, `workspace-caret`, and `workspace-tilde` formats are written as is.
+As `workspace` is the default, pnpm projects are synced with `workspace:*` unless you configure
+another format.
 
 ### Project and task detection
 
 A project is associated with the pnpm toolchain when its root directory contains any of the
 following files: `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, or
-`.pnpmfile.*` (like `.pnpmfile.cjs`).
+`.pnpmfile.*`.
 
 A task is associated with the pnpm toolchain when its command (or the first word of its script) is
-`pnpm` or `pnpx`.
+`pnpm` or `pnpx`, or the `pn` and `pnx` shorthands that pnpm v11 and later ship.
 
 Projects and tasks associated with pnpm are also associated with the [Node.js toolchain](./node.mdx)
 (see [requiring other toolchains](#requiring-other-toolchains)). The
-[JavaScript toolchain](./index.mdx) detects the same files and executables, along with pnpm v11's
-`pn` and `pnx` shorthands, so they're usually associated with it as well. When `packageManager` is
-`pnpm`, the JavaScript toolchain then pulls in the `pnpm` and `node` toolchains through its
-requirements.
+[JavaScript toolchain](./index.mdx) detects the same files and executables, so they're usually
+associated with it as well. When `packageManager` is `pnpm`, the JavaScript toolchain then pulls in
+the `pnpm` and `node` toolchains through its requirements.
+
+Tasks that use the pnpm toolchain also inherit `package.json` and `pnpm-lock.yaml`, in their project
+or any parent directory, as an [affected only](<../../(fundamentals)/task.mdx#affected-only>) input,
+so changing them marks the task as affected. They don't change the task's hash, as the locked
+dependency versions are hashed instead (see
+[parsing manifest and lock files](#parsing-manifest-and-lock-files)). Tasks with an empty
+[`inputs`](/moon/api/TaskConfig#inputs) list don't inherit them.
 
 ### Docker integration
 
@@ -215,12 +236,16 @@ The pnpm toolchain integrates with the following steps of the
 [Docker workflow](../../guides/docker.mdx):
 
 - [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `package.json`,
-  `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, and `.pnpmfile.*` files.
-- [`moon docker prune`](../../commands/docker/prune.mdx) - Deletes the `node_modules` directory in
-  each dependencies root, then installs production dependencies with
-  `pnpm install --prod --filter-prod <name>...`, with a `--filter-prod` flag for each focused
-  project's package name, followed by `installArgs`. The trailing `...` includes each project's
-  workspace dependencies.
+  `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, and `.pnpmfile.*` files. The
+  [JavaScript toolchain](./index.mdx) also copies `patches` directories, where `pnpm patch` writes
+  patches.
+- [`moon docker prune`](../../commands/docker/prune.mdx) - The
+  [JavaScript toolchain](./index.mdx#docker-integration) deletes the `node_modules` directory in each
+  dependencies root, and in the focused projects and their dependencies, then installs production
+  dependencies with `pnpm install --prod --filter-prod <name>...`, with a `--filter-prod` flag for
+  each focused project's package name, followed by `installArgs`. The trailing `...` includes each
+  project's workspace dependencies. It also passes `--config.confirmModulesPurge=false`, so pnpm
+  doesn't prompt before replacing an existing `node_modules`, which fails without a TTY.
 
 ### Version detection
 
@@ -230,7 +255,7 @@ from the following files, and uses the first match:
 1. `package.json` - The first valid version from the following fields, in order:
    - `devEngines.packageManager`, the entry with a `name` of `pnpm`.
    - `packageManager`, like `pnpm@10.24.0` (Corepack's `+sha...` hash suffix is removed). A value
-     without a version, like `pnpm`, becomes `latest`.
+     without a version becomes `latest`.
    - `volta.pnpm`, following `volta.extends` if needed.
    - `engines.pnpm`.
 
@@ -259,8 +284,8 @@ The [JavaScript toolchain](./index.mdx#extending-projects) handles this for pnpm
 
 - **Dependencies** - A dependency on another package in the repository becomes an implicit
   [project dependency](<../../(fundamentals)/project.mdx#dependencies>) when its version uses pnpm's
-  `workspace:` protocol (like `workspace:*` or `workspace:^`), is a `link:` or `file:` path that
-  points to that package's project, or is `*`.
+  `workspace:` protocol, is a `link:`, `file:`, or plain relative path that points to that
+  package's project, or is `*`.
 - **Tasks** - When the JavaScript toolchain's `inferTasksFromScripts` setting is enabled, and
   `packageManager` is `pnpm`, each `package.json` script becomes a task that runs
   `pnpm run <script>`, with the `javascript`, `pnpm`, and `node` toolchains.
@@ -275,8 +300,8 @@ The [JavaScript toolchain](./index.mdx#extending-projects) handles this for pnpm
 }
 ```
 
-Version ranges like `^1.2.3` never create a relationship, so use the `workspace:` protocol for local
-packages.
+Version ranges like `^1.2.3` never create a relationship, as pnpm installs them from the registry
+by default, so use the `workspace:` protocol for local packages.
 
 ### Locating dependencies root
 
@@ -292,10 +317,11 @@ uses the first directory that contains:
 Each step searches every parent directory before moving on to the next, so a lockfile at the
 workspace root takes precedence over a project's own `package.json`.
 
-Workspace members are read from `packages` in `pnpm-workspace.yaml`. The default `catalog` and named
-`catalogs` are read as well, so that `catalog:` and `catalog:<name>` versions in `package.json` can
-be resolved when [parsing manifest and lock files](#parsing-manifest-and-lock-files). Other settings
-in the file are ignored.
+Workspace members are read from `packages` in `pnpm-workspace.yaml`. The default `catalog` (or
+`catalogs.default`) and named `catalogs` are read as well, so that `catalog:` and `catalog:<name>`
+versions in `package.json` can be resolved when
+[parsing manifest and lock files](#parsing-manifest-and-lock-files). Other settings in the file are
+ignored.
 
 ```yaml title="pnpm-workspace.yaml"
 packages:
@@ -312,6 +338,9 @@ catalogs:
 
 When `pnpm-workspace.yaml` doesn't exist, or doesn't define `packages` (or any catalogs), moon falls
 back to the `workspaces`, `catalog`, and `catalogs` fields in the root `package.json`.
+
+Each root and its projects are recorded in the [layout graph](../../advanced/layout-graph.mdx),
+which you can inspect with [`moon layout-graph`](../../commands/layout-graph.mdx).
 
 ### Installing and deduping dependencies
 
@@ -344,11 +373,14 @@ project's `package.json` against the `pnpm-lock.yaml` in the
 [dependencies root](#locating-dependencies-root), and includes the locked integrity hash (or
 version) in the task's hash.
 
+- Lockfiles written by pnpm v8 (`lockfileVersion: '6.0'`) and later are supported.
 - Each entry in `packages` is keyed by name and version, like
   `@jest/core@29.7.0(@babel/types@7.26.10)`, and the peer dependency suffix in parentheses is
   ignored.
 - The `integrity` hash is used when available, otherwise the `commit` of Git dependencies, and
   otherwise the locked version.
+- Patched dependencies, like those from `pnpm patch`, include the patch's hash, so editing a patch
+  invalidates the tasks of projects that declare the dependency.
 - Lockfiles with multiple YAML documents, which pnpm v10 can write when it manages its own version,
   are supported, and the packages from every document are merged.
 - `catalog:` versions are resolved through the workspace's catalogs.
@@ -357,8 +389,23 @@ version) in the task's hash.
 
 The [JavaScript toolchain](./index.mdx#setting-up-the-environment) handles this for pnpm when
 `packageManager` is `pnpm`. It writes the pnpm `version` to the `packageManager` field of the
-`package.json` in the dependencies root, like `"pnpm@10.24.0"`. This keeps tools that read the
+`package.json` in the dependencies root. This keeps tools that read the
 field, like Corepack and pnpm itself, aligned with the version moon installs.
+
+When `devEngines.packageManager` has an entry named `pnpm`, which pnpm v11 and later prefer, its
+`version` is updated instead, and the `packageManager` field is only updated when it already exists,
+so the two never disagree.
+
+```json title="package.json"
+{
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "10.24.0"
+    }
+  }
+}
+```
 
 This only happens when the JavaScript toolchain's `syncPackageManagerField` setting is enabled (the
 default), and when `version` is fully-qualified, like `10.24.0`. Partial versions (`10`), ranges
@@ -378,28 +425,25 @@ through [proto](../../../../proto/docs/index.mdx), by downloading it from the np
   `PATH` when it isn't managed.
 - pnpm v12 and later (experimental) are downloaded as native binaries from the
   `@pnpm/exe.<os>-<arch>` packages, with musl builds used on musl-based Linux.
-- Installing is supported on Linux, macOS, and Windows, on x64 and arm64 machines.
+- Installing is supported on Linux, macOS, and Windows, on x64 and arm64 machines. pnpm v12 also
+  supports Linux on ppc64, riscv64, and s390x, and FreeBSD on x64.
 - The `pnpm` and `pnpx` executables are made available, with `pnpm` as the primary executable. pnpm
   v11 and later also provide `pn` and `pnx`.
 - To download from a private registry or mirror, configure `registry-url` under `[tools.pnpm]` in
   [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>). Credentials for the registry
   are read from `.npmrc` files in the workspace and your home directory.
 
-For tasks that use the pnpm toolchain, moon also prepends pnpm's global binaries directory
-(`$PNPM_HOME`, or pnpm's default location for your operating system) to `PATH`, so packages
-installed with `pnpm add --global` are available to tasks.
+For tasks that use the pnpm toolchain, moon also prepends pnpm's global binaries directories
+(`$PNPM_HOME`, or `$PNPM_HOME/bin` for pnpm v11 and later, and pnpm's default location for your
+operating system) to `PATH`, so packages installed with `pnpm add --global` are available to tasks.
+
+See the [proto pnpm page](../../../../proto/docs/tools/pnpm.mdx) for more information.
 
 ## Caveats
 
-- **Only pnpm v9+ lockfiles are supported.** Lockfile parsing expects the format written by pnpm v9
-  and later (`lockfileVersion: '9.0'`). The `6.0` format written by pnpm v8 prefixes package keys
-  with `/`, which fails to parse when the lockfile contains scoped packages, causing task hashing to
-  error. Upgrade pnpm, or set [`hasher.optimization`](/moon/api/HasherConfig#optimization) to
-  `performance` to skip lockfile parsing.
 - **Syncing `packageManager` drops Corepack hashes.** When `syncPackageManagerField` is enabled, a
   value like `pnpm@10.24.0+sha512...` is replaced with `pnpm@10.24.0`. Disable the setting in the
   JavaScript toolchain to manage the field yourself.
 - **Dedupe detection uses the minimum of a version range.** When `version` is a partial version or
   requirement, like `7` or `^7.0.0`, it's compared by its lowest version, so `pnpm-deduplicate` is
-  used even if a newer 7.x is installed. Without a `version`, or with an alias like `latest`, moon
-  assumes `pnpm dedupe` exists.
+  used even if a newer 7.x is installed. Without a `version`, moon assumes `pnpm dedupe` exists.

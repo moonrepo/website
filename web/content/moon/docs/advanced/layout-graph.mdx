@@ -38,6 +38,12 @@ function. For each project, the toolchain walks up from the project's root, and 
 root, along with its member globs when it's a workspace. Toolchains without tier 2 don't locate
 roots, so their projects aren't in a root.
 
+A toolchain that doesn't locate roots itself can instead inherit the root of a toolchain that it
+[requires](<../(fundamentals)/toolchain.mdx#requiring-other-toolchains>), through the
+`inherits_root_from` field of its requirements. For example, the Node.js toolchain and the
+JavaScript package managers inherit the root that the JavaScript toolchain located for the same
+project, so their environments are set up, and their dependencies installed, in that root.
+
 Projects are grouped by toolchain and configuration, and each group is located in a single batch
 when the plugin supports it, while different toolchains locate their roots concurrently. A root is
 only recorded once, no matter how many projects locate it.
@@ -108,9 +114,10 @@ which run once:
   its tasks run with.
 
 A toolchain that disables installing dependencies, with its
-[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) setting, or with
-[`pipeline.installDependencies`](/moon/api/PipelineConfig#installdependencies), only sets up the
-toolchain, regardless of its root. Commands that work from the workspace root, like [`moon setup`](../commands/setup.mdx),
+[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) setting, only sets up
+the toolchain, regardless of its root. Disabling installs for every toolchain with
+[`pipeline.installDependencies`](/moon/api/PipelineConfig#installdependencies) still inserts the
+root's actions, but `InstallDependencies` is skipped when it runs. Commands that work from the workspace root, like [`moon setup`](../commands/setup.mdx),
 only insert root actions when the root located from the workspace root is the workspace root itself.
 
 ### Task hashing

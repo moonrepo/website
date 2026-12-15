@@ -140,6 +140,41 @@ tests/**/*.jsx?
 logs/<[0-9]:4>-<[0-9]:2>-<[0-9]:2>.log
 ```
 
+### Parent traversal
+
+A `...` path segment matches the path after it in the directory before it, or in any parent of
+that directory, up to the workspace root, but never in sibling or nested directories. This is
+useful for files that tools look up from the current directory, like manifests, lockfiles, and
+configs that may live in a project or at the root of the repository.
+
+For example, the [project relative](#project-relative) glob `.../tsconfig.json`, in a project at
+`packages/app`, matches `packages/app/tsconfig.json`, `packages/tsconfig.json`, and
+`tsconfig.json`, but not `packages/utils/tsconfig.json` or `packages/app/src/tsconfig.json`.
+
+```bash
+# Valid
+.../package.json
+.../*.lock
+!.../.env.local
+/packages/*/.../config.json
+
+# Invalid
+src/...
+.../.../package.json
+.../**/package.json
+```
+
+A pattern can only contain a single `...` segment, which must be followed by a path. That path can
+use globs that stay within a directory, like `*`, but not `**`. Globs before the segment are
+expanded first, so `/packages/*/.../config.json` matches `packages/*/config.json`,
+`packages/config.json`, and `config.json`.
+
+Parent traversal is supported by task [inputs](./task.mdx#globs), [file groups](./project.mdx#file-groups),
+and other glob settings, but not by task [outputs](./task.mdx#outputs) or code
+[`owners`](/moon/api/ProjectConfig#owners), as they can't be expanded. For the same reason, token
+functions that return globs as-is, like `@globs` and `@group` (see
+[file group tokens](../advanced/tokens.mdx#file-groups)), fail for them outside of task inputs.
+
 ## Pkl type checking
 
 JSON schemas don't apply to

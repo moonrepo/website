@@ -60,8 +60,9 @@ A few kinds of actions are treated differently at run time:
 - **[Interactive tasks](<../(fundamentals)/action-graph.mdx#interactive-tasks>)** run in isolation.
   Nothing else is dispatched until the interactive task has completed, while actions that were
   already running continue in the background.
-- **Tasks with a [`options.mutex`](/moon/api/TaskOptionsConfig#mutex)** wait for every other task
-  with the same mutex name in the run to finish, before running their command.
+- **Tasks with a [`options.lock`](/moon/api/TaskOptionsConfig#lock)** wait until they can acquire
+  the lock before running their command, so only as many tasks as the lock allows run at once (see
+  [locks](<../(fundamentals)/task.mdx#locks>)).
 
 ## Failures
 
@@ -109,7 +110,9 @@ When the pipeline aborts, it:
 2. Terminates the running processes, and force kills those still running after
    [`pipeline.killProcessThreshold`](/moon/api/PipelineConfig#killprocessthreshold) (2 seconds by
    default). The actions that were terminated are marked as `Aborted` too, as they didn't fail on
-   their own.
+   their own. Each task (and its checks) runs in a process group (Unix) or job object (Windows) of
+   its own, so the processes that a task started, like a dev server spawned by a script, are
+   terminated with it. Interactive tasks read from the terminal, so they aren't contained on Unix.
 3. Runs the [`cleanup` dependencies](<../(fundamentals)/action-graph.mdx#cleanup-and-wait-dependencies>)
    of the tasks that already ran their command, once their processes have stopped, so that things
    like servers and containers they started are still torn down.

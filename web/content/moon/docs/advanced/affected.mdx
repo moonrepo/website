@@ -253,6 +253,12 @@ When a file input has a [`content`](/moon/api/FileInput#content) pattern, a chan
 enough on its own: moon reads the file and only marks the task affected when its contents match the
 pattern. A deleted file has no contents, so it never matches.
 
+Inputs marked as [affected only](<../(fundamentals)/task.mdx#affected-only>) are matched like any
+other input, but are left out of the task's hash. Every task inherits one for the manifests and
+lockfiles of its [toolchains](<../(fundamentals)/toolchain.mdx#affecting-tasks>), like
+`.../{Cargo.lock,Cargo.toml}`, so a dependency change in the project, or in a parent directory like
+the root of a package workspace, affects the task.
+
 On top of these checks, a task is also affected when a task it depends on is affected, within the
 [tracking depth](#tracking-depth). Dependencies are never marked, so changing the `client` project
 doesn't affect `utils:build`. Every directly affected task also marks its owning project as

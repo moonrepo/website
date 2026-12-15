@@ -23,9 +23,10 @@ reads workspaces, and parses `yarn.lock` when its `packageManager` setting is `y
 covers everything that's specific to Yarn, wherever it's implemented.
 
 Every Yarn release line is supported: Yarn classic (v1), modern Yarn (v2 and above, also known as
-Berry), and the experimental Rust-based Yarn v6. A few commands differ between classic and modern
-Yarn, like deduping and focused installs, so moon picks them based on the configured
-[`version`](/moon/api/ToolchainPluginConfig#version).
+Berry), and the experimental Rust-based Yarn v6. A few commands differ between them, like deduping,
+frozen installs, and production installs, so moon picks them based on Yarn's major version, from the
+configured [`version`](/moon/api/ToolchainPluginConfig#version), or otherwise from the format of
+`yarn.lock` (see [caveats](#caveats)).
 
 ## Prerequisites
 
@@ -40,7 +41,8 @@ Before enabling the Yarn toolchain, make sure you have the following:
   Yarn for you. Otherwise, a `yarn` binary must be available on your `PATH`, either installed
   globally or provided by Corepack.
 - **Supported platforms** - Yarn v1 through v5 are JavaScript packages that run anywhere Node.js
-  does. Yarn v6 is a native binary, and is only available for macOS and Linux.
+  does. Yarn v6 is a native binary, and is only available for Linux, macOS on arm64, and Windows on
+  x64 (from `6.0.0-rc.23`).
 
 ### Repository structure
 
@@ -105,8 +107,12 @@ $ moon toolchain add yarn
 $ moon toolchain add yarn --yes
 ```
 
-When adding the JavaScript toolchain, its `packageManager` setting is detected from a
-`packageManager` field like `"yarn@4.10.3"`, or from a `yarn.lock`.
+The Yarn toolchain is used together with the JavaScript toolchain, which installs dependencies with
+it, and the Node.js toolchain, which runs it. When they aren't configured yet,
+[`moon toolchain add yarn`](../../commands/toolchain/add.mdx) adds them as well. The JavaScript
+toolchain's `packageManager` setting is detected from a `packageManager` field like
+`"yarn@4.10.3"`, a `devEngines.packageManager` field, or a `yarn.lock`. When it's added for Yarn, its
+prompt otherwise defaults to `yarn`.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -132,15 +138,16 @@ The following settings are available under the `yarn` entry of
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>).
 
 - `installArgs` <TypeLabel type="string[]" /> - Arguments to append to the `yarn install` command
-  that installs dependencies. Not applied to focused installs (`yarn workspaces focus`) during
-  [`moon docker prune`](../../commands/docker/prune.mdx). Defaults to `[]`.
-- `plugins` <TypeLabel type="string[]" /> - Yarn plugins to import with `yarn plugin import`, like
-  `workspace-tools`, for Yarn v2 through v5. Currently has no effect (see
-  [setting up the environment](#setting-up-the-environment)). Defaults to `[]`.
+  that installs dependencies. They aren't passed to `yarn workspaces focus`, which production
+  installs run on Yarn v2 and above during [`moon docker prune`](../../commands/docker/prune.mdx).
+  Defaults to `[]`.
+- `plugins` <TypeLabel type="string[]" /> - **Deprecated**, and has no effect. Yarn v4 and above
+  bundle the official plugins. For Yarn v2 and v3, import plugins with `yarn plugin import`, and
+  commit `.yarn/plugins` and `.yarnrc.yml` instead.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  Yarn to download and install through proto. When not defined, the `yarn` binary on your `PATH` is
-  used. moon also reads it to choose between classic and modern Yarn commands, so prefer a
-  fully-qualified version (`4.10.3`) or a requirement (`4`) over an alias or range (see
+  Yarn to download and install through [proto](../../../../proto/docs/index.mdx). When not defined,
+  the `yarn` binary on your `PATH` is used. moon also reads its major version to choose Yarn's
+  commands, so prefer a fully-qualified version (`4.10.3`) or a requirement (`4`) over a range (see
   [caveats](#caveats)).
 
 <ConfigTabs
@@ -186,15 +193,26 @@ default), it writes each project's moon dependencies, like
 [`dependsOn`](/moon/api/ProjectConfig#dependson), to the project's `package.json`, formatted with
 its `dependencyVersionFormat` setting.
 
-For Yarn, the configured format is written as is, which defaults to the `workspace:*` protocol, so
-Yarn v1 workspaces need a different format (see [caveats](#caveats)).
+For Yarn v2 and above, the configured format is written as is, which defaults to the `workspace:*`
+protocol. Yarn v1 doesn't support the `workspace:` protocol, but links a workspace package that `*`
+or a version range matches, so the `workspace` formats are written as their equivalent without a
+protocol:
+
+| Format            | Written as for Yarn v1 |
+| ----------------- | ---------------------- |
+| `workspace`       | `*`                    |
+| `workspace-caret` | `^1.2.3`               |
+| `workspace-tilde` | `~1.2.3`               |
+
+Where `1.2.3` is the version in the dependency's `package.json`. Yarn's major version is read the
+same way as for its commands (see [caveats](#caveats)).
 
 ### Project and task detection
 
 A project is associated with the Yarn toolchain when its root directory contains any of the
-following files: `package.json`, `yarn.lock`, `.npmrc`, or a `.yarnrc.*` file (like `.yarnrc.yml`).
-Since nearly every JavaScript project has a `package.json`, enabling the Yarn toolchain associates
-it with all of them.
+following files: `package.json`, `yarn.lock`, `.npmrc`, `.yarnrc` (Yarn v1's configuration file), or
+a `.yarnrc.*` file. Since nearly every JavaScript project has a `package.json`,
+enabling the Yarn toolchain associates it with all of them.
 
 A task is associated with the Yarn toolchain when its command (or the first word of its script) is
 `yarn` or `yarnpkg`.
@@ -202,7 +220,14 @@ A task is associated with the Yarn toolchain when its command (or the first word
 Projects and tasks associated with Yarn are also associated with the Node.js toolchain (see
 [requiring other toolchains](#requiring-other-toolchains)). The
 [JavaScript toolchain](./index.mdx#project-and-task-detection) detects the same files and commands,
-as well as the classic `.yarnrc` file and anything in a `.yarn` directory.
+as well as anything in a `.yarn` directory.
+
+Tasks that use the Yarn toolchain also inherit `package.json` and `yarn.lock`, in their project or
+any parent directory, as an [affected only](<../../(fundamentals)/task.mdx#affected-only>) input, so
+changing them marks the task as affected. They don't change the task's hash, as the locked
+dependency versions are hashed instead (see
+[parsing manifest and lock files](#parsing-manifest-and-lock-files)). Tasks with an empty
+[`inputs`](/moon/api/TaskConfig#inputs) list don't inherit them.
 
 ### Docker integration
 
@@ -210,18 +235,20 @@ The Yarn toolchain integrates with the following steps of the
 [Docker workflow](../../guides/docker.mdx):
 
 - [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `package.json`, `yarn.lock`,
-  `.npmrc`, and `.yarnrc.*` files. The [JavaScript toolchain](./index.mdx) also copies `.yarnrc` and
+  `.npmrc`, `.yarnrc`, and `.yarnrc.*` files. The [JavaScript toolchain](./index.mdx) also copies
   `.yarn/**` files, so releases, plugins, and patches committed to `.yarn` are available before
-  installing.
+  installing. Yarn's install state (`.yarn/install-state.gz`, `.yarn/build-state.yml`, and Yarn v6's
+  `.yarn/ignore`) and `.yarn/unplugged`, which holds packages built on the host, aren't copied.
 - [`moon docker prune`](../../commands/docker/prune.mdx) - The
   [JavaScript toolchain](./index.mdx#docker-integration) handles this for Yarn when `packageManager`
-  is `yarn`. It removes `node_modules` from each dependencies root, then installs production
-  dependencies with:
+  is `yarn`. It removes `node_modules` from each dependencies root, and from the focused projects
+  and their dependencies, then installs production dependencies with:
   - Yarn v2 and above - `yarn workspaces focus <names> --production`, where `<names>` are the
-    package names of the focused projects. In Yarn v2 and v3, this command is provided by the
-    `workspace-tools` plugin, which must be imported first. It's built into Yarn v4.
-  - Yarn v1, or a version moon can't determine - `yarn install --production`, followed by the
-    `installArgs` setting, for the entire workspace.
+    package names of the focused projects (or `--all` when the install can't be focused). In Yarn
+    v2 and v3, this command is provided by the `workspace-tools` plugin, which must be committed
+    first (see [caveats](#caveats)). It's built into Yarn v4 and above.
+  - Yarn v1 - `yarn install --production`, followed by the `installArgs` setting, for the entire
+    workspace.
 
 ### Version detection
 
@@ -249,17 +276,17 @@ toolchain when `packageManager` is `yarn`, so Yarn is set up before dependencies
 The [JavaScript toolchain](./index.mdx#extending-projects) handles this for Yarn. With Yarn:
 
 - **Dependencies** - Dependencies on other packages in the repository that use Yarn's `workspace:`
-  protocol (like `workspace:*` or `workspace:^`), a `portal:`, `link:`, or `file:` path to the
+  protocol, a `portal:`, `link:`, or `file:` path to the
   package, or `*`, become implicit
   [project dependencies](<../../(fundamentals)/project.mdx#dependencies>).
 - **Tasks** - When the JavaScript toolchain's `inferTasksFromScripts` setting is enabled, and
   `packageManager` is `yarn`, each `package.json` script becomes a task that runs
   `yarn run <script>`, with the `javascript`, `yarn`, and `node` toolchains.
 
-Version ranges like `^1.2.3` never create a relationship, even though Yarn links the local workspace
-package when its version satisfies the range. This mostly affects Yarn v1 workspaces, which can't
-use the `workspace:` protocol, so use `*` or `link:` versions there, or declare relationships with
-[`dependsOn`](/moon/api/ProjectConfig#dependson).
+A version range also becomes a project dependency when the local package's `version`
+satisfies it, as Yarn links the local package in that case. This is how Yarn v1
+workspaces, which can't use the `workspace:` protocol, usually depend on each other. A plain
+relative path is treated like a `file:` path.
 
 ### Locating dependencies root
 
@@ -277,6 +304,9 @@ contains:
 Each item is searched for in order, so a `yarn.lock` in a parent directory takes precedence over a
 `package.json` in the project's own directory.
 
+Each root and its projects are recorded in the [layout graph](../../advanced/layout-graph.mdx),
+which you can inspect with [`moon layout-graph`](../../commands/layout-graph.mdx).
+
 ### Installing and deduping dependencies
 
 The [JavaScript toolchain](./index.mdx#installing-and-deduping-dependencies) handles this for Yarn
@@ -289,13 +319,20 @@ when `packageManager` is `yarn`. It installs dependencies in the project's
 $ yarn install
 ```
 
-The same command runs in CI. moon doesn't add a frozen lockfile flag, but Yarn v2 and above enables
-immutable installs in CI by default, which fail if `yarn.lock` needs to change.
+In CI, when a `yarn.lock` exists, installs fail if the lockfile needs to change. Yarn v2 through
+v4 do this on their own (immutable installs are enabled in CI by default), while for the others,
+moon adds a flag:
 
-After installing locally, moon dedupes dependencies with a command that depends on the configured
-`version`:
+- Yarn v1 - `yarn install --frozen-lockfile`.
+- Yarn v6 - `yarn install --immutable`.
 
-- Yarn v2 and above, or a version moon can't determine - `yarn dedupe`.
+The flag is left out when `installArgs` already has one of `--frozen-lockfile`, `--pure-lockfile`,
+`--immutable`, or `--no-immutable`.
+
+After installing locally, moon dedupes dependencies with a command that depends on Yarn's major
+version:
+
+- Yarn v2 and above - `yarn dedupe`.
 - Yarn v1 - `npx --quiet --package yarn-deduplicate -- yarn-deduplicate yarn.lock`, as Yarn v1
   doesn't have a dedupe command of its own.
 
@@ -307,9 +344,9 @@ project's `package.json` against the `yarn.lock` in the
 [dependencies root](#locating-dependencies-root), and includes the resolved checksum (or version)
 in the task's hash.
 
-- `yarn.lock` is parsed in both the classic v1 format and the YAML-based format of Yarn v2 and
-  above. For each package, moon records the resolved version and checksum (`integrity` in v1,
-  `checksum` in v2 and above), and skips the workspace's own packages.
+- `yarn.lock` is parsed in the classic v1 format, the YAML-based format of Yarn v2 through v5, and
+  the JSON-based format of Yarn v6. For each package, moon records the resolved version and checksum
+  (`integrity` in v1, `checksum` in v2 and above), and skips the workspace's own packages.
 - `catalog:` versions (Yarn v4.10 and above) are resolved through the `catalog` and `catalogs`
   settings in the `.yarnrc.yml` at the dependencies root. When `.yarnrc.yml` doesn't define any
   catalogs, the ones in the root `package.json` are used instead.
@@ -319,12 +356,9 @@ in the task's hash.
 The [JavaScript toolchain](./index.mdx#setting-up-the-environment) handles this for Yarn when
 `packageManager` is `yarn`. When its `syncPackageManagerField` setting is enabled (the default),
 it writes the configured Yarn `version` to the `packageManager` field of the `package.json` in the
-dependencies root, like `"yarn@4.10.3"`, as long as the version is fully-qualified. This keeps
-Corepack aligned with the version moon installs.
-
-The Yarn toolchain also defines a step that imports each of the `plugins` with
-`yarn plugin import <plugin>`, for Yarn v2 through v5, but it currently never runs (see
-[caveats](#caveats)).
+dependencies root, as long as the version is fully-qualified. This keeps
+Corepack, and Yarn Switch, which only reads `packageManager`, aligned with the version moon
+installs. Unlike with npm, pnpm, and Nub, a `devEngines.packageManager` entry isn't updated.
 
 ## Tier 3: Tool management
 
@@ -337,46 +371,52 @@ through [proto](../../../../proto/docs/index.mdx), by downloading a prebuilt arc
   from the `yarn` package on the npm registry, v2 through v5 from the `@yarnpkg/cli-dist` package on
   the npm registry, and v6 and above from the [yarnpkg/zpm](https://github.com/yarnpkg/zpm)
   releases. Available versions are loaded from all three.
-- The `latest` and `berry` aliases resolve to the latest v4 release, `classic` and `legacy` to the
-  latest v1 release, and `rust` and `zpm` to the latest v6 pre-release.
-- Yarn v1 through v5 run anywhere Node.js does, while Yarn v6 is only available for macOS and Linux.
+- The `latest` alias resolves to the latest release of modern Yarn (currently v4), `berry` to the
+  latest v4 release, `classic` and `legacy` to the latest v1 release, and `canary`, `rust`, and
+  `zpm` to the latest v6 pre-release.
+- Yarn v1 through v5 run anywhere Node.js does, while Yarn v6 is only available for Linux, macOS on
+  arm64, and Windows on x64 (from `6.0.0-rc.23`).
 - Yarn v1 through v5 provide the `yarn` and `yarnpkg` executables, while Yarn v6 provides `yarn`.
   Yarn's global binaries directories, like `~/.yarn/bin`, are also added to `PATH` for tasks that
-  use the Yarn toolchain.
+  use the Yarn toolchain. For Yarn v1 through v5, the installed Yarn comes before them, so another
+  Yarn in them, like Corepack's, doesn't take its place.
+- The configured version always runs: `yarnPath` in `.yarnrc.yml` is ignored (moon sets
+  `YARN_IGNORE_PATH=1`, see [caveats](#caveats)), and Yarn v6's Yarn Switch is removed from the
+  installation, so `packageManager` doesn't switch to another version either.
 - To download Yarn v1 through v5 from a private registry or mirror, configure `registry-url` under
   `[tools.yarn]` in [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>). Credentials
   for the registry are read from the `npmAuthToken` or `npmAuthIdent` settings in `.yarnrc.yml`,
   including those under `npmRegistries`.
 
+See the [proto Yarn page](../../../../proto/docs/tools/yarn.mdx) for more information.
+
 ## Caveats
 
-- **Configure a precise `version`.** moon chooses between classic and modern Yarn commands based on
-  the configured `version`. With no version (for example, when relying on Corepack), an alias like
-  `latest`, or a range like `>=4 <5`, moon can't tell. Dedupe then assumes Yarn v2 and above
-  (`yarn dedupe`), while Docker pruning assumes Yarn v1 (`yarn install --production`, which Yarn v2
-  and above rejects). Use a fully-qualified version like `4.10.3`, or a requirement like `4`.
-- **Yarn v1 doesn't support the `workspace:` protocol.** When
-  [syncing project dependencies](#syncing-operations) into `package.json`, the
-  [JavaScript toolchain](./index.mdx) formats versions with its
-  [`dependencyVersionFormat`](./index.mdx#configuration) setting, which defaults to `workspace`
-  (`workspace:*`). Yarn v1 can't install these, so set it to `star` (`*`) or `link` instead, which
-  moon still recognizes as project relationships.
-- **`yarnPath` takes precedence.** If `.yarnrc.yml` sets `yarnPath` (for example, to a release
-  committed to `.yarn/releases`), Yarn hands off to that file, even when moon installed a different
-  version. Keep `version` in sync with it, or remove `yarnPath` and let moon manage the version.
-- **`plugins` currently has no effect.** Plugins are imported in an environment setup action, which
-  moon only creates for toolchains that locate a dependencies root. The Yarn toolchain doesn't (the
-  JavaScript toolchain does), so the step never runs, not even with
-  [`moon setup`](../../commands/setup.mdx). Import plugins yourself and commit the changes to
-  `.yarnrc.yml` and `.yarn/plugins`, for example with `yarn plugin import workspace-tools`.
+- **Yarn's major version comes from `version`, or `yarn.lock`.** moon picks Yarn's commands from the
+  major version of the configured `version`. The `classic` and `legacy`
+  aliases count as v1, `canary`, `rust`, and `zpm` as v6, and other aliases, like `latest`, as v4.
+  Without a `version` (for example, when relying on Corepack), or with a range like `>=4 <5`, moon
+  reads the format of `yarn.lock` instead: classic for v1, YAML for v4, or JSON for v6. Without a
+  `yarn.lock`, it assumes v1. As a YAML `yarn.lock` counts as v4, configure a `version` for Yarn v2
+  and v3, so that moon can check for the `workspace-tools` plugin.
+- **Yarn v2 and v3 need the `workspace-tools` plugin for production installs.**
+  [`moon docker prune`](../../commands/docker/prune.mdx) runs `yarn workspaces focus`, which Yarn v2
+  and v3 only provide through the `workspace-tools` plugin. When
+  `.yarn/plugins/@yarnpkg/plugin-workspace-tools.cjs` doesn't exist in the dependencies root, the
+  install fails with the command to fix it. Import the plugin with
+  `yarn plugin import workspace-tools`, and commit `.yarn/plugins` and `.yarnrc.yml`.
+- **Existing `workspace:` versions aren't replaced for Yarn v1.** Syncing writes
+  [Yarn v1 compatible versions](#syncing-operations), but only adds dependencies that are missing
+  from `package.json`. Yarn v1 can't install `workspace:` versions that are already there, so
+  replace them by hand, for example with `*`.
+- **`version` takes precedence over `yarnPath`.** When moon manages Yarn, the configured `version`
+  runs, even if `.yarnrc.yml` sets `yarnPath` (for example, to a release committed to
+  `.yarn/releases`). Without a `version`, or when running `yarn` outside of moon, Yarn still hands
+  off to that file. Keep `version` in sync with it, or remove `yarnPath` and let moon manage the
+  version.
 - **Plug'n'Play works, with some friction.** Yarn v2 and above uses Plug'n'Play by default, which
   doesn't create a `node_modules` directory, and moon relies on one in a few places:
   - The [JavaScript toolchain](./index.mdx#extending-tasks) adds `node_modules/.bin` to `PATH`, so
     package binaries like `vite` can't be used directly as a task's command. Run them through Yarn
     instead, like `yarn vite build`.
-  - moon treats a missing or empty `node_modules` in the dependencies root as a first install. So
-    `yarn install` runs every time the install action does, the lockfile is never deduped, and CI
-    never skips the install.
-  - `moon docker prune` only removes `node_modules`.
-
-  Set `nodeLinker: node-modules` in `.yarnrc.yml` to avoid all of these.
+  - [`moon docker prune`](../../commands/docker/prune.mdx) only removes `node_modules`. Set `nodeLinker: node-modules` in `.yarnrc.yml` to avoid these.

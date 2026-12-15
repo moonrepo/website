@@ -8,10 +8,10 @@ import { TypeLabel } from "@/components/TypeLabel";
 The Nub toolchain integrates [Nub](https://nubjs.com/) into moon. With it enabled, moon:
 
 - Downloads and installs a pinned version of Nub through [proto](../../../../proto/docs/index.mdx),
-  without requiring Node.js.
+  so every developer and CI machine runs the same Nub.
 - Detects which projects and tasks use Nub, from files like `nub.lock` and commands like `nub`.
-- Installs dependencies with `nub install` (or `nub ci` in CI) before running tasks whenever they
-  change, and dedupes them with `nub dedupe`.
+- Installs dependencies with `nub install` before running tasks whenever they change, and dedupes
+  them with `nub dedupe`.
 - Resolves dependency versions from `nub.lock` when hashing tasks, so upgrading a dependency only
   invalidates the tasks that depend on it.
 - Runs tasks inferred from `package.json` scripts with `nub run`.
@@ -25,26 +25,18 @@ is `nub`. This page covers everything that's specific to Nub, wherever it's impl
 
 Nub is a Rust-based toolkit for Node.js that includes a package manager. Its lockfile, `nub.lock`,
 uses the same format as pnpm's `pnpm-lock.yaml`, and it can also operate on the lockfiles of npm,
-pnpm, Yarn, and Bun. Unlike npm, pnpm, and Yarn, Nub is a standalone native binary, so it doesn't
-run on top of the [Node.js toolchain](./node.mdx).
-
-<Callout type="warning">
-  The Nub toolchain is **unstable**, so it's enabled with the `unstable_nub`
-  identifier instead of `nub`. Its settings and behavior may change between moon
-  releases. The JavaScript toolchain's `packageManager` setting uses the plain
-  `nub` value.
-</Callout>
+pnpm, Yarn, and Bun. Nub itself is a native binary, but it runs `package.json` scripts with Node.js,
+so like npm, pnpm, and Yarn, it's used with the [Node.js toolchain](./node.mdx).
 
 ## Prerequisites
 
 Before enabling the Nub toolchain, make sure you have the following:
 
+- **Node.js toolchain** - The Nub toolchain requires the [Node.js toolchain](./node.mdx). See
+  [requiring other toolchains](#requiring-other-toolchains).
 - **JavaScript toolchain** - The [JavaScript toolchain](./index.mdx), with its `packageManager`
   setting set to `nub`. On its own, the Nub toolchain only installs Nub and detects usage. It doesn't
   install dependencies, read workspace members, or parse `nub.lock`.
-- **Node.js toolchain (optional)** - Neither the Nub nor the JavaScript toolchain requires the
-  [Node.js toolchain](./node.mdx) when using Nub. Enable it as well if you'd like moon to manage
-  Node.js, for example for tasks that run `node` directly.
 - **Nub** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs
   Nub for you. Otherwise, a `nub` binary must be available on your `PATH`.
 - **`package.json`** - At the root of your workspace, and in each JavaScript project.
@@ -79,8 +71,8 @@ install.
 
 #### Existing pnpm workspace
 
-A pnpm workspace that switches its `packageManager` to `nub` without restructuring, keeping its
-`pnpm-workspace.yaml` and `pnpm-lock.yaml`.
+A pnpm workspace that installs with Nub without restructuring, keeping its `pnpm-workspace.yaml` and
+`pnpm-lock.yaml`.
 
 ```text
 ./
@@ -96,8 +88,9 @@ A pnpm workspace that switches its `packageManager` to `nub` without restructuri
 └── pnpm-workspace.yaml  # packages: ["apps/*", "packages/*"]
 ```
 
-In this layout, the `pnpm-lock.yaml` marks the repository root as the dependencies root, members
-are read from `pnpm-workspace.yaml`, and every package shares a single install.
+In this layout, the `pnpm-lock.yaml` marks the repository root as the dependencies root, and as pnpm
+still owns the repository, members are read from `pnpm-workspace.yaml`, and every package shares a
+single install (see [repository ownership](#repository-ownership)).
 
 Single packages, nested workspaces, and isolated packages work the same as with other package
 managers (see the [JavaScript toolchain](./index.mdx#repository-structure)). See
@@ -105,28 +98,26 @@ managers (see the [JavaScript toolchain](./index.mdx#repository-structure)). See
 
 ## Installation
 
-The Nub toolchain is built into moon, but unlike the other built-in toolchains, moon doesn't apply
-its [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator automatically yet. If `unstable_nub`
-is configured without a `plugin`, moon fails to load the configuration with an error like "a locator
-is required for plugins; accepts file paths and URLs". Until that's fixed, enable it by adding an
-`unstable_nub` entry with an explicit `plugin`
-[locator](../../../../wasm/docs/plugin-locators.mdx) (the same one moon uses for npm, pnpm, and
-Yarn) to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
-[`moon toolchain add`](../../commands/toolchain/add.mdx) with the locator as the second argument.
-Only an explicitly passed locator is written to the configuration.
+The Nub toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+locator is required. Enable it by adding a `nub` entry to
+[`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
+[`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
 
 ```shell
 # Add the Nub toolchain, answering each prompt
-$ moon toolchain add unstable_nub registry://ghcr.io/moonrepo/node_depman_toolchain:1.1.0
+$ moon toolchain add nub
 
 # Add the Nub toolchain with default settings
-$ moon toolchain add unstable_nub registry://ghcr.io/moonrepo/node_depman_toolchain:1.1.0 --yes
+$ moon toolchain add nub --yes
 ```
 
-The Nub toolchain is used together with the `javascript` toolchain, so enable it as well. The
-`node` toolchain isn't needed. When running `moon toolchain add javascript`, `packageManager` is
-detected as `nub` from the `packageManager` field in `package.json` (like `"nub@0.7.4"`), or from an
-existing `nub.lock` (Bun, Deno, and npm lockfiles are checked first).
+The Nub toolchain is used together with the JavaScript toolchain, which installs dependencies with
+it, and the Node.js toolchain, which runs scripts. When they aren't configured yet,
+[`moon toolchain add nub`](../../commands/toolchain/add.mdx) adds them as well. The JavaScript
+toolchain's `packageManager` is detected as `nub` from the `packageManager` or
+`devEngines.packageManager` field in `package.json`, or from an existing
+`nub.lock` (Bun, Deno, and npm lockfiles are checked first). When it's added for Nub, its prompt
+otherwise defaults to `nub`.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -134,9 +125,11 @@ existing `nub.lock` (Bun, Deno, and npm lockfiles are checked first).
     javascript: {
       packageManager: "nub",
     },
-    unstable_nub: {
-      plugin: "registry://ghcr.io/moonrepo/node_depman_toolchain:1.1.0",
-      version: "0.7.4",
+    node: {
+      version: "24.12.0",
+    },
+    nub: {
+      version: "0.11.2",
     },
   }}
 />
@@ -146,40 +139,36 @@ Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon in
 
 ## Configuration
 
-The following settings are available under the `unstable_nub` entry of
+The following settings are available under the `nub` entry of
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>).
 
-- `installArgs` <TypeLabel type="string[]" /> - Arguments to append to the `nub install` (or
-  `nub ci`) command that installs dependencies, including production installs during
+- `installArgs` <TypeLabel type="string[]" /> - Arguments to append to the `nub install` command
+  that installs dependencies, including production installs during
   [`moon docker prune`](../../commands/docker/prune.mdx). They're not passed to `nub dedupe`.
   Defaults to `[]`.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  Nub to download and install through proto. When not defined, the `nub` binary on your `PATH` is
-  used. A fully-qualified version is also synced to the `packageManager` field in `package.json`
+  Nub to download and install through [proto](../../../../proto/docs/index.mdx). When not defined,
+  the `nub` binary on your `PATH` is used. A fully-qualified version is also synced to `package.json`
   (see [setting up the environment](#setting-up-the-environment)).
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_nub: {
-      plugin: "registry://ghcr.io/moonrepo/node_depman_toolchain:1.1.0",
-      version: "0.7.4",
+    nub: {
+      version: "0.11.2",
       installArgs: ["--prefer-offline"],
     },
   }}
 />
 
-The entry also requires a [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator for now (see
-[installation](#installation)).
-
 Dependencies are installed by the [JavaScript toolchain](./index.mdx), so configure
 [`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) on `javascript`, not
-`unstable_nub`. Settings for deduping and syncing, like `dedupeOnLockfileChange` and
+`nub`. Settings for deduping and syncing, like `dedupeOnLockfileChange` and
 `syncPackageManagerField`, are configured there as well.
 
 ### Project overrides
 
-Projects can override these settings with the `unstable_nub` entry of the
+Projects can override these settings with the `nub` entry of the
 [`toolchains`](/moon/api/ProjectConfig#toolchains) setting in their
 [`moon.config`](<../../(fundamentals)/project.mdx>), as described in
 [project overrides](<../../(fundamentals)/toolchain.mdx#project-overrides>).
@@ -188,8 +177,8 @@ Projects can override these settings with the `unstable_nub` entry of the
   file="moon"
   config={{
     toolchains: {
-      unstable_nub: {
-        version: "0.7.0",
+      nub: {
+        version: "0.11.0",
         installArgs: ["--ignore-scripts"],
       },
     },
@@ -198,6 +187,33 @@ Projects can override these settings with the `unstable_nub` entry of the
 
 When disabling Nub for a project that uses the JavaScript toolchain, disable `javascript` as well
 (see [requiring other toolchains](#requiring-other-toolchains)).
+
+## Core features
+
+### Repository ownership
+
+Nub can install dependencies in a repository that another package manager owns, using that package
+manager's lockfile and configuration files, so you can adopt Nub without migrating. moon follows Nub,
+and determines the owner of each dependencies root from the first of the following that names a
+package manager:
+
+1. The `packageManager` field in the root `package.json`.
+2. The `devEngines.packageManager` field in the root `package.json`.
+3. A lockfile in the root, checked in order: `nub.lock`, `pnpm-lock.yaml`, `package-lock.json`,
+   `npm-shrinkwrap.json`, `yarn.lock`, and `bun.lock`.
+
+When none of these exist, Nub owns the repository. The owner changes how moon works with Nub:
+
+- **Workspace files** - Workspace members and catalogs are read from `pnpm-workspace.yaml` when
+  pnpm owns the repository, and catalogs from `.yarnrc.yml` when Yarn owns it. Otherwise, they're
+  read from the root `package.json` (see
+  [locating dependencies root](#locating-dependencies-root)).
+- **Syncing dependencies** - Versions are written in a format that the owner supports (see
+  [syncing operations](#syncing-operations)).
+- **Syncing `packageManager`** - Nub's version is only written to `package.json` when Nub owns the
+  repository (see [setting up the environment](#setting-up-the-environment)).
+- **Deduping** - `nub dedupe` is skipped when Yarn owns the repository, as Nub can't write
+  `yarn.lock`.
 
 ## Tier 1: Syncing and usage detection
 
@@ -209,9 +225,14 @@ default), it writes each project's moon dependencies, like
 [`dependsOn`](/moon/api/ProjectConfig#dependson), to the project's `package.json`, formatted with its
 `dependencyVersionFormat` setting.
 
-For Nub, the configured format is written as is, without substituting another format. As
-`workspace` is the default, Nub projects are synced with `workspace:*` unless you configure another
-format.
+Nub writes these versions into the lockfile of the package manager that
+[owns the repository](#repository-ownership), so formats that package manager can't install are
+substituted, like with the [npm](./npm.mdx#syncing-operations) and
+[pnpm](./pnpm.mdx#syncing-operations) toolchains. For example, when npm owns the repository,
+`workspace:*` is written as a `file:` path, as npm can't read the `workspace:` protocol in
+`package-lock.json`. When Nub owns the repository, the configured format is written as is. As
+`workspace` is the default, those projects are synced with `workspace:*` unless you configure
+another format.
 
 ### Project and task detection
 
@@ -219,11 +240,19 @@ A project is associated with the Nub toolchain when its root directory contains 
 files: `package.json`, `nub.lock`, `nub.jsonc`, or `.npmrc`.
 
 A task is associated with the Nub toolchain when its command (or the first word of its script) is
-`nub` or `nubx`. The JavaScript toolchain recognizes both executables as well, so a `nub run build`
-task runs with both toolchains.
+`nub`, `nubr`, or `nubx`. The JavaScript toolchain recognizes these executables as well, and the
+Node.js toolchain is added through Nub's [requirements](#requiring-other-toolchains), so a
+`nub run build` task runs with the `javascript`, `nub`, and `node` toolchains.
 
 Projects and tasks that use the JavaScript toolchain are also associated with Nub when
 `packageManager` is `nub` (see [requiring other toolchains](#requiring-other-toolchains)).
+
+Tasks that use the Nub toolchain also inherit `package.json` and `nub.lock`, in their project or any
+parent directory, as an [affected only](<../../(fundamentals)/task.mdx#affected-only>) input, so
+changing them marks the task as affected. They don't change the task's hash, as the locked
+dependency versions are hashed instead (see
+[parsing manifest and lock files](#parsing-manifest-and-lock-files)). Tasks with an empty
+[`inputs`](/moon/api/TaskConfig#inputs) list don't inherit them.
 
 ### Docker integration
 
@@ -231,14 +260,16 @@ The Nub toolchain integrates with the following steps of the
 [Docker workflow](../../guides/docker.mdx):
 
 - [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `package.json`, `nub.lock`,
-  `nub.jsonc`, and `.npmrc` files.
+  `nub.jsonc`, and `.npmrc` files. The [JavaScript toolchain](./index.mdx) also copies `patches`
+  directories.
 - [`moon docker prune`](../../commands/docker/prune.mdx) - The
   [JavaScript toolchain](./index.mdx#docker-integration) deletes the `node_modules` directory in
-  each dependencies root, then installs production dependencies with
-  `nub install --prod --filter-prod <name>...`, with a `--filter-prod` flag for each focused
-  project's package name, followed by `installArgs`. The trailing `...` includes each project's
-  workspace dependencies. Production installs always use `nub install`, even in CI, as `nub ci` has
-  no `--prod` flag.
+  each dependencies root, and in the focused projects and their dependencies, then installs
+  production dependencies with `nub install --prod --filter-prod <name>...`, with a `--filter-prod`
+  flag for each focused project's package name, followed by `installArgs`. The trailing `...`
+  includes each project's workspace dependencies. Production installs keep their package store
+  inside `node_modules`, instead of the store shared by the machine, so the packages are still
+  available when `node_modules` is copied into a later stage of the Docker image.
 
 ### Version detection
 
@@ -247,8 +278,8 @@ from the following files, and uses the first match:
 
 1. `package.json` - The first valid version found in the following fields, in order:
    - `devEngines.packageManager` - The entry whose `name` is `nub`.
-   - `packageManager` - Like `"nub@0.7.4"`. A Corepack hash suffix (`+sha512...`) is removed, and a
-     value without a version (`"nub"`) becomes `latest`.
+   - `packageManager` - Like `"nub@0.11.2"`. A Corepack hash suffix (`+sha512...`) is removed, and
+     a value without a version (`"nub"`) becomes `latest`.
    - `volta.nub` - Following `volta.extends` to another `package.json` when needed.
    - `engines.nub`.
 
@@ -256,12 +287,14 @@ from the following files, and uses the first match:
 
 ### Requiring other toolchains
 
-The Nub toolchain doesn't require any other toolchain. Unlike npm, pnpm, and Yarn, which run on
-Node.js, Nub is a standalone native binary, so it doesn't require the
-[Node.js toolchain](./node.mdx).
+The Nub toolchain requires the [Node.js toolchain](./node.mdx), so Node.js is set up first. Nub
+doesn't need Node.js to install, but it runs `package.json` scripts with the `node` on `PATH`, which
+the Node.js toolchain provides. As a task's toolchains include the toolchains they require, tasks
+that use Nub, whether inferred or detected from a `nub` command, also use the Node.js toolchain, so
+they run on the Node.js version that moon manages.
 
-Instead, the [JavaScript toolchain](./index.mdx#requiring-other-toolchains) requires the Nub
-toolchain when `packageManager` is `nub`, so Nub is set up first.
+In turn, the [JavaScript toolchain](./index.mdx#requiring-other-toolchains) requires the Nub
+toolchain when `packageManager` is `nub`, so Nub is set up before dependencies are installed.
 
 ### Extending projects
 
@@ -269,11 +302,11 @@ The [JavaScript toolchain](./index.mdx#extending-projects) handles this for Nub.
 
 - **Dependencies** - A dependency on another package in the repository becomes an implicit
   [project dependency](<../../(fundamentals)/project.mdx#dependencies>) when its version uses the
-  `workspace:` protocol (like `workspace:*` or `workspace:^`), is a `link:`, `file:`, or `portal:`
-  path that points to that package's project, or is `*`.
+  `workspace:` protocol, is a `link:`, `file:`, `portal:`, or plain relative path that points to
+  that package's project, or is `*`.
 - **Tasks** - When the JavaScript toolchain's `inferTasksFromScripts` setting is enabled, and
   `packageManager` is `nub`, each `package.json` script becomes a task that runs
-  `nub run <script>`, with the `javascript` and `unstable_nub` toolchains. The Node.js toolchain isn't added, as Nub doesn't require it.
+  `nub run <script>`, with the `javascript`, `nub`, and `node` toolchains.
 
 Version ranges like `^1.2.3` never create a relationship, so use the `workspace:` protocol for local
 packages.
@@ -290,9 +323,14 @@ project, moon walks up from the project's root and uses the first directory that
 2. A `pnpm-workspace.yaml` that defines `packages`, or a `package.json` that defines `workspaces`.
 3. A `package.json`.
 
-Workspace members are read from `packages` in `pnpm-workspace.yaml` when it exists, and otherwise
-from the `workspaces` field in `package.json`. Catalogs are read the same way, so that `catalog:`
-versions can be resolved when [parsing lock files](#parsing-manifest-and-lock-files).
+Workspace members are read from `packages` in `pnpm-workspace.yaml` when pnpm
+[owns the repository](#repository-ownership), and otherwise from the `workspaces` field in
+`package.json`. Catalogs are read from `pnpm-workspace.yaml` when pnpm owns the repository, from
+`.yarnrc.yml` when Yarn owns it, and otherwise from `package.json`, so that `catalog:` versions can be
+resolved when [parsing lock files](#parsing-manifest-and-lock-files).
+
+Each root and its projects are recorded in the [layout graph](../../advanced/layout-graph.mdx),
+which you can inspect with [`moon layout-graph`](../../commands/layout-graph.mdx).
 
 ### Installing and deduping dependencies
 
@@ -305,20 +343,22 @@ when `packageManager` is `nub`. It installs dependencies in the project's
 $ nub install
 
 # Install dependencies in CI, when a supported lockfile exists
-$ nub ci
+$ nub install --frozen-lockfile
 
 # Dedupe dependencies after a local install
 $ nub dedupe
 ```
 
-In CI, `nub ci` is used when the dependencies root contains any of the lockfiles listed in
-[locating dependencies root](#locating-dependencies-root), as it installs strictly from the
-lockfile.
+In CI, `--frozen-lockfile` is passed when the dependencies root contains any of the lockfiles listed
+in [locating dependencies root](#locating-dependencies-root), so the install fails if the lockfile
+needs to change. It's left out when `installArgs` already has `--frozen-lockfile` or
+`--no-frozen-lockfile`.
 
-The Nub toolchain's `installArgs` are appended to `nub install` and `nub ci`. For example, with
-`installArgs` set to `["--prefer-offline"]`, moon runs `nub install --prefer-offline`.
+The Nub toolchain's `installArgs` are appended to `nub install`. For example, with `installArgs` set
+to `["--prefer-offline"]`, moon runs `nub install --prefer-offline`.
 
-After installing locally, moon dedupes dependencies with `nub dedupe`.
+After installing locally, moon dedupes dependencies with `nub dedupe`, unless Yarn
+[owns the repository](#repository-ownership).
 
 Production installs for [`moon docker prune`](../../commands/docker/prune.mdx) are covered in
 [Docker integration](#docker-integration).
@@ -327,12 +367,15 @@ Production installs for [`moon docker prune`](../../commands/docker/prune.mdx) a
 
 The [JavaScript toolchain](./index.mdx#parsing-manifest-and-lock-files) handles this for Nub when
 `packageManager` is `nub`. When hashing a task, it resolves each dependency declared in the
-project's `package.json` against the `nub.lock` in the [dependencies root](#locating-dependencies-root),
-and includes the locked integrity hash (or version) in the task's hash.
+project's `package.json` against the `nub.lock` in the
+[dependencies root](#locating-dependencies-root), and includes the locked integrity hash (or
+version) in the task's hash.
 
 - `nub.lock` uses the same format as pnpm's `pnpm-lock.yaml`, so it's parsed with the pnpm lockfile
   parser.
 - The `integrity` hash is used when available, otherwise the `commit` of Git dependencies.
+- Patched dependencies include the patch's hash, so editing a patch invalidates the tasks of
+  projects that declare the dependency.
 - Other lockfiles in the dependencies root, like a `pnpm-lock.yaml` or `package-lock.json` you're
   migrating from, are parsed with their own package manager's parser.
 - `catalog:` versions are resolved through the workspace's catalogs.
@@ -341,17 +384,23 @@ and includes the locked integrity hash (or version) in the task's hash.
 
 The [JavaScript toolchain](./index.mdx#setting-up-the-environment) handles this for Nub when
 `packageManager` is `nub`. When the JavaScript toolchain's `syncPackageManagerField` setting
-is enabled (the default), and the Nub `version` is fully qualified (like `0.7.4`, not a partial
+is enabled (the default), and the Nub `version` is fully qualified (not a partial
 version, range, or alias), the `packageManager` field in the dependencies root's `package.json` is
 set to match.
 
 ```json title="package.json"
 {
-  "packageManager": "nub@0.7.4"
+  "packageManager": "nub@0.11.2"
 }
 ```
 
-Disable `syncPackageManagerField` if other tools in your repository can't handle a `nub` value.
+When `devEngines.packageManager` has an entry named `nub`, its `version` is updated instead, and the
+`packageManager` field is only updated when it already exists.
+
+This only happens when Nub [owns the repository](#repository-ownership). Pinning Nub in a repository
+that another package manager owns would switch Nub to its own format, which ignores that package
+manager's configuration, like `pnpm-workspace.yaml`. Disable `syncPackageManagerField` if other
+tools in your repository can't handle a `nub` value.
 
 ## Tier 3: Tool management
 
@@ -362,44 +411,34 @@ When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon 
 already installed are reused.
 
 - Versions are loaded from the `@nubjs/nub` package on the npm registry, so fully-qualified versions
-  (`0.7.4`), partial versions (`0.7`), and its dist-tags, like `latest`, are supported. Canary
+  (`0.11.2`), partial versions (`0.11`), and its dist-tags, like `latest`, are supported. Canary
   versions aren't.
 - The native binary is downloaded from the platform-specific `@nubjs/nub-<os>-<arch>` package on the
   npm registry (with a `-musl` suffix on musl-based Linux), so Node.js isn't needed to install it.
 - Installing is supported on Linux, macOS, and Windows, on x64 and arm64 machines.
-- The `nub` and `nubx` executables are made available, with `nub` as the primary executable.
-- Nub is installed into proto's store under the stable `nub` identifier (for example
-  `~/.proto/tools/nub/0.7.4`), and is shared with
+- The `nub`, `nubr` (Nub v0.9.3 and later), and `nubx` executables are made available, with `nub`
+  as the primary executable.
+- Nub is installed into proto's store (for example `~/.proto/tools/nub/0.11.2`), and is shared with
   [`proto install nub`](../../../../proto/docs/commands/install.mdx).
 
-Nub shares pnpm's directories for global packages (there's no `NUB_HOME`), so globally installed
-binaries are looked up in `PNPM_HOME`, or pnpm's default location for your operating system.
-
-[`moon bin`](../../commands/bin.mdx) passes the identifier to proto, so use the stable `nub`
-identifier with it.
+For tasks that use the Nub toolchain, moon also adds Nub's global binaries directories to `PATH`, so
+packages installed globally with Nub are available to tasks. Nub v0.9 and later link them into its
+`globalBinDir` setting (`NPM_CONFIG_GLOBAL_BIN_DIR`), or otherwise `~/.local/bin` (or
+`$XDG_BIN_HOME`).
 
 ```shell
 # Print the path to the Nub binary managed by moon
 $ moon bin nub
 ```
 
+See the [proto Nub page](../../../../proto/docs/tools/nub.mdx) for more information.
+
 ## Caveats
 
-- **An explicit `plugin` locator is required.** moon knows the locator for `unstable_nub`, which is
-  how [`moon toolchain add`](../../commands/toolchain/add.mdx) loads it, but doesn't apply it when
-  loading [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>). Running
-  `moon toolchain add unstable_nub` without a locator writes a configuration that fails on the next
-  command. Set `plugin` as shown in [installation](#installation). Because the locator pins a plugin
-  version, upgrading moon doesn't upgrade the Nub plugin, so remove the setting once moon applies
-  the locator itself.
-- **No default Docker base image.** Without another toolchain suggesting an image, like the
-  [Node.js toolchain](./node.mdx), [`moon docker file`](../../commands/docker/file.mdx) defaults to
-  `scratch`. Configure [`docker.file.image`](/moon/api/DockerFileConfig#image), or choose an image
-  when prompted.
-- **Some places use the stable `nub` identifier.** The JavaScript toolchain's `packageManager`
-  value, the root [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>) entry, the
-  `PROTO_NUB_VERSION` environment variable,
-  [`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains) conditions, and
-  [`moon bin`](../../commands/bin.mdx) all use `nub`, not `unstable_nub`.
 - **Not every lockfile marks a dependencies root.** `bun.lockb` (Bun's binary lockfile) and
   `deno.lock` aren't recognized as dependencies roots when `packageManager` is `nub`.
+- **Pinning `packageManager` changes who owns the repository.** A `packageManager` field like
+  `"nub@0.11.2"` makes Nub the [owner](#repository-ownership), even when another package manager's
+  lockfile exists, so Nub ignores that package manager's configuration.
+  Leave the field to the package manager that owns the repository until you've migrated to
+  `nub.lock`.

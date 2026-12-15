@@ -17,7 +17,9 @@ The default output renders a series of sections in the terminal:
   [`owner`](/moon/api/ProjectMetadataConfig#owner), [`maintainers`](/moon/api/ProjectMetadataConfig#maintainers),
   and any custom [`metadata`](/moon/api/ProjectMetadataConfig#metadata) fields, when configured in [`moon.config`](<../(fundamentals)/project.mdx>).
 - **About** — the project [`id`](/moon/api/ProjectConfig#id), `aliases` (if any toolchain registers one), `source`
-  path (relative to the workspace root), `root` (absolute path), enabled [`toolchains`](/moon/api/ProjectConfig#toolchains),
+  path (relative to the workspace root), `root` (absolute path), the
+  [dependencies roots](../advanced/layout-graph.mdx#dependencies-roots) of its toolchains (and its
+  tasks' toolchains) with its role in each, like `node @ . (workspace member)`,
   [`language`](/moon/api/ProjectConfig#language), [`stack`](/moon/api/ProjectConfig#stack), [`layer`](/moon/api/ProjectConfig#layer), and the list of projects it [`dependsOn`](/moon/api/ProjectConfig#dependson), alongside each
   dependency's scope (`production`, `development`, `build`, `peer`, or `root`) and, when
   inherited transitively, which dependency it came in `via`.
@@ -55,6 +57,7 @@ This command can also be run as `moon p`.
   file groups, and tasks, as JSON, instead of the formatted terminal output. The root `inherited`
   object lists the task configuration files the project inherited from, which is useful when
   [debugging inherited configuration](../skills/debug-task.mdx#verify-inherited-configuration).
-  Fields that are their default value, like most task options, are omitted.
+  The `dependenciesRoots` field lists the project's dependencies roots, each with a `toolchain`,
+  `root`, and `role`. Fields that are their default value, like most task options, are omitted.
 - `--no-tasks` - Exclude the "Tasks" section from the formatted output. Has no effect
   when combined with `--json`.

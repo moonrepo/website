@@ -10,8 +10,8 @@ enabled, moon:
 
 - Creates a virtual environment with `python -m venv`, which also bootstraps pip, so there's nothing to install beyond
   Python.
-- Runs `python -m pip install` with your requirements files before your tasks run, with your own arguments, and only
-  when dependencies have changed.
+- Runs `python -m pip install` with your requirements files (or your `pyproject.toml`) before your tasks run, with your
+  own arguments, and only when dependencies have changed.
 - Includes the pinned versions from `requirements.txt` and `pylock.toml` in task hashes, so upgrading a dependency only
   invalidates the tasks that use it.
 - Associates projects and tasks with pip, based on their files and commands.
@@ -25,12 +25,6 @@ pip support is shared with the [Python toolchain](./index.mdx), which creates th
 `python -m pip install`, and reads `pyproject.toml` and requirements files when its `packageManager` setting is `pip`.
 This page covers everything that's specific to pip, wherever it's implemented.
 
-<Callout type="warning">
-  The pip toolchain is **unstable**, so it's enabled with the `unstable_pip`
-  identifier instead of `pip`. Its settings and behavior may change between moon
-  releases.
-</Callout>
-
 ## Prerequisites
 
 Before enabling the pip toolchain, make sure you have the following:
@@ -38,15 +32,16 @@ Before enabling the pip toolchain, make sure you have the following:
 - **Python toolchain** - The pip toolchain requires the [Python toolchain](./index.mdx), with `packageManager` set to
   `pip`. See [requiring other toolchains](#requiring-other-toolchains).
 - **pip** - pip ships with Python, and `python -m venv` bootstraps it into each virtual environment, so moon never
-  installs pip itself. When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured for `unstable_python`,
-  moon installs Python for you. Otherwise, a `python` binary must be available on your `PATH`. moon runs `python`
-  itself, not `python3`, so systems that only provide `python3` (common on macOS and Debian-based Linux) need a `python`
-  alias, or a moon-managed Python.
+  installs pip itself. When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured for `python`, moon
+  installs Python for you. Otherwise, a `python` binary must be available on your `PATH`. moon runs `python` itself, not
+  `python3`, so systems that only provide `python3` (common on macOS and Debian-based Linux) need a `python` alias, or a
+  moon-managed Python.
 - **The `venv` module** - Virtual environments are created with `python -m venv`. Some Linux distributions ship this
   module separately from their system Python (for example, the `python3-venv` package on Debian and Ubuntu). A Python
   installed by moon already includes it.
-- **A requirements file** - moon installs from a `requirements.txt` (or `requirements.in`) in the dependencies root.
-  Without one, configure `installArgs` to give pip something to install (see [caveats](#caveats)).
+- **Something to install** - moon installs from a `requirements.txt` (or `requirements.in`) in the dependencies root,
+  or otherwise from its `pyproject.toml` (see
+  [installing and deduping dependencies](#installing-and-deduping-dependencies)).
 
 ### Repository structure
 
@@ -78,8 +73,8 @@ only falls back to `requirements.in` when no `requirements.txt` exists. With thi
 versions of your dependencies (see [parsing manifest and lock files](#parsing-manifest-and-lock-files)).
 
 A project can instead declare its dependencies in the `[project]` table of `pyproject.toml`, with no requirements files.
-As there's no requirements file to pass, moon runs a bare `python -m pip install`, which pip rejects. Install the
-project itself instead, by adding it to `installArgs` (see [project overrides](#project-overrides)).
+moon then installs the project from it, like uv does (see
+[installing and deduping dependencies](#installing-and-deduping-dependencies)).
 
 #### Multiple projects
 
@@ -100,65 +95,69 @@ Each project owns its requirements files, and gets its own virtual environment a
 ```
 
 In this layout, each project is its own dependencies root. moon only installs dependencies for projects whose tasks are
-running, and each project can pin a different Python version through an override of `unstable_python`. pip has no
-workspaces, so give every project its own `requirements.txt`, as nested projects don't share one in a parent directory
-(see [caveats](#caveats)).
+running, and each project can pin a different Python version through an override of `python`. pip has no workspaces,
+so give every project its own `requirements.txt`, as nested projects don't share one in a parent directory (see
+[caveats](#caveats)).
 
 See [locating dependencies root](#locating-dependencies-root) for how the root is found.
 
 ## Installation
 
 The pip toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required.
-Enable it by adding an `unstable_pip` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by
-running [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
+Enable it by adding a `pip` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
+[`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
 
 ```shell
-# Add the Python toolchain, and select pip as the package manager
-$ moon toolchain add unstable_python
+# Add the Python toolchain, select pip as the package manager, and add the pip toolchain
+$ moon toolchain add python
 
-# Add the pip toolchain, which has nothing to prompt for
-$ moon toolchain add unstable_pip
+# Add the pip toolchain, and the Python toolchain that it requires
+$ moon toolchain add pip
 ```
 
-When adding `unstable_python`, `pip` is selected as the package manager automatically if the current directory contains
-a `requirements.txt`, `Pipfile`, or `Pipfile.lock`, and no uv or Poetry files. Otherwise, you're prompted to choose one.
+Each command adds both toolchains, as each requires the other (see
+[requiring other toolchains](#requiring-other-toolchains)). When adding `python`, `pip` is selected as the package
+manager automatically if the current directory contains a `requirements.txt`, and no uv or Poetry files (or
+`[tool.uv]` and `[tool.poetry]` tables in `pyproject.toml`). Otherwise, you're prompted to choose one, which defaults
+to `pip` when the Python toolchain is added for the pip toolchain.
 
-The pip toolchain doesn't install pip itself, so it doesn't use a [`version`](/moon/api/ToolchainPluginConfig#version).
-An empty entry is enough to enable it.
+The pip toolchain doesn't install pip itself, so it doesn't use a version. An empty entry is enough to enable it.
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       version: "3.13.1",
       packageManager: "pip",
     },
-    unstable_pip: {},
+    pip: {},
   }}
 />
 
-Both entries are required, as each toolchain requires the other (see
-[requiring other toolchains](#requiring-other-toolchains)). Refer to the [Python toolchain](./index.mdx) for its
-settings, like `version` and `venvName`.
+Refer to the [Python toolchain](./index.mdx) for its settings.
 
 ## Configuration
 
-The following settings are available under the `unstable_pip` entry of
+The following settings are available under the `pip` entry of
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>). The Python toolchain reads `installArgs` and
 `venvArgs` when it creates the virtual environment and installs dependencies, so they only apply when
 `packageManager` is `pip`.
 
 - `installArgs` <TypeLabel type="string[]" /> - Arguments appended to every `python -m pip install` command, after the
-  `-r` and `-c` arguments, including the install during [`moon docker prune`](../../commands/docker/prune.mdx).
-  Defaults to `[]`. See [installing and deduping dependencies](#installing-and-deduping-dependencies).
+  arguments for what to install, including the install during
+  [`moon docker prune`](../../commands/docker/prune.mdx). Defaults to `[]`. See
+  [installing and deduping dependencies](#installing-and-deduping-dependencies).
 - `venvArgs` <TypeLabel type="string[]" /> - Arguments appended to the `python -m venv` command that creates the
   virtual environment, such as `--upgrade-deps` or `--system-site-packages`. Defaults to `[]`. See
   [setting up the environment](#setting-up-the-environment).
+- `version` <TypeLabel type="string" /> - **Deprecated** and unused, as the virtual environment always uses the pip
+  that ships with Python. Pin pip in your requirements instead, or add `--upgrade-deps` to `venvArgs` to upgrade it to
+  the latest release when the environment is created.
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_pip: {
+    pip: {
       installArgs: ["--disable-pip-version-check", "--no-input"],
       venvArgs: ["--upgrade-deps"],
     },
@@ -166,52 +165,51 @@ The following settings are available under the `unstable_pip` entry of
 />
 
 When the Python toolchain's `packageManager` is `uv-pip`, `installArgs` is also appended to the `uv pip install`
-command, while `venvArgs` is read from `unstable_uv` instead. Refer to the [uv toolchain](./uv.mdx) for details on
+command, while `venvArgs` is read from `uv` instead. Refer to the [uv toolchain](./uv.mdx#uv-pip-mode) for details on
 `uv-pip`.
 
 Dependencies are installed by the Python toolchain, so configure
-[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) on `unstable_python`, not `unstable_pip`.
+[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) on `python`, not `pip`.
 
 ### Project overrides
 
-Projects can override these settings with the `unstable_pip` entry of the
+Projects can override these settings with the `pip` entry of the
 [`toolchains`](/moon/api/ProjectConfig#toolchains) setting in their [`moon.config`](<../../(fundamentals)/project.mdx>),
 as described in [project overrides](<../../(fundamentals)/toolchain.mdx#project-overrides>).
 
-For example, a `pyproject.toml` project without requirements files can be installed in editable mode, which runs
-`python -m pip install -e .`. If the project also has a `requirements.txt`, both are installed with
-`python -m pip install -r requirements.txt -e .`.
+For example, a project with a `requirements.txt` that also needs the project itself installed, in editable mode, runs
+`python -m pip install -r requirements.txt -e .` with the following:
 
 <ConfigTabs
   file="moon"
   config={{
     toolchains: {
-      unstable_pip: {
+      pip: {
         installArgs: ["-e", "."],
       },
     },
   }}
 />
 
-When disabling the pip toolchain for a project (by setting its entry to `false`), disable `unstable_python` as well if
-its `packageManager` is `pip`, as it requires `unstable_pip`.
+When disabling the pip toolchain for a project (by setting its entry to `false`), disable `python` as well if its
+`packageManager` is `pip`, as it requires `pip`.
 
 ## Tier 1: Syncing and usage detection
 
 ### Project and task detection
 
 A project is associated with the pip toolchain when its root directory contains any of the following files:
-`pyproject.toml`, `requirements.in`, `requirements.txt`, `constraints.txt`, `pylock.toml`, `pip.conf`, or `pip.ini`.
-Since a `pyproject.toml` alone matches, every Python project with a manifest is associated with pip while the toolchain
-is enabled.
+`pyproject.toml`, `requirements.in`, `requirements.txt`, `constraints.txt`, `pylock.toml`, `Pipfile`, `Pipfile.lock`,
+`pip.conf`, or `pip.ini`. Since a `pyproject.toml` alone matches, every Python project with a manifest is associated
+with pip while the toolchain is enabled.
 
-A task is associated with the pip toolchain when its command (or the first word of its script) is `pip`, which resolves
-to the virtual environment's pip (see [extending tasks](#extending-tasks)).
+A task is associated with the pip toolchain when its command (or the first word of its script) is `pip` or `pip3`,
+which resolve to the virtual environment's pip (see [extending tasks](#extending-tasks)).
 
 Through [requirements](#requiring-other-toolchains), projects and tasks associated with pip are associated with the
-Python toolchain as well. When scoping [task inheritance](<../../(fundamentals)/task-inheritance.mdx>) with
-[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains), use the stable `pip` identifier, as inheritance is
-matched against stable identifiers.
+Python toolchain as well. To share tasks between pip projects, scope
+[task inheritance](<../../(fundamentals)/task-inheritance.mdx>) with
+[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains).
 
 <ConfigTabs
   file=".moon/tasks/pip"
@@ -225,10 +223,10 @@ matched against stable identifiers.
       },
     },
   }}
-  comments={{
-    toolchains: "Not `unstable_pip`!",
-  }}
 />
+
+Changes to these manifests and lockfiles, in the project's root or any parent directory, also
+[affect](<../../(fundamentals)/toolchain.mdx#affecting-tasks>) the tasks that use pip, unless a task sets `inputs: []`.
 
 ### Docker integration
 
@@ -236,10 +234,14 @@ The pip toolchain integrates with the following steps of the
 [Docker workflow](../../guides/docker.mdx):
 
 - [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `pyproject.toml`, `requirements.in`,
-  `requirements.txt`, `constraints.txt`, `pylock.toml`, `pip.conf`, and `pip.ini`.
+  `requirements.txt`, `constraints.txt`, `pylock.toml`, `Pipfile`, `Pipfile.lock`, `pip.conf`, and `pip.ini`, along
+  with the [Python toolchain's files](./index.mdx#docker-integration). As pip builds local packages during
+  [`moon docker setup`](../../commands/docker/setup.mdx), the configs skeleton also gets stubs of each project's
+  `__init__.py` files, and of the readme and license files that its `pyproject.toml` points to.
 - [`moon docker prune`](../../commands/docker/prune.mdx) - Handled by the
   [Python toolchain](./index.mdx#docker-integration), which reinstalls dependencies with `python -m pip install`,
-  followed by `installArgs`. pip has no concept of production-only dependencies, so everything is installed.
+  followed by `installArgs`. Requirements files have no concept of production-only dependencies, so everything in them
+  is installed, while a project installed from its `pyproject.toml` skips its `dev` dependency group.
 
 ## Tier 2: Ecosystem integration
 
@@ -252,23 +254,23 @@ In turn, the [Python toolchain](./index.mdx#requiring-other-toolchains) requires
 
 Before a task in a pip project runs, moon:
 
-1. Installs Python, if a version is configured for `unstable_python`.
+1. Installs Python, if a version is configured for `python`.
 2. Creates the virtual environment (see [setting up the environment](#setting-up-the-environment)).
 3. Installs dependencies (see [installing and deduping dependencies](#installing-and-deduping-dependencies)).
 4. Runs the task.
 
 ### Extending projects
 
-The [Python toolchain](./index.mdx#extending-projects) handles this for pip. Only the standard `[project]` table of
-`pyproject.toml` is read, so dependencies that are only listed in a `requirements.txt` or `requirements.in` don't become
-project dependencies.
+The [Python toolchain](./index.mdx#extending-projects) handles this for pip. Only `pyproject.toml` is read, so
+dependencies that are only listed in a `requirements.txt` or `requirements.in` don't become project dependencies.
 
 ### Extending tasks
 
 The [Python toolchain](./index.mdx#extending-tasks) handles this for pip. For every command that moon runs with the
-Python toolchain, including tasks that run `pip` and the install command, the virtual environment's `bin` directory
-(`Scripts` on Windows) is prepended to `PATH`. That's why `python -m pip` installs into the environment, `pip` resolves
-to the environment's pip, and tools like `pytest` run without activating it.
+Python toolchain, including tasks that run `pip` and the install command, the virtual environment is activated: its
+`bin` directory (`Scripts` on Windows) is prepended to `PATH`, and `VIRTUAL_ENV` is set. That's why `python -m pip`
+installs into the environment, `pip` resolves to the environment's pip, and tools like `pytest` run without activating
+it.
 
 ### Locating dependencies root
 
@@ -289,35 +291,42 @@ The [Python toolchain](./index.mdx#installing-and-deduping-dependencies) handles
 `packageManager` is `pip`. It runs the following from the dependencies root, with `installArgs` appended:
 
 ```shell
-# Install dependencies
+# Install from requirements files
 $ python -m pip install -r requirements.txt -c constraints.txt
+
+# Install a project from its `pyproject.toml`, with a `[build-system]` and a `dev` group
+$ python -m pip install -e . --group dev
 ```
 
-Arguments are only passed for files that exist in the dependencies root:
+What's installed depends on the files that exist in the dependencies root, in the following order:
 
-| File               | Argument                                       |
-| ------------------ | ---------------------------------------------- |
-| `requirements.txt` | `-r requirements.txt`                          |
-| `requirements.in`  | `-r requirements.in`, if no `requirements.txt` |
-| `constraints.txt`  | `-c constraints.txt`                           |
-| `pylock.toml`      | None, it's never passed to pip                 |
+1. `requirements.txt` - Passed with `-r requirements.txt`.
+2. `requirements.in` - Passed with `-r requirements.in`, when there's no `requirements.txt`.
+3. `pyproject.toml` - When there are no requirements files, the project itself is installed with `-e .` if it has a
+   `[build-system]` table (or dynamic `dependencies`), so that a build backend can build it. Otherwise, only its
+   `dependencies` are installed. Outside of production, its `dev` dependency group is also installed with
+   `--group dev`, which requires pip 25.1 or later in the virtual environment. Without a `[project]` table, or anything
+   to install, the install is skipped.
 
-moon re-installs when the first of `pylock.toml`, `constraints.txt`, or `requirements.txt` that exists, the
-dependencies in `pyproject.toml` and `requirements.in` files, or the Python toolchain's settings change. Changes to
-`unstable_pip` settings, like `installArgs`, aren't tracked.
+A `constraints.txt` is always passed with `-c constraints.txt` when it exists. `pylock.toml` is never passed to pip, as
+pip's support for it is experimental, but [`uv-pip`](./uv.mdx#uv-pip-mode) installs from it.
+
+moon re-installs when any of the lockfiles (`requirements.txt`, `pylock.toml`, `constraints.txt`, or `Pipfile.lock`),
+the dependencies in `pyproject.toml` and `requirements.in` files, the settings of the `python` and `pip` toolchains, or
+`pip.conf` and `pip.ini` in the dependencies root change.
 
 ### Parsing manifest and lock files
 
 The [Python toolchain](./index.mdx#parsing-manifest-and-lock-files) handles this for pip when `packageManager` is
 `pip`. When hashing a task, it parses the `requirements.txt` and `pylock.toml` in the dependencies root. Each
-requirement with a version specifier in the project's `requirements.in` or `pyproject.toml` (like `requests>=2.31`) is
-resolved against them, and the pinned version (or the `sha256` hash from `pylock.toml`) is included in the task's hash.
-With a pip-tools layout, updating a pinned dependency changes the hash of tasks that depend on it, even when the
-requirements files aren't among a task's [`inputs`](/moon/api/TaskConfig#inputs).
+dependency in the project's `requirements.in` or `pyproject.toml` is resolved against them, and
+the pinned version (or its `sha256` hash, when recorded) is included in the task's hash. With a pip-tools layout,
+updating a pinned dependency changes the hash of tasks that depend on it, even when the requirements files aren't among
+a task's [`inputs`](/moon/api/TaskConfig#inputs).
 
-`requirements.txt` is parsed line by line. Lines with options (like `-e`), inline comments, or `\` continuations (as
-written by `pip-compile --generate-hashes`) are ignored. Requirements without a version specifier aren't resolved at
-all, and `constraints.txt` isn't parsed.
+`requirements.txt` is parsed following pip's rules, so `\` continuations, comments, and `--hash` options (as written by
+`pip-compile --generate-hashes` and `uv export`) are supported. Option lines, like `-r` or `-e`, are skipped, so
+included files aren't followed, and `constraints.txt` isn't parsed.
 
 ### Setting up the environment
 
@@ -332,30 +341,16 @@ $ python -m venv .venv
 The directory name is the Python toolchain's `venvName` (`.venv` by default). `venv` also bootstraps pip into the
 environment, and that pip installs your dependencies.
 
-If the directory already exists, it's left as-is. To recreate it whenever moon re-runs environment setup, for example
-after the Python `version` changes, add `--clear` to `venvArgs`. Adding `--clear` itself also recreates the environment
-without reinstalling dependencies, so install them yourself once afterwards.
+If the directory already exists, it's left as-is, unless it was created with a Python that doesn't match the Python
+toolchain's `version`, in which case it's recreated. To recreate it whenever moon re-runs environment setup, add
+`--clear` to `venvArgs`. Either way, dependencies are installed into the new environment right after.
 
 ## Caveats
 
-- **Nothing to install.** A dependencies root without a `requirements.txt` or `requirements.in` runs a bare
-  `python -m pip install`, and pip exits with an error. This includes `pyproject.toml`-only projects, and roots with
-  only a `pylock.toml`. Configure `installArgs`, like `["-e", "."]`, to give pip something to install.
 - **Parent requirements files take priority.** The search for a `requirements.txt` or `pylock.toml` covers every parent
   directory before a `pyproject.toml` is considered. A project without its own `requirements.txt`, nested below a
   directory with one (such as the workspace root), resolves to that directory, and won't have dependencies installed
   for it, even though its tasks use the parent's `.venv`. Give each project its own `requirements.txt`.
-- **Only one lockfile is tracked.** Only the first of `pylock.toml`, `constraints.txt`, or `requirements.txt` that
-  exists in the dependencies root is checked for changes. With both a `constraints.txt` and a `requirements.txt`,
-  editing only `requirements.txt` doesn't trigger a reinstall. Install with the environment's interpreter yourself, for
-  example `.venv/bin/python -m pip install -r requirements.txt`.
-- **Settings require `packageManager: "pip"`.** `installArgs` and `venvArgs` are only read by the Python toolchain when
-  its `packageManager` is `pip` (or `uv-pip`, for `installArgs`). With any other value, or none, they have no effect,
-  and moon never runs `python -m pip install`.
-- **`version` doesn't install pip.** Configuring `version` for `unstable_pip` doesn't change which pip is used, as the
-  pip bootstrapped into the virtual environment is always used, though the value is still included in the hash of tasks
-  that use the pip toolchain. Pin pip in your requirements instead, or add `--upgrade-deps` to `venvArgs` to upgrade it
-  to the latest release when the environment is created.
-- **No Pipfile support.** `Pipfile` and `Pipfile.lock` are used to pre-select pip when adding the Python toolchain, but
-  pip can't install from them, and they're not used to locate the dependencies root. Export a `requirements.txt`
-  instead, for example with `pipenv requirements`.
+- **No Pipfile support.** pip can't install from a `Pipfile` or `Pipfile.lock`, so they're not used to install
+  dependencies, select pip when adding the Python toolchain, or locate the dependencies root. Export a
+  `requirements.txt` instead, for example with `pipenv requirements`.
