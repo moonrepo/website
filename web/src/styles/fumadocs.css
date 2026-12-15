@@ -126,10 +126,17 @@
 	@apply font-mono font-normal text-tech uppercase;
 }
 
-/* Tighter corners on code blocks, matching the landing pages' code panels. */
-.blueprint
-	.prose
-	:is(figure.shiki, div:has(> [role="tablist"]), [role="tabpanel"]) {
+/* Standardize all code blocks (landing pages, docs, blog) to match `codeBox`. */
+figure.shiki {
+	@apply rounded-md border-paper-300 bg-paper-50/90 dark:border-graphite-950/90 dark:bg-graphite-950/90;
+}
+
+figure.shiki > .fd-scroll-container {
+	@apply py-4 text-code;
+}
+
+/* Tighter corners on tab groups, matching the code blocks. */
+.blueprint .prose :is(div:has(> [role="tablist"]), [role="tabpanel"]) {
 	@apply rounded-md;
 }
 
