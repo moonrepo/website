@@ -14,7 +14,9 @@ Running the command deletes any stale skeleton at `.moon/docker` (or `.config/mo
 workspace is configured in `.config/moon`), then recreates two independent skeletons within it:
 
 - `configs/` - Mirrors the folder structure of the entire repository (every project in the
-  graph, plus the workspace root), but only copies the files needed to install dependencies,
+  graph, the workspace root, and any [dependencies root](../../advanced/layout-graph.mdx#dependencies-roots) that isn't
+  a project, like a package manager workspace whose members are projects), but only copies the
+  files needed to install dependencies,
   such as manifests, lockfiles, `moon.config` and `.gitignore` files, and `.moon`'s own workspace
   and task configs.
 - `sources/` - Contains the source files of only the project IDs passed as arguments, plus the

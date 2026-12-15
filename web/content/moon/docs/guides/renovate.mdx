@@ -127,7 +127,7 @@ The comment accepts the following fields, separated by spaces, and in this order
 For example, to keep a toolchain that isn't covered by the structural managers up to date:
 
 ```yaml title=".moon/toolchains.yml"
-unstable_python:
+python:
   version: "3.12.4" # renovate: datasource=github-tags depName=python/cpython extractVersion=^v(?<version>.*)$
 ```
 
@@ -143,7 +143,7 @@ In formats that use `//` for comments (JSONC, Pkl, HCL), the `// renovate:` form
 
 ```jsonc title=".moon/toolchains.jsonc"
 {
-  "unstable_python": {
+  "python": {
     "version": "3.12.4", // renovate: datasource=github-tags depName=python/cpython extractVersion=^v(?<version>.*)$
   },
 }

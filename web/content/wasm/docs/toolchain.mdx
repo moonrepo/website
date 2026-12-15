@@ -43,30 +43,31 @@ toolchain implements.
 
 The following table lists when each function is called.
 
-| Function                                                | Called when                                                                                                                                       |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`register_toolchain`](#register_toolchain)             | The toolchain is loaded, for any command that uses toolchains                                                                                     |
-| [`initialize_toolchain`](#initialize_toolchain)         | Running [`moon toolchain add`](../../moon/docs/commands/toolchain/add.mdx)                                                                        |
-| [`define_toolchain_config`](#define_toolchain_config)   | Running [`moon toolchain info`](../../moon/docs/commands/toolchain/info.mdx), and generating config schemas                                       |
-| [`detect_version_files`](#detect_version_files)         | Running [`moon toolchain add`](../../moon/docs/commands/toolchain/add.mdx)                                                                        |
-| [`define_docker_metadata`](#define_docker_metadata)     | Running [`moon docker file`](../../moon/docs/commands/docker/file.mdx) and [`moon docker scaffold`](../../moon/docs/commands/docker/scaffold.mdx) |
-| [`prune_docker`](#prune_docker)                         | Running [`moon docker prune`](../../moon/docs/commands/docker/prune.mdx)                                                                          |
-| [`scaffold_docker`](#scaffold_docker)                   | Running [`moon docker scaffold`](../../moon/docs/commands/docker/scaffold.mdx)                                                                    |
-| [`sync_workspace`](#sync_workspace)                     | Syncing the workspace, before the pipeline runs                                                                                                   |
-| [`sync_project`](#sync_project)                         | Syncing a project, before its tasks run                                                                                                           |
-| [`extend_project_graph`](#extend_project_graph)         | Building the project graph                                                                                                                        |
-| [`extend_command`](#extend_command)                     | Before any command is executed with the toolchain, including tasks                                                                                |
-| [`extend_task_command`](#extend_task_command)           | Before a task that runs a command is executed                                                                                                     |
-| [`extend_task_script`](#extend_task_script)             | Before a task that runs a script is executed                                                                                                      |
-| [`hash_task_contents`](#hash_task_contents)             | Hashing a task                                                                                                                                    |
-| [`define_requirements`](#define_requirements)           | Building the action graph, and detecting a task's toolchains                                                                                      |
-| [`install_dependencies`](#install_dependencies)         | Before a task runs, and running `moon docker prune`                                                                                               |
-| [`locate_dependencies_root`](#locate_dependencies_root) | Placing projects in their dependencies roots                                                                                                      |
-| [`parse_lock`](#parse_lock)                             | Hashing a task                                                                                                                                    |
-| [`parse_manifest`](#parse_manifest)                     | Hashing a task, and checking whether dependencies need to be installed                                                                            |
-| [`setup_environment`](#setup_environment)               | After the tool is set up, before dependencies are installed                                                                                       |
-| [`setup_toolchain`](#setup_toolchain)                   | After the tool is installed, before tasks run and when running [`moon setup`](../../moon/docs/commands/setup.mdx)                                 |
-| [`teardown_toolchain`](#teardown_toolchain)             | Running [`moon teardown`](../../moon/docs/commands/teardown.mdx)                                                                                  |
+| Function                                                  | Called when                                                                                                                                       |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`register_toolchain`](#register_toolchain)               | The toolchain is loaded, for any command that uses toolchains                                                                                     |
+| [`initialize_toolchain`](#initialize_toolchain)           | Running [`moon toolchain add`](../../moon/docs/commands/toolchain/add.mdx), for the toolchain and the toolchains it needs                         |
+| [`define_toolchain_config`](#define_toolchain_config)     | Running [`moon toolchain info`](../../moon/docs/commands/toolchain/info.mdx), and generating config schemas                                       |
+| [`detect_version_files`](#detect_version_files)           | Running [`moon toolchain add`](../../moon/docs/commands/toolchain/add.mdx)                                                                        |
+| [`define_docker_metadata`](#define_docker_metadata)       | Running [`moon docker file`](../../moon/docs/commands/docker/file.mdx) and [`moon docker scaffold`](../../moon/docs/commands/docker/scaffold.mdx) |
+| [`prune_docker`](#prune_docker)                           | Running [`moon docker prune`](../../moon/docs/commands/docker/prune.mdx)                                                                          |
+| [`scaffold_docker`](#scaffold_docker)                     | Running [`moon docker scaffold`](../../moon/docs/commands/docker/scaffold.mdx)                                                                    |
+| [`sync_workspace`](#sync_workspace)                       | Syncing the workspace, before the pipeline runs                                                                                                   |
+| [`sync_project`](#sync_project)                           | Syncing a project, before its tasks run                                                                                                           |
+| [`extend_project_graph`](#extend_project_graph)           | Building the project graph                                                                                                                        |
+| [`extend_command`](#extend_command)                       | Before any command is executed with the toolchain, including tasks                                                                                |
+| [`extend_task_command`](#extend_task_command)             | Before a task that runs a command is executed                                                                                                     |
+| [`extend_task_script`](#extend_task_script)               | Before a task that runs a script is executed                                                                                                      |
+| [`hash_task_contents`](#hash_task_contents)               | Hashing a task                                                                                                                                    |
+| [`define_requirements`](#define_requirements)             | Building the project, task, layout, and action graphs, and running [`moon toolchain add`](../../moon/docs/commands/toolchain/add.mdx)             |
+| [`install_dependencies`](#install_dependencies)           | Before a task runs, and running [`moon docker prune`](../../moon/docs/commands/docker/prune.mdx)                                                  |
+| [`locate_dependencies_root`](#locate_dependencies_root)   | Building the [layout graph](../../moon/docs/advanced/layout-graph.mdx), to place projects in their dependencies roots                             |
+| [`locate_dependencies_roots`](#locate_dependencies_roots) | Building the layout graph, instead of `locate_dependencies_root`                                                                                  |
+| [`parse_lock`](#parse_lock)                               | Hashing a task                                                                                                                                    |
+| [`parse_manifest`](#parse_manifest)                       | Hashing a task, checking whether dependencies need to be installed, and running [`moon docker prune`](../../moon/docs/commands/docker/prune.mdx)  |
+| [`setup_environment`](#setup_environment)                 | After the tool is set up, before dependencies are installed                                                                                       |
+| [`setup_toolchain`](#setup_toolchain)                     | After the tool is installed, before tasks run and when running [`moon setup`](../../moon/docs/commands/setup.mdx)                                 |
+| [`teardown_toolchain`](#teardown_toolchain)               | Running [`moon teardown`](../../moon/docs/commands/teardown.mdx)                                                                                  |
 
 Functions that apply to a project or task are only called for the toolchains
 [associated with it](<../../moon/docs/(fundamentals)/toolchain.mdx#project-and-task-detection>),
@@ -78,15 +79,27 @@ every toolchain enabled in
 
 Most of tier 2 revolves around the
 [dependencies root](<../../moon/docs/(fundamentals)/toolchain.mdx#locating-dependencies-root>),
-the directory where dependencies are installed, which is typically where the lockfile lives.
-[`locate_dependencies_root`](#locate_dependencies_root) finds the root of each project, and moon
-passes it as the `root` field to [`install_dependencies`](#install_dependencies),
+the directory where dependencies are installed, which is typically where the lockfile lives. moon
+records each toolchain's roots, and the projects that belong to them, in the
+[layout graph](../../moon/docs/advanced/layout-graph.mdx). A toolchain gets its roots in one of 2
+ways:
+
+- It locates the root of each project, by implementing
+  [`locate_dependencies_root`](#locate_dependencies_root) (and optionally
+  [`locate_dependencies_roots`](#locate_dependencies_roots) to locate many at once).
+- It inherits the root that another toolchain located for the same project, with
+  `inherits_root_from` in [`define_requirements`](#define_requirements), like a package manager
+  that runs in the root of its language's toolchain.
+
+moon passes the root as the `root` field to [`install_dependencies`](#install_dependencies),
 [`setup_environment`](#setup_environment), [`parse_lock`](#parse_lock),
-[`parse_manifest`](#parse_manifest), and [`prune_docker`](#prune_docker).
+[`parse_manifest`](#parse_manifest), and [`prune_docker`](#prune_docker), and as the
+`dependencies_root` field to [`extend_command`](#extend_command),
+[`extend_task_command`](#extend_task_command), and [`extend_task_script`](#extend_task_script).
 
 Installs and environment setup run once per root, no matter how many projects share it. Projects
-without a root are skipped, so these functions are never called for a toolchain that doesn't
-implement [`locate_dependencies_root`](#locate_dependencies_root).
+without a root are skipped, so these functions are never called for a toolchain that neither
+locates nor inherits a root.
 
 ### Executing commands
 
@@ -127,11 +140,13 @@ instead.
 Most inputs include a
 [`MoonContext`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.MoonContext.html) in the
 `context` field, with [virtual paths](./virtual-paths.mdx) to the current working directory
-(`working_dir`) and the workspace root (`workspace_root`). For toolchains that support
-[tier 3](#tier-3), the inputs of [`extend_task_command`](#extend_task_command),
-[`extend_task_script`](#extend_task_script), and [`setup_environment`](#setup_environment) also
-include the tool's global executables directory (`globals_dir`), where packages installed
-globally, like with `go install`, are located.
+(`working_dir`) and the workspace root (`workspace_root`). Its `get_absolute_path` method resolves
+a relative path from the workspace root, so the result doesn't depend on where moon was run from.
+
+For toolchains that support [tier 3](#tier-3), the inputs of [`extend_command`](#extend_command),
+[`extend_task_command`](#extend_task_command), [`extend_task_script`](#extend_task_script), and
+[`setup_environment`](#setup_environment) also include the tool's global executables directory
+(`globals_dir`), where packages installed globally, like with `go install`, are located.
 
 ### Shared with extensions
 
@@ -162,8 +177,8 @@ and each returns the type's default value when the toolchain has no settings:
   loaded. These don't include the [`version`](/moon/api/ToolchainPluginConfig#version), or a
   project's overrides.
 - [`parse_toolchain_config`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.parse_toolchain_config.html) -
-  Parses the `toolchain_config` field that's part of most inputs. It also includes the `version`,
-  whether configured or inherited from
+  Parses the `toolchain_config` field that's part of every function's input. It also includes the
+  `version`, whether configured or inherited from
   [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>), and for most functions, the
   [overrides](<../../moon/docs/(fundamentals)/toolchain.mdx#project-overrides>) of the current
   project.
@@ -193,18 +208,36 @@ let config = parse_toolchain_config::<ExampleToolchainConfig>(input.toolchain_co
 The `toolchain_config` field contains the workspace settings merged with the current project's
 overrides, with the following exceptions:
 
-- [`sync_workspace`](#sync_workspace), [`extend_project_graph`](#extend_project_graph),
-  [`setup_toolchain`](#setup_toolchain), and [`teardown_toolchain`](#teardown_toolchain) only
-  receive the workspace settings.
-- [`install_dependencies`](#install_dependencies), [`setup_environment`](#setup_environment), and
-  [`prune_docker`](#prune_docker) receive the settings of the dependencies root, which are merged
-  with the overrides of the project at the root (if there is one).
+- [`register_toolchain`](#register_toolchain), [`initialize_toolchain`](#initialize_toolchain),
+  [`sync_workspace`](#sync_workspace), [`extend_project_graph`](#extend_project_graph), and
+  [`teardown_toolchain`](#teardown_toolchain) only receive the workspace settings. For the first
+  2, these are `null` when the toolchain isn't configured yet, like while it's being added, which
+  `parse_toolchain_config` parses as the default value.
+- [`setup_toolchain`](#setup_toolchain) receives the workspace settings, with the `version` that's
+  being set up, which may be a project's override.
+- [`install_dependencies`](#install_dependencies), [`setup_environment`](#setup_environment),
+  [`prune_docker`](#prune_docker), and [`parse_lock`](#parse_lock) receive the settings of the
+  dependencies root, which are merged with the overrides of the project at the root (if there is
+  one).
+- [`parse_manifest`](#parse_manifest) receives the project's settings when parsing a project's own
+  manifest, like when hashing its tasks, and the settings of the dependencies root when parsing the
+  root's manifest, or checking whether to install dependencies.
 
 To read the settings of another toolchain, like a language toolchain reading the settings of its
 package manager, use
 [`load_toolchain_config`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.load_toolchain_config.html),
 or [`load_project_toolchain_config`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.load_project_toolchain_config.html)
 to include a project's overrides. Both fail if the other toolchain isn't configured.
+[`load_project_or_workspace_toolchain_config`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.load_project_or_workspace_toolchain_config.html)
+picks between them based on an optional project, which suits inputs with an optional `project`,
+like [`install_dependencies`](#install_dependencies). To read the current toolchain's workspace
+settings without a project's overrides, call `load_toolchain_config` with its own ID.
+
+```rust
+// Within `install_dependencies`, where the project is optional
+let pnpm_config: json::Value =
+    load_project_or_workspace_toolchain_config(input.project.as_ref(), "pnpm")?;
+```
 
 ## APIs
 
@@ -224,19 +257,30 @@ which moon uses throughout:
   use the toolchain, and are copied by
   [`moon docker scaffold`](../../moon/docs/commands/docker/scaffold.mdx). Lockfiles and manifests
   are also parsed when hashing tasks and checking whether to install dependencies.
+- `inject_task_inputs` - Whether tasks that use the toolchain inherit the manifest and lockfile
+  names as an [affected only](<../../moon/docs/(fundamentals)/task.mdx#affected-only>) input, like
+  `.../{go.mod,go.sum}`, so that changes to them in the project or any parent directory affect the
+  task, without changing its hash. Defaults to `true`, and tasks that disable their inputs
+  (`inputs: []`) never inherit them.
 - `exe_names` - Detect which tasks use the toolchain, from their command.
 - `vendor_dir_name` - The directory that contains installed dependencies, like `node_modules`,
   which is excluded from Docker scaffolds, and used to determine whether dependencies have been
-  installed.
+  installed (see [`install_dependencies`](#install_dependencies)).
 - `language` - The [`LanguageType`](/moon/api/LanguageType) of projects that use the toolchain.
+
+The input contains the `id` the toolchain was configured with, and its workspace settings
+(`toolchain_config`), so the metadata can depend on them, like a vendor directory that's
+configurable.
 
 ```rust
 use moon_config::LanguageType;
 
 #[plugin_fn]
 pub fn register_toolchain(
-    Json(_): Json<RegisterToolchainInput>,
+    Json(input): Json<RegisterToolchainInput>,
 ) -> FnResult<Json<RegisterToolchainOutput>> {
+    let config = parse_toolchain_config::<ExampleToolchainConfig>(input.toolchain_config)?;
+
     Ok(Json(RegisterToolchainOutput {
         name: "Go".into(),
         plugin_version: env!("CARGO_PKG_VERSION").into(),
@@ -244,7 +288,7 @@ pub fn register_toolchain(
         exe_names: vec!["go".into(), "gofmt".into()],
         lock_file_names: vec!["go.sum".into()],
         manifest_file_names: vec!["go.mod".into()],
-        vendor_dir_name: Some("vendor".into()),
+        vendor_dir_name: Some(config.vendor_dir.unwrap_or_else(|| "vendor".into())),
         ..Default::default()
     }))
 }
@@ -252,15 +296,18 @@ pub fn register_toolchain(
 
 ### `initialize_toolchain`
 
-| Input                                                                                                             | Output                                                                                                              | Required | Memoized |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- | -------- |
-| [`InitializeToolchainInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/type.InitializeToolchainInput.html) | [`InitializeToolchainOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/type.InitializeToolchainOutput.html) | No       | Yes      |
+| Input                                                                                                               | Output                                                                                                              | Required | Memoized |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- | -------- |
+| [`InitializeToolchainInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.InitializeToolchainInput.html) | [`InitializeToolchainOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/type.InitializeToolchainOutput.html) | No       | Yes      |
 
 Asks the user questions when the toolchain is added with
 [`moon toolchain add`](../../moon/docs/commands/toolchain/add.mdx), and writes the answers as
 settings for the toolchain in `.moon/toolchains.config`. Without this function, the toolchain is
 added without any settings. For toolchains that support [tier 3](#tier-3), moon detects or prompts
-for a `version` first, so don't prompt for it yourself.
+for a `version` first, so don't prompt for it yourself. moon also adds the built-in toolchains that
+the toolchain needs and that aren't configured yet (the toolchain it inherits its root from, and
+the toolchains it requires, see [`define_requirements`](#define_requirements)), calling this
+function for each of them too.
 
 The output's `default_settings`, documentation links, and prompts work the same as for
 [extensions](./extension.mdx#initialize_extension), with each prompt being a
@@ -477,7 +524,8 @@ pub fn prune_docker(Json(input): Json<PruneDockerInput>) -> FnResult<Json<PruneD
 
 Customizes the skeleton created by
 [`moon docker scaffold`](../../moon/docs/commands/docker/scaffold.mdx), after moon has copied the
-toolchain's files. It's called for the workspace root (where `project` is `None`), and for the
+toolchain's files. It's called for the workspace root and for dependencies roots that aren't a
+project, like a workspace whose members are projects (where `project` is `None`), and for the
 projects that use the toolchain, in each
 [`ScaffoldDockerPhase`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/enum.ScaffoldDockerPhase.html):
 
@@ -564,21 +612,32 @@ manifest. It runs as part of the `SyncProject` action, for each project that own
 (when [`pipeline.syncProjects`](/moon/api/PipelineConfig#syncprojects) is enabled), and for every
 project when running [`moon sync`](../../moon/docs/commands/sync.mdx).
 
-The input contains the projects it depends on (`project_dependencies`), and the workspace settings
-without project overrides (`toolchain_workspace_config`), alongside the merged `toolchain_config`.
-Return the files that were created or modified as `changed_files`, and only include files that
-actually changed, so that syncing stays incremental. To track the work performed, return
+The input contains the projects it depends on (`project_dependencies`), and the settings merged
+with the project's overrides (`toolchain_config`). For the workspace settings alone, see
+[configuration](#configuration). Return the files that were created or modified as
+`changed_files`, and only include files that actually changed, so that syncing stays incremental.
+To track the work performed, return
 [`Operation`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html)s, created with
 [`Operation::track`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html#method.track).
+An operation that has an `error` fails the action (see [caveats](#caveats)).
+
+When there's nothing to sync for the project, like a project without a manifest, return
+`skipped: true`, which leaves the output's operations and changed files out of the action.
 
 ```rust
 #[plugin_fn]
 pub fn sync_project(Json(input): Json<SyncProjectInput>) -> FnResult<Json<SyncOutput>> {
     let mut output = SyncOutput::default();
-    let file = input
-        .context
-        .get_project_root(&input.project)
-        .join("references.json");
+    let project_root = input.context.get_project_root(&input.project);
+
+    // Only applies to projects with a manifest
+    if !project_root.join("go.mod").exists() {
+        output.skipped = true;
+
+        return Ok(Json(output));
+    }
+
+    let file = project_root.join("references.json");
 
     // Sources of each dependency, relative from the workspace root
     let references = input
@@ -711,6 +770,12 @@ the commands that toolchains return from [`install_dependencies`](#install_depen
 [`setup_environment`](#setup_environment). See
 [extending tasks](<../../moon/docs/(fundamentals)/toolchain.mdx#extending-tasks>).
 
+Besides the `command`, its `args`, and the directory it runs in (`current_dir`), the input contains
+the toolchain's [dependencies root](#dependencies-root) (`dependencies_root`): the root located for
+the task's project, even when the project isn't a member of it, or the root that a toolchain's
+command, like an install, runs in. Use it instead of locating the root again, which could find a
+different directory. It's `None` when the toolchain has no root.
+
 The output can replace the `command`, modify its `args` with an
 [`Extend`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/enum.Extend.html) strategy, add or
 remove environment variables, and prepend `paths` to `PATH`. Toolchains are applied in the order of
@@ -725,11 +790,13 @@ pub fn extend_command(
 ) -> FnResult<Json<ExtendCommandOutput>> {
     let mut output = ExtendCommandOutput::default();
 
-    // Make executables in a virtual environment available to every command
-    let venv_bin = input.current_dir.join(".venv/bin");
+    // Make executables in the root's virtual environment available to every command
+    if let Some(root) = &input.dependencies_root {
+        let venv_bin = root.join(".venv/bin");
 
-    if venv_bin.exists() {
-        output.paths.push(venv_bin.into_inner());
+        if venv_bin.exists() {
+            output.paths.push(venv_bin.into_inner());
+        }
     }
 
     Ok(Json(output))
@@ -745,8 +812,7 @@ pub fn extend_command(
 Modifies the command of a [task](<../../moon/docs/(fundamentals)/task.mdx>) that uses the
 toolchain, before moon executes it. This is called for tasks that run a command, after
 [`extend_command`](#extend_command), and supports the same output. Unlike `extend_command`, the
-input contains the `project` and `task`, and the tool's global executables directory
-(`globals_dir`).
+input contains the `project` and `task`.
 
 ```rust
 #[plugin_fn]
@@ -827,39 +893,68 @@ pub fn hash_task_contents(
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`DefineRequirementsInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.DefineRequirementsInput.html) | [`DefineRequirementsOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.DefineRequirementsOutput.html) | No       | Yes      |
 
-Defines other toolchains that this toolchain `requires`, typically because it runs on top of them,
-like a package manager that runs on a language runtime. Projects and tasks that use the toolchain
-also use the required toolchains, and every required toolchain must be enabled, otherwise moon
-fails. See
+Defines how this toolchain relates to other toolchains, with the following fields. See
 [requiring other toolchains](<../../moon/docs/(fundamentals)/toolchain.mdx#requiring-other-toolchains>).
 
-The output also controls the order of setup actions:
+- `requires` - Other toolchains that this toolchain requires, typically because it runs on top of
+  them, like a package manager that runs on a language runtime. Projects and tasks that use the
+  toolchain also use the required toolchains.
+- `inherits_root_from` - The ID of the toolchain whose [dependencies root](#dependencies-root) this
+  toolchain inherits, when it doesn't implement
+  [`locate_dependencies_root`](#locate_dependencies_root) itself, like a package manager inheriting
+  the root that its language's toolchain located. Its environment setup and installs then run in
+  that root, and its manifests are hashed for tasks, for the projects that use both toolchains.
 
-- `for_setup_toolchain` - The tools of the required toolchains are set up before this toolchain's
-  tool.
-- `for_setup_environment` - The tools of the required toolchains are set up before this
-  toolchain's environment.
+Each requirement is a
+[`ToolchainRequirement`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ToolchainRequirement.html),
+with the required toolchain's `id`, and a
+[`RequirementPhase`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/enum.RequirementPhase.html)
+(`Before` or `After`) for each action that should run for the required toolchain as well, relative
+to the same action of this toolchain:
 
-Either way, the environments of the required toolchains are set up in this toolchain's
-[dependencies root](#dependencies-root) before its own, as they typically don't locate a root of
-their own.
+- `setup_toolchain` - Sets up the required toolchain's tool before or after this toolchain's.
+- `setup_environment` - Sets up the required toolchain's environment, in this toolchain's
+  dependencies root, before or after this toolchain's environment.
+- `install_dependencies` - Installs the required toolchain's dependencies, in this toolchain's
+  dependencies root, before or after this toolchain's install. When the required toolchain doesn't
+  install dependencies itself, this waits on its environment or tool setup instead. Installs don't
+  wait on required toolchains otherwise, so use `Before` when this toolchain's install runs the
+  required toolchain, like a language toolchain whose install runs a package manager.
 
-Requirements can depend on the toolchain's settings, like the JavaScript toolchain requiring the
-package manager it's configured with. Unstable toolchains must be referenced by their full ID, like
-`unstable_python`.
+A phase that's `None` (the default) leaves that action of the required toolchain unordered against
+this toolchain's. When a requirement has a phase, the required toolchain must be configured,
+otherwise moon fails. Requirements can depend on the toolchain's settings, which are merged with
+the project's overrides, like the JavaScript toolchain requiring the package manager it's
+configured with.
 
 ```rust
 #[plugin_fn]
 pub fn define_requirements(
     Json(_): Json<DefineRequirementsInput>,
 ) -> FnResult<Json<DefineRequirementsOutput>> {
-    // This package manager runs on Node.js
     Ok(Json(DefineRequirementsOutput {
-        requires: vec!["node".into()],
-        for_setup_toolchain: true,
-        ..Default::default()
+        // This package manager runs on Node.js, so set it up first
+        requires: vec![ToolchainRequirement {
+            id: Id::raw("node"),
+            setup_toolchain: Some(RequirementPhase::Before),
+            setup_environment: Some(RequirementPhase::Before),
+            install_dependencies: None,
+        }],
+        // Run in the dependencies root that the JavaScript toolchain located
+        inherits_root_from: Some(Id::raw("javascript")),
     }))
 }
+```
+
+On the other side, a language toolchain whose install runs the configured package manager requires
+it with an `install_dependencies` phase of `Before`.
+
+```rust
+// Installing runs pnpm, so set it up first
+let mut requirement = ToolchainRequirement::new("pnpm")?;
+requirement.install_dependencies = Some(RequirementPhase::Before);
+
+output.requires.push(requirement);
 ```
 
 ### `install_dependencies`
@@ -869,10 +964,12 @@ pub fn define_requirements(
 | [`InstallDependenciesInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.InstallDependenciesInput.html) | [`InstallDependenciesOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.InstallDependenciesOutput.html) | No       | No       |
 
 Returns the commands that install dependencies in a [dependencies root](#dependencies-root).
-moon runs them in an `InstallDependencies` action before tasks that use the toolchain, but only
-when the lockfile, manifests, or toolchain settings have changed since the last install (see
+moon calls this function every time the `InstallDependencies` action runs, before tasks that use
+the toolchain, but only runs the commands when the root's lockfiles, manifests, or config files, or
+the settings of the toolchain (and the toolchains it requires), have changed since the last install
+(see
 [installing and deduping dependencies](<../../moon/docs/(fundamentals)/toolchain.mdx#installing-and-deduping-dependencies>)).
-Requires [`locate_dependencies_root`](#locate_dependencies_root).
+Requires a dependencies root.
 
 The output supports 2 [commands](#executing-commands), which are never cached:
 
@@ -880,10 +977,18 @@ The output supports 2 [commands](#executing-commands), which are never cached:
 - `dedupe_command` - Dedupes dependencies after installing. It only runs locally, never in CI, and
   is skipped on the first install.
 
+It can also report whether dependencies are already `installed`. moon uses this to detect a first
+install, which isn't deduped, and isn't skipped when running against affected files locally, and
+to skip installing in CI when dependencies already exist. When not defined, moon checks whether the root
+contains the toolchain's vendor directory (`vendor_dir_name` from
+[`register_toolchain`](#register_toolchain)), so define it when the vendor directory isn't a
+reliable signal, like for a package manager that doesn't create one.
+
 When running [`moon docker prune`](../../moon/docs/commands/docker/prune.mdx), moon calls this
-function again with `production` enabled, and the aliases of the focused projects as `packages`,
-so that only the production dependencies of those projects are installed, where the package
-manager supports it.
+function again with `production` enabled, and the package names of the focused projects (the `name`
+returned from [`parse_manifest`](#parse_manifest)) as `packages`, so that only the production
+dependencies of those projects are installed, where the package manager supports it. When a
+focused project's package has no name, `packages` is empty, and every package is installed.
 
 ```rust
 #[plugin_fn]
@@ -926,20 +1031,21 @@ dependency hashing for the project.
 
 When the root is a workspace, like a Cargo or pnpm workspace, also return its `members` as globs
 relative to the root. A project belongs to a root when it's the root itself, or matches one of the
-member globs. The [`locate_root`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.locate_root.html) and
+member globs (see [roles](../../moon/docs/advanced/layout-graph.mdx#roles)). The
+[`locate_root`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.locate_root.html) and
 [`locate_root_many`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.locate_root_many.html) functions
 handle the traversal for you.
 
+A toolchain that doesn't implement this function can still inherit the root of another toolchain,
+with `inherits_root_from` in [`define_requirements`](#define_requirements).
+
 ```rust
-#[plugin_fn]
-pub fn locate_dependencies_root(
-    Json(input): Json<LocateDependenciesRootInput>,
-) -> FnResult<Json<LocateDependenciesRootOutput>> {
+fn locate_go_root(starting_dir: &VirtualPath) -> AnyResult<LocateDependenciesRootOutput> {
     let mut output = LocateDependenciesRootOutput::default();
 
     // Find `go.work` first, and use its modules as members,
     // like `use ./app` (single-line directives for brevity)
-    if let Some(root) = locate_root(&input.starting_dir, "go.work") {
+    if let Some(root) = locate_root(starting_dir, "go.work") {
         let members = std::fs::read_to_string(root.join("go.work"))?
             .lines()
             .filter_map(|line| line.strip_prefix("use "))
@@ -952,7 +1058,50 @@ pub fn locate_dependencies_root(
 
     // Otherwise the closest `go.mod`
     if output.root.is_none() {
-        output.root = locate_root(&input.starting_dir, "go.mod");
+        output.root = locate_root(starting_dir, "go.mod");
+    }
+
+    Ok(output)
+}
+
+#[plugin_fn]
+pub fn locate_dependencies_root(
+    Json(input): Json<LocateDependenciesRootInput>,
+) -> FnResult<Json<LocateDependenciesRootOutput>> {
+    Ok(Json(locate_go_root(&input.starting_dir)?))
+}
+```
+
+### `locate_dependencies_roots`
+
+| Input                                                                                                                       | Output                                                                                                                        | Required | Memoized |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------- | -------- |
+| [`LocateDependenciesRootsInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.LocateDependenciesRootsInput.html) | [`LocateDependenciesRootsOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.LocateDependenciesRootsOutput.html) | No       | Yes      |
+
+Locates the [dependencies roots](#dependencies-root) of many projects in a single call, which is
+faster in large workspaces, as the plugin is called once, and can share work between projects,
+like reading a workspace manifest once. When implemented, moon calls it instead of
+[`locate_dependencies_root`](#locate_dependencies_root) while building the
+[layout graph](../../moon/docs/advanced/layout-graph.mdx), passing the directory of every project
+that shares the same settings (`toolchain_config`) as `starting_dirs`. Projects with different
+settings, like overrides, are located in separate calls.
+
+Return a `roots` list with a
+[`LocateDependenciesRootOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.LocateDependenciesRootOutput.html)
+for each starting directory, in the same order, using a default output for a directory without a
+root. If the lengths don't match, moon fails. This function is only called when
+`locate_dependencies_root` is implemented too, so implement both, typically with a shared helper.
+
+```rust
+#[plugin_fn]
+pub fn locate_dependencies_roots(
+    Json(input): Json<LocateDependenciesRootsInput>,
+) -> FnResult<Json<LocateDependenciesRootsOutput>> {
+    let mut output = LocateDependenciesRootsOutput::default();
+
+    // A root for each starting directory, in the same order
+    for starting_dir in &input.starting_dirs {
+        output.roots.push(locate_go_root(starting_dir)?);
     }
 
     Ok(Json(output))
@@ -1016,14 +1165,25 @@ pub fn parse_lock(Json(input): Json<ParseLockInput>) -> FnResult<Json<ParseLockO
 Parses a manifest (`path`), and returns the dependencies it declares, grouped by scope:
 `dependencies`, `dev_dependencies`, `build_dependencies`, and `peer_dependencies`. moon calls it for
 the project's manifest and the root's manifest when hashing a task (see
-[`parse_lock`](#parse_lock)), and when a manifest has changed, for every manifest in a dependencies
-root, to check whether dependencies need to be installed again.
+[`parse_lock`](#parse_lock)), when a manifest has changed, for every manifest in a dependencies
+root, to check whether dependencies need to be installed again, and for the focused projects when
+running [`moon docker prune`](../../moon/docs/commands/docker/prune.mdx).
 
 Each dependency is a
 [`ManifestDependency`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/enum.ManifestDependency.html),
 which is a version requirement, a configuration with a local `path` or remote `url`, or inherited
-from the root's manifest (like `workspace = true` in Cargo), in which case moon uses the version
-declared there. Dependencies without a version aren't hashed.
+from the workspace (like `workspace = true` in Cargo). Dependencies without a version aren't hashed.
+
+The output can also contain the following:
+
+- `inheritable_dependencies` - The dependencies that packages in the workspace can inherit, like
+  Cargo's `[workspace.dependencies]`, which aren't dependencies of the package itself. moon resolves
+  the version of an inherited dependency, in any scope, from the `inheritable_dependencies` of the
+  dependencies root's manifest (or the project's own manifest, when it's the root), so return them
+  when parsing a workspace manifest.
+- `name` - The name of the package, which focuses the production install of
+  [`moon docker prune`](../../moon/docs/commands/docker/prune.mdx) on it (see
+  [`install_dependencies`](#install_dependencies)).
 
 ```rust
 #[plugin_fn]
@@ -1032,8 +1192,15 @@ pub fn parse_manifest(
 ) -> FnResult<Json<ParseManifestOutput>> {
     let mut output = ParseManifestOutput::default();
 
-    // Like `require example.com/lib v1.2.3` (single-line directives for brevity)
+    // Single-line directives for brevity
     for line in std::fs::read_to_string(&input.path)?.lines() {
+        // The module path is the package's name, like `module example.com/app`
+        if let Some(module) = line.strip_prefix("module ") {
+            output.name = Some(module.trim().into());
+            continue;
+        }
+
+        // Like `require example.com/lib v1.2.3`
         let Some(require) = line.strip_prefix("require ") else {
             continue;
         };
@@ -1065,14 +1232,18 @@ pub fn parse_manifest(
 
 Prepares an environment in a [dependencies root](#dependencies-root) before dependencies are
 installed, like creating a virtual environment, or installing binaries. It runs in a
-`SetupEnvironment` action, after the toolchain (and the toolchains it requires) are set up, and
-when running [`moon setup`](../../moon/docs/commands/setup.mdx) for the workspace root. See
+`SetupEnvironment` action, after the toolchain is set up, and when running
+[`moon setup`](../../moon/docs/commands/setup.mdx) for the workspace root. The environments of the
+toolchains it requires with a `setup_environment` phase (see
+[`define_requirements`](#define_requirements)) are set up in the same root, before or after it. See
 [setting up the environment](<../../moon/docs/(fundamentals)/toolchain.mdx#setting-up-the-environment>).
 
 Return the work to perform as [`commands`](#executing-commands). moon calls this function every
-time the action runs, but only executes the commands when they, or the toolchain's settings, have
-changed since the last run. As moon doesn't check what the commands created on disk, check for
-existing files yourself, and skip commands that aren't needed.
+time the action runs, but only executes the commands when they, the returned operations, or the
+toolchain's settings, have changed since the last run. As moon doesn't check what the commands
+created on disk, check for existing files yourself, and skip commands that aren't needed. An
+operation records when it ran, so only return operations for work that was performed, otherwise
+the commands run every time.
 
 ```rust
 #[plugin_fn]
@@ -1177,10 +1348,14 @@ pub fn teardown_toolchain(Json(input): Json<TeardownToolchainInput>) -> FnResult
 ## Caveats
 
 - **Errors fail the operation** - An error returned from a function fails the operation that called
-  it, like building the project graph, installing dependencies, or running a task. For
-  non-critical work, use
+  it, like building the project graph, installing dependencies, or running a task. A returned
+  operation with an `error`, like one tracked with
   [`Operation::track_with_error`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html#method.track_with_error),
-  which records the error on the operation without failing.
+  also fails the action, once the function has returned and its operations have been recorded. For
+  work that the plugin recovers from, like with a fallback, use
+  [`Operation::track_with_fallback`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html#method.track_with_fallback),
+  which records a failed operation without an error, and returns the result for the plugin to
+  handle.
 - **Memoized functions run once per input** - Within a single run of moon, a memoized function
   isn't called again with the same input, so keep these functions free of side effects, and
   perform work in the `sync_*` functions, or return it as commands.
@@ -1188,12 +1363,16 @@ pub fn teardown_toolchain(Json(input): Json<TeardownToolchainInput>) -> FnResult
   action is marked as invalid with a warning, as those changes should have been committed to the
   repository.
 - **Tier 2 requires a dependencies root** - Without
-  [`locate_dependencies_root`](#locate_dependencies_root), or when it returns no root,
+  [`locate_dependencies_root`](#locate_dependencies_root) or an inherited root (`inherits_root_from`
+  in [`define_requirements`](#define_requirements)), or when no root is found,
   [`install_dependencies`](#install_dependencies), [`setup_environment`](#setup_environment),
   [`parse_lock`](#parse_lock), and [`parse_manifest`](#parse_manifest) are silently never called.
+- **Required toolchains aren't waited on by default** - A requirement only orders the actions it
+  has a phase for. If this toolchain's install runs a required toolchain, give the requirement an
+  `install_dependencies` phase of `Before`, otherwise the install may run before that toolchain is
+  set up.
 - **Tier 3 requires proto's tool API** - [`detect_version_files`](#detect_version_files) is only
-  used, and the setup action only runs, when the plugin implements proto's tool functions for
-  installing the tool.
+  used, and moon only installs the tool, when the plugin implements proto's tool functions.
 - **Detection only checks the project root** - The files returned from
   [`register_toolchain`](#register_toolchain) are only matched in a project's root directory, not
   its parents or children (except for globs in `config_file_globs`).

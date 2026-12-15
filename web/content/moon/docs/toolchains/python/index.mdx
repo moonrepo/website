@@ -8,8 +8,8 @@ import { TypeLabel } from "@/components/TypeLabel";
 The Python toolchain integrates [Python](https://www.python.org) into moon. With it enabled, moon:
 
 - Creates a virtual environment and installs dependencies with your package manager of choice, before running tasks.
-- Runs tasks with the virtual environment's executables on `PATH`, so tools like `pytest` or `ruff` work without
-  activating it first.
+- Runs tasks with the virtual environment activated, so tools like `pytest` or `ruff` work without activating it
+  first.
 - Infers project aliases and dependencies from `pyproject.toml` files.
 - Includes locked dependency versions in task hashes, so upgrading a dependency only invalidates the tasks that use it.
 - Downloads and installs Python through [proto](../../../../proto/docs/index.mdx), and pins it for every task.
@@ -21,18 +21,12 @@ Python support is split across a family of toolchains, each with its own entry i
 each package manager toolchain provides its binary and the arguments for its commands. This page covers everything the
 Python toolchain does, and the package manager pages cover what's specific to each.
 
-| Toolchain              | Identifier        | Role                                                                                                                                |
-| ---------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Python                 | `unstable_python` | Installs Python, creates the virtual environment, installs dependencies, extends the project graph, and hashes locked dependencies. |
-| [pip](./pip.mdx)       | `unstable_pip`    | Provides arguments for `pip install` and `python -m venv`. pip ships with Python, so it isn't installed separately.                 |
-| [Poetry](./poetry.mdx) | `unstable_poetry` | Installs and pins Poetry, and provides arguments for `poetry install` and `python -m venv`.                                         |
-| [uv](./uv.mdx)         | `unstable_uv`     | Installs and pins uv, and provides arguments for `uv sync` and `uv venv`.                                                           |
-
-<Callout type="warning">
-  The Python toolchain is **unstable**, so it's enabled with the
-  `unstable_python` identifier instead of `python`. Its settings and behavior
-  may change between moon releases.
-</Callout>
+| Toolchain              | Identifier | Role                                                                                                                                |
+| ---------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Python                 | `python`   | Installs Python, creates the virtual environment, installs dependencies, extends the project graph, and hashes locked dependencies. |
+| [pip](./pip.mdx)       | `pip`      | Provides arguments for `pip install` and `python -m venv`. pip ships with Python, so it isn't installed separately.                 |
+| [Poetry](./poetry.mdx) | `poetry`   | Installs and pins Poetry, and provides arguments for `poetry install` and `python -m venv`.                                         |
+| [uv](./uv.mdx)         | `uv`       | Installs and pins uv, and provides arguments for `uv sync` and `uv venv`.                                                           |
 
 ## Prerequisites
 
@@ -121,33 +115,35 @@ See [locating dependencies root](#locating-dependencies-root) for how the root i
 ## Installation
 
 The Python toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required.
-Enable it by adding an `unstable_python` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or
-by running [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
+Enable it by adding a `python` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
+[`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
 
 ```shell
-# Add the Python toolchain, answering each prompt
-$ moon toolchain add unstable_python
+# Add the Python toolchain and its package manager's toolchain, answering each prompt
+$ moon toolchain add python
 
-# Add the Python toolchain with default settings
-$ moon toolchain add unstable_python --yes
-
-# Add the matching package manager toolchain
-$ moon toolchain add unstable_uv
+# Add them with default settings
+$ moon toolchain add python --yes
 ```
 
 When adding the toolchain, moon selects a [package manager](#package-managers) from files in the current directory:
-`uv.lock` or `uv.toml` selects `uv`, `poetry.lock` or `poetry.toml` selects `poetry`, and `requirements.txt`, `Pipfile`,
-or `Pipfile.lock` selects `pip`. If none exist, you're prompted to choose one, and `--yes` selects `pip`.
+`uv.lock` or `uv.toml` selects `uv`, and `poetry.lock` or `poetry.toml` selects `poetry`. Otherwise, a `[tool.uv]` or
+`[tool.poetry]` table in `pyproject.toml` selects `uv` or `poetry`, and a `requirements.txt` selects `pip`. If none
+match, you're prompted to choose one, and `--yes` selects `pip`.
+
+The Python toolchain [requires](#requiring-other-toolchains) the toolchain of its package manager, so moon adds that
+toolchain too, like `uv` when `packageManager` is `uv` (or both `uv` and `pip` for `uv-pip`). It works the other way as
+well: `moon toolchain add uv` also adds the Python toolchain, and its package manager prompt defaults to `uv`.
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       version: "3.13.1",
       packageManager: "uv",
     },
-    unstable_uv: {
-      version: "0.8.0",
+    uv: {
+      version: "0.9.0",
     },
   }}
 />
@@ -155,34 +151,35 @@ or `Pipfile.lock` selects `pip`. If none exist, you're prompted to choose one, a
 Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Python for you (see
 [tool management](#tier-3-tool-management)).
 
-A working setup always needs two toolchains enabled: the Python toolchain, and the toolchain that matches
-`packageManager`. The common setups are:
+A working setup always needs the Python toolchain enabled, along with the toolchain that matches `packageManager`. The
+common setups are:
 
-| Setup              | Toolchains                                           | `packageManager` |
-| ------------------ | ---------------------------------------------------- | ---------------- |
-| Python with uv     | `unstable_python`, [`unstable_uv`](./uv.mdx)         | `uv`             |
-| Python with pip    | `unstable_python`, [`unstable_pip`](./pip.mdx)       | `pip`            |
-| Python with Poetry | `unstable_python`, [`unstable_poetry`](./poetry.mdx) | `poetry`         |
+| Setup              | Toolchains                         | `packageManager` |
+| ------------------ | ---------------------------------- | ---------------- |
+| Python with uv     | `python`, [`uv`](./uv.mdx)         | `uv`             |
+| Python with pip    | `python`, [`pip`](./pip.mdx)       | `pip`            |
+| Python with Poetry | `python`, [`poetry`](./poetry.mdx) | `poetry`         |
+| Python with uv pip | `python`, `uv`, `pip`              | `uv-pip`         |
 
-pip ships with Python and has no version to install, so an empty `unstable_pip: {}` entry is enough to enable it.
+pip ships with Python and has no version to install, so an empty `pip: {}` entry is enough to enable it.
 
 ## Configuration
 
-The following settings are available under the `unstable_python` entry of
+The following settings are available under the `python` entry of
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>).
 
 - `packageManager` <TypeLabel type="pip | poetry | uv | uv-pip" /> - The package manager used to create the virtual
   environment and install dependencies. When not set, moon doesn't create a virtual environment or install
   dependencies. Not set by default. See [package managers](#package-managers).
 - `venvName` <TypeLabel type="string" /> - Name of the virtual environment directory, created in the dependencies root
-  and searched for when running commands. Defaults to `.venv`. See [virtual environments](#virtual-environments).
+  and activated when running commands. Defaults to `.venv`. See [virtual environments](#virtual-environments).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of Python to download
   and install through proto. When not defined, the `python` binary on your `PATH` is used.
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       version: "3.13.1",
       packageManager: "uv",
       venvName: ".venv",
@@ -195,7 +192,7 @@ package manager's own toolchain.
 
 ### Project overrides
 
-Projects can override these settings with the `unstable_python` entry of the
+Projects can override these settings with the `python` entry of the
 [`toolchains`](/moon/api/ProjectConfig#toolchains) setting in their [`moon.config`](<../../(fundamentals)/project.mdx>),
 as described in [project overrides](<../../(fundamentals)/toolchain.mdx#project-overrides>).
 
@@ -203,7 +200,7 @@ as described in [project overrides](<../../(fundamentals)/toolchain.mdx#project-
   file="moon"
   config={{
     toolchains: {
-      unstable_python: {
+      python: {
         version: "3.12.8",
         packageManager: "pip",
       },
@@ -211,8 +208,8 @@ as described in [project overrides](<../../(fundamentals)/toolchain.mdx#project-
   }}
 />
 
-Overrides of the package manager's toolchain, like `toolchains.unstable_uv.syncArgs`, are ignored for projects that
-share a [dependencies root](#locating-dependencies-root), like uv workspace members.
+Overrides of the package manager's toolchain, like `toolchains.uv.syncArgs`, are ignored for projects that share a
+[dependencies root](#locating-dependencies-root).
 
 ## Core features
 
@@ -228,17 +225,17 @@ moon fits into your existing pip, Poetry, or uv setup. Enable it with the `packa
 - `poetry` - Uses [Poetry](./poetry.mdx). Creates the environment with
   `python -m venv`, and installs with `poetry install`.
 - `uv` - Uses [uv](./uv.mdx). Creates the environment with `uv venv`, and installs with `uv sync`.
-- `uv-pip` - Uses [uv](./uv.mdx) through its pip interface. Creates the environment
-  with `uv venv`, and installs with `uv pip install`. Reads `venvArgs` from `unstable_uv`, and `installArgs` from
-  `unstable_pip`. See [caveats](#caveats) before using it.
+- `uv-pip` - Uses [uv](./uv.mdx) through its pip interface. Creates the environment with `uv venv`, and installs with
+  `uv pip install`. Reads `venvArgs` from `uv`, and `installArgs` from `pip`, so both toolchains must be enabled (see
+  [`uv-pip` mode](./uv.mdx#uv-pip-mode)).
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       packageManager: "poetry",
     },
-    unstable_poetry: {
+    poetry: {
       version: "2.1.3",
     },
   }}
@@ -254,37 +251,34 @@ it runs before installing dependencies.
 
 The environment is created in the [dependencies root](#locating-dependencies-root), in a directory named by `venvName`
 (`.venv` by default). It's created with `python -m venv` for pip and Poetry, or `uv venv` for uv and `uv-pip`, followed
-by the `venvArgs` of the package manager's toolchain (`unstable_uv` for `uv-pip`).
+by the `venvArgs` of the package manager's toolchain (`uv` for `uv-pip`).
 
 <ConfigTabs
   file=".moon/toolchains"
   config={{
-    unstable_python: {
+    python: {
       packageManager: "pip",
       venvName: ".venv",
     },
-    unstable_pip: {
+    pip: {
       venvArgs: ["--clear"],
     },
   }}
   comments={{
-    venvArgs: "Recreate the environment whenever its configuration changes",
+    venvArgs: "Recreate the environment whenever environment setup re-runs",
   }}
 />
 
-If the directory already exists, the environment is left as-is, to avoid the overhead of recreating it. To recreate it
-instead, add `--clear` to the relevant `venvArgs`. moon only re-runs the command when it, or the toolchain's
-configuration, changes, so with `--clear`, changing the `unstable_python` settings (such as its `version`) rebuilds the environment and reinstalls
-dependencies.
+If the directory already exists, the environment is left as-is, to avoid the overhead of recreating it, unless:
 
-<Callout type="warning">
-  Adding `--clear`, or changing any other `venvArgs` while it's set, also
-  rebuilds the environment, but doesn't reinstall dependencies, because package
-  manager settings aren't tracked by the install. Run the package manager's
-  install command once afterwards.
-</Callout>
+- It was created with a Python that doesn't match the configured `version`, like a `3.12` environment after bumping
+  `version` to `3.13`. It's deleted and recreated, so the version bump takes effect.
+- `--clear` is in the relevant `venvArgs`. moon only re-runs environment setup when the command, or the Python
+  toolchain's settings, change, so with `--clear`, changing either recreates the environment.
 
-moon also puts the environment's executables on `PATH` for every command it runs with the Python toolchain (see
+A recreated environment is empty, so moon installs dependencies into it right after.
+
+moon also activates the environment for every command it runs with the Python toolchain (see
 [extending tasks](#extending-tasks)).
 
 ## Tier 1: Syncing and usage detection
@@ -293,20 +287,20 @@ moon also puts the environment's executables on `PATH` for every command it runs
 
 A project is associated with the Python toolchain when its root directory contains any of the following files:
 `pyproject.toml`, `requirements.in`, `requirements.txt`, `constraints.txt`, `pylock.toml`, `Pipfile`, `Pipfile.lock`,
-`.python-version`, any `poetry.*` or `uv.*` file (like `poetry.lock` or `uv.toml`), or a `.venv` directory. Unless the
-project configures a [`language`](/moon/api/ProjectConfig#language), its language is detected as `python`.
+`.python-version`, `.python-versions`, any `poetry.*` or `uv.*` file, or a `.venv`
+directory. Unless the project configures a [`language`](/moon/api/ProjectConfig#language), its language is detected as
+`python`.
 
 A task is associated with the Python toolchain when its command (or the first word of its script) is `python`,
-`python2`, `python-2`, `python3`, `python-3`, `pip`, `poetry`, or `uv`. Tasks that run tools installed into the virtual
-environment, like `pytest` or `ruff`, don't match, so they inherit their project's toolchains.
+`python2`, `python-2`, `python3`, `python-3`, `pip`, `pip3`, `poetry`, `uv`, or `uvx`. Tasks that run tools installed
+into the virtual environment, like `pytest` or `ruff`, don't match, so they inherit their project's toolchains.
 
 Python projects and tasks are also associated with the package manager's toolchain, which the Python toolchain
 [requires](#requiring-other-toolchains).
 
 This makes it easy to share tasks between every Python project with
-[task inheritance](<../../(fundamentals)/task-inheritance.mdx#scoping-inheritance>). Note that
-[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains) matches identifiers _without_ the `unstable_` prefix,
-so use `python` (or `pip`, `poetry`, and `uv`).
+[task inheritance](<../../(fundamentals)/task-inheritance.mdx#scoping-inheritance>), by scoping
+[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains) to `python` (or to `pip`, `poetry`, or `uv`).
 
 <ConfigTabs
   file=".moon/tasks/python"
@@ -331,17 +325,28 @@ The Python toolchain integrates with the following steps of the
 [Docker workflow](../../guides/docker.mdx):
 
 - [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `pyproject.toml`, `requirements.in`,
-  `requirements.txt`, `constraints.txt`, `pylock.toml`, `Pipfile`, `Pipfile.lock`, `.python-version`, and any
-  `poetry.*` or `uv.*` files.
+  `requirements.txt`, `constraints.txt`, `pylock.toml`, `Pipfile`, `Pipfile.lock`, `.python-version`,
+  `.python-versions`, `setup.py`, `setup.cfg`, and any `poetry.*` or `uv.*` files into the configs skeleton. Virtual
+  environments (named by `venvName`) are never copied into the sources skeleton, so they can't overwrite the one
+  created in the image.
+- [`moon docker setup`](../../commands/docker/setup.mdx) - Installs dependencies from the configs skeleton, which has
+  no source files to build your local packages from. uv and Poetry only install third-party packages at this point,
+  and install your local packages on the next install, once the sources are copied. For pip and `uv-pip`, the scaffold
+  instead stubs each project's `__init__.py` files, and the readme and license files that its `pyproject.toml` points
+  to, so that the project can be built.
 - [`moon docker file`](../../commands/docker/file.mdx) - Uses `python:<version>` as the default base image, where
-  `<version>` is the configured Python `version` (or `latest` when not configured).
+  `<version>` is the configured Python `version`, or `3.13` for `~3.13`. It's `latest` when no version is
+  configured, or for a range or lower bound, like `>=3.12`.
 - [`moon docker prune`](../../commands/docker/prune.mdx) - Deletes the virtual environment of each project that was only
-  scaffolded as a dependency of the focused projects, and shares their dependencies root,
-  then installs production dependencies with the selected package manager:
-  - pip - `python -m pip install`, which installs every requirement, as moon doesn't filter production dependencies
-    for pip.
-  - Poetry - `poetry install --only main`.
-  - uv - `uv sync --no-dev`, with `--package <name>` for the package name of each focused project.
+  scaffolded as a dependency of the focused projects, and shares their dependencies root, then installs production
+  dependencies with the selected package manager:
+  - pip and `uv-pip` - `python -m pip install` (or `uv pip install`). Requirements files have no concept of production
+    dependencies, so every requirement is installed, while a project installed from its `pyproject.toml` skips its `dev`
+    dependency group.
+  - Poetry - `poetry sync --only main` (or `poetry install --sync --only main` for Poetry 1), which also removes
+    packages from other groups.
+  - uv - `uv sync --no-default-groups`, with `--package <name>` for the package name of each focused project, which
+    also removes packages from every default group, like `dev`.
 
 Refer to each package manager's page for the specifics: [pip](./pip.mdx#docker-integration),
 [Poetry](./poetry.mdx#docker-integration), [uv](./uv.mdx#docker-integration). To keep the virtual
@@ -353,7 +358,8 @@ environments of dependency projects in the image, or to skip the production inst
 When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the Python version from the
 following files, and uses the first match:
 
-1. `.python-version` - The version it contains, like `3.13.1`.
+1. `.python-version` - The version it contains. When it lists several versions, the first is used.
+2. `.python-versions` - uv's file for multiple versions, where the first is used.
 
 The Poetry and uv toolchains detect their own versions (see [Poetry](./poetry.mdx#version-detection) and
 [uv](./uv.mdx#version-detection)).
@@ -363,11 +369,12 @@ The Poetry and uv toolchains detect their own versions (see [Poetry](./poetry.md
 ### Requiring other toolchains
 
 The Python toolchain requires the toolchain that matches `packageManager` (the [pip](./pip.mdx),
-[Poetry](./poetry.mdx), or [uv toolchain](./uv.mdx)), when it's set, so the package manager is set up before the
-virtual environment is created.
+[Poetry](./poetry.mdx), or [uv toolchain](./uv.mdx), or both `uv` and `pip` for `uv-pip`), when it's set, so the
+package manager is set up before the virtual environment is created and dependencies are installed.
 
 The package manager toolchains require the Python toolchain in return, and set it up before themselves, as they need
-Python to run. In practice, before a Python task runs, moon:
+Python to run. They also use the Python toolchain's [dependencies root](#locating-dependencies-root), instead of
+locating their own. In practice, before a Python task runs, moon:
 
 1. Installs Python, if a version is configured.
 2. Installs the package manager, if a version is configured.
@@ -380,16 +387,26 @@ Python to run. In practice, before a Python task runs, moon:
 When building the [project graph](<../../(fundamentals)/project-graph.mdx>), moon asks the Python toolchain to extend
 each project with information from its `pyproject.toml`:
 
-- **Alias** - The `name` in the `[project]` table becomes a project
+- **Alias** - The `name` in the `[project]` table (or in `[tool.poetry]` for Poetry 1 projects) becomes a project
   [alias](<../../(fundamentals)/project.mdx#aliases>), so the project can be referenced by it wherever a project ID is
-  accepted.
-- **Dependencies** - Requirements in `dependencies` and `optional-dependencies` that name another project's package
-  become implicit [project dependencies](<../../(fundamentals)/project.mdx#dependencies>), scoped as `production`.
+  accepted. A `pyproject.toml` without a name, like one that only configures tools, isn't a package, and is skipped.
+- **Dependencies** - Requirements that refer to another project's package become implicit
+  [project dependencies](<../../(fundamentals)/project.mdx#dependencies>). Requirements in `dependencies` and
+  `optional-dependencies` are scoped as `production`, and those in `[dependency-groups]` (and uv's
+  `tool.uv.dev-dependencies`) as `development`.
 
 Package names are compared using their normalized form (PEP 503), so `my_utils`, `my-utils`, and `My.Utils` all match.
-Only requirements _without_ a version specifier or URL are linked, as these are the requirements that refer to a local
-package, like uv workspace members. For example, with the following manifest, `utils` becomes a dependency of the
-project, while `click` (an external package) and `models` (versioned) are ignored.
+A requirement refers to a local package when:
+
+- It has no version specifier or URL, like `utils`.
+- With uv, it has a source in `[tool.uv.sources]`: a `path` source links to the project at that path, and a
+  `workspace = true` source links to the project with that name, even when the requirement has a version. Members
+  also inherit the sources of their uv workspace root, and their own take precedence.
+- With Poetry, it has a `path` in `[tool.poetry.dependencies]` (scoped as `production`), or in a
+  `[tool.poetry.group.*.dependencies]` table (scoped as `development`).
+
+For example, with uv and the following manifest, `utils` and `models` become dependencies of the project, while `click`
+(an external package) is ignored.
 
 ```toml title="packages/api/pyproject.toml"
 [project]
@@ -398,22 +415,32 @@ version = "1.0.0"
 dependencies = ["utils", "models>=2.0", "click"]
 
 [tool.uv.sources]
-utils = { workspace = true }
+models = { workspace = true }
 ```
+
+Any other versioned requirement, like `models>=2.0` without a source, is treated as an external package. Declare the
+relationship with [`dependsOn`](/moon/api/ProjectConfig#dependson) if needed.
 
 ### Extending tasks
 
 - **All commands** - For every command that moon runs with the Python toolchain, including tasks and the commands
-  toolchains run to install dependencies and set up the environment, moon searches upwards from the project's root (or
-  the current directory, for commands outside a project) for the nearest virtual environment directory named by
-  `venvName`, and prepends its `bin` directory (`Scripts` on Windows) to `PATH`.
+  toolchains run to install dependencies and set up the environment, moon activates the virtual environment of the
+  project's [dependencies root](#locating-dependencies-root), like its `activate` script does. It prepends the
+  environment's `bin` directory (`Scripts` on Windows) to `PATH`, and sets `VIRTUAL_ENV` to it.
 
-This is how tasks can run executables installed into the environment, like `pytest`, and why `python` resolves to the
-environment's interpreter, ahead of the Python installed by proto. It also works without a `packageManager`, so a
-virtual environment you create yourself is used too (see [virtual environments](#virtual-environments)).
+This is how tasks can run executables installed into the environment, and why `python` resolves to the
+environment's interpreter, ahead of the Python installed by proto. It's also how Poetry and `uv pip` find the
+environment when `venvName` isn't `.venv`. When there's no dependencies root, like without a `packageManager`, moon
+searches upwards from the project's root (or the current directory, for commands outside a project) for the nearest
+directory named by `venvName`, so a virtual environment you create yourself is used too.
 
-moon only modifies `PATH`. It doesn't run an activation script or set `VIRTUAL_ENV`, so tools that rely on that
-variable fall back to their own discovery, which typically looks for a `.venv` directory.
+With uv and `uv-pip`, moon also sets the following environment variables:
+
+- `UV_PYTHON` - The configured Python `version`, when it's a version or a partial version, so
+  that uv uses moon's Python instead of picking one from `.python-version` or `requires-python`. A requirement with a
+  range, like `^3.12` or `>=3.11`, leaves the choice to uv.
+- `UV_PROJECT_ENVIRONMENT` - The virtual environment, when `venvName` isn't `.venv` (uv only), as `uv sync` and
+  `uv run` otherwise use `.venv`.
 
 ### Locating dependencies root
 
@@ -427,11 +454,15 @@ following in order, and uses the first directory found:
 3. A manifest: `pyproject.toml` (or `requirements.in` for pip and `uv-pip`).
 
 With uv, a project belongs to a root that defines `[tool.uv.workspace]` members if it's the root itself, or its path
-matches one of the member globs.
+matches one of the member globs. A project that isn't a member is placed outside of the root, so the root doesn't
+install its dependencies, but its tasks still use the root's virtual environment (see
+[roles](../../advanced/layout-graph.mdx#roles)).
 
 Without a `packageManager`, no root is located, so moon doesn't set up an environment, install dependencies, or parse
-lockfiles. Refer to each package manager's page for the specifics: [pip](./pip.mdx#locating-dependencies-root),
-[Poetry](./poetry.mdx#locating-dependencies-root), [uv](./uv.mdx#locating-dependencies-root).
+lockfiles. The package manager toolchains don't locate a root of their own, and use the Python toolchain's instead.
+Refer to each package manager's page for the specifics: [pip](./pip.mdx#locating-dependencies-root),
+[Poetry](./poetry.mdx#locating-dependencies-root), [uv](./uv.mdx#locating-dependencies-root). To see the root that
+each project was placed in, run [`moon layout-graph --info`](../../commands/layout-graph.mdx).
 
 ### Installing and deduping dependencies
 
@@ -449,26 +480,40 @@ $ poetry install
 $ uv sync
 ```
 
-moon re-installs when the lockfile, the dependencies in `pyproject.toml` and `requirements.in` files, or the
-`unstable_python` settings change. The package manager toolchain's settings aren't tracked (see [caveats](#caveats)).
+moon re-installs when any of the following change:
+
+- Any lockfile in the dependencies root: `uv.lock`, `poetry.lock`, `pylock.toml`, `requirements.txt`, `Pipfile.lock`,
+  or `constraints.txt`.
+- The dependencies declared in `pyproject.toml` and `requirements.in` files.
+- The settings of the Python toolchain and of the package manager's toolchain.
+- Configuration files in the dependencies root, like `.python-version`, `uv.toml`, `poetry.toml`, or `pip.conf`.
+
+It also installs whenever the virtual environment has no packages installed, besides the pip, setuptools, and wheel that
+a new environment comes with, like after it's [recreated](#virtual-environments). In CI, the install is skipped when the
+environment already has packages, so one restored from a cache isn't installed again.
 
 The package manager toolchains don't install dependencies themselves, so configure
-[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) on `unstable_python`. Refer to each package
+[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) on `python`. Refer to each package
 manager's page for the specifics: [pip](./pip.mdx#installing-and-deduping-dependencies),
 [Poetry](./poetry.mdx#installing-and-deduping-dependencies), [uv](./uv.mdx#installing-and-deduping-dependencies).
 
 ### Parsing manifest and lock files
 
 When hashing a task, moon parses the project's `pyproject.toml` (or `requirements.in`), and resolves each dependency it
-declares against the lockfile in the [dependencies root](#locating-dependencies-root). The resolved checksum (or
+declares against the lockfiles in the [dependencies root](#locating-dependencies-root). The resolved checksum (or
 version) is included in the task's hash, so upgrading a dependency only invalidates the tasks of projects that declare
 it.
 
-- **Manifests** - The `dependencies` field of the `[project]` table in `pyproject.toml`, and every requirement in
-  `requirements.in`. Dependencies without a version requirement aren't included.
+- **Manifests** - Every dependency that `pyproject.toml` declares: `dependencies` and `optional-dependencies` of the
+  `[project]` table, `[dependency-groups]`, `tool.uv.dev-dependencies`, `[build-system].requires`, and Poetry's
+  dependency tables. For `requirements.in`, every requirement. A dependency without a version uses its locked version.
 - **Lockfiles** - `uv.lock`, `poetry.lock`, `pylock.toml`, and `requirements.txt`, whichever exist in the dependencies
   root. The SHA-256 checksum of a locked package is used when the lockfile records one, and its version otherwise, like
   the pinned versions of a `requirements.txt`.
+
+Changes to the package manager's manifests and lockfiles, like `pyproject.toml` and `uv.lock` for uv, in the project's
+root or any parent directory, also [affect](<../../(fundamentals)/toolchain.mdx#affecting-tasks>) the tasks that use
+it, unless a task sets `inputs: []`.
 
 ### Setting up the environment
 
@@ -480,9 +525,12 @@ manager (see [virtual environments](#virtual-environments)).
 # Create the environment with pip or Poetry, followed by `venvArgs`
 $ python -m venv .venv
 
-# Create the environment with uv, followed by `venvArgs`
-$ uv venv .venv
+# Create the environment with uv, followed by `venvArgs` and moon's default arguments
+$ uv venv .venv --no-progress
 ```
+
+An existing environment is only recreated when its Python doesn't match `version`, or with `--clear` (see
+[virtual environments](#virtual-environments)).
 
 Refer to each package manager's page for the specifics: [pip](./pip.mdx#setting-up-the-environment),
 [Poetry](./poetry.mdx#setting-up-the-environment), [uv](./uv.mdx#setting-up-the-environment).
@@ -506,36 +554,14 @@ toolchains, and [`moon teardown`](../../commands/teardown.mdx) doesn't remove vi
 
 ## Caveats
 
-- **The `uv-pip` package manager fails.** The toolchain derives its requirement from the `packageManager` value, so
-  `uv-pip` requires a toolchain named `unstable_uv-pip`, which doesn't exist. As a result, moon fails with an error like
-  "Toolchain unstable_python requires the toolchain unstable_uv-pip, but it has not been configured!" when setting up
-  the environment. Use `uv` or `pip` until this is resolved.
 - **No workspaces for pip and Poetry.** Only uv workspaces are supported. If a pip or Poetry lockfile exists in a parent
   directory, such as a root `requirements.txt`, nested projects without their own lockfile resolve to that parent
   directory, and moon doesn't install dependencies for them. Give each project its own lockfile, or make the directory
   with the lockfile a moon project itself.
-- **Stale virtual environments.** An existing virtual environment isn't recreated by default, even when the Python
-  `version` changes. Add `--clear` to `venvArgs` to recreate it whenever the configuration changes (see
-  [virtual environments](#virtual-environments)).
-- **Deleting the virtual environment doesn't reinstall.** moon tracks environment setup and installs by their inputs,
-  not by what's on disk. A deleted environment may not be recreated, and even when it is, dependencies aren't
-  reinstalled into it. Run the package manager's install command yourself, or reset moon's cache with
-  [`moon clean --all`](../../commands/clean.mdx).
-- **Package manager settings don't trigger installs.** Only the `unstable_python` settings, the lockfile, and manifest
-  dependencies are tracked by the install. Changing a package manager's arguments (like `installArgs` or `syncArgs`)
-  takes effect the next time dependencies are installed, but doesn't trigger an install on its own.
-- **Only one lockfile is tracked.** The install only tracks the first of `pylock.toml`, `constraints.txt`,
-  `requirements.txt`, `Pipfile.lock`, `poetry.lock`, and `uv.lock` that exists in the dependencies root. If another of
-  these files sits beside your package manager's lockfile (like an exported `requirements.txt` next to `poetry.lock`),
-  changes to the actual lockfile won't trigger a reinstall.
-- **Custom `venvName`.** moon creates and searches for the configured name, but uv and Poetry look for `.venv` by
-  default, and moon doesn't set `VIRTUAL_ENV` for them. When changing it, configure those tools to match (for example,
-  with uv's `UV_PROJECT_ENVIRONMENT` environment variable). Project detection also only looks for a `.venv` directory.
+- **Deleting a new virtual environment.** A deleted environment is recreated on the next run, unless it's deleted
+  before moon runs again after creating it, as environment setup is tracked by the commands it runs. In that case,
+  recreate it with the package manager, or reset moon's cache with [`moon clean --all`](../../commands/clean.mdx).
 - **Version overrides in shared environments.** Tasks run with the virtual environment's interpreter ahead of the one
   installed by proto, so a project's `version` override only changes the `python` its tasks run when the project is its
-  own dependencies root. Workspace members use the interpreter of the shared environment.
-- **PEP 621 manifests only.** Only the standard `[project]` table of `pyproject.toml` is read. Dependencies declared in
-  `[tool.poetry.dependencies]` (Poetry 1 style), `[dependency-groups]`, or `[tool.uv] dev-dependencies` aren't used for
-  project relationships or task hashing.
-- **Versioned local requirements.** Requirements with a version specifier, like `utils>=1.0`, don't create project
-  relationships. Declare the relationship with [`dependsOn`](<../../(fundamentals)/project.mdx#dependencies>) if needed.
+  own dependencies root. Workspace members use the interpreter of the shared environment, which
+  [`moon layout-graph --info`](../../commands/layout-graph.mdx) reports as a divergent version.

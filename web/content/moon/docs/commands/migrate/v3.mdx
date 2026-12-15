@@ -18,6 +18,24 @@ $ moon migrate v3
 $ moon migrate v3 --yes
 ```
 
+The following settings are migrated:
+
+- [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>) - Renames `generator` to
+  `codegen`, `unstable_daemon` to `daemon`, and `cache.unstable_sharedWorktreeCache` to
+  `cache.sharedWorktreeCache`, moves `remote.cache.verifyIntegrity` to `cache.cas.verifyIntegrity`,
+  replaces the `bitbucket-legacy` VCS provider with `bitbucket`, and removes the resolved
+  `experiments`.
+- [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>) - Renames the `unstable_`
+  identifiers of the stabilized toolchains (`nub`, `pip`, `poetry`, `python`, `ruby`, and `uv`).
+- [`.moon/tasks/**/*.config`](<../../(fundamentals)/task-inheritance.mdx>) and
+  [`moon.config`](<../../(fundamentals)/project.mdx>) - Replaces the `allowFailure` and
+  `expectFailure` task options with `onFailure`, and the `mutex` task option with an equivalent
+  `mutex` lock, in `taskOptions` and each task's `options`. Also renames the stabilized toolchain
+  identifiers in task `toolchains`, `inheritedBy.toolchains`, and a project's `toolchains`.
+
+When both the old and new name of a setting are defined, the new setting is kept. Settings that have
+no equivalent, like `allowFailure: false` or an empty `mutex`, are removed with a warning.
+
 Only files with a setting that needs migrating are rewritten. Because a rewritten file is parsed and
 then re-serialized, its comments are stripped and its formatting is normalized (respecting the
 closest `.editorconfig` for JSON and YAML), while files that don't need changes are left untouched.

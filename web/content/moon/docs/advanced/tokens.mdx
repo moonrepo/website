@@ -139,6 +139,10 @@ The `@group`, `@files`, `@dirs`, `@globs`, `@root`, and `@envs` functions refere
   for a group of `src/client` and `src/server`. When there's no common directory, the project root
   (`.`) is used.
 
+A group that contains a [parent traversal](<../(fundamentals)/config.mdx#parent-traversal>) glob,
+like `.../tsconfig.json`, can only be passed along as a glob within `inputs`, as only moon can
+expand it. Elsewhere, like in `args`, a token that returns it fails, so use `@files` instead.
+
 <ConfigTabs
   file="moon"
   config={{

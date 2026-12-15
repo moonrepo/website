@@ -15,6 +15,8 @@ syncing the workspace itself or running sync-phase tasks (unlike a bare
 
 Project dependencies are also synced as part of this process, and the whole operation runs through
 moon's action pipeline, so output and failure handling behave the same as [`moon run`](../run.mdx).
+Projects that are disabled with the [`pipeline.syncProjects`](/moon/api/PipelineConfig#syncprojects)
+setting are skipped.
 
 ```shell
 $ moon sync projects

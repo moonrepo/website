@@ -50,13 +50,14 @@ for every extension that implements it, concurrently.
 Most inputs include a
 [`MoonContext`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.MoonContext.html) in the
 `context` field, with [virtual paths](./virtual-paths.mdx) to the current working directory
-(`working_dir`) and the workspace root (`workspace_root`).
+(`working_dir`) and the workspace root (`workspace_root`). Its `get_absolute_path` method resolves
+a relative path from the workspace root, so the result doesn't depend on where moon was run from.
 
 ### Shared with toolchains
 
 The `extend_*` and `sync_*` functions are shared with [toolchains](./toolchain.mdx), and use the
 same input and output types. Fields that only apply to toolchains, like `toolchain_config`,
-`toolchain_workspace_config`, and `globals_dir`, are always empty for extensions.
+`dependencies_root`, and `globals_dir`, are always empty for extensions.
 
 Some types used by these functions, like
 [`DependencyScope`](https://docs.rs/moon_config/latest/moon_config/enum.DependencyScope.html) and
@@ -263,10 +264,12 @@ pub fn execute_extension(Json(input): Json<ExecuteExtensionInput>) -> FnResult<(
     let args = parse_args::<ExampleExtensionArgs>(&input.args)?;
     let config = get_extension_config::<ExampleExtensionConfig>()?;
 
-    // Resolve from the current working directory
-    let out_dir = input
-        .context
-        .get_absolute_path(args.out.as_deref().unwrap_or(&config.output_dir));
+    // Resolve the argument from the current working directory,
+    // and the setting from the workspace root
+    let out_dir = match &args.out {
+        Some(out) => input.context.working_dir.join(out),
+        None => input.context.get_absolute_path(&config.output_dir),
+    };
 
     std::fs::create_dir_all(&out_dir)?;
 
@@ -488,7 +491,9 @@ The output can define `operations`, which is a list of
 [`Operation`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html)s, that
 track the timing and status of work performed. The easiest way to create one is with
 [`Operation::track`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html#method.track),
-which runs a closure and records the result.
+which runs a closure and records the result. An operation that has an `error` fails the action
+(see [caveats](#caveats)). When there's nothing to sync for the project, return `skipped: true`,
+which leaves the output's operations and changed files out of the action.
 
 ```rust
 #[plugin_fn]
@@ -564,9 +569,14 @@ pub fn sync_workspace(Json(input): Json<SyncWorkspaceInput>) -> FnResult<Json<Sy
 ## Caveats
 
 - **Errors fail the pipeline** - An error returned from a hook fails the operation that called
-  it, like building the project graph, running a task, or syncing. For non-critical work, use
+  it, like building the project graph, running a task, or syncing. A returned operation with an
+  `error`, like one tracked with
   [`Operation::track_with_error`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html#method.track_with_error),
-  which records the error on the operation without failing.
+  also fails the sync action, once the function has returned and its operations have been recorded.
+  For work that the plugin recovers from, like with a fallback, use
+  [`Operation::track_with_fallback`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.Operation.html#method.track_with_fallback),
+  which records a failed operation without an error, and returns the result for the plugin to
+  handle.
 - **Changed files in CI** - When a sync function changes files in a CI environment, the sync
   action is marked as invalid with a warning, as those changes should have been committed to the
   repository.

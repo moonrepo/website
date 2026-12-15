@@ -25,6 +25,18 @@ If the toolchain manages a versioned tool (tier 3), moon attempts to detect an e
 from the current directory, and otherwise prompts you to confirm which version to manage through
 moon.
 
+The toolchains that a toolchain needs, and that aren't configured yet, are added before it, with
+their own prompts: the toolchain whose dependencies root it inherits, and each toolchain it
+[requires](<../../(fundamentals)/toolchain.mdx#requiring-other-toolchains>), recursively. For
+example, adding `bun` or `deno` also adds the `javascript` toolchain, which installs their
+dependencies. A needed third-party toolchain isn't added, as it requires a plugin locator, so moon
+reports it instead.
+
+```shell
+# Adds the `javascript` toolchain, then `bun`
+$ moon toolchain add bun
+```
+
 To skip the interactive prompts entirely and accept default values, pass `--yes`. To still be
 prompted but with a reduced set of minimal, sane-default questions, pass `--minimal`.
 

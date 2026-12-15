@@ -40,7 +40,7 @@ $ moon extension add migrate-nx
 The extension has no settings. Without a `plugin` locator, moon uses the version of the extension
 that it was released with. To use a different version, set the
 [locator](../../../wasm/docs/plugin-locators.mdx) explicitly, for example
-`registry://ghcr.io/moonrepo/migrate_nx_extension:1.0.5`.
+`registry://ghcr.io/moonrepo/migrate_nx_extension:2.0.0`.
 
 Once the migration is complete, the entry can be removed.
 
@@ -125,11 +125,12 @@ A `targetDefaults` value can also be a list of entries. The entries without a `f
 combined in order, with each setting in a later entry replacing the same setting in an earlier
 one. Entries with a `filter` are skipped.
 
-When nothing defines them, the following defaults are filled in:
+When the migration doesn't produce them, the following defaults are filled in:
 
-- `projects` globs of `apps/*` and `packages/*`.
-- File groups named `default` (with a `**/*` input), `production`, and `sharedGlobals`, as Nx
-  implicitly provides these named inputs.
+- `projects` globs of `apps/*` and `packages/*`, when `projects` isn't defined.
+- File groups named `default` (with a `**/*` input), `production`, and `sharedGlobals`, when no
+  inherited file groups exist (like when `nx.json` doesn't define `namedInputs`), as Nx implicitly
+  provides these named inputs.
 
 ### Projects
 
@@ -169,7 +170,8 @@ Every target becomes a [task](<../(fundamentals)/task.mdx>) of the same name. Th
 - No executor - The target's `command` is used as-is.
 
 For all targets except `nx:run-commands` and `nx:run-script`, `options` become task
-[`args`](/moon/api/TaskConfig#args), as Nx options can also be passed on the command line:
+[`args`](/moon/api/TaskConfig#args), sorted by option name, as Nx options can also be passed on the
+command line:
 
 - `true` becomes `--<option>`, and `false` becomes `--no-<option>`.
 - Strings become `--<option> <value>`. The `{projectRoot}` and `{workspaceRoot}` interpolations
@@ -254,6 +256,10 @@ To replace `useDaemonProcess` and Nx Cloud's remote caching, configure moon's
   [`inheritedBy`](/moon/api/InheritedTasksConfig#inheritedby) condition, so they're inherited by
   _every_ project. If your workspace has projects outside of the JavaScript ecosystem, add a
   condition after migrating.
+- **Empty named inputs** - A named input with nothing left to migrate, like an empty
+  `sharedGlobals`, or a `production` that only references other named inputs, isn't written as a
+  file group. Tasks that reference it still include an `@group` token for it, which fails with an
+  unknown file group error, so add the file group or remove the token after migrating.
 - **Extracted commands** - Commands extracted from executor names (like `js tsc`) are placeholders,
   not real binaries. Replace them with the command that the executor runs.
 - **Merging with target defaults** - Nx replaces a target default's `inputs`, `outputs`, and

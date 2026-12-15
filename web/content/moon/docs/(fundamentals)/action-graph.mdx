@@ -18,18 +18,30 @@ node in the graph, and the edges between them encode the ordering.
 Requesting a task inserts a `RunTask` node, and then moon works backwards from it, adding the
 nodes that must come first:
 
-1. `RunTask` requires the project to be synced, so a `SyncProject` node is added.
-2. `SyncProject` requires the workspace to be synced, and requires the projects it depends on to
-   be synced first — so it fans out into `SyncWorkspace` and further `SyncProject` nodes.
-3. `RunTask` also requires its toolchains' dependencies, adding `InstallDependencies`.
+1. `RunTask` requires its project to be synced, so a `SyncProject` node is added.
+2. `SyncProject` requires the workspace to be synced, and the projects it depends on to be synced
+   first, so it fans out into `SyncWorkspace` and further `SyncProject` nodes.
+3. `RunTask` also requires the dependencies of each of its [toolchains](./toolchain.mdx) to be
+   installed, adding an `InstallDependencies` node in the toolchain's dependencies root.
 4. `InstallDependencies` requires `SetupEnvironment`, which requires `SetupToolchain`, which
-   requires `SetupProto` when a version is involved — each also depending on `SyncWorkspace`.
-5. Finally, the task's own [dependencies](./task.mdx#dependencies) are added as further
-   `RunTask` nodes, recursively.
+   requires `SetupProto` when a version is configured. Each also depends on `SyncWorkspace`.
+5. Toolchains that a toolchain [requires](./toolchain.mdx#requiring-other-toolchains) add their own
+   nodes, before or after the toolchain's, like Node.js being set up before the dependencies of the
+   JavaScript toolchain are installed.
+6. Finally, the task's own [dependencies](./task.mdx#dependencies) are added as further `RunTask`
+   nodes, recursively.
 
-Every one of these steps is conditional. A toolchain that manages no versioned tool contributes no
-`SetupToolchain` node; a task whose toolchains install nothing contributes no
-`InstallDependencies`. Commands can also disable whole categories of action — this is what
+Not every toolchain has every action. When a toolchain doesn't set up an environment or install
+dependencies, the actions that depend on it link to its next action instead (like `SetupToolchain`),
+and a toolchain without [tool management](./toolchain.mdx#tier-3-tool-management), like `system`,
+adds no `SetupToolchain` node. When a toolchain's
+[`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) setting is disabled,
+its tasks link straight to its `SetupToolchain`, skipping both the environment and the install.
+
+The `SyncWorkspace`, `SyncProject`, and `InstallDependencies` nodes are always in the graph, and are
+skipped when they run if they're disabled with the [`pipeline`](/moon/api/WorkspaceConfig#pipeline)
+settings, like [`pipeline.installDependencies`](/moon/api/PipelineConfig#installdependencies). Commands
+can also disable whole categories of action, which is what
 [`moon run --no-actions`](../commands/run.mdx) does, reducing the graph to task execution alone.
 [`moon exec`](../commands/exec.mdx) can also skip dependencies that weren't selected with
 `--no-dependencies`, or add the tasks that depend on the selected ones with `--dependents`, both of

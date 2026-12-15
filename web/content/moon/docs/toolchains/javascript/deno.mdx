@@ -7,40 +7,41 @@ import { TypeLabel } from "@/components/TypeLabel";
 
 The Deno toolchain integrates [Deno](https://deno.com) into moon. With it enabled, moon:
 
-- Detects Deno projects and tasks from `deno.json`, `deno.jsonc`, and `deno.lock` files, and
-  `deno` commands.
+- Detects Deno projects and tasks from `deno.json`, `deno.jsonc`, `deno.lock`, and `package.json`
+  files, and `deno` commands.
 - Downloads and installs a pinned version of Deno through
   [proto](../../../../proto/docs/index.mdx), and runs tasks with it.
-- Passes custom arguments to every `deno` command that tasks run.
+- Passes custom arguments to the `deno` commands that tasks run.
+- Installs global binaries with `deno install --global`, and puts them on `PATH` for tasks.
 - Copies Deno's files into Docker skeletons, and uses the official Deno image as the default base
   image.
 
 Enable it whenever your repository uses Deno.
 
 Deno support is shared with the [JavaScript toolchain](./index.mdx), which installs dependencies
-with `deno install`, understands Deno workspaces and `deno.lock`, and infers tasks from `deno.json`
-when `packageManager` is `deno`. This page covers everything that's specific to Deno, wherever it's
-implemented.
+with `deno install`, understands Deno workspaces and `deno.lock`, and turns `deno.json` files into
+projects and tasks when `packageManager` is `deno`. This page covers everything that's specific to
+Deno, wherever it's implemented.
 
 Deno is both a JavaScript and TypeScript runtime _and_ a package manager, so unlike Node.js, there's
 no separate package manager toolchain to configure, and nothing depends on Node.js. Enable both
-toolchains for most Deno repositories. The Deno toolchain also works on its own, for example to run
-Deno scripts with a pinned version in a repository where moon doesn't manage dependencies.
+toolchains for most Deno repositories, which [`moon toolchain add deno`](#installation) does for
+you.
 
 ## Prerequisites
 
 Before enabling the Deno toolchain, make sure you have the following:
 
-- **JavaScript toolchain, for dependency management** - The Deno toolchain doesn't require any
-  other toolchain, but installing dependencies, workspaces, lockfiles, and task inference are all
-  provided by the [JavaScript toolchain](./index.mdx) with `packageManager` set to `deno`. In the
-  other direction, that JavaScript toolchain
-  [requires the Deno toolchain](#requiring-other-toolchains).
+- **JavaScript toolchain, for dependency management** - Installing dependencies, workspaces,
+  lockfiles, and task inference are all provided by the [JavaScript toolchain](./index.mdx) with
+  `packageManager` set to `deno`, which [requires the Deno toolchain](#requiring-other-toolchains).
+  The Deno toolchain also sets up its environment in the dependencies root that the JavaScript
+  toolchain locates.
 - **Deno** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs
   Deno for you. Otherwise, a `deno` binary must be available on your `PATH`.
 - **A configured `version` for newer Deno features** - moon reads the Deno version from the Deno
   toolchain's `version` setting, not from the binary, to decide what's supported:
-  - v2.8+ for `deno ci` and production installs (`--prod`).
+  - v2.8+ for production installs (`--prod`).
   - v2.9+ to locate the dependencies root from other package managers' lockfiles.
 
 ### Repository structure
@@ -69,7 +70,7 @@ settings, like `installArgs`, apply when installing.
 #### Deno workspace
 
 A root `deno.json` (or `deno.jsonc`) lists its members in the `workspace` field, and each member
-has its own `deno.json`.
+has its own `deno.json`, a `package.json`, or both.
 
 ```text
 ./
@@ -85,8 +86,9 @@ has its own `deno.json`.
 ```
 
 In this layout, the root is the dependencies root, and all members share a single install and
-`deno.lock`. See [locating dependencies root](#locating-dependencies-root) for how the root is
-found.
+`deno.lock`. Members can also be declared in the `workspaces` field of a root `package.json`, which
+are combined with those in `deno.json`, as Deno does. See
+[locating dependencies root](#locating-dependencies-root) for how the root is found.
 
 ## Installation
 
@@ -101,14 +103,13 @@ $ moon toolchain add deno
 
 # Add the Deno toolchain with default settings
 $ moon toolchain add deno --yes
-
-# Add the JavaScript toolchain for dependency management
-$ moon toolchain add javascript
 ```
 
-When adding the JavaScript toolchain, moon selects `deno` for `packageManager` if a `deno.lock`
-exists in the current directory (a `packageManager` field in `package.json`, or a Bun lockfile,
-takes precedence). The result looks like the following:
+When the [JavaScript toolchain](./index.mdx) isn't configured yet, it's added too, as it installs
+Deno's dependencies. Its `packageManager` is detected from the `packageManager` or
+`devEngines.packageManager` field in `package.json`, then from a lockfile like `deno.lock`, and
+lastly from a `deno.json` or `deno.jsonc`. Otherwise its prompt defaults to `deno`. The result looks
+like the following:
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -131,24 +132,24 @@ The following settings are available under the `deno` entry of
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>).
 
 - `bins` <TypeLabel type="(string | object)[]" /> - A list of global binaries to install with
-  `deno install --global --allow-net --allow-read`. Each entry is a module specifier or URL (like
-  `jsr:@std/http/file-server`), or an object with the following fields. This setting currently has
-  no effect (see [setting up the environment](#setting-up-the-environment)). Defaults to `[]`.
+  `deno install --global --force --allow-net --allow-read`. Each entry is a module specifier or URL
+  (like `jsr:@std/http/file-server`), or an object with the following fields. See
+  [setting up the environment](#setting-up-the-environment). Defaults to `[]`.
   - `args` <TypeLabel type="string[]" /> - Additional arguments to pass to `deno install`, like more
     permission flags (`--allow-env`). They're placed before the module, so they apply to the install
     rather than becoming arguments of the installed script. Defaults to `[]`.
   - `bin` <TypeLabel type="string" /> - The module specifier or URL to install. Required.
-  - `force` <TypeLabel type="boolean" /> - Overwrite an existing binary, by passing `--force`.
-    Defaults to `false`.
+  - `force` <TypeLabel type="boolean" /> - Has no effect, as `--force` is always passed, so that an
+    existing binary is replaced. Defaults to `false`.
   - `local` <TypeLabel type="boolean" /> - Only install the binary locally, and skip it in CI.
     Defaults to `false`.
   - `name` <TypeLabel type="string" /> - A custom executable name, passed with `--name`. Not set by
     default.
-- `executeArgs` <TypeLabel type="string[]" /> - Arguments to insert directly after the `deno`
-  executable when a task's [`command`](/moon/api/TaskConfig#command) is `deno`. See
+- `executeArgs` <TypeLabel type="string[]" /> - Arguments to insert after Deno's subcommand, like
+  `run` or `test`, when a task's [`command`](/moon/api/TaskConfig#command) is `deno`. See
   [extending tasks](#extending-tasks). Defaults to `[]`.
-- `installArgs` <TypeLabel type="string[]" /> - Arguments to append to the `deno install` (or
-  `deno ci`) command that the JavaScript toolchain runs, for example `["--allow-scripts"]`. See
+- `installArgs` <TypeLabel type="string[]" /> - Arguments to append to the `deno install` command
+  that the JavaScript toolchain runs, for example `["--allow-scripts"]`. See
   [installing and deduping dependencies](#installing-and-deduping-dependencies). Defaults to `[]`.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
   Deno to download and install through proto. When not defined, the `deno` binary on your `PATH` is
@@ -159,7 +160,8 @@ The following settings are available under the `deno` entry of
   config={{
     deno: {
       version: "2.9.0",
-      executeArgs: ["--quiet"],
+      executeArgs: ["--allow-env"],
+      bins: ["jsr:@std/http/file-server"],
     },
   }}
 />
@@ -172,9 +174,11 @@ When `packageManager` is `deno`, some of the
 [JavaScript toolchain's settings](./index.mdx#configuration) behave differently:
 
 - `dedupeOnLockfileChange` and `syncPackageManagerField` have no effect.
-- `inferTasksFromScripts` infers tasks from `deno.json` tasks instead of `package.json` scripts. See
-  [inferring tasks from `deno.json`](#inferring-tasks-from-denojson).
+- `inferTasksFromScripts` also infers tasks from `deno.json` tasks, and runs every inferred task
+  with `deno task`. See [inferring tasks from `deno.json`](#inferring-tasks-from-denojson).
 - `dependencyVersionFormat` is used as-is, with no substitutions.
+- `syncProjectWorkspaceDependencies` and `rootPackageDependenciesOnly` only apply to projects with
+  a `package.json`.
 
 ### Project overrides
 
@@ -189,7 +193,7 @@ Projects can override these settings with the `deno` entry of the
     toolchains: {
       deno: {
         version: "2.8.0",
-        executeArgs: ["--quiet"],
+        executeArgs: ["--allow-net"],
       },
     },
   }}
@@ -235,28 +239,37 @@ Given the following `deno.json`:
 The `web` project gains two tasks:
 
 - `build` - Runs `deno task build`, with `dist` detected as an output.
-- `dev` - Runs `deno task dev`, and depends on `build` in the same project (`~:build`), as each
-  entry in `dependencies` becomes a task [dependency](<../../(fundamentals)/task.mdx#dependencies>).
-  Since it's a development task that watches, it's persistent, uncached, and doesn't run in CI.
+- `dev` - Depends on `build` in the same project (`~:build`), as each entry in `dependencies`
+  becomes a task [dependency](<../../(fundamentals)/task.mdx#dependencies>). As moon runs the
+  dependencies itself, the task runs only its own command, with
+  `deno task --eval "deno run --watch main.ts"`, instead of `deno task dev`. Since it's a
+  development task that watches, it's persistent, uncached, and doesn't run in CI.
 
-Inferred tasks use the `javascript` and `deno` toolchains. Task names, outputs, presets, and
-skipped names follow the same rules as `package.json` scripts, which are described by the
-[JavaScript toolchain](./index.mdx#extending-projects). Inferred tasks never replace tasks with the
-same ID configured in [`moon.config`](<../../(fundamentals)/project.mdx>), and are only inferred
-for projects that also have a `package.json` (see [caveats](#caveats)).
+A task with `dependencies` but no `command` becomes a `noop` task that only runs its dependencies.
+Scripts in the project's `package.json` are inferred too, also run with `deno task <name>`, unless
+`deno.json` has a task with the same name. A `package.json` isn't required.
+
+Inferred tasks use the `javascript` and `deno` toolchains. Task names, outputs, and presets follow
+the same rules as `package.json` scripts, which are described by the
+[JavaScript toolchain](./index.mdx#inferring-tasks-from-scripts). As Deno has no lifecycle scripts
+or hooks, `deno.json` tasks named like them, such as `install` or `prebuild`, are inferred as well.
+Inferred tasks never replace tasks with the same ID configured in
+[`moon.config`](<../../(fundamentals)/project.mdx>).
 
 ## Tier 1: Syncing and usage detection
 
 ### Project and task detection
 
 A project is associated with the Deno toolchain when its root directory contains any of the
-following files: `deno.json`, `deno.jsonc`, or `deno.lock`. The Deno toolchain doesn't detect a
-project [`language`](/moon/api/ProjectConfig#language) on its own, but the
-[JavaScript toolchain](./index.mdx#project-and-task-detection) detects the same files, and detects
-the language as JavaScript (or TypeScript, when the TypeScript toolchain also matches).
+following files: `deno.json`, `deno.jsonc`, `deno.lock`, or `package.json`. Since every
+`package.json` counts, enabling `deno` alongside `node` associates both with every JavaScript
+project, so disable the one a project doesn't use with a [project override](#project-overrides).
+The Deno toolchain doesn't detect a project [`language`](/moon/api/ProjectConfig#language) on its
+own, but the [JavaScript toolchain](./index.mdx#project-and-task-detection) detects the same files,
+and detects the language as JavaScript (or TypeScript, when the TypeScript toolchain also matches).
 
 A task is associated with the Deno toolchain when its command (or the first word of its script) is
-`deno`.
+`deno`, or `dx`, which `deno x --install-alias` creates.
 
 When `packageManager` is `deno`, the JavaScript toolchain
 [requires](./index.mdx#requiring-other-toolchains) the Deno toolchain, so projects detected as using
@@ -292,24 +305,26 @@ The Deno toolchain integrates with the following steps of the
 [Docker workflow](../../guides/docker.mdx):
 
 - [`moon docker scaffold`](../../commands/docker/scaffold.mdx) - Copies `deno.json`, `deno.jsonc`,
-  `deno.lock`, and any `*.js`, `*.cjs`, `*.mjs`, and `*.ts` files (often used by install scripts).
+  `deno.lock`, and `package.json` files, and any `*.js`, `*.cjs`, and `*.mjs` files (often used by
+  install scripts).
 - [`moon docker file`](../../commands/docker/file.mdx) - Uses `denoland/deno:<version>` as the
-  default base image.
+  default base image when `version` is a full version, as Deno only publishes images
+  for full versions. Otherwise it uses `denoland/deno:latest`.
 - [`moon docker prune`](../../commands/docker/prune.mdx) - Removes `node_modules` from the
-  dependencies root, then installs production dependencies with `deno install --prod`
-  (handled by the [JavaScript
-  toolchain](./index.mdx#docker-integration)). With Deno older than v2.8, or in
-  CI where `deno ci` runs instead, all dependencies are installed. Deno installs
-  aren't filtered by package, so dependencies for the entire workspace are
-  installed, not only the focused projects.
+  dependencies root, the focused projects, and their dependencies (when
+  [`deleteVendorDirectories`](/moon/api/DockerPruneConfig#deletevendordirectories) is enabled, the
+  default), then installs production dependencies with `deno install --prod` (handled by the
+  [JavaScript toolchain](./index.mdx#docker-integration)). With Deno older than v2.8, all
+  dependencies are installed. Deno installs aren't filtered by package, so dependencies for the
+  entire workspace are installed, not only the focused projects.
 
 ### Version detection
 
 When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the Deno
 version from the following files, and uses the first match:
 
-1. `.dvmrc` - The first line that isn't empty or a comment.
-2. `package.json` - A `devEngines.runtime` entry named `deno`.
+1. `.dvmrc` - A `deno_version=` line, or the first line that isn't empty or a comment.
+2. `package.json` - A `devEngines.runtime` entry named `deno`, otherwise `engines.deno`.
 
 ## Tier 2: Ecosystem integration
 
@@ -320,106 +335,135 @@ Node.js, Deno is a standalone native binary, so it doesn't require the
 [Node.js toolchain](./node.mdx).
 
 Instead, the [JavaScript toolchain](./index.mdx#requiring-other-toolchains) requires the Deno
-toolchain when `packageManager` is `deno`, so Deno is set up first.
+toolchain when `packageManager` is `deno`, so Deno is set up first. The Deno toolchain inherits the
+dependencies root that the JavaScript toolchain locates, where it
+[sets up its environment](#setting-up-the-environment), so adding the Deno toolchain also adds the
+JavaScript toolchain.
 
 ### Extending projects
 
-The [JavaScript toolchain](./index.mdx#extending-projects) handles this for Deno. Project aliases and implicit dependencies are only read from
-`package.json`, so a `deno.json` `name` doesn't become an alias, and `deno.json` imports don't
-become project dependencies.
+The [JavaScript toolchain](./index.mdx#extending-projects) handles this for Deno. When
+`packageManager` is `deno`, projects with only a `deno.json` (or `deno.jsonc`) are extended too:
 
-When `inferTasksFromScripts` is enabled, and `packageManager` is `deno`, this also infers tasks from `deno.json` instead of
-`package.json` scripts (see [Inferring tasks from `deno.json`](#inferring-tasks-from-denojson)).
+- **Alias** - The `name` in `deno.json` becomes a project alias, taking precedence over the `name`
+  in `package.json`.
+- **Dependencies** - A `jsr:` or `npm:` import in `deno.json` that names another project's package,
+  with any version, becomes a `production` project dependency, as Deno resolves it to the workspace
+  member. Dependencies in `package.json` are read as usual. Imports that only appear in source
+  files aren't linked.
+- **Tasks** - When `inferTasksFromScripts` is enabled, `deno.json` tasks and `package.json` scripts
+  become tasks (see [inferring tasks from `deno.json`](#inferring-tasks-from-denojson)).
+
+```json title="apps/web/deno.json"
+{
+  "name": "@acme/web",
+  "imports": {
+    "@acme/utils": "jsr:@acme/utils@^1.0.0"
+  }
+}
+```
 
 ### Extending tasks
 
 - **Commands** - When a task that uses the Deno toolchain runs a
-  [`command`](/moon/api/TaskConfig#command) of `deno`, moon inserts `executeArgs` directly after the
-  executable, _before_ Deno's subcommand (like `run` or `test`). With the
-  [configuration](#configuration) example above, a task like `deno run main.ts` runs as
-  `deno --quiet run main.ts`. Only use flags that Deno accepts in that position, like `--quiet`, and
-  put subcommand flags, like `--allow-net`, in the task itself. `executeArgs` aren't applied to
-  tasks that run a [`script`](/moon/api/TaskConfig#script), or to the commands that toolchains run,
-  like `deno install`.
+  [`command`](/moon/api/TaskConfig#command) of `deno`, moon inserts `executeArgs` after Deno's
+  runtime subcommands, which accept runtime flags: `run`, `test`, `bench`, `serve`, `eval`, `repl`,
+  `compile`, and `x`. With the [configuration](#configuration) example above, a task like
+  `deno run main.ts` runs as `deno run --allow-env main.ts`. A script run without a subcommand
+  (`deno main.ts`) gets them before the script. Other subcommands, like `deno task` or `deno fmt`,
+  reject runtime flags, so they're left untouched, and so are the commands that toolchains run, like
+  `deno install`.
+- **Commands and scripts** - moon prepends Deno's global binaries directory to `PATH`, so tasks can
+  run binaries installed with `deno install --global`, like those in `bins`. It's
+  `$DENO_INSTALL_ROOT/bin` when that variable is set (or `$DENO_INSTALL_ROOT` itself, when it ends
+  with `bin`), and `~/.deno/bin` otherwise.
 
 Tasks that also use the JavaScript toolchain have `node_modules/.bin` directories added to `PATH`
 (see the [JavaScript toolchain](./index.mdx#extending-tasks)), so binaries from npm packages can be
-used as task commands. Deno's global binaries directories are added when Deno is installed by moon
-(see [installing with proto](#installing-with-proto)).
+used as task commands.
 
 ### Locating dependencies root
 
 The [JavaScript toolchain](./index.mdx#locating-dependencies-root) handles this for Deno when
-`packageManager` is `deno`.
+`packageManager` is `deno`, and the Deno toolchain inherits the root that it locates (see the
+[layout graph](../../advanced/layout-graph.mdx)).
 
 The dependencies root is the directory where Deno installs dependencies, and where the `deno.lock`
 lives. For each project, moon walks up from the project's root and uses the first directory that
 contains:
 
-1. A `deno.lock`. With Deno v2.9+, a `package-lock.json`,
-   `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock` also counts, as Deno can
-   seed `deno.lock` from them when migrating from another package manager.
+1. A `deno.lock`. With Deno v2.9+, a `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`,
+   `yarn.lock`, or `bun.lock` also counts, as Deno can seed `deno.lock` from them when migrating
+   from another package manager.
 2. A `deno.json`, `deno.jsonc`, or `package.json` that declares workspace members.
 3. A `deno.json`, `deno.jsonc`, or `package.json`.
 
 Each step walks all the way up before the next one is tried, so a `deno.lock` in a parent
 directory takes precedence over a closer `deno.json`.
 
-Workspace members are read from the `workspace` field of the root `deno.json` (or `deno.jsonc`), either as an
-array, or as an object with `members` (`workspaces` is accepted as an alias). If the root
-`deno.json` doesn't declare a workspace, members are read from the `workspaces` field in
-`package.json` instead, so npm-style workspaces also work with Deno. Members are matched as globs
+Workspace members are read from both the `workspace` field of the root `deno.json` (or
+`deno.jsonc`), either as an array, or as an object with `members` (`workspaces` is accepted as an
+alias), and the `workspaces` field of the root `package.json`. Members are matched as globs
 relative to the root, and a leading `./` is ignored.
 
 ### Installing and deduping dependencies
 
 The [JavaScript toolchain](./index.mdx#installing-and-deduping-dependencies) handles this for Deno
 when `packageManager` is `deno`. Before running a task that uses the JavaScript toolchain, moon
-installs dependencies in the project's [dependencies root](#locating-dependencies-root), with a
-command that depends on the environment and the configured `version`:
+installs dependencies in the project's [dependencies root](#locating-dependencies-root):
 
 ```shell
-# Locally, and in CI without a `deno.lock` or Deno v2.8+
+# Locally, and in CI without a `deno.lock`
 $ deno install
 
-# In CI, when a `deno.lock` exists (Deno v2.8+)
-$ deno ci
+# In CI, when a `deno.lock` exists
+$ deno install --frozen
 ```
 
-`deno ci` was added for Deno v2.8, and installs from a frozen
-lockfile, erroring when `deno.lock` is missing. In all cases, the Deno toolchain's `installArgs`
-are appended to the command. Production installs are covered in
+Deno doesn't freeze the lockfile in CI on its own, so moon passes `--frozen`, which fails the
+install when `deno.lock` is out of date, instead of updating it. In all cases, the Deno toolchain's
+`installArgs` are appended to the command. Production installs are covered in
 [Docker integration](#docker-integration).
 
-moon re-installs when the `deno.lock`, the dependencies in `package.json` files, or the JavaScript
-toolchain's settings change, and always when `node_modules` doesn't exist yet. Changes to
-`deno.json` imports don't trigger an install by themselves.
+moon re-installs when `deno.lock`, the root `deno.json`, the dependencies in `package.json` files,
+or the JavaScript and Deno toolchains' settings change. In a workspace without a `package.json`
+or a `node_modules` directory, Deno caches dependencies globally, so moon treats them as installed
+until one of these changes (in CI, they're always installed).
 
 Deno doesn't have a dedupe command, so nothing runs after the install.
 
 ### Parsing manifest and lock files
 
 The [JavaScript toolchain](./index.mdx#parsing-manifest-and-lock-files) handles this for Deno when
-`packageManager` is `deno`. When hashing a task, it parses the project's `package.json`, not
-`deno.json`, and resolves `catalog:` versions through the catalogs
-in the root `deno.json`, declared with `catalog` and `catalogs` at the top level or within the
-`workspace` object.
+`packageManager` is `deno`. When hashing a task, it parses the project's `package.json`, and
+resolves each dependency against the npm packages in `deno.lock`, so the locked version and
+integrity hash are hashed. `catalog:` versions are resolved through the catalogs of the root
+`package.json`, or otherwise the root `deno.json`, declared with `catalog` and `catalogs` at the top
+level or within the `workspace` object.
 
-`deno.lock` is parsed as well, extracting the resolved version and integrity hash of every `jsr:`
-and `npm:` package. However, its entries are keyed by specifier (like `npm:react`) and never match
-`package.json` dependency names, so the version requirements from `package.json` are hashed instead
-(see [caveats](#caveats)).
+For tasks that use the Deno toolchain, moon also parses the project's `deno.json` (or
+`deno.jsonc`), and hashes its `imports`: `jsr:` and `npm:` imports by their version requirement,
+and local paths and URLs by their path or URL. Their locked versions aren't read from
+`deno.lock`, so updating the lockfile alone doesn't change these hashes.
 
-The Deno toolchain also defines a `deno.json` parser that reads dependencies from `imports`, but it
-never runs, because moon only parses manifests for toolchains that
-[locate a dependencies root](#locating-dependencies-root), and the Deno toolchain doesn't.
+Tasks that use the Deno toolchain are also
+[affected](<../../(fundamentals)/toolchain.mdx#affecting-tasks>) by changes to `deno.json`,
+`deno.jsonc`, `deno.lock`, and `package.json`, in their project or any parent directory up to the
+workspace root, without changing their hash.
 
 ### Setting up the environment
 
-The Deno toolchain defines an environment setup step that installs the global binaries configured
-in `bins`. However, moon only sets up environments for toolchains that
-[locate a dependencies root](#locating-dependencies-root), which the Deno toolchain doesn't, so
-this step currently never runs (see [caveats](#caveats)).
+Before installing dependencies, moon sets up the Deno environment in the dependencies root that the
+JavaScript toolchain located, which installs the global binaries configured in `bins`. This happens
+for every project that uses both the JavaScript and Deno toolchains, whichever package manager
+the JavaScript toolchain is configured with. Each binary is installed with its own command, and
+`local` binaries are skipped in CI:
+
+```shell
+$ deno install --global --force --allow-net --allow-read jsr:@std/http/file-server
+```
+
+The installed binaries are then available to tasks (see [extending tasks](#extending-tasks)).
 
 The JavaScript toolchain's environment setup, which syncs the `packageManager` field in
 `package.json`, doesn't apply to Deno.
@@ -441,43 +485,19 @@ through [proto](../../../../proto/docs/index.mdx), by downloading a prebuilt arc
   a version installed with [`proto install deno`](../../../../proto/docs/commands/install.mdx) is
   reused as-is.
 
-For tasks that use the Deno toolchain, moon also prepends Deno's global binaries directories to
-`PATH`: `$DENO_INSTALL_ROOT/bin` and `$DENO_HOME/bin` when those variables are set, and
-`~/.deno/bin`. This
-lets tasks run binaries installed with `deno install --global`. The same environment applies to the
-commands that toolchains run, like `deno install`.
-
 ## Caveats
 
-- **Dependency versions aren't hashed accurately.** `deno.lock` entries are keyed by specifier
-  (like `npm:react`), which never match `package.json` dependency names, so the version requirement
-  from `package.json` is hashed instead. The Deno toolchain's `deno.json` parser never runs, so
-  `deno.json` imports aren't hashed at all. If a task's [`inputs`](/moon/api/TaskConfig#inputs)
-  don't already include the lockfile, add it (for example `/deno.lock`) to invalidate the cache
-  when dependencies change. Only a lockfile named `deno.lock` is recognized, so a custom `lock`
-  path in `deno.json` isn't supported.
-- **`bins` has no effect.** Binaries are installed while setting up the environment, which moon
-  only does for toolchains that locate a dependencies root. The Deno toolchain leaves that to the
-  JavaScript toolchain, so the step never runs, including with
-  [`moon setup`](../../commands/setup.mdx). Install global binaries yourself with
-  `deno install --global`.
-- **Without a local `node_modules`, dependencies install on every run.** moon treats a missing or
-  empty `node_modules` in the dependencies root as a first-time install, and always installs. If
-  your workspace doesn't install packages into a local `node_modules` (which depends on Deno's
-  `nodeModulesDir` setting, and isn't the default without a `package.json`), `deno install` runs
-  every time the install action is part of a run. It's usually fast, as Deno caches packages
-  globally, but you can disable it with the JavaScript toolchain's
-  [`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) setting.
-- **Version-gated behavior needs a configured version.** Without a `version` (or with an alias like
-  `latest`), moon assumes Deno is older than v2.8: `deno ci` and `--prod` aren't used, and only
-  `deno.lock` identifies the dependencies root. Partial versions and single requirements are
-  compared by their lowest version, so `^2.8` counts as v2.8.0, while ranges with multiple
-  requirements, like `>=2.8 <3`, count as older. `canary` counts as the newest version.
-- **`deno.json`-only projects get less integration.** The JavaScript toolchain reads project
-  [aliases](<../../(fundamentals)/project.mdx#aliases>) and implicit
-  [dependencies](<../../(fundamentals)/project.mdx#dependencies>) from `package.json` only, syncs
-  project dependencies into `package.json` only, and only infers tasks from `deno.json` for
-  projects that also have a `package.json`. Declare relationships with
-  [`dependsOn`](/moon/api/ProjectConfig#dependson) instead.
-- **Deno's global binaries are only on `PATH` with a `version`.** When Deno isn't managed by moon,
-  tasks rely on your own `PATH` to find binaries installed with `deno install --global`.
+- **`deno.json` imports aren't hashed by their locked version.** The Deno toolchain hashes the
+  version requirement of each import, so a lockfile update that stays within those requirements
+  doesn't invalidate the cache of tasks that only depend on `deno.json` imports. Only a lockfile
+  named `deno.lock` is recognized, so a custom `lock` path in `deno.json` isn't supported.
+- **Version-gated behavior needs a configured version.** Without a `version` (or with an alias other
+  than `latest` or `stable`), moon assumes Deno is older than v2.8: `--prod` isn't used, and only
+  `deno.lock` counts as a lockfile when locating the dependencies root. Partial versions and single
+  requirements are compared by their lowest version, so `^2.8` counts as v2.8.0, while ranges with
+  multiple requirements, like `>=2.8 <3`, count as older. `latest`, `stable`, and `canary` count as
+  the newest version.
+- **Project dependencies are only synced into `package.json`.** The JavaScript toolchain doesn't
+  write a project's moon dependencies into `deno.json`, so projects with only a `deno.json` aren't
+  synced. Declare their relationships with `jsr:` or `npm:` imports, or with
+  [`dependsOn`](/moon/api/ProjectConfig#dependson).

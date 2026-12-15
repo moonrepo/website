@@ -107,29 +107,31 @@ moon ships with the following toolchains, and knows where to find their plugins,
 only requires their ID (see [enabling a toolchain](#enabling-a-toolchain)). Refer to each
 toolchain's page for its settings and behavior.
 
-| Toolchain                                        | ID                | Notes                                                               |
-| ------------------------------------------------ | ----------------- | ------------------------------------------------------------------- |
-| [Go](../toolchains/go.mdx)                       | `go`              |                                                                     |
-| [JavaScript](../toolchains/javascript/index.mdx) | `javascript`      | Ecosystem integration for Node.js, Bun, and Deno; installs no tools |
-| [Bun](../toolchains/javascript/bun.mdx)          | `bun`             | Runtime and package manager                                         |
-| [Deno](../toolchains/javascript/deno.mdx)        | `deno`            | Runtime and package manager                                         |
-| [Node.js](../toolchains/javascript/node.mdx)     | `node`            | Runtime                                                             |
-| [npm](../toolchains/javascript/npm.mdx)          | `npm`             | Package manager, runs on Node.js                                    |
-| [Nub](../toolchains/javascript/nub.mdx)          | `unstable_nub`    | Package manager                                                     |
-| [pnpm](../toolchains/javascript/pnpm.mdx)        | `pnpm`            | Package manager, runs on Node.js                                    |
-| [Yarn](../toolchains/javascript/yarn.mdx)        | `yarn`            | Package manager, runs on Node.js                                    |
-| [Python](../toolchains/python/index.mdx)         | `unstable_python` | Virtual environments and dependency installs                        |
-| [pip](../toolchains/python/pip.mdx)              | `unstable_pip`    | Package manager, ships with Python                                  |
-| [Poetry](../toolchains/python/poetry.mdx)        | `unstable_poetry` | Package manager                                                     |
-| [uv](../toolchains/python/uv.mdx)                | `unstable_uv`     | Package manager                                                     |
-| [Ruby](../toolchains/ruby.mdx)                   | `unstable_ruby`   |                                                                     |
-| [Rust](../toolchains/rust.mdx)                   | `rust`            | Installs Rust with rustup                                           |
-| [TypeScript](../toolchains/typescript.mdx)       | `typescript`      | Syncs `tsconfig.json` project references                            |
-| System                                           | `system`          | Always enabled, see below                                           |
+| Toolchain                                        | ID           | Notes                                                               |
+| ------------------------------------------------ | ------------ | ------------------------------------------------------------------- |
+| [.NET](../toolchains/dotnet.mdx)                 | `dotnet`     | C#, F#, and Visual Basic projects and solutions                     |
+| [Go](../toolchains/go.mdx)                       | `go`         |                                                                     |
+| [JavaScript](../toolchains/javascript/index.mdx) | `javascript` | Ecosystem integration for Node.js, Bun, and Deno; installs no tools |
+| [Bun](../toolchains/javascript/bun.mdx)          | `bun`        | Runtime and package manager                                         |
+| [Deno](../toolchains/javascript/deno.mdx)        | `deno`       | Runtime and package manager                                         |
+| [Node.js](../toolchains/javascript/node.mdx)     | `node`       | Runtime                                                             |
+| [npm](../toolchains/javascript/npm.mdx)          | `npm`        | Package manager, runs on Node.js                                    |
+| [Nub](../toolchains/javascript/nub.mdx)          | `nub`        | Package manager, runs on Node.js                                    |
+| [pnpm](../toolchains/javascript/pnpm.mdx)        | `pnpm`       | Package manager, runs on Node.js                                    |
+| [Yarn](../toolchains/javascript/yarn.mdx)        | `yarn`       | Package manager, runs on Node.js                                    |
+| [Python](../toolchains/python/index.mdx)         | `python`     | Virtual environments and dependency installs                        |
+| [pip](../toolchains/python/pip.mdx)              | `pip`        | Package manager, ships with Python                                  |
+| [Poetry](../toolchains/python/poetry.mdx)        | `poetry`     | Package manager                                                     |
+| [uv](../toolchains/python/uv.mdx)                | `uv`         | Package manager                                                     |
+| [Ruby](../toolchains/ruby.mdx)                   | `ruby`       |                                                                     |
+| [Rust](../toolchains/rust.mdx)                   | `rust`       | Installs Rust with rustup                                           |
+| [TypeScript](../toolchains/typescript.mdx)       | `typescript` | Syncs `tsconfig.json` project references                            |
+| System                                           | `system`     | Always enabled, see below                                           |
 
-The `system` toolchain is a bare-bones toolchain for native system commands. It's always enabled
-without being configured, and is used as a fallback for projects and tasks that aren't associated
-with any other toolchain, so their commands run with the binaries on your `PATH`.
+The `system` toolchain is a bare-bones toolchain for native system commands. It's built into moon
+(it isn't a WASM plugin, so a `plugin` setting for it is ignored), always enabled without being
+configured, and is used as a fallback for projects and tasks that aren't associated with any other
+toolchain, so their commands run with the binaries on your `PATH`.
 
 ## Enabling a toolchain
 
@@ -165,7 +167,9 @@ required for plugins".
 Instead of editing the file by hand, run [`moon toolchain add`](../commands/toolchain/add.mdx),
 passing the locator as the second argument for custom toolchains. It loads the plugin, detects a
 version (see [version detection](#version-detection)), prompts for the toolchain's settings, and
-writes the entry for you.
+writes the entry for you. Toolchains that it [requires](#requiring-other-toolchains), or whose
+[dependencies root](#locating-dependencies-root) it inherits, are added too when they aren't
+configured yet, like the JavaScript toolchain when adding Bun.
 
 ```shell
 # Add the Go toolchain, answering each prompt
@@ -183,22 +187,25 @@ from a mirror instead, like in a restricted network, set the `MOON_BUILTIN_REGIS
 
 ### Unstable toolchains
 
-Toolchains that are still being developed use an `unstable_` prefix in their ID, like
-`unstable_python`, and their settings and behavior may change between moon releases. Use the full
-ID to enable them, and wherever moon refers to their configuration: project overrides in
+Toolchains that are still being developed may use an `unstable_` prefix in their ID, like
+`unstable_example`, to signal that their settings and behavior may change between releases. Use the
+full ID to enable them, and wherever moon refers to their configuration: project overrides in
 [`moon.config`](./project.mdx), task [`toolchains`](/moon/api/TaskConfig#toolchains), and
-environment variables like `MOON_UNSTABLE_PYTHON_VERSION` and `MOON_SKIP_INSTALL_DEPS`.
+environment variables like `MOON_UNSTABLE_EXAMPLE_VERSION` and `MOON_SKIP_INSTALL_DEPS`.
 
 A few places use the stable ID (without the prefix) instead, mostly because they're shared with
 proto:
 
 - **[`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>)** - Versions are inherited from
-  the `python` entry, not `unstable_python` (see [installing with proto](#installing-with-proto)).
-- **`PROTO_<ID>_VERSION`** - Set for tasks as `PROTO_PYTHON_VERSION`.
-- **[`moon bin`](../commands/bin.mdx)** - Passes the ID to proto, so run `moon bin python`.
+  the `example` entry, not `unstable_example` (see [installing with proto](#installing-with-proto)).
+- **`PROTO_<ID>_VERSION`** - Set for tasks as `PROTO_EXAMPLE_VERSION`.
+- **[`moon bin`](../commands/bin.mdx)** - Passes the ID to proto, so run `moon bin example`.
 - **[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains)** - Matches stable IDs, so
-  tasks for every Python project are inherited with `python` (see
+  tasks for every project that uses the toolchain are inherited with `example` (see
   [task inheritance](./task-inheritance.mdx#scoping-inheritance)).
+
+When a toolchain is stabilized, its `unstable_` ID no longer resolves to the built-in plugin, so
+rename it in your configuration.
 
 ## Creating a toolchain
 
@@ -269,7 +276,7 @@ and accepts one of the following:
       typescript: {
         syncProjectReferences: false,
       },
-      unstable_python: false,
+      python: false,
     },
   }}
 />
@@ -285,14 +292,15 @@ hashing its tasks, and scaffolding Docker images. A few things work differently:
 
 - **`version`** - Installs that version for the project, and uses it for the project's tasks and
   their hashes.
-- **Installs and environment setup** - Only use a project's overrides when the project is its own
-  [dependencies root](#locating-dependencies-root), and that root has no workspace members.
-  Projects that share a root, like workspace members, use the workspace settings, as they share a
-  single install.
-- **Workspace-wide operations** - [`moon setup`](../commands/setup.mdx),
-  [`moon teardown`](../commands/teardown.mdx), [extending projects](#extending-projects) while
-  building the project graph, and the prune step of
-  [`moon docker prune`](../commands/docker/prune.mdx) always use the workspace settings.
+- **Installs and environment setup** - Run once per
+  [dependencies root](#locating-dependencies-root), with the settings of the project located at the
+  root, like a standalone package or the [root project](../guides/root-project.mdx) of a package
+  workspace, or with the workspace settings when no project is at the root. A workspace member that
+  overrides `version` still shares the root's install, but sets up its own version to run its tasks.
+- **Workspace-wide operations** - [`moon setup`](../commands/setup.mdx) and
+  [`moon teardown`](../commands/teardown.mdx) set up and uninstall the workspace `version`, and
+  [extending projects](#extending-projects) while building the project graph always uses the
+  workspace settings.
 
 ## Tier 1: Syncing and usage detection
 
@@ -344,12 +352,12 @@ Detection adds to explicit configuration:
   ahead of detected ones, and `toolchains.<id>` set to `true` or `false` adds or removes one (see
   [project overrides](#project-overrides)).
 - Tasks that configure [`toolchains`](/moon/api/TaskConfig#toolchains) skip detection, and only use
-  those toolchains (plus the toolchains they [require](#requiring-other-toolchains)).
+  those toolchains, along with their [requirements](#requiring-other-toolchains).
 - When a project configures a [`language`](/moon/api/ProjectConfig#language), every toolchain for
   that language is added. Otherwise, the language is detected from the toolchains that match the
   project, like `rust` for a project with a `Cargo.toml`.
-- Toolchains required by a detected toolchain are added as well (see
-  [requiring other toolchains](#requiring-other-toolchains)).
+- Toolchains that a project's or task's toolchains require, and toolchains that require them, are
+  added as well (see [requiring other toolchains](#requiring-other-toolchains)).
 
 Only toolchains enabled in `.moon/toolchains.config` are associated. A project or task without any
 uses the `system` toolchain.
@@ -359,10 +367,11 @@ uses the `system` toolchain.
 Toolchains take part in moon's [Docker workflow](../guides/docker.mdx):
 
 - [`moon docker scaffold`](../commands/docker/scaffold.mdx) - Copies every enabled toolchain's
-  manifests, lockfiles, and configuration files from the workspace root and the root of each project
-  into the skeleton, so dependencies can be installed before sources are copied. Vendor
-  directories, like `node_modules` or `target`, are never copied. Toolchains can also customize the
-  skeleton of their projects.
+  manifests, lockfiles, and configuration files from the workspace root, the root of each project,
+  and each [dependencies root](#locating-dependencies-root) that isn't a project (like a package
+  workspace whose members are projects) into the skeleton, so dependencies can be installed before
+  sources are copied. Vendor directories, like `node_modules` or `target`, are never copied.
+  Toolchains can also customize the skeleton of their projects and dependencies roots.
 - [`moon docker file`](../commands/docker/file.mdx) - Picks the base image of the generated
   `Dockerfile`, using the first of: the `--image` option,
   [`docker.file.image`](/moon/api/DockerFileConfig#image) in the project's
@@ -370,7 +379,8 @@ Toolchains take part in moon's [Docker workflow](../guides/docker.mdx):
   image of the first of the project's toolchains
   (alphabetically) that provides one, like `node:<version>`, and finally `scratch`.
 - [`moon docker prune`](../commands/docker/prune.mdx) - Runs each toolchain's prune step once per
-  dependencies root of the focused projects, which removes artifacts like vendor directories when
+  dependencies root that the focused projects belong to, in the
+  [layout graph](../advanced/layout-graph.mdx), which removes artifacts like vendor directories when
   [`docker.prune.deleteVendorDirectories`](/moon/api/DockerPruneConfig#deletevendordirectories) is
   enabled (the default). Then, when
   [`docker.prune.installToolchainDependencies`](/moon/api/DockerPruneConfig#installtoolchaindependencies)
@@ -398,19 +408,25 @@ installed, environments are set up, and lockfiles are read.
 ### Requiring other toolchains
 
 A toolchain can require other toolchains, typically because it runs on top of them. For example,
-npm runs on Node.js, and the JavaScript toolchain requires the toolchain of its package manager.
-When a toolchain requires another:
+npm runs on Node.js, and the JavaScript toolchain requires Node.js and the toolchain of its package
+manager. When a toolchain requires another:
 
-- Projects detected as using the toolchain, and tasks that use it, are also associated with the
-  required toolchain. Tasks that use the required toolchain are associated with the toolchain that
-  requires it too.
-- The required toolchain is set up first, before the toolchain that requires it, or its
-  environment, is set up.
-- The required toolchain must be enabled, otherwise moon fails with an error like "Toolchain
-  javascript requires the toolchain pnpm, but it has not been configured!". Disabling a required
-  toolchain in a project with `toolchains.<id>: false` fails the same way.
+- Projects and tasks that use the toolchain are also associated with the required toolchain, and
+  with the toolchains that it requires in turn. Projects and tasks that use the required toolchain
+  are associated with the toolchain that requires it too, like JavaScript and its package manager
+  for a task that runs `node`. A toolchain that a project disables doesn't bring in the toolchains
+  that it requires, or that require it.
+- For each of its [setup](#setup-and-teardown), [environment](#setting-up-the-environment), and
+  [install](#installing-and-deduping-dependencies) actions, the toolchain decides whether the
+  required toolchain's matching action runs before or after its own, in the same dependencies root,
+  or isn't ordered against it. For example, the JavaScript toolchain sets up Node.js and the package
+  manager before installing dependencies, as installing runs them.
+- A required toolchain that's ordered against one of these actions must be enabled, otherwise moon
+  fails with an error like "Toolchain javascript requires the toolchain pnpm, but it has not been
+  configured!". Disabling it in a project with `toolchains.<id>: false` fails the same way.
 
-Requirements can depend on a toolchain's settings, like the package manager it's configured with.
+Requirements can depend on a toolchain's settings, like the package manager it's configured with,
+and are resolved with the project's settings.
 
 ### Extending projects
 
@@ -461,6 +477,10 @@ A root can define workspace members as globs. A
 project belongs to a root when it is the root itself, or its path matches one of the member globs.
 Without members, only a project at the root itself belongs to it.
 
+Toolchains that don't locate a root of their own can inherit the root of another toolchain. For
+example, Node.js, Bun, Deno, and the package managers use the root that the JavaScript toolchain
+located, so their environments are set up, and their manifests are hashed, in that root.
+
 Projects that share a root share a single install and environment setup, which run once per root,
 no matter how many projects need them. A project that isn't a member of its root is skipped, as is
 a project without a root, so moon only sets up the tool itself for them.
@@ -478,35 +498,40 @@ focused projects.
 
 moon only installs when something has changed since the last install in that root:
 
-- The contents of the lockfile.
+- The contents of any of the toolchain's lockfiles.
 - The dependencies declared in the root's manifest and its members' manifests, which are only
   re-checked when a manifest is among the changed files.
-- The installing toolchain's settings.
+- The settings of the installing toolchain, and of the toolchains it requires, like the package
+  manager's `version` and install arguments for the JavaScript toolchain.
+- The configuration files of those toolchains in the root, like `.npmrc` or `.cargo/config.toml`.
 
-It always installs when the toolchain's vendor directory, doesn't exist or is
-empty. Only the installing toolchain's settings are part of the check, so settings of a toolchain
-it runs on its behalf, like a package manager's install arguments, are used by the next install,
-but don't trigger one.
+It always installs when dependencies haven't been installed yet. A toolchain can report whether
+they're installed, like Rust when `Cargo.lock` exists, and otherwise moon checks for its vendor
+directory, like `node_modules`. Files that the install itself changes, like a lockfile it rewrites, don't
+trigger another install on the next run.
 
 After installing, toolchains that support it dedupe dependencies. Deduping
 only runs locally, never in CI, and is skipped on the first install.
 
 The install is skipped when:
 
-- Running in CI, and a non-empty vendor directory already exists in the dependencies root, as moon
-  assumes dependencies were installed before it ran.
+- Running in CI, and dependencies are already installed in the dependencies root (as described
+  above), as moon assumes they were installed before it ran.
 - There's no internet connection (see [offline mode](../guides/offline-mode.mdx)).
-- Running against affected files locally, or forcing a run with `--force` (or any write-only cache
-  mode).
+- Running against affected files locally, unless dependencies haven't been installed yet, like in a
+  fresh clone.
+- Forcing a run with `--force` (or any write-only cache mode).
 - The `MOON_SKIP_INSTALL_DEPS` environment variable is set to `true`, `*`, or a comma-separated
   list of toolchain IDs that includes the toolchain.
+- [`pipeline.installDependencies`](/moon/api/PipelineConfig#installdependencies) is disabled (or is
+  a list that doesn't include the toolchain) in [`.moon/workspace.config`](./workspace.mdx). The
+  dependencies root is still located, so tasks are hashed with it, and its
+  [environment is still set up](#setting-up-the-environment).
 - [`installDependencies`](/moon/api/ToolchainPluginConfig#installdependencies) is disabled for the
-  toolchain, or [`pipeline.installDependencies`](/moon/api/PipelineConfig#installdependencies) is
-  disabled (or is a list that doesn't include the toolchain) in
-  [`.moon/workspace.config`](./workspace.mdx). This also skips
-  [setting up the environment](#setting-up-the-environment), but the tool itself is still
-  [set up](#setup-and-teardown) before tasks, so its configured version is installed and available
-  on `PATH`.
+  toolchain, which also skips setting up its environment.
+
+In both cases, the tool itself is still [set up](#setup-and-teardown) before tasks, so its
+configured version is installed and available on `PATH`.
 
 ```shell
 # Run a task without installing dependencies
@@ -530,11 +555,11 @@ instead, so an upgrade within the same range isn't detected. Manifests also feed
 Some toolchains prepare an environment before dependencies are installed, like creating a virtual
 environment, installing binaries, or writing the configured version into a configuration file.
 This runs in a `SetupEnvironment` action, once per [dependencies root](#locating-dependencies-root),
-after the toolchain and the toolchains it requires are set up, and before installing dependencies.
-The environments of the toolchains it [requires](#requiring-other-toolchains), like Node.js for the
-JavaScript toolchain, are set up beforehand in the same root, as they typically don't locate a root
-of their own. [`moon setup`](../commands/setup.mdx) also runs it, when the dependencies root is the
-workspace root.
+after the toolchain is set up, and before installing dependencies. The environments of the
+toolchains it [requires](#requiring-other-toolchains), like Node.js and the package manager for the
+JavaScript toolchain, are set up in the same root, before or after its own, as they typically don't
+locate a root of their own. [`moon setup`](../commands/setup.mdx) also runs it, when the
+dependencies root is the workspace root.
 
 Commands are only re-run when they, or the toolchain's settings, change. moon doesn't check what
 they created on disk, so deleting a generated directory doesn't trigger a re-run.
@@ -543,15 +568,24 @@ they created on disk, so deleting a generated directory doesn't trigger a re-run
 
 Each task toolchain contributes to the task's hash:
 
-- **Version** - The configured [`version`](/moon/api/ToolchainPluginConfig#version), or the
-  project's override, is hashed for every task that uses the toolchain, so changing it invalidates
-  their cache.
+- **Version** - The version that the configured [`version`](/moon/api/ToolchainPluginConfig#version)
+  (or the project's override) resolved to when setting up the toolchain, like `22.12.0` for `~22`,
+  is hashed for every task that uses the toolchain, so changing it invalidates their cache.
 - **Dependencies** - Locked dependency versions (see
   [parsing manifest and lock files](#parsing-manifest-and-lock-files)).
 - **Content** - Anything else the toolchain provides, like the host's operating system and
   architecture for languages that compile platform-specific output.
 
 Use [`moon hash`](../commands/hash.mdx) to inspect what went into a hash.
+
+### Affecting tasks
+
+A toolchain's manifests and lockfiles, like `package.json` and `yarn.lock`, are added to the
+[inputs](./task.mdx#inputs) of every task that uses it, as an
+[affected only](./task.mdx#affected-only) input. A task is then [affected](../advanced/affected.mdx)
+when one of them changes in its project's root, or in any parent directory up to the workspace
+root, like the root of a package workspace, but its hash doesn't change. Tasks that disable their
+inputs with `inputs: []` don't inherit them, and a toolchain can opt out of this entirely.
 
 ## Tier 3: Tool management
 
@@ -568,7 +602,7 @@ manager. The version comes from the first of:
 
 1. A project's `version` [override](#project-overrides), for that project's tasks.
 2. The `MOON_<ID>_VERSION` environment variable, using the configured ID in uppercase (like
-   `MOON_NODE_VERSION` or `MOON_UNSTABLE_PYTHON_VERSION`), to temporarily use a different version,
+   `MOON_NODE_VERSION` or `MOON_PYTHON_VERSION`), to temporarily use a different version,
    like when [testing against multiple versions](../guides/open-source.mdx#testing-multiple-tool-versions)
    in CI.
 3. The `version` setting in [`.moon/toolchains.config`](#configuration).
@@ -599,7 +633,9 @@ these toolchains, the same way [`proto activate`](../../../proto/docs/commands/a
 your shell, which may set environment variables and prepend more directories to `PATH`. Activation
 never overrides a variable that's already configured for the command, like a task's
 [`env`](./task.mdx#environment-variables), and when a task has multiple toolchains, the first in the
-[task's order](./task.mdx#toolchains) takes precedence.
+[task's order](./task.mdx#toolchains) takes precedence, except that a toolchain always takes
+precedence over the toolchains it requires. For example, npm's executables come before those of
+Node.js, so a task runs the configured npm, instead of the one that Node.js bundles.
 
 To use the binaries on your `PATH` instead, set the `MOON_TOOLCHAIN_FORCE_GLOBALS` environment
 variable to `true` for every toolchain, or to a comma-separated list of toolchain IDs. moon then

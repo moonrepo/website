@@ -25,7 +25,8 @@ The following terms appear throughout moon's logs, commands, and the cache direc
 
 A blob is an immutable piece of content that's stored and looked up by its [digest](#digest),
 never by name, so the same content is only ever stored once. The files that a task outputs, and its
-captured logs, are archived as blobs.
+captured logs, are archived as blobs, and the cached project and task graphs are stored as a blob
+too.
 
 ### Digest
 
@@ -41,14 +42,14 @@ A fingerprint is a JSON document that describes everything a piece of work depen
 the fingerprint changed, the work would produce the same result, so it doesn't need to be done
 again. For example:
 
-| Work                                 | Fingerprint includes                                                                                         |
-| :----------------------------------- | :----------------------------------------------------------------------------------------------------------- |
-| Running a task                       | Its command, arguments, environment, input files and variables, the hashes of its dependencies, and outputs. |
-| Installing dependencies              | The hash of the lockfile, the dependencies in each manifest file, and the toolchain's configuration.         |
-| Setting up a toolchain's environment | The toolchain's configuration, and the commands and operations its plugin returns.                           |
-| Building the project graph           | The project list, the contents of configuration files, and the versions of toolchain and extension plugins.  |
-| Generating VCS hooks                 | The VCS client, and the commands of each hook.                                                               |
-| Generating code owners               | The ownership configuration of each project.                                                                 |
+| Work                                 | Fingerprint includes                                                                                                                                                            |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Running a task                       | Its command, arguments, environment, input files and variables, the hashes of its dependencies, and outputs.                                                                    |
+| Installing dependencies              | The hashes of the lockfiles and configuration files in the root, the dependencies in each manifest file, and the configuration of the toolchain and the toolchains it requires. |
+| Setting up a toolchain's environment | The toolchain's configuration, and the commands and operations its plugin returns.                                                                                              |
+| Building the project graph           | The project list, the contents of configuration files, and the versions of toolchain and extension plugins.                                                                     |
+| Generating VCS hooks                 | The VCS client, and the commands of each hook.                                                                                                                                  |
+| Generating code owners               | The ownership configuration of each project.                                                                                                                                    |
 
 See [inputs](<../(fundamentals)/task.mdx#inputs>) for what goes into a task's fingerprint.
 
@@ -160,10 +161,10 @@ control. The parts that belong to the cache engine are:
 
 ```text
 .moon/cache/
-├── objects/        # KV store of fingerprints, states, and cached data
+├── objects/        # KV store of fingerprints and states
 │   └── 0b/
 │       └── 55b234f1018581c45b00241d7340dc...
-├── blobs/          # CAS store of archived task outputs and logs, by digest
+├── blobs/          # CAS store of archived task outputs, logs, and graphs, by digest
 ├── manifests/      # KV store of archived task results, by task hash
 ├── states/         # The last run of each task, and project snapshots
 │   └── <project>/
@@ -194,8 +195,8 @@ lifetime, or everything with `--all`.
 
 The cache engine is made up of 2 storages, each with its own backends:
 
-- The **objects storage** is a key-value store of [objects](#objects): fingerprints, states, and
-  cached data. It has a single [local](#local) backend, so objects never leave the machine.
+- The **objects storage** is a key-value store of [objects](#objects): fingerprints and states. It
+  has a single [local](#local) backend, so objects never leave the machine.
 - The **actions storage** is a content-addressable store of archived task results:
   [manifests](#manifests) and their [blobs](#blobs). It always has a [local](#local) backend, and a
   [remote](#remote) backend when one is configured.
@@ -314,8 +315,10 @@ key:
 - **States** - Small documents that moon updates between runs, like the state of the VCS hooks, the
   last version check, and which cached project graph is current. Each is keyed by a fixed name, and
   replaced when it's updated.
-- **Cached data** - Larger results that are expensive to recompute, like the project and task
-  graphs, keyed separately and referenced from a state.
+
+The cached project and task graphs themselves are stored as a [blob](#blobs), referenced by digest
+from the graph's state. Like a manifest, reading it from the cache refreshes its age, so cleaning
+only removes graphs that haven't been used within the cache lifetime.
 
 Objects are always local, and stay in each checkout's own cache, even when
 [`cache.sharedWorktreeCache`](/moon/api/CacheConfig#sharedworktreecache) is enabled. As nothing

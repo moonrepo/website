@@ -14,14 +14,15 @@ the [cache engine](../advanced/cache.mdx) for how the cache is structured.
 - `.moon/cache/locks` - Stale file locks left behind by interrupted processes.
 - `.moon/cache/temp` - Temporary files used during runs.
 - `.moon/cache/objects` - Hash fingerprints, as inspected by [`moon hash`](./hash.mdx), and moon's
-  internal states, like the cached workspace graph.
+  internal states, like the VCS hooks and version check states.
 
 It also garbage collects the archived task outputs in the local cache (`.moon/cache/manifests` and
 `.moon/cache/blobs`, or the shared directory when
 [`cache.sharedWorktreeCache`](/moon/api/CacheConfig#sharedworktreecache) is enabled). A manifest is
 removed once it's older than the lifetime, or when keeping it would exceed
 [`cache.cas.maxSize`](/moon/api/CacheCasConfig#maxsize), and the blobs that only removed manifests
-referenced are removed with it. Blobs written within the last hour are always kept, as they may
+referenced are removed with it. Cached workspace graphs, which are also stored as blobs, are removed
+once they haven't been used within the lifetime. Blobs written within the last hour are always kept, as they may
 belong to a task that's still archiving. See
 [local storage](../advanced/cache.mdx#local) for how eviction works.
 

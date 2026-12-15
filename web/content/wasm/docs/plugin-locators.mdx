@@ -102,10 +102,10 @@ The location is composed of a registry host and namespace, the image name, and a
 
 ```
 # Fully-qualified
-registry://ghcr.io/moonrepo/unpack_extension:1.0.4
+registry://ghcr.io/moonrepo/unpack_extension:2.0.0
 
 # Image only
-registry://unpack_extension:1.0.4
+registry://unpack_extension:2.0.0
 ```
 
 <Callout>
@@ -135,7 +135,7 @@ or `~/.proto/plugins` (proto, or the `PROTO_PLUGINS_DIR` environment variable). 
 cached by its locator, so changing the locator, like bumping a tag, downloads the new plugin.
 
 A plugin with an explicit version or tag, like `github://moonrepo/example-repo@v1.2.3` or
-`registry://ghcr.io/moonrepo/unpack_extension:1.0.4`, can't change, so it's never downloaded again.
+`registry://ghcr.io/moonrepo/unpack_extension:2.0.0`, can't change, so it's never downloaded again.
 Other plugins are considered stale after 180 days, and are then re-downloaded: `github://` and
 `registry://` locators without a tag (or with `latest`), and URLs that contain `latest`, or a
 `master` or `main` branch on a Git host. To change the duration, set proto's `cache-duration`

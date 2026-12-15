@@ -744,6 +744,7 @@ When using the URI or object formats, the following parameters are supported:
 
 - [`content`](/moon/api/FileInput#content) <TypeLabel type="string" /> - A [regex pattern](./config.mdx) to match the file's contents against when determining affected status. Otherwise, any change to the file will mark the task as affected.
 - [`optional`](/moon/api/FileInput#optional) <TypeLabel type="boolean" /> - What to do when the file doesn't exist while hashing. When `true`, the file is skipped silently. When `false`, the task fails with an error. When not set, the file is skipped with a warning, unless [`hasher.warnOnMissingInputs`](/moon/api/HasherConfig#warnonmissinginputs) is disabled, or the file matches [`hasher.ignoreMissingPatterns`](/moon/api/HasherConfig#ignoremissingpatterns).
+- [`affectedOnly`](#affected-only) <TypeLabel type="boolean" /> - Only use the file to determine affected status, and exclude it from the task's hash.
 
 <Tabs items={['String', 'Object']}>
 <Tab>
@@ -828,6 +829,7 @@ When using the URI or object formats, the following parameters are supported:
   - `files` - Returns only files. Will walk the file system if needed.
   - `globs` - Returns only glob patterns as-is. Will not walk the file system.
   - `root` - Returns the common root directory of all paths in the group. Will walk the file system.
+- [`affectedOnly`](#affected-only) <TypeLabel type="boolean" /> - Only use the file group to determine affected status, and exclude its files from the task's hash.
 
 <Tabs items={['String', 'Object']}>
 <Tab>
@@ -863,6 +865,8 @@ When using the URI or object formats, the following parameters are supported:
 ### Globs
 
 Globs are simply that, project-relative or workspace-relative [glob patterns](./config.mdx#glob-patterns) that will walk and match files on the file system (within the moon workspace). They can be defined with literal strings, the `glob://` URI protocol, or the [`glob`](/moon/api/GlobInput#glob) property when using the object format.
+
+Globs also support [parent traversal](./config.mdx#parent-traversal) with a `...` segment, like `.../tsconfig.base.json`, which matches the file in the project root, or in any parent directory up to the workspace root.
 
 <Callout type="warning">
   Be aware that files that match the glob, but are ignored via `.gitignore` (or
@@ -909,6 +913,7 @@ Globs are simply that, project-relative or workspace-relative [glob patterns](./
 When using the URI or object formats, the following parameters are supported:
 
 - [`cache`](/moon/api/GlobInput#cache) <TypeLabel type="boolean" /> - Cache the result of the glob walk in-memory to improve performance on subsequent runs. Defaults to `true`.
+- [`affectedOnly`](#affected-only) <TypeLabel type="boolean" /> - Only use the glob to determine affected status, and exclude its files from the task's hash.
 
 <Tabs items={['String', 'Object']}>
 <Tab>
@@ -993,6 +998,7 @@ When using the URI or object formats, the following parameters are supported:
 
 - [`filter`](/moon/api/ProjectInput#filter) <TypeLabel type="string[]" /> - A list of glob patterns, relative from the project's root, to include as inputs. If not defined, defaults to `**/*`.
 - [`fileGroup`](/moon/api/ProjectInput#group) <TypeLabel type="string" /> - An identifier of a [file group](./project.mdx#file-groups) in the external project to include as inputs. If defined, will override `filter`.
+- [`affectedOnly`](#affected-only) <TypeLabel type="boolean" /> - Only use the project's files to determine affected status, and exclude them from the task's hash.
 
 <Tabs items={['String', 'Object']}>
 <Tab>
@@ -1051,6 +1057,48 @@ Environment variables can also be used as inputs, and must start with a `$`. The
   will trigger an affected state when it is defined. If the environment variable
   always exists, then the task will always run and bypass the cache.
 </Callout>
+
+### Affected only
+
+File, file group, glob, and project inputs can be marked as `affectedOnly`, so that they're only used to determine whether the task is [affected](../advanced/affected.mdx), and are excluded from the task's hash and its [affected files](#affected-files). A change to them runs the task with `--affected`, but doesn't invalidate its cache. This suits files that signal a task should be checked again, but don't change its result on their own, like a lockfile whose relevant dependencies are already hashed by the [toolchain](./toolchain.mdx#hashing-task-content). When a file is also matched by another input that isn't affected only, it's still hashed.
+
+<Tabs items={['String', 'Object']}>
+<Tab>
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      test: {
+        command: "vitest run",
+        inputs: ["src/**/*", "glob://.../pnpm-lock.yaml?affectedOnly"],
+      },
+    },
+  }}
+/>
+
+</Tab>
+<Tab>
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      test: {
+        command: "vitest run",
+        inputs: [
+          "src/**/*",
+          { glob: ".../pnpm-lock.yaml", affectedOnly: true },
+        ],
+      },
+    },
+  }}
+/>
+
+</Tab>
+</Tabs>
+
+Every task also inherits the manifests and lockfiles of its [toolchains](#toolchains) as an affected only input, like `.../{package.json,pnpm-lock.yaml}`, so a dependency change affects the task, while its hash only changes when the dependencies it uses change (see [affecting tasks](./toolchain.mdx#affecting-tasks)). Tasks that disable their inputs with `inputs: []` don't inherit them.
 
 ## Outputs
 
@@ -1630,6 +1678,46 @@ Two more options decide whether a task is added to the graph at all, for specifi
 - [`options.runInSyncPhase`](/moon/api/TaskOptionsConfig#runinsyncphase) - Whether
   [`moon sync`](../commands/sync.mdx) runs the task. See [sync phase](#sync-phase).
 
+### Locks
+
+Some tasks can't safely run at the same time, even though they don't depend on each other, like
+test suites that share a database, or tools that write to the same cache directory. The
+[`options.lock`](/moon/api/TaskOptionsConfig#lock) option makes a task acquire a named lock before
+running its command, and release it once it completes (including any retries). Tasks only share a
+lock when its type, name, and permits all match. A task that's restored from the cache never
+acquires its lock.
+
+The lock `type` determines how many tasks can hold it, and where it applies:
+
+- `"mutex"` - Only 1 task at a time, within the current moon process.
+- `"semaphore"` - Up to `permits` tasks at a time (defaults to `8`), within the current moon
+  process. Useful for limiting how many tasks hit a rate-limited service at once.
+- `"file"` - Only 1 task at a time, across every moon process running in the workspace, like 2
+  terminals running tests in parallel.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      "test-db": {
+        command: "vitest run --dir tests/db",
+        options: {
+          lock: { type: "mutex", name: "database" },
+        },
+      },
+      "upload-assets": {
+        command: "node ./scripts/upload.mjs",
+        options: {
+          lock: { type: "semaphore", name: "cdn", permits: 2 },
+        },
+      },
+    },
+  }}
+/>
+
+Time spent waiting on a lock is recorded as a `LockAcquisition` [operation](./action.mdx#operations)
+on the task's action.
+
 ### On failure
 
 When a task's command fails, its action fails, and the pipeline either bails or continues, depending
@@ -1836,6 +1924,7 @@ Tasks support various options that can be configured to control their behavior, 
 | [`inferInputs`](/moon/api/TaskOptionsConfig#inferinputs)                   | `boolean`                                      | Automatically infer inputs from file groups or environment variables that were utilized within `command`, `script`, `args`, and `env`.                                                                                                                            |
 | [`interactive`](/moon/api/TaskOptionsConfig#interactive)                   | `boolean`                                      | Marks the task as interactive, so that it will run in isolation, and have direct access to stdin. Interactive tasks always stream their output, never run in CI, and can't be persistent.                                                                         |
 | [`internal`](/moon/api/TaskOptionsConfig#internal)                         | `boolean`                                      | Marks the task as internal, which disables it from being ran from the command line, but can still be depended on by other tasks.                                                                                                                                  |
+| [`lock`](#locks)                                                           | `TaskOptionLock`                               | Acquires a lock on a virtual resource before running the task, limiting how many tasks with the same lock can run concurrently.                                                                                                                                   |
 | [`merge`](/moon/api/TaskOptionsConfig#merge)                               | `MergeStrategy`                                | The default strategy to use when merging `args`, `checks`, `deps`, `env`, `inputs`, `outputs`, `tags`, and `toolchains` with an inherited task. Can be overridden with the other field-specific merge options. Each field defaults to `append`.                   |
 | [`mergeArgs`](/moon/api/TaskOptionsConfig#mergeargs)                       | `MergeStrategy`                                | The strategy to use when merging `args` with an inherited task.                                                                                                                                                                                                   |
 | [`mergeChecks`](/moon/api/TaskOptionsConfig#mergechecks)                   | `MergeStrategy`                                | The strategy to use when merging `checks` with an inherited task.                                                                                                                                                                                                 |
@@ -1845,7 +1934,6 @@ Tasks support various options that can be configured to control their behavior, 
 | [`mergeOutputs`](/moon/api/TaskOptionsConfig#mergeoutputs)                 | `MergeStrategy`                                | The strategy to use when merging `outputs` with an inherited task.                                                                                                                                                                                                |
 | [`mergeTags`](/moon/api/TaskOptionsConfig#mergetags)                       | `MergeStrategy`                                | The strategy to use when merging `tags` with an inherited task.                                                                                                                                                                                                   |
 | [`mergeToolchains`](/moon/api/TaskOptionsConfig#mergetoolchains)           | `MergeStrategy`                                | The strategy to use when merging `toolchains` with an inherited task.                                                                                                                                                                                             |
-| [`mutex`](/moon/api/TaskOptionsConfig#mutex)                               | `string`                                       | Creates an exclusive lock on a virtual resource, preventing other tasks using the same resource from running concurrently.                                                                                                                                        |
 | [`onFailure`](/moon/api/TaskOptionsConfig#onfailure)                       | `TaskOptionOnFailure`                          | How a failure of the task affects the action pipeline. When `allow`, the task can fail without failing the pipeline. When `expect`, the task must fail, and fails the pipeline if it passes. An expected failure is never cached.                                 |
 | [`os`](/moon/api/TaskOptionsConfig#os)                                     | `TaskOperatingSystem \| TaskOperatingSystem[]` | The operating system(s) to only run the task on. On other systems, the task does nothing.                                                                                                                                                                         |
 | [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle)                   | `TaskOutputStyle`                              | The style in which task output will be printed to the console.                                                                                                                                                                                                    |
