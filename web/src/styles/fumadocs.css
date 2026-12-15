@@ -135,18 +135,84 @@ figure.shiki > .fd-scroll-container {
 	@apply py-4 text-code;
 }
 
-/* Tighter corners on tab groups, matching the code blocks. */
-.blueprint .prose :is(div:has(> [role="tablist"]), [role="tabpanel"]) {
-	@apply rounded-md;
+/* Tabs: align surface, header strip, and borders with `.prose table`. */
+.prose div:has(> [role="tablist"]) {
+	@apply rounded-md border border-paper-300 bg-paper-50/75 dark:border-graphite-600/45 dark:bg-graphite-900/55;
 }
 
-/* Crop marks around top-level code blocks and tab groups. */
-.blueprint .prose > :is(figure.shiki, div:has(> [role="tablist"])) {
+.prose [role="tablist"] {
+	@apply gap-5 border-b border-paper-300 bg-paper-200/70 px-4 dark:border-graphite-600/45 dark:bg-graphite-950/60;
+}
+
+.prose [role="tablist"] > [role="tab"] {
+	@apply cursor-pointer border-b-2 border-transparent py-2.5 font-mono font-normal text-tech text-graphite-600 uppercase transition-colors hover:text-graphite-800 dark:text-sand dark:hover:text-paper-50;
+}
+
+.prose
+	[role="tablist"]
+	> [role="tab"]:is([data-active], [aria-selected="true"]) {
+	@apply border-olive text-graphite-800 dark:border-tangerine dark:text-paper-50;
+}
+
+.prose div:has(> [role="tablist"]) > [role="tabpanel"] {
+	@apply rounded-none bg-transparent;
+}
+
+.prose [role="tabpanel"] > figure.shiki:only-child {
+	@apply rounded-none;
+}
+
+/* Inline code: subtle tinted pill that scales with surrounding text. */
+.prose :not(pre) > code {
+	@apply rounded border border-paper-300/90 bg-paper-50/75 px-1.5 py-0.5 font-mono text-[0.875em] font-normal text-graphite-800 dark:border-graphite-600/50 dark:bg-graphite-950/65 dark:text-paper-50;
+}
+
+.prose a:has(> code) {
+	@apply no-underline;
+}
+
+.prose a > code {
+	@apply border-olive/40 text-olive transition-colors dark:border-tangerine/40 dark:text-tangerine;
+}
+
+.prose a:hover > code {
+	@apply border-olive/80 bg-paper-50 dark:border-tangerine/80 dark:bg-graphite-950/90;
+}
+
+.prose :is(h1, h2, h3, h4) code {
+	@apply border-none bg-transparent p-0 text-[0.95em] text-highlight;
+}
+
+.prose table th code {
+	@apply border-none bg-transparent p-0 text-[1em] text-inherit;
+}
+
+/* Tables: blueprint spec-sheet style with mono tech headers and clean row rules. */
+.prose table {
+	@apply rounded-md border border-paper-300 bg-paper-50/75 text-body-sm dark:border-graphite-600/45 dark:bg-graphite-900/55;
+}
+
+.prose table th {
+	border-inline-start: none;
+	@apply border-b border-paper-300 bg-paper-200/70 px-4 py-2.5 font-mono font-normal text-tech text-graphite-600 uppercase dark:border-graphite-600/45 dark:bg-graphite-950/60 dark:text-sand;
+}
+
+.prose table td {
+	border-inline-start: none;
+	@apply border-paper-300/70 px-4 py-3 align-top dark:border-graphite-600/30;
+}
+
+.prose table tbody tr:hover {
+	@apply bg-paper-200/35 dark:bg-graphite-800/35;
+}
+
+/* Crop marks around top-level code blocks. */
+.blueprint .prose > figure.shiki {
 	position: relative;
 	overflow: visible;
 }
 
-.blueprint .prose > :is(figure.shiki, div:has(> [role="tablist"]))::after {
+.blueprint .prose > figure.shiki::after {
 	--c: var(--blueprint-mark);
 	--l: 12px;
 	position: absolute;
