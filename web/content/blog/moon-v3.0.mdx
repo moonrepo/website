@@ -657,6 +657,68 @@ when all of them match. The `mutex` option has been removed, and fails validatio
 lock in your project and [`.moon/tasks/*.config`](<../moon/docs/(fundamentals)/task-inheritance.mdx>)
 configs (Pkl configs must be migrated manually).
 
+## Task failures
+
+Since v1.13, the `allowFailure` task option has let a task fail without failing the pipeline, and in
+v2.6, we added `expectFailure`, for checks that are known to be broken. In v3, both have been replaced
+by a single [`onFailure`](<../moon/docs/(fundamentals)/task.mdx#on-failure>) option, which accepts
+`allow` or `expect`. As it's a single option, a task's value now overrides an inherited one, instead of
+conflicting with it.
+
+The problem with `allowFailure` was that it allowed _any_ failure, so it also hid the failures that you
+didn't expect. With `onFailure`, you can limit which failures are allowed to a list of exit codes. This
+is useful for tools that exit with their own code for a result that isn't really a failure, like pytest
+when there are no tests to run.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      lint: {
+        command: "ruff check",
+        options: {
+          onFailure: "allow",
+        },
+      },
+      test: {
+        command: "pytest",
+        options: {
+          onFailure: { type: "allow", exitCodes: [5] },
+        },
+      },
+    },
+  }}
+  comments={{
+    onFailure: "Previously `allowFailure: true`",
+    exitCodes: "pytest exits with 5 when no tests were collected",
+  }}
+/>
+
+Any other failure, including a timeout, fails the pipeline as normal. The pipeline summary also shows
+how many of the failed tasks were allowed to fail, like `3 failed (1 allowed)`.
+
+The previous options have been removed, and fail validation, so run
+[`moon migrate v3`](../moon/docs/commands/migrate/v3.mdx) to replace them in your project and
+[`.moon/tasks/*.config`](<../moon/docs/(fundamentals)/task-inheritance.mdx>) configs (Pkl configs must
+be migrated manually).
+
+## Task priority
+
+Since v1.35, the [`priority`](<../moon/docs/(fundamentals)/task.mdx#pipeline-behavior>) task option has
+determined which tasks run sooner. However, every task queued for a concurrency slot as soon as it was
+ready, and slots were given out in the order that tasks had queued. Once every slot was in use, a
+`high` priority task that became ready later, like the next task in a chain, waited behind every `low`
+priority task that was already queued. In [one report](https://github.com/moonrepo/moon/issues/2801), a
+task that was ready within half a second waited 33 seconds for a slot.
+
+In v3, tasks no longer queue. When a slot is free, it's given to the ready task with the highest
+priority at that time, no matter how long the other tasks have been ready for.
+
+A task's dependencies also inherit its priority when it's higher than their own, directly or
+transitively, so they no longer hold it back. Previously, only the dependencies of `high` and
+`critical` priority tasks were run sooner.
+[Learn more about how tasks are dispatched](../moon/docs/advanced/action-pipeline.mdx#dispatching).
+
 ## Performance improvements
 
 With the experiments resolved, we no longer have to keep two implementations of the same code path
