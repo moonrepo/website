@@ -69,7 +69,12 @@ export function GridBlock({
 							{item.title}
 						</Heading>
 
-						<Text className="mt-4" tone={highlight ? 'default' : 'muted'}>
+						{/* The body can be a list, which isn't allowed in a `p` */}
+						<Text
+							as="div"
+							className="mt-4"
+							tone={highlight ? 'default' : 'muted'}
+						>
 							{item.body}
 						</Text>
 					</div>
