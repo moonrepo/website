@@ -6,6 +6,9 @@ layer: "configuration"
 tasks:
   check:
     command: "biome check"
+    # Root tasks have no inputs by default, so are never affected in CI
+    inputs:
+      - "**/*"
 
   check-fix:
     command: "biome check --write"
