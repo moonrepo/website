@@ -4,6 +4,22 @@ stack: "frontend"
 layer: "application"
 
 tasks:
+  build:
+    command: "vite build"
+    deps:
+      - "^:build"
+    inputs:
+      - ".source/**/*"
+      - "content/**/*"
+      - "public/**/*"
+      - "scripts/**/*"
+      - "src/**/*"
+      - "*.ts"
+    options:
+      # Changelogs are fetched while prerendering, so the output can't be cached
+      cache: false
+      mutex: "web-source"
+
   dev:
     command: "vite dev"
     preset: "server"
@@ -11,13 +27,22 @@ tasks:
   lint-links:
     command: "node scripts/validateLinks.ts"
     inputs:
-      - "content/**/*"
+      - "content/**/*.mdx"
       - "scripts/validateLinks.ts"
+      - "src/lib/redirects.ts"
       - "src/lib/source.ts"
       - "src/routes/**/*"
+    options:
+      # Generates `.source`, which other tasks read and write
+      mutex: "web-source"
 
   test:
     command: "vitest run"
 
   typecheck:
-    command: "tsc --noEmit"
+    # Project references must be built, so `--noEmit` fails on a clean checkout
+    command: "tsc --build"
+    deps:
+      - "^:typecheck"
+    options:
+      mutex: "web-source"

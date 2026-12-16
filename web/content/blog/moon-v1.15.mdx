@@ -60,19 +60,19 @@ becomes a peer dependency for "a".
 ```yaml title="a/moon.yml"
 tasks:
   build:
-    deps: ['b:build']
+    deps: ["b:build"]
 ```
 
 Now internally becomes:
 
 ```yaml title="a/moon.yml"
 dependsOn:
-  - id: 'b'
-    scope: 'peer'
+  - id: "b"
+    scope: "peer"
 
 tasks:
   build:
-    deps: ['b:build']
+    deps: ["b:build"]
 ```
 
 If you'd prefer this dependency to _not be_ a peer, you can explicitly configure it with a different
@@ -80,12 +80,12 @@ scope. For Node.js projects, the "build" scope can be used as a no-op replacemen
 
 ```yaml title="a/moon.yml"
 dependsOn:
-  - id: 'b'
-    scope: 'build' # production, development
+  - id: "b"
+    scope: "build" # production, development
 
 tasks:
   build:
-    deps: ['b:build']
+    deps: ["b:build"]
 ```
 
 We're marking this as a breaking change as this could subtly introduce cycles in the project graph
@@ -144,8 +144,8 @@ project that you want to be deployed. This will then automatically run `moon run
 `NIXPACKS_MOON_BUILD_TASK` and `NIXPACKS_MOON_START_TASK` environment variables.
 
 <Callout>
-  This is currently only supported for Node.js projects, but will be expanded to other languages in
-  the future!
+  This is currently only supported for Node.js projects, but will be expanded to
+  other languages in the future!
 </Callout>
 
 ## Other changes

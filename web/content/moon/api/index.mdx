@@ -8,6 +8,7 @@ title: Index
 | --- | --- | --- |
 | [`CacheCasConfig`](./CacheCasConfig.mdx) | Struct | Configures aspects of the content-addressable storage (CAS) cache. |
 | [`CacheConfig`](./CacheConfig.mdx) | Struct | Configures aspects of the caching engine and layer. |
+| [`CodegenConfig`](./CodegenConfig.mdx) | Struct | Configures the code generator for scaffolding from templates. |
 | [`CodeownersConfig`](./CodeownersConfig.mdx) | Struct | Configures code ownership rules for generating a `CODEOWNERS` file. |
 | [`CodeownersOrderBy`](./CodeownersOrderBy.mdx) | Enum | How to order ownership rules within the generated file. |
 | [`ConstraintsConfig`](./ConstraintsConfig.mdx) | Struct | Configures boundaries and constraints between projects. |
@@ -25,10 +26,9 @@ title: Index
 | [`FileGroupInputFormat`](./FileGroupInputFormat.mdx) | Enum | Available formats to resolve the file group into. |
 | [`FileInput`](./FileInput.mdx) | Struct | A file path input. |
 | [`FileOutput`](./FileOutput.mdx) | Struct | A file path output. |
-| [`GeneratorConfig`](./GeneratorConfig.mdx) | Struct | Configures the generator for scaffolding from templates. |
 | [`GlobInput`](./GlobInput.mdx) | Struct | A glob pattern input. |
 | [`GlobOutput`](./GlobOutput.mdx) | Struct | A glob pattern output. |
-| [`HasherConfig`](./HasherConfig.mdx) | Struct | Configures aspects of the content hashing engine. |
+| [`HasherConfig`](./HasherConfig.mdx) | Struct | Configures aspects of the task hashing engine. |
 | [`HasherOptimization`](./HasherOptimization.mdx) | Enum | The optimization to use when hashing. |
 | [`HasherWalkStrategy`](./HasherWalkStrategy.mdx) | Enum | The strategy to use when walking the file system. |
 | [`Id`](./Id.mdx) | `string` |  |
@@ -61,7 +61,7 @@ title: Index
 | [`ProjectWorkspaceInheritedTasksConfig`](./ProjectWorkspaceInheritedTasksConfig.mdx) | Struct | Controls how workspace-level tasks are inherited. |
 | [`ProjectWorkspaceMergeStrategiesConfig`](./ProjectWorkspaceMergeStrategiesConfig.mdx) | Struct | Controls how project settings are merged with inherited workspace-level settings. |
 | [`ProtoConfig`](./ProtoConfig.mdx) | Struct | Configures how moon integrates with proto. |
-| [`Range`](./Range.mdx) | `string` |  |
+| [`Range`](./Range.mdx) | `string` | A version range composed of clauses, in which any clause may match. |
 | [`RemoteApi`](./RemoteApi.mdx) | Enum | The API format of the remote service. |
 | [`RemoteAuthConfig`](./RemoteAuthConfig.mdx) | Struct | Configures basic HTTP authentication. |
 | [`RemoteCacheConfig`](./RemoteCacheConfig.mdx) | Struct | Configures the action cache (AC) and content-addressable cache (CAS). |
@@ -74,6 +74,7 @@ title: Index
 | [`TaskArgs`](./TaskArgs.mdx) | Union | Configures a command and its arguments to execute. |
 | [`TaskCheck`](./TaskCheck.mdx) | Union |  |
 | [`TaskCheckConditionConfig`](./TaskCheckConditionConfig.mdx) | Struct | Task check configuration for conditions. |
+| [`TaskCheckFingerprint`](./TaskCheckFingerprint.mdx) | Union | The fingerprinting strategy for hashing a task check. |
 | [`TaskCheckFingerprintConfig`](./TaskCheckFingerprintConfig.mdx) | Struct | Task check configuration for fingerprinting. |
 | [`TaskCheckRequirementConfig`](./TaskCheckRequirementConfig.mdx) | Struct | Task check configuration for requirements. |
 | [`TaskConfig`](./TaskConfig.mdx) | Struct | Configures a task to be ran within the action pipeline. |
@@ -84,8 +85,15 @@ title: Index
 | [`TaskOperatingSystem`](./TaskOperatingSystem.mdx) | Enum | The operating system in which to only run this task on. |
 | [`TaskOptionAffectedFilesConfig`](./TaskOptionAffectedFilesConfig.mdx) | Struct | Expanded information about affected files handling. |
 | [`TaskOptionAffectedFilesEntry`](./TaskOptionAffectedFilesEntry.mdx) | Union |  |
-| [`TaskOptionEnvFile`](./TaskOptionEnvFile.mdx) | Union |  |
-| [`TaskOptionEnvOverride`](./TaskOptionEnvOverride.mdx) | Union |  |
+| [`TaskOptionAffectedFilesPattern`](./TaskOptionAffectedFilesPattern.mdx) | Union | The pattern in which affected files will be passed to the affected task. |
+| [`TaskOptionCache`](./TaskOptionCache.mdx) | Union | The environment in which to apply task caching. |
+| [`TaskOptionEnvFile`](./TaskOptionEnvFile.mdx) | Union | The pattern in which a task is dependent on a `.env` file. |
+| [`TaskOptionEnvOverride`](./TaskOptionEnvOverride.mdx) | Union | Which task environment variables override system environment variables. |
+| [`TaskOptionLock`](./TaskOptionLock.mdx) | Union | The type of locking mechanism for task synchronization. |
+| [`TaskOptionOnFailure`](./TaskOptionOnFailure.mdx) | Enum | How a failure of the task affects the action pipeline. |
+| [`TaskOptionOnFailureConfig`](./TaskOptionOnFailureConfig.mdx) | Struct | Expanded information about how a failure of the task affects the action pipeline. |
+| [`TaskOptionOnFailureEntry`](./TaskOptionOnFailureEntry.mdx) | Union | How a failure of the task affects the action pipeline, optionally limited to specific exit codes. |
+| [`TaskOptionRunInCI`](./TaskOptionRunInCI.mdx) | Union | The pattern in which to run the task automatically in CI. |
 | [`TaskOptionsConfig`](./TaskOptionsConfig.mdx) | Struct | Options to control task inheritance, execution, and more. |
 | [`TaskOutputStyle`](./TaskOutputStyle.mdx) | Enum | The style in which task output will be printed to the console. |
 | [`TaskPreset`](./TaskPreset.mdx) | Enum | Preset options to inherit. |

@@ -24,7 +24,7 @@ remote server supports and expects client requests to be sent in, either `grpc` 
 
 ```yaml title=".moon/workspace.yml"
 unstable_remote:
-  api: 'grpc'
+  api: "grpc"
 ```
 
 While the `auth` setting does 2 things; allows HTTP headers to be configured that will be injected
@@ -35,7 +35,7 @@ authorization (instead of TLS/mTLS).
 unstable_remote:
   auth:
     headers:
-      'X-Custom-Header': 'value'
+      "X-Custom-Header": "value"
 ```
 
 ### HTTP API support
@@ -50,8 +50,8 @@ To use this protocol, set the new `api` setting to `http`, and configure an HTTP
 
 ```yaml title=".moon/workspace.yml"
 unstable_remote:
-  api: 'http'
-  host: 'https://cache.yourhost.com'
+  api: "http"
+  host: "https://cache.yourhost.com"
 ```
 
 ### ByteStream support
@@ -74,12 +74,12 @@ following.
 
 ```yaml
 unstable_remote:
-  host: 'grpcs://cache.depot.dev'
+  host: "grpcs://cache.depot.dev"
   auth:
-    token: 'DEPOT_TOKEN'
+    token: "DEPOT_TOKEN"
     # If you have multiple org's
     headers:
-      'X-Depot-Org': '<id>'
+      "X-Depot-Org": "<id>"
 ```
 
 You'll need to set the `DEPOT_TOKEN` environment variable on every machine that will use remote
@@ -87,8 +87,8 @@ caching.
 [Learn more about this flow in our documentation](../moon/docs/guides/remote-cache.mdx#depot).
 
 <Callout>
-  moon itself now uses Depot Cache for its remote caching, and it has been working quite well! You can
-  see it in action within each pull request.
+  moon itself now uses Depot Cache for its remote caching, and it has been
+  working quite well! You can see it in action within each pull request.
 </Callout>
 
 ### Miscellaneous
@@ -139,10 +139,10 @@ them and introduce some improvements.
 
 ```yaml title=".moon/toolchain.yml"
 python:
-  version: '3.12.0'
-  packageManager: 'uv'
+  version: "3.12.0"
+  packageManager: "uv"
   uv:
-    version: '0.5.26'
+    version: "0.5.26"
 ```
 
 ### Rust
@@ -163,9 +163,10 @@ Additionally, we now have official documentation on what Pkl is, how to use it, 
 what it looks like. Check it out!
 
 <Callout>
-  Based on feedback from the community, and our current thoughts on the configuration problem, at this
-  point in time, we plan to support multiple configuration formats instead of choosing one, and will
-  most likely include support for JSON/JSONC in v2. We're also open to other formats that may work
+  Based on feedback from the community, and our current thoughts on the
+  configuration problem, at this point in time, we plan to support multiple
+  configuration formats instead of choosing one, and will most likely include
+  support for JSON/JSONC in v2. We're also open to other formats that may work
   well in moon, and are compatible with our current codebase.
 </Callout>
 

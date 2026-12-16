@@ -3,7 +3,22 @@ title: "moon v2.6 - Cleanup and wait task dependencies, OpenTelemetry metrics, P
 description: "This release is all about what happens around your tasks. Dependencies can now run after a task to clean up after it, or alongside it as a long-running sidekick. Persistent tasks no longer wait in line until the very end of the pipeline. Tasks can expect to fail, and override the shell's environment. The OpenTelemetry integration from last release now emits metrics, and Pkl configs can finally be type checked."
 date: 2026-10-05
 icon: BroomSparkles
-tags: [tasks, dependencies, persistent, pipeline, ci, otel, telemetry, metrics, observability, pkl, config, toolchains, environment]
+tags:
+  [
+    tasks,
+    dependencies,
+    persistent,
+    pipeline,
+    ci,
+    otel,
+    telemetry,
+    metrics,
+    observability,
+    pkl,
+    config,
+    toolchains,
+    environment,
+  ]
 authors: [milesj]
 image: /images/blog/moon/v2.6.png
 ---
@@ -43,18 +58,18 @@ Put them together, and an entire end-to-end testing workflow fits into a single 
 ```yaml title="moon.yml"
 tasks:
   e2e:
-    command: 'playwright test'
+    command: "playwright test"
     deps:
       # Start the database, and wait for it to complete
-      - 'db:start'
+      - "db:start"
       # Start the server, and run the tests alongside it
-      - target: 'web:serve'
-        type: 'wait'
+      - target: "web:serve"
+        type: "wait"
       # Stop the server and database once the tests have ran, pass or fail
-      - target: 'web:stop'
-        type: 'cleanup'
-      - target: 'db:stop'
-        type: 'cleanup'
+      - target: "web:stop"
+        type: "cleanup"
+      - target: "db:stop"
+        type: "cleanup"
     options:
       # Don't hydrate from the cache, as the server would be stopped right after it started
       cache: false
@@ -99,8 +114,8 @@ itself!
 />
 
 <Callout type="warning">
-  Cleanup dependencies are _not_ ran when the pipeline is interrupted by a signal, like pressing
-  Ctrl+C.
+  Cleanup dependencies are _not_ ran when the pipeline is interrupted by a
+  signal, like pressing Ctrl+C.
 </Callout>
 
 ### Expected failures
@@ -188,8 +203,8 @@ $ moon ci :test :lint --output-style buffer-only-failure --summary minimal
 ```
 
 <Callout>
-  Interactive tasks are the exception, as they must remain attached to the terminal, and always
-  stream their output.
+  Interactive tasks are the exception, as they must remain attached to the
+  terminal, and always stream their output.
 </Callout>
 
 Prefer to configure it once? The new
@@ -303,9 +318,10 @@ $ moon --otel ci
 ```
 
 <Callout type="warning">
-  Since the `target` attribute is recorded for every task that runs, the cardinality of the
-  `moon.task.*` and `moon.action.*` metrics scales with the number of tasks in your workspace. If your
-  observability backend complains, drop or aggregate away the attribute within your OTEL collector.
+  Since the `target` attribute is recorded for every task that runs, the
+  cardinality of the `moon.task.*` and `moon.action.*` metrics scales with the
+  number of tasks in your workspace. If your observability backend complains,
+  drop or aggregate away the attribute within your OTEL collector.
 </Callout>
 
 ## Type checking for Pkl configs

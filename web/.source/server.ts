@@ -8,17 +8,6 @@ const create = server<typeof Config, import("fumadocs-mdx/runtime/types").Intern
   }
 }>();
 
-export const blog = await create.docLazy("blog", "content/blog", import.meta.glob(["./**/*.{mdx,md}"], {
-  "base": "./../content/blog",
-  "query": "?collection=blog&only=frontmatter",
-  "import": "frontmatter",
-  "eager": true
-}), import.meta.glob(["./**/*.{mdx,md}"], {
-  "base": "./../content/blog",
-  "query": "?collection=blog",
-  "eager": false
-}));
-
 export const moon = await create.docsLazy("moon", "content/moon", import.meta.glob(["./**/{*.{json,yaml},meta{,.*}.{js,ts}}"], {
   "base": "./../content/moon",
   "query": "?collection=moon",
@@ -80,5 +69,16 @@ export const wasm = await create.docsLazy("wasm", "content/wasm", import.meta.gl
 }), import.meta.glob(["./**/*.{mdx,md}"], {
   "base": "./../content/wasm",
   "query": "?collection=wasm",
+  "eager": false
+}));
+
+export const blog = await create.docLazy("blog", "content/blog", import.meta.glob(["./**/*.{mdx,md}"], {
+  "base": "./../content/blog",
+  "query": "?collection=blog&only=frontmatter",
+  "import": "frontmatter",
+  "eager": true
+}), import.meta.glob(["./**/*.{mdx,md}"], {
+  "base": "./../content/blog",
+  "query": "?collection=blog",
   "eager": false
 }));

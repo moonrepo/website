@@ -35,7 +35,12 @@ arguments. This is a common workflow with npm scripts:
 As consumers of moon, we'd appreciate any feedback on the RFC before we move forward!
 
 <div className="flex justify-center">
-  <ButtonLink href="https://github.com/moonrepo/moon/issues/849" target="_blank">View RFC</ButtonLink>
+  <ButtonLink
+    href="https://github.com/moonrepo/moon/issues/849"
+    target="_blank"
+  >
+    View RFC
+  </ButtonLink>
 </div>
 
 ## Persistent tasks
@@ -59,7 +64,7 @@ graph, after all dependencies (from all other persistent tasks) have completed.
 ```yaml title="moon.yml"
 tasks:
   dev:
-    command: 'next dev'
+    command: "next dev"
     local: true
     # OR
     options:
@@ -71,12 +76,12 @@ This is a perfect solution to running multiple development servers and tools in 
 ```yaml title="moon.yml"
 tasks:
   dev:
-    command: 'noop'
+    command: "noop"
     deps:
-      - 'frontend:dev'
-      - 'backend:dev'
-      - 'database:start'
-      - 'tailwind:watch'
+      - "frontend:dev"
+      - "backend:dev"
+      - "database:start"
+      - "tailwind:watch"
 ```
 
 ## Logging migration

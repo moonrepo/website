@@ -29,7 +29,11 @@ pipeline behavior — and pass it with a single flag:
     "jobTotal": 3
   },
   "targets": {
-    "jobs": [["app:build", "app:test"], ["lib:build", "lib:test"], ["docs:build"]]
+    "jobs": [
+      ["app:build", "app:test"],
+      ["lib:build", "lib:test"],
+      ["docs:build"]
+    ]
   }
 }
 ```
@@ -64,13 +68,13 @@ you can now specify a scope by suffixing the `^` with one of the following:
 ```yaml
 tasks:
   build:
-    command: 'tsc'
+    command: "tsc"
     deps:
       # Depend on build tasks in production level project dependencies
-      - '^production:build'
+      - "^production:build"
     inputs:
       # Source files of all production level project dependencies
-      - 'project:^production'
+      - "project:^production"
 ```
 
 ## New common toolchain settings
@@ -101,8 +105,8 @@ When set to `false`, no aliases will be inferred for any projects using that too
 />
 
 <Callout>
-  We've also updated duplicate aliases to no longer be a hard error, and instead will apply to the
-  first encountered project.
+  We've also updated duplicate aliases to no longer be a hard error, and instead
+  will apply to the first encountered project.
 </Callout>
 
 ### `installDependencies`
@@ -126,9 +130,7 @@ a task.
   }}
 />
 
-<Callout>
-  Not all toolchains support this tier 2 feature.
-</Callout>
+<Callout>Not all toolchains support this tier 2 feature.</Callout>
 
 ## New task `affectedFiles` settings
 
@@ -145,14 +147,14 @@ feature. Based on feedback from the community, we're introducing 3 new settings 
 ```yaml
 tasks:
   lint:
-    command: 'eslint'
+    command: "eslint"
     inputs:
-      - 'src/**/*.{ts,tsx}'
-      - '**/*.json'
-      - 'eslint.config.*'
+      - "src/**/*.{ts,tsx}"
+      - "**/*.json"
+      - "eslint.config.*"
     options:
       affectedFiles:
-        filter: ['**/*.tsx?']
+        filter: ["**/*.tsx?"]
         ignoreProjectBoundary: true
         passDotWhenNoResults: false
 ```

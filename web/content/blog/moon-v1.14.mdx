@@ -51,40 +51,40 @@ $ moon ci :build :lint :etc
 Splitting targets across jobs is demonstrated with the following GitHub Action workflow:
 
 ```yaml title=".github/workflows/ci.yml"
-name: 'CI'
+name: "CI"
 on:
   push:
     branches:
-      - 'master'
+      - "master"
   pull_request:
 jobs:
   build:
-    name: 'Build'
-    runs-on: 'ubuntu-latest'
+    name: "Build"
+    runs-on: "ubuntu-latest"
     steps:
-      - uses: 'actions/checkout@v4'
+      - uses: "actions/checkout@v4"
         with:
           fetch-depth: 0
-      - uses: 'moonrepo/setup-moon-action@v1'
-      - run: 'moon ci :build'
+      - uses: "moonrepo/setup-moon-action@v1"
+      - run: "moon ci :build"
   format-lint:
-    name: 'Format + Lint'
-    runs-on: 'ubuntu-latest'
+    name: "Format + Lint"
+    runs-on: "ubuntu-latest"
     steps:
-      - uses: 'actions/checkout@v4'
+      - uses: "actions/checkout@v4"
         with:
           fetch-depth: 0
-      - uses: 'moonrepo/setup-moon-action@v1'
-      - run: 'moon ci :format :lint'
+      - uses: "moonrepo/setup-moon-action@v1"
+      - run: "moon ci :format :lint"
   test:
-    name: 'Test'
-    runs-on: 'ubuntu-latest'
+    name: "Test"
+    runs-on: "ubuntu-latest"
     steps:
-      - uses: 'actions/checkout@v4'
+      - uses: "actions/checkout@v4"
         with:
           fetch-depth: 0
-      - uses: 'moonrepo/setup-moon-action@v1'
-      - run: 'moon ci :test'
+      - uses: "moonrepo/setup-moon-action@v1"
+      - run: "moon ci :test"
 ```
 
 ## Configure partial toolchain versions
@@ -105,12 +105,12 @@ requirements/ranges, and even aliases!
 
 ```yaml title=".moon/toolchain.yml"
 node:
-  version: '20.7' # ~20.7
+  version: "20.7" # ~20.7
   npm:
-    version: '^9'
+    version: "^9"
 
 rust:
-  version: 'stable'
+  version: "stable"
 ```
 
 <Callout>

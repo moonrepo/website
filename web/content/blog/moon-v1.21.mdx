@@ -22,7 +22,7 @@ supporting Deno tier 3. To make use of this, simply set the
 
 ```yaml title=".moon/toolchain.yml"
 deno:
-  version: '1.40.0'
+  version: "1.40.0"
 ```
 
 When enabled, moon will download and install that version of Deno in the background, and run all
@@ -39,15 +39,15 @@ variables in file groups.
 ```yaml
 fileGroups:
   vite:
-    - '...'
-    - '$VITE_SECRET_KEY'
-    - '$NODE_ENV'
+    - "..."
+    - "$VITE_SECRET_KEY"
+    - "$NODE_ENV"
 
 tasks:
   build:
-    command: 'vite build'
+    command: "vite build"
     inputs:
-      - '@group(vite)'
+      - "@group(vite)"
 ```
 
 Environment variables can be referenced using the
@@ -70,11 +70,11 @@ task will run in a shell of your choice. For example, why not Bash everywhere?
 ```yaml title="moon.yml"
 tasks:
   build:
-    command: 'vite build'
+    command: "vite build"
     options:
       shell: true
-      unixShell: 'bash'
-      windowsShell: 'bash'
+      unixShell: "bash"
+      windowsShell: "bash"
 ```
 
 ## New `migrate-turborepo` extension
@@ -110,8 +110,8 @@ following new features:
   `moon node run-script`.
 
 <Callout>
-  Based on the success of this extension, we plan to support a `migrate-nx` extension in the future!
-  If you'd like to help in this endeavor, let us know!
+  Based on the success of this extension, we plan to support a `migrate-nx`
+  extension in the future! If you'd like to help in this endeavor, let us know!
 </Callout>
 
 ## Other changes

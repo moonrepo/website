@@ -51,8 +51,9 @@ $ node-22 --version && which node-22
 ```
 
 <Callout>
-  This change is not retroactive and will slowly be applied tool-by-tool when it is installed. To
-  force relinking of all binaries, you can use `proto regen --bin` after upgrading.
+  This change is not retroactive and will slowly be applied tool-by-tool when it
+  is installed. To force relinking of all binaries, you can use `proto regen
+  --bin` after upgrading.
 </Callout>
 
 ## Support for JSON and YAML based plugins
@@ -69,36 +70,35 @@ and YAML based plugins! To demonstrate this, here's our official moon plugin in 
   format="v1"
   file="moon"
   config={{
-    name: 'moon',
-    type: 'cli',
+    name: "moon",
+    type: "cli",
     platform: {
       linux: {
-        downloadFile: 'moon-{arch}-unknown-linux-{libc}',
+        downloadFile: "moon-{arch}-unknown-linux-{libc}",
       },
       macos: {
-        downloadFile: 'moon-{arch}-apple-darwin',
+        downloadFile: "moon-{arch}-apple-darwin",
       },
       windows: {
-        downloadFile: 'moon-{arch}-pc-windows-msvc.exe',
+        downloadFile: "moon-{arch}-pc-windows-msvc.exe",
       },
     },
     install: {
-      downloadUrl: 'https://github.com/moonrepo/moon/releases/download/v{version}/{download_file}',
+      downloadUrl:
+        "https://github.com/moonrepo/moon/releases/download/v{version}/{download_file}",
       downloadUrlCanary:
-        'https://github.com/moonrepo/moon/releases/download/canary/{download_file}',
+        "https://github.com/moonrepo/moon/releases/download/canary/{download_file}",
     },
     resolve: {
-      gitUrl: 'https://github.com/moonrepo/moon',
+      gitUrl: "https://github.com/moonrepo/moon",
     },
     metadata: {
-      selfUpgradeCommands: ['upgrade'],
+      selfUpgradeCommands: ["upgrade"],
     },
   }}
 />
 
-<Callout>
-  JSON and YAML use camelCase keys, while TOML uses kebab-case.
-</Callout>
+<Callout>JSON and YAML use camelCase keys, while TOML uses kebab-case.</Callout>
 
 ## Other changes
 

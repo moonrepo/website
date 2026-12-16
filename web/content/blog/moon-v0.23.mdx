@@ -55,7 +55,7 @@ configuration file is for task inheritance functionality only. However, the sema
 has _not_ changed, and is still "tasks to be inherited by _all_ projects".
 
 ```yaml title=".moon/tasks.yml"
-$schema: 'https://moonrepo.dev/schemas/tasks.json'
+$schema: "https://moonrepo.dev/schemas/tasks.json"
 
 tasks:
   # ...
@@ -87,7 +87,7 @@ to handle, and yet to be discovered functionality.
 ```yaml title=".moon/tasks/node.yml"
 tasks:
   format:
-    command: 'prettier --write .'
+    command: "prettier --write ."
 ```
 
 </Tab>
@@ -96,7 +96,7 @@ tasks:
 ```yaml title=".moon/tasks/go.yml"
 tasks:
   format:
-    command: 'go fmt'
+    command: "go fmt"
 ```
 
 </Tab>
@@ -105,7 +105,7 @@ tasks:
 ```yaml title=".moon/tasks/php.yml"
 tasks:
   format:
-    command: 'phpcbf .'
+    command: "phpcbf ."
 ```
 
 </Tab>
@@ -114,7 +114,7 @@ tasks:
 ```yaml title=".moon/tasks/python.yml"
 tasks:
   format:
-    command: 'pylint .'
+    command: "pylint ."
 ```
 
 </Tab>
@@ -123,7 +123,7 @@ tasks:
 ```yaml title=".moon/tasks/ruby.yml"
 tasks:
   format:
-    command: 'rubocop -l'
+    command: "rubocop -l"
 ```
 
 </Tab>
@@ -132,7 +132,7 @@ tasks:
 ```yaml title=".moon/tasks/rust.yml"
 tasks:
   format:
-    command: 'cargo fmt --all --check'
+    command: "cargo fmt --all --check"
 ```
 
 </Tab>
@@ -153,7 +153,7 @@ now inherit dependency manager related files as implicit inputs on a per-languag
 
 ```yaml title=".moon/tasks/node.yml"
 implicitInputs:
-  - 'package.json'
+  - "package.json"
 ```
 
 </Tab>
@@ -161,7 +161,7 @@ implicitInputs:
 
 ```yaml title=".moon/tasks/go.yml"
 implicitInputs:
-  - 'go.mod'
+  - "go.mod"
 ```
 
 </Tab>
@@ -169,7 +169,7 @@ implicitInputs:
 
 ```yaml title=".moon/tasks/php.yml"
 implicitInputs:
-  - 'composer.json'
+  - "composer.json"
 ```
 
 </Tab>
@@ -177,7 +177,7 @@ implicitInputs:
 
 ```yaml title=".moon/tasks/python.yml"
 implicitInputs:
-  - 'pyproject.toml'
+  - "pyproject.toml"
 ```
 
 </Tab>
@@ -185,7 +185,7 @@ implicitInputs:
 
 ```yaml title=".moon/tasks/ruby.yml"
 implicitInputs:
-  - 'Gemfile'
+  - "Gemfile"
 ```
 
 </Tab>
@@ -193,7 +193,7 @@ implicitInputs:
 
 ```yaml title=".moon/tasks/rust.yml"
 implicitInputs:
-  - 'Cargo.toml'
+  - "Cargo.toml"
 ```
 
 </Tab>
@@ -218,24 +218,24 @@ tasks:
   dev:
     # ...
     env:
-      TARGET_ENV: 'development'
+      TARGET_ENV: "development"
 
   build:
     # ...
     env:
-      TARGET_ENV: 'development'
+      TARGET_ENV: "development"
 
   serve:
     # ...
     env:
-      TARGET_ENV: 'development'
+      TARGET_ENV: "development"
 ```
 
 Can be rewritten as:
 
 ```yaml title="<project>/moon.yml"
 env:
-  TARGET_ENV: 'development'
+  TARGET_ENV: "development"
 
 tasks:
   dev:
@@ -266,9 +266,9 @@ files, but exclude everything else (`.map`, etc).
 ```yaml title="moon.yml"
 tasks:
   build:
-    command: 'webpack'
+    command: "webpack"
     outputs: # [!code highlight]
-      - 'build/**/*.{js,css}' # [!code highlight]
+      - "build/**/*.{js,css}" # [!code highlight]
 ```
 
 ## Other changes

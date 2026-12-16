@@ -62,15 +62,16 @@ list of IDs, which acts as an allow list. Any IDs not listed here will not creat
 ```yaml title=".moon/workspace.yml"
 pipeline:
   # Only install Node.js dependencies
-  installDependencies: ['node']
+  installDependencies: ["node"]
   # Only sync the `app` project
-  syncProjects: ['app']
+  syncProjects: ["app"]
 ```
 
 <Callout>
-  Even if you disable actions with the `pipeline` setting, the [`moon sync`](../moon/docs/commands/sync.mdx)
-  commands can still be used to run sync operations, as they ignore that setting. This provides a
-  solution where you want to avoid the overhead when running a task, but still take advantage of
+  Even if you disable actions with the `pipeline` setting, the [`moon
+  sync`](../moon/docs/commands/sync.mdx) commands can still be used to run sync
+  operations, as they ignore that setting. This provides a solution where you
+  want to avoid the overhead when running a task, but still take advantage of
   moon's syncing to ensure a healthy repository state.
 </Callout>
 

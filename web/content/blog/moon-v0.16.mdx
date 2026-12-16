@@ -29,7 +29,7 @@ For example, if your workspace Node.js version is configured as v18.
 
 ```yaml title=".moon/workspace.yml"
 node:
-  version: '18.0.0'
+  version: "18.0.0"
 ```
 
 You can now override this version at the project-level. Let's go with v14.
@@ -37,7 +37,7 @@ You can now override this version at the project-level. Let's go with v14.
 ```yaml title="<project>/moon.yml"
 workspace:
   node:
-    version: '14.0.0'
+    version: "14.0.0"
 ```
 
 When running a task from a project with overrides, the toolchain will download, install, and
@@ -45,8 +45,9 @@ configure the new version behind the scenes. This new version will then be used 
 dependencies and execute the tasks commands.
 
 <Callout>
-  Although we now support overriding the tool version, the workspace configured package manager
-  (`node.packageManager`) and associated version cannot be overridden. This is unlikely to change.
+  Although we now support overriding the tool version, the workspace configured
+  package manager (`node.packageManager`) and associated version cannot be
+  overridden. This is unlikely to change.
 </Callout>
 
 ## Per-project dependency installs
@@ -86,9 +87,9 @@ For example, a project at "packages/components" will route to the following outp
 ```
 
 <Callout>
-  If you require declarations to live within the project, for example an npm package that ships
-  types, you should introduce an additional configuration to handle this, like
-  `tsconfig.build.json`.
+  If you require declarations to live within the project, for example an npm
+  package that ships types, you should introduce an additional configuration to
+  handle this, like `tsconfig.build.json`.
 </Callout>
 
 ### Mapping project references as `paths`

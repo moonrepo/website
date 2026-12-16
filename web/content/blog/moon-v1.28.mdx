@@ -32,14 +32,14 @@ example, old `local` tasks can be rewritten as such:
 # Before
 tasks:
   start:
-    command: 'vite dev'
+    command: "vite dev"
     local: true
 
 # After
 tasks:
   start:
-    command: 'vite dev'
-    preset: 'server'
+    command: "vite dev"
+    preset: "server"
 ```
 
 To start, we're introducing 2 presets: `server` and `watcher`. Check out the
@@ -59,17 +59,17 @@ This wasn't possible before; but is now thanks to the new
 ```yaml title="moon.yml"
 tasks:
   build-linux:
-    command: 'cargo build --target x86_64-unknown-linux-gnu'
+    command: "cargo build --target x86_64-unknown-linux-gnu"
     options:
-      os: 'linux'
+      os: "linux"
   build-macos:
-    command: 'cargo build --target x86_64-apple-darwin'
+    command: "cargo build --target x86_64-apple-darwin"
     options:
-      os: 'macos'
+      os: "macos"
   build-windows:
-    command: 'cargo build --target x86_64-pc-windows-msvc'
+    command: "cargo build --target x86_64-pc-windows-msvc"
     options:
-      os: 'windows'
+      os: "windows"
 ```
 
 When a task is ran on a non-compatible system, it will be converted to a no-operation task, so that
@@ -100,12 +100,12 @@ configuration.
 ```yaml title=".moon/tasks.yml"
 tasks:
   build:
-    script: 'compile --label @meta(name) --compress @meta(compression)'
+    script: "compile --label @meta(name) --compress @meta(compression)"
 ```
 
 ```yaml title="<project>/moon.yml"
 project:
-  name: 'example'
+  name: "example"
   metadata:
     compression: 9
 ```
@@ -132,7 +132,7 @@ tasks:
 
   analyze:
     # ...
-    deps: ['build']
+    deps: ["build"]
     options:
       runInCI: true
 ```

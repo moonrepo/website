@@ -1,5 +1,5 @@
 ---
-title: "moon v1.0 - Official \"Luna\" release! Project constraints, tagging, and more!"
+title: 'moon v1.0 - Official "Luna" release! Project constraints, tagging, and more!'
 description: "🎉 It's finally here! After almost a year of development, a handful of breaking changes, we've officially reached a stable v1 of moon! This release is feature packed with quality of life improvements."
 date: 2023-03-27
 icon: MoonStar
@@ -50,8 +50,8 @@ are a simple mechanism for categorizing projects, and can be defined through the
 
 ```yaml title="moon.yml"
 tags:
-  - 'react'
-  - 'prisma'
+  - "react"
+  - "prisma"
 ```
 
 Tags can be used to group projects together for easier querying, enforcing of project boundaries,
@@ -80,7 +80,7 @@ To demonstrate this, take the following configuration:
 ```yaml title=".moon/workspace.yml"
 constraints:
   tagRelationships: # [!code highlight]
-    next: ['react', 'trpc'] # [!code highlight]
+    next: ["react", "trpc"] # [!code highlight]
 ```
 
 This dictates that all dependencies of a project with the `next` tag, must declare either `react`,
@@ -104,11 +104,11 @@ For example, the following tasks:
 ```yaml title="moon.yml"
 tasks:
   example:
-    command: 'echo $PWD'
-    platform: 'system'
+    command: "echo $PWD"
+    platform: "system"
   global:
-    command: 'bin-on-path'
-    platform: 'system'
+    command: "bin-on-path"
+    platform: "system"
 ```
 
 Would now be executed as `/bin/sh -c 'echo $PWD'` and `/bin/sh -c 'bin-on-path'` on Unix platforms
@@ -122,7 +122,7 @@ turned off, this allows you to customize and execute the shell as you please.
 tasks:
   example:
     command: 'bash -c "echo $PWD"'
-    platform: 'system'
+    platform: "system"
     options:
       shell: false
 ```
@@ -139,9 +139,9 @@ variables.
 ```yaml title="moon.yml"
 tasks:
   dev:
-    command: 'app start'
+    command: "app start"
     env:
-      APP_TARGET: '${REGION}-${ENVIRONMENT}'
+      APP_TARGET: "${REGION}-${ENVIRONMENT}"
 ```
 
 The same substitution syntax can also be used within `.env` files.
@@ -164,7 +164,7 @@ grouping builds or deploys based on the current timestamp.
 ```yaml title="moon.yml"
 tasks:
   deploy:
-    command: 'app deploy --output ./build/$timestamp'
+    command: "app deploy --output ./build/$timestamp"
 ```
 
 ## Other changes

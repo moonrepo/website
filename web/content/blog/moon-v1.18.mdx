@@ -36,7 +36,7 @@ executing with `node`. To demonstrate this, say you had the following task:
 ```yaml title="moon.yml"
 tasks:
   format:
-    command: 'prettier --write .'
+    command: "prettier --write ."
 ```
 
 When finally executed, internally it would become something like this command:
@@ -67,7 +67,7 @@ For example, say we wanted to run 2 npm packages, the following would _not_ work
 ```yaml title="moon.yml"
 tasks:
   build:
-    command: 'rm -rf dist && vite build && tsc --build'
+    command: "rm -rf dist && vite build && tsc --build"
 ```
 
 With this new `PATH` based approach, this will now work correctly. And furthermore, this also
@@ -90,8 +90,8 @@ For example, say we have the following `projects` glob.
 
 ```yaml title=".moon/workspace.yml"
 projects:
-  - 'apps/*'
-  - 'packages/*'
+  - "apps/*"
+  - "packages/*"
 ```
 
 By default, the project folder name becomes the project name. For the most part this is fine, but
@@ -99,12 +99,12 @@ what if you have a very large monorepo? Or have conflicting project names? Or ar
 projects? It becomes difficult to manage and organize. But now, simply configure `id`!
 
 ```yaml title="<project>/moon.yml"
-id: 'custom-project-name'
+id: "custom-project-name"
 ```
 
 <Callout>
-  Be sure that all targets, project dependencies, task dependencies, and other references are using
-  the new identifier, otherwise an error will be triggered!
+  Be sure that all targets, project dependencies, task dependencies, and other
+  references are using the new identifier, otherwise an error will be triggered!
 </Callout>
 
 ## Improved onboarding flow
@@ -129,8 +129,9 @@ moon init node # bun, rust, etc
 ```
 
 <Callout type="success">
-  We've also rewritten a good portion of the "[Getting started](../moon/docs/start/workspace.mdx)" documentation
-  to reflect these changes!
+  We've also rewritten a good portion of the "[Getting
+  started](../moon/docs/start/workspace.mdx)" documentation to reflect these
+  changes!
 </Callout>
 
 ## Other changes

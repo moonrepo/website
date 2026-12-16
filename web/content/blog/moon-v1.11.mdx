@@ -66,8 +66,9 @@ async-aware codebase. However, the critical change is that the project graph cac
 _after_ the build phase (and read _before_), instead of after the entire graph being generated.
 
 <Callout>
-  The new cache file is `.moon/cache/states/partialProjectGraph.json`, and is named partial because
-  tasks have not been expanded. Use `moon project-graph --json` for a fully expanded graph.
+  The new cache file is `.moon/cache/states/partialProjectGraph.json`, and is
+  named partial because tasks have not been expanded. Use `moon project-graph
+  --json` for a fully expanded graph.
 </Callout>
 
 The expand phase has changed quite a bit. Instead of expanding everything at once, projects and
@@ -89,9 +90,9 @@ possible before.
 ```yaml title="moon.yml"
 tasks:
   dev:
-    command: 'next dev'
+    command: "next dev"
     deps:
-      - '#react:build'
+      - "#react:build"
 ```
 
 - Task commands and arguments will now substitute environment variables, by first checking `env`,
@@ -100,9 +101,9 @@ tasks:
 ```yaml title="moon.yml"
 tasks:
   build:
-    command: 'docker build --build-arg pkg=$PKG_NAME'
+    command: "docker build --build-arg pkg=$PKG_NAME"
   env:
-    PKG_NAME: 'foo-bar'
+    PKG_NAME: "foo-bar"
 ```
 
 - Project dependencies can now mark relationships as `build`. This is only applicable for languages
@@ -110,8 +111,8 @@ tasks:
 
 ```yaml title="moon.yml"
 dependsOn:
-  - id: 'foo'
-    scope: 'build'
+  - id: "foo"
+    scope: "build"
 ```
 
 ## Other changes

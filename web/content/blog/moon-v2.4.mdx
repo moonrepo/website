@@ -3,7 +3,8 @@ title: "moon v2.4 - Task checks, Ruby toolchain, storage APIs, and much more"
 description: "This release is all about control and trust. We're giving tasks a way to gate, skip, and fingerprint themselves with plain shell scripts, letting projects set default task options in one place, and rounding out the toolchain lineup with Ruby and Poetry support. Behind the scenes, the daemon and VCS layers also got a substantial hardening pass so moon behaves reliably in the messy edge cases real repositories throw at it."
 date: 2026-07-05
 icon: Gem
-tags: [tasks, checks, options, toolchains, ruby, python, poetry, daemon, vcs, cache]
+tags:
+  [tasks, checks, options, toolchains, ruby, python, poetry, daemon, vcs, cache]
 authors: [milesj]
 image: /images/blog/moon/v2.4.png
 ---
@@ -27,18 +28,18 @@ the result based on the type of check.
 ```yaml title="moon.yml"
 tasks:
   deploy:
-    command: './deploy.sh'
+    command: "./deploy.sh"
     checks:
       # A plain string is shorthand for a `requirement` check
-      - 'command -v aws'
+      - "command -v aws"
 
       # Skip the task entirely if the condition script exits successfully
-      - check: 'condition'
-        script: './scripts/already-deployed.sh'
+      - check: "condition"
+        script: "./scripts/already-deployed.sh"
 
       # Fold the script's stdout into the task's cache hash
-      - check: 'fingerprint'
-        script: 'openssl version'
+      - check: "fingerprint"
+        script: "openssl version"
         hash: stdout
 ```
 

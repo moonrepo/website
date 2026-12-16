@@ -86,7 +86,6 @@ const PROTO_COMMANDS = [
 	'clean',
 	'completions',
 	'deactivate',
-	'debug',
 	'debug/config',
 	'debug/env',
 	'diagnose',
@@ -223,6 +222,8 @@ export const REDIRECTS: Record<string, string> = {
 	'/docs/proto/workflows': '/proto/docs/workflows',
 	'/docs/proto/commands': '/proto/docs/commands/overview',
 	...moveUnder(PROTO_COMMANDS, '/docs/proto/commands', '/proto/docs/commands'),
+	// Was an index of the debug commands
+	'/docs/proto/commands/debug': '/proto/docs/commands/debug/config',
 	// Removed commands, replaced by `proto versions` and `proto install`
 	'/docs/proto/commands/list': '/proto/docs/commands/versions',
 	'/docs/proto/commands/list-remote': '/proto/docs/commands/versions',
