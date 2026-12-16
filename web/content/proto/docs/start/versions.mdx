@@ -5,7 +5,7 @@ icon: Pin
 
 Installing a tool makes a version available. Pinning decides which version runs. A pin is an entry
 in a [`.prototools`](<../(fundamentals)/config.mdx>) file, and applies to the directory it's in and
-every directory beneath it. Each time a tool runs, proto [detects](<../(fundamentals)/detection.mdx>)
+every directory beneath it. Each time a tool runs, Proto [detects](<../(fundamentals)/detection.mdx>)
 the pin for the current directory, so every project runs the version it was written for, and
 changing into another project switches versions without you doing anything.
 
@@ -66,7 +66,7 @@ auto-install = true
 
 ## Where versions are pinned
 
-proto loads every [`.prototools`](<../(fundamentals)/config.mdx>) between the current directory and
+Proto loads every [`.prototools`](<../(fundamentals)/config.mdx>) between the current directory and
 your home directory, plus your global one, and the closest pin for each tool wins. That lets you
 layer pins: a default for your machine, a version for a repository, and an override for a single
 directory within it.
@@ -102,14 +102,14 @@ $ proto pin python 3.13 --to global
 
 ## How versions are detected
 
-When a tool runs, proto checks the following sources, in order, and uses the first one with a
+When a tool runs, Proto checks the following sources, in order, and uses the first one with a
 version:
 
 1. **A command line argument**, like [`proto run node 22`](../commands/run.mdx).
 2. **An environment variable**, like `PROTO_NODE_VERSION=22`, for overriding the version of a shim
    for one command or one session.
 3. **The closest pin or version file**, walking up from the current directory through each parent.
-   In each directory, proto checks [`.prototools`](<../(fundamentals)/config.mdx>), then the files
+   In each directory, Proto checks [`.prototools`](<../(fundamentals)/config.mdx>), then the files
    that the tool's own ecosystem uses, like `.nvmrc` or the `engines` field in `package.json` for
    Node.js, `.python-version` for Python, `go.mod` for Go, or `rust-toolchain.toml` for Rust.
 4. **Your global pins**, in `~/.proto/.prototools`.
@@ -117,8 +117,8 @@ version:
 If nothing has a version, the shim runs another executable with the same name on your `PATH`, like
 a system install, or fails with an error suggesting that you pin one.
 
-Because of step 3, a project that declares its versions in its ecosystem's files works with proto
-as-is, and you can adopt proto without your teammates switching too. If you'd rather
+Because of step 3, a project that declares its versions in its ecosystem's files works with Proto
+as-is, and you can adopt Proto without your teammates switching too. If you'd rather
 [`.prototools`](<../(fundamentals)/config.mdx>) always take priority over those files, change the
 [`detect-strategy`](<../(fundamentals)/config.mdx#detect-strategy>) setting.
 

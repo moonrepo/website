@@ -44,15 +44,15 @@ A few guidelines for what goes in the shared file:
   individual pins. Everything else is inherited from the root.
 
 If the repository already declares versions in ecosystem files, like `.nvmrc` or
-`rust-toolchain.toml`, proto uses those too, so you don't have to duplicate them. Moving them into
+`rust-toolchain.toml`, Proto uses those too, so you don't have to duplicate them. Moving them into
 [`.prototools`](<../(fundamentals)/config.mdx>) puts every tool in one place, alongside the rest of
 its configuration.
 
-To keep everyone on the same version of proto itself, which matters because its behavior changes
+To keep everyone on the same version of Proto itself, which matters because its behavior changes
 between releases, pin it with the reserved `proto` key. That pin requires
 [trust](#trusting-the-repository), and only takes effect with
 [shell activation](./shell.mdx#activating-your-shell), as described in
-[pinning proto](<../(fundamentals)/config.mdx#pinning-proto>).
+[pinning Proto](<../(fundamentals)/config.mdx#pinning-proto>).
 
 ## Installing every tool
 
@@ -73,7 +73,7 @@ Your global pins aren't included, so the command installs exactly what the repos
 nothing else. That makes it a natural first step in a project's setup instructions:
 
 ```shell
-# Install proto, then every tool this repository needs
+# Install Proto, then every tool this repository needs
 $ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh)
 $ proto install
 ```
@@ -133,7 +133,7 @@ $ proto install node --update-lockfile
 
 A [`.prototools`](<../(fundamentals)/config.mdx>) can do more than pin versions: it can set
 environment variables, define shell aliases, and load plugins from any URL. To protect you from
-repositories you've just cloned, proto ignores these
+repositories you've just cloned, Proto ignores these
 [security-sensitive settings](<../(fundamentals)/trust.mdx#security-sensitive-settings>) until you
 [trust](<../(fundamentals)/trust.mdx>) the configuration, and warns about what it skipped.
 
@@ -146,9 +146,9 @@ works right away. Settings that require trust include:
   [community tools](<../(fundamentals)/(plugin)/tool.mdx#community-tools>).
 - Most [`[settings]`](<../(fundamentals)/config.mdx#settings>), like `auto-install`, and settings
   for individual tools and backends.
-- Pins for proto itself.
+- Pins for Proto itself.
 
-When proto warns about a repository's configuration, read its
+When Proto warns about a repository's configuration, read its
 [`.prototools`](<../(fundamentals)/config.mdx>) files, then trust the repository once, from its root:
 
 ```shell
@@ -168,7 +168,7 @@ gets them there. Configurations are [trusted automatically](<../(fundamentals)/t
 in CI, as there's no one around to run [`proto trust`](../commands/trust.mdx).
 
 On GitHub Actions, the [`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain)
-action installs proto, puts it on `PATH`, and caches the store between runs. With `auto-install`
+action installs Proto, puts it on `PATH`, and caches the store between runs. With `auto-install`
 enabled, it also runs [`proto install`](../commands/install.mdx):
 
 ```yaml title=".github/workflows/ci.yml"
@@ -184,7 +184,7 @@ jobs:
       - run: pnpm test
 ```
 
-With other providers, install proto with the install script, add its directories to `PATH`, and
+With other providers, install Proto with the install script, add its directories to `PATH`, and
 install the tools:
 
 ```shell
@@ -211,7 +211,7 @@ You've now got a setup that installs the same tools on every machine. To go deep
   />
   <Card
     title="Version detection"
-    description="Exactly how proto decides which version runs, and how to change it."
+    description="Exactly how Proto decides which version runs, and how to change it."
     href="../(fundamentals)/detection.mdx"
   />
   <Card

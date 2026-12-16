@@ -1,7 +1,7 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { BlueprintGrid } from '@moonrepo/ui/layout/Frame';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
+import { Heading } from '@titon/ui/components/Heading';
+import { BlueprintGrid } from '@titon/ui/layout/Frame';
 import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import { DocsDescription, DocsPage } from 'fumadocs-ui/page';
 import { type Components, toJsxRuntime } from 'hast-util-to-jsx-runtime';

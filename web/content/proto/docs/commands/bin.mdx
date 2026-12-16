@@ -6,7 +6,7 @@ import { TypeLabel } from "@/components/TypeLabel";
 
 Print the absolute path to a [tool's](<../(fundamentals)/(plugin)/tool.mdx>) primary
 [executable](<../(fundamentals)/(plugin)/tool.mdx#executables>), within an installed version in the
-[store](<../(fundamentals)/store.mdx>). Reach for it whenever something outside of proto needs a
+[store](<../(fundamentals)/store.mdx>). Reach for it whenever something outside of Proto needs a
 real file to run, or to check which installed version a directory resolves to.
 
 ```shell
@@ -29,7 +29,7 @@ $ proto bin node --dir exes
 $ "$(proto bin node)" ./script.mjs
 ```
 
-Without a version, proto [detects](<../(fundamentals)/detection.mdx#detection-order>) one for the
+Without a version, Proto [detects](<../(fundamentals)/detection.mdx#detection-order>) one for the
 current directory, and falls back to the highest installed version when nothing is detected. The
 version must already be installed: `proto bin` never installs anything, even with
 [`auto-install`](<../(fundamentals)/config.mdx#auto-install>) enabled, so install it first with
@@ -39,12 +39,12 @@ The executable's path contains its version, so it changes whenever the version d
 path that stays the same, print the tool's [shim](<../(fundamentals)/workflows.mdx#shims>) with
 `--shim`, which follows each project's pin, or its [linked
 binary](<../(fundamentals)/workflows.mdx#binary-linking>) with `--bin`, which runs the highest
-installed version. Not every tool has both, and when the one you ask for doesn't exist, proto prints
+installed version. Not every tool has both, and when the one you ask for doesn't exist, Proto prints
 the executable's path instead.
 
-With `--dir`, proto prints the directories that [`proto run`](./run.mdx) and shims add to `PATH`,
+With `--dir`, Proto prints the directories that [`proto run`](./run.mdx) and shims add to `PATH`,
 which are handy for adding a tool to `PATH` yourself. Shims, binaries, and directories are printed
-where proto expects them, so a globals directory, for example, may not exist until you install a
+where Proto expects them, so a globals directory, for example, may not exist until you install a
 package globally. As `proto bin` only prints the primary executable, use
 [`proto plugin info`](./plugin/info.mdx) to list them all.
 

@@ -3,30 +3,30 @@ title: Environment variables
 icon: GlobeCode
 ---
 
-moon interacts with environment variables in two directions:
+Moon interacts with environment variables in two directions:
 
-- **[Variables moon sets](#variables-moon-sets)** — injected into the environment of every task
-  process (and the child processes moon spawns), so your commands and scripts can read them.
-- **[Variables moon reads](#variables-moon-reads)** — consumed from the shell to configure moon
+- **[Variables Moon sets](#variables-moon-sets)** — injected into the environment of every task
+  process (and the child processes Moon spawns), so your commands and scripts can read them.
+- **[Variables Moon reads](#variables-moon-reads)** — consumed from the shell to configure Moon
   itself, override [configuration settings](#configuration-overrides), or toggle behavior.
 
 <Callout>
-  moon embeds [proto](/proto) for toolchain management, so proto's own
+  Moon embeds [Proto](/proto) for toolchain management, so Proto's own
   environment variables (like `PROTO_HOME` or `PROTO_LOG`) also apply. See the
-  [proto documentation](../../../proto/docs/index.mdx) for details. This page
-  only documents moon's variables.
+  [Proto documentation](../../../proto/docs/index.mdx) for details. This page
+  only documents Moon's variables.
 </Callout>
 
-## Variables moon sets
+## Variables Moon sets
 
 ### Within tasks
 
 The following variables are injected into the environment of _every_ [task](<../(fundamentals)/task.mdx>) that
-moon runs, and can be referenced from within your commands, scripts, and `.env` files.
+Moon runs, and can be referenced from within your commands, scripts, and `.env` files.
 
 | Variable                | Description                                                                                                                                                                                   |
 | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MOON_CACHE_DIR`        | Absolute path to moon's cache directory (`.moon/cache`).                                                                                                                                      |
+| `MOON_CACHE_DIR`        | Absolute path to Moon's cache directory (`.moon/cache`).                                                                                                                                      |
 | `MOON_PROJECT_ID`       | ID of the [project](<../(fundamentals)/project.mdx>) the running task belongs to.                                                                                                             |
 | `MOON_PROJECT_ROOT`     | Absolute path to the project's root directory.                                                                                                                                                |
 | `MOON_PROJECT_SOURCE`   | The project's source path, relative from the workspace root.                                                                                                                                  |
@@ -35,7 +35,7 @@ moon runs, and can be referenced from within your commands, scripts, and `.env` 
 | `MOON_TASK_ID`          | ID of the running task.                                                                                                                                                                       |
 | `MOON_TASK_HASH`        | The unique hash generated for the running task.                                                                                                                                               |
 | `MOON_WORKSPACE_ROOT`   | Absolute path to the [workspace](<../(fundamentals)/workspace.mdx>) root.                                                                                                                     |
-| `MOON_WORKING_DIR`      | Absolute path to the directory moon was invoked from.                                                                                                                                         |
+| `MOON_WORKING_DIR`      | Absolute path to the directory Moon was invoked from.                                                                                                                                         |
 | `PWD`                   | Absolute path to the directory the task runs in — the project root, or the workspace root when [`options.runFromWorkspaceRoot`](/moon/api/TaskOptionsConfig#runfromworkspaceroot) is enabled. |
 
 <Callout>
@@ -57,7 +57,7 @@ attempt.
 ### Affected files
 
 When a task configures [`options.affectedFiles`](/moon/api/TaskOptionsConfig#affectedfiles) to pass results through the
-environment, moon sets the following.
+environment, Moon sets the following.
 
 | Variable              | Description                                                                                                                                                                                          |
 | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,7 +66,7 @@ environment, moon sets the following.
 ### Terminal & color
 
 When [`pipeline.inheritColorsForPipedTasks`](/moon/api/PipelineConfig#inheritcolorsforpipedtasks) is
-enabled (the default), moon inherits the terminal's color support into piped task processes.
+enabled (the default), Moon inherits the terminal's color support into piped task processes.
 
 | Variable         | Description                                                             |
 | :--------------- | :---------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ enabled (the default), moon inherits the terminal's color support into piped tas
 
 ### Global options
 
-moon writes its [global options](../commands/overview.mdx#global-options) to its own environment,
+Moon writes its [global options](../commands/overview.mdx#global-options) to its own environment,
 so tasks inherit them, along with any `moon` commands that tasks run. A nested `moon` command, like a
 task that runs `moon run`, uses the same cache mode, log level, and theme as the command that
 started it.
@@ -90,32 +90,32 @@ started it.
 | `MOON_COLOR`                 | The `--color` level, when it's passed.                                                               |
 | `MOON_LOG`                   | The `--log` level, unless the variable is already set.                                               |
 | `MOON_THEME`                 | The `--theme`, unless the variable is already set.                                                   |
-| `PROTO_CACHE`                | Set to `off` when `--cache` is `off` or `write`, so proto doesn't read from its cache either.        |
-| `PROTO_PLUGINS_USE_URL_DIST` | Set to the value of `MOON_PLUGINS_USE_URL_DIST`, when it's set, so proto loads plugins the same way. |
+| `PROTO_CACHE`                | Set to `off` when `--cache` is `off` or `write`, so Proto doesn't read from its cache either.        |
+| `PROTO_PLUGINS_USE_URL_DIST` | Set to the value of `MOON_PLUGINS_USE_URL_DIST`, when it's set, so Proto loads plugins the same way. |
 
-### proto integration
+### Proto integration
 
-Set on task processes and any proto/toolchain child processes that moon spawns.
+Set on task processes and any Proto/toolchain child processes that Moon spawns.
 
 | Variable                       | Value   | Description                                                                                 |
 | :----------------------------- | :------ | :------------------------------------------------------------------------------------------ |
-| `PROTO_AUTO_INSTALL`           | `false` | Prevents proto from auto-installing tools during a task run.                                |
-| `PROTO_IGNORE_MIGRATE_WARNING` | `true`  | Silences proto migration warnings.                                                          |
-| `PROTO_NO_PROGRESS`            | `true`  | Disables proto progress bars.                                                               |
-| `PROTO_VERSION`                | pinned  | The proto version pinned in [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>). |
+| `PROTO_AUTO_INSTALL`           | `false` | Prevents Proto from auto-installing tools during a task run.                                |
+| `PROTO_IGNORE_MIGRATE_WARNING` | `true`  | Silences Proto migration warnings.                                                          |
+| `PROTO_NO_PROGRESS`            | `true`  | Disables Proto progress bars.                                                               |
+| `PROTO_VERSION`                | pinned  | The Proto version pinned in [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>). |
 | `STARBASE_FORCE_TTY`           | `true`  | Forces TTY behavior for consistent output.                                                  |
 
 ### Internal
 
-Set by moon for its own processes and integrations.
+Set by Moon for its own processes and integrations.
 
 | Variable              | Description                                                                                  |
 | :-------------------- | :------------------------------------------------------------------------------------------- |
-| `MOON_VERSION`        | The currently running moon version.                                                          |
+| `MOON_VERSION`        | The currently running Moon version.                                                          |
 | `MOON_DAEMON_RUNNING` | Set to `true` inside the [daemon](../guides/daemon.mdx) server process.                      |
 | `MOON_VCS_REPO_SLUG`  | The detected `owner/repository` slug, derived from the VCS remote (only if not already set). |
 
-## Variables moon reads
+## Variables Moon reads
 
 ### Global options
 
@@ -133,7 +133,7 @@ option takes precedence over the environment variable.
 | `MOON_OTEL`              | `--otel`              | Export [OpenTelemetry](../commands/overview.mdx#opentelemetry) traces and metrics over OTLP.       |
 | `MOON_OTEL_LOGS`         | `--otel-logs`         | Export tracing events as OTLP logs.                                                                |
 | `MOON_OTEL_SERVICE_NAME` | `--otel-service-name` | Service name to report when OTLP tracing is enabled.                                               |
-| `MOON_QUIET`             | `--quiet`             | Hide all moon console output.                                                                      |
+| `MOON_QUIET`             | `--quiet`             | Hide all Moon console output.                                                                      |
 | `MOON_THEME`             | `--theme`             | Terminal theme to print with.                                                                      |
 
 ### Running tasks & the pipeline
@@ -230,7 +230,7 @@ Declare any of these (to a truthy value) to reveal additional diagnostic output.
 
 | Variable                   | Description                                                                                                                                         |
 | :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MOON_DEBUG_PROCESS_ENV`   | Reveal the full environment passed to processes. By default moon hides everything except `MOON_*` and `PROTO_*` variables to avoid leaking secrets. |
+| `MOON_DEBUG_PROCESS_ENV`   | Reveal the full environment passed to processes. By default Moon hides everything except `MOON_*` and `PROTO_*` variables to avoid leaking secrets. |
 | `MOON_DEBUG_PROCESS_INPUT` | Reveal the full stdin passed to processes, instead of truncating it.                                                                                |
 | `MOON_DEBUG_REMOTE`        | Extra logging for remote caching, including internal connection errors.                                                                             |
 | `MOON_DEBUG_WASM`          | Extra logging for [WASM plugins](../../../wasm/docs/index.mdx), and optionally dumps memory/core profiles.                                          |
@@ -253,15 +253,15 @@ Read by the graph commands ([`project-graph`](../commands/project-graph.mdx),
 
 | Variable           | Description                                                                                                                                                                      |
 | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MOON_HOME`        | Override moon's store directory. Defaults to `~/.moon` (or `$XDG_DATA_HOME/moon` when `XDG_DATA_HOME` is set).                                                                   |
-| `MOON_INSTALL_DIR` | Directory that [`moon upgrade`](../commands/upgrade.mdx) installs the binary into. Defaults to the `bin` directory of moon's store, `$MOON_HOME/bin` (`~/.moon/bin` by default). |
+| `MOON_HOME`        | Override Moon's store directory. Defaults to `~/.moon` (or `$XDG_DATA_HOME/moon` when `XDG_DATA_HOME` is set).                                                                   |
+| `MOON_INSTALL_DIR` | Directory that [`moon upgrade`](../commands/upgrade.mdx) installs the binary into. Defaults to the `bin` directory of Moon's store, `$MOON_HOME/bin` (`~/.moon/bin` by default). |
 
 ### Advanced
 
 | Variable                          | Description                                                                                                                                                                                                                                                                                                                          |
 | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MOON_TOOLCHAIN_FORCE_GLOBALS`    | Force toolchains to use the tools on `PATH` instead of installing them with proto. Set to `true` for every toolchain, or a comma-separated list of toolchain IDs. The `Dockerfile` generated by [`moon docker file`](../commands/docker/file.mdx) sets it (see [using system binaries](../guides/docker.mdx#using-system-binaries)). |
-| `MOON_PLUGINS_USE_URL_DIST`       | Download built-in plugins from their GitHub release URLs, instead of the OCI registry. Also passed to proto as `PROTO_PLUGINS_USE_URL_DIST`.                                                                                                                                                                                         |
+| `MOON_TOOLCHAIN_FORCE_GLOBALS`    | Force toolchains to use the tools on `PATH` instead of installing them with Proto. Set to `true` for every toolchain, or a comma-separated list of toolchain IDs. The `Dockerfile` generated by [`moon docker file`](../commands/docker/file.mdx) sets it (see [using system binaries](../guides/docker.mdx#using-system-binaries)). |
+| `MOON_PLUGINS_USE_URL_DIST`       | Download built-in plugins from their GitHub release URLs, instead of the OCI registry. Also passed to Proto as `PROTO_PLUGINS_USE_URL_DIST`.                                                                                                                                                                                         |
 | `MOON_BUILTIN_REGISTRY_HOST`      | The OCI registry that built-in toolchain and extension plugins are downloaded from, like a mirror of `ghcr.io`. Defaults to `ghcr.io`.                                                                                                                                                                                               |
 | `MOON_BUILTIN_REGISTRY_NAMESPACE` | The namespace within that registry that built-in plugins are located in. Defaults to `moonrepo`.                                                                                                                                                                                                                                     |
 | `MOON_VCS_REPO_SLUG`              | Override the detected `owner/repository` slug (see [above](#internal)).                                                                                                                                                                                                                                                              |
@@ -269,14 +269,14 @@ Read by the graph commands ([`project-graph`](../commands/project-graph.mdx),
 
 ## System variables
 
-moon also inspects a number of standard, third-party variables to detect the current environment.
+Moon also inspects a number of standard, third-party variables to detect the current environment.
 These are read, never written.
 
 | Variable(s)                                                                               | Purpose                                                                                         |
 | :---------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
-| `CI`, `CI_NAME`, `AZURE_PIPELINES`                                                        | Detect whether moon is running in a [CI](../guides/ci.mdx) environment.                         |
+| `CI`, `CI_NAME`, `AZURE_PIPELINES`                                                        | Detect whether Moon is running in a [CI](../guides/ci.mdx) environment.                         |
 | `NO_COLOR`, `FORCE_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`                                   | Standard [color output](../commands/overview.mdx#colors) controls, honored and propagated.      |
-| `XDG_DATA_HOME`                                                                           | Fallback location for moon's store directory.                                                   |
+| `XDG_DATA_HOME`                                                                           | Fallback location for Moon's store directory.                                                   |
 | `SSH_CLIENT`, `SSH_TTY`                                                                   | Detect a remote SSH session.                                                                    |
 | `CODESPACES`, `GITHUB_CODESPACES`, `GITPOD_INSTANCE_ID`, `DEVPOD`, `REPL_ID`, and similar | Detect a cloud development environment ("devbox").                                              |
 | `PATH`                                                                                    | Resolve binaries, and the base that toolchains prepend their bin directories to.                |

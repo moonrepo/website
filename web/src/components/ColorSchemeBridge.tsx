@@ -1,11 +1,11 @@
 import {
 	type ColorSchemeContextValue,
 	ColorSchemeProvider,
-} from '@moonrepo/ui/theme';
+} from '@titon/ui/theme';
 import { useTheme } from 'fumadocs-ui/provider/base';
 import { type ReactNode, useMemo } from 'react';
 
-// Feeds the fumadocs (next-themes) theme state into @moonrepo/ui.
+// Feeds the fumadocs (next-themes) theme state into @titon/ui.
 export function ColorSchemeBridge({ children }: { children: ReactNode }) {
 	const { resolvedTheme, setTheme } = useTheme();
 	const value = useMemo<ColorSchemeContextValue>(

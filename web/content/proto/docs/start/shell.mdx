@@ -13,9 +13,9 @@ and whether to add more.
 
 ## Choosing a workflow
 
-proto offers three [shell workflows](<../(fundamentals)/workflows.mdx>), designed to be combined:
+Proto offers three [shell workflows](<../(fundamentals)/workflows.mdx>), designed to be combined:
 
-- **[Shims](#using-shims)** - Small executables in `~/.proto/shims` that hand every call to proto,
+- **[Shims](#using-shims)** - Small executables in `~/.proto/shims` that hand every call to Proto,
   which detects the version for the current directory and runs it. This is the default.
 - **[Binaries](<../(fundamentals)/workflows.mdx#binary-linking>)** - Links in `~/.proto/bin` to the
   highest installed version of each tool, plus versioned links like `node-22`. They fill in behind
@@ -67,8 +67,8 @@ A few things to keep in mind:
 
 - **Pin a default version** for each tool with [`proto pin --to global`](../commands/pin.mdx), as
   described in [where versions are pinned](./versions.mdx#where-versions-are-pinned). Otherwise, a
-  shim only runs proto's version in directories that pin one.
-- **Each call runs proto first**, to detect the version, which adds a little overhead. It's rarely
+  shim only runs Proto's version in directories that pin one.
+- **Each call runs Proto first**, to detect the version, which adds a little overhead. It's rarely
   noticeable for commands you type, but adds up in a script that calls a tool thousands of times.
 - **If a shim is missing or broken**, regenerate them with [`proto regen`](../commands/regen.mdx),
   or run [`proto diagnose`](../commands/diagnose.mdx), which also catches a `PATH` in the wrong
@@ -76,7 +76,7 @@ A few things to keep in mind:
 
 ## Activating your shell
 
-With shell activation, proto changes your shell session itself. Add the hook for your shell near the
+With shell activation, Proto changes your shell session itself. Add the hook for your shell near the
 end of its profile, after the `PATH` lines that [`proto setup`](../commands/setup.mdx) added, and
 open a new terminal:
 

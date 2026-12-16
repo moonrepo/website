@@ -6,9 +6,9 @@ See `docs/DOCS_STYLE_GUIDE.md`.
 
 ## Reference
 
-What an backend is and how it functions can be found in proto: `/Users/miles/Projects/proto`.
+What an backend is and how it functions can be found in Proto: `/Users/miles/Projects/proto`.
 
-The source code for real world backends can be found at `/Users/miles/Projects/moonrepo/plugins/backends`. Refer to the implementation for detailed information on how each backend is structured, what configuration settings it supports, and how it integrates with the proto ecosystem.
+The source code for real world backends can be found at `/Users/miles/Projects/moonrepo/plugins/backends`. Refer to the implementation for detailed information on how each backend is structured, what configuration settings it supports, and how it integrates with the Proto ecosystem.
 
 Some existing documentation to reference can be found at `/Users/miles/Projects/moon/website/docs/proto/wasm-plugin.mdx`.
 

@@ -7,7 +7,7 @@ import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
 A **toolchain** is a [WASM plugin](../../../wasm/docs/index.mdx) that integrates a language,
-ecosystem, or tool into moon, like Go, JavaScript, or Rust. Toolchains are what make moon language
+ecosystem, or tool into Moon, like Go, JavaScript, or Rust. Toolchains are what make Moon language
 aware: they detect which [projects](./project.mdx) and [tasks](./task.mdx) use a language, teach the
 [project graph](./project-graph.mdx) about manifests and lockfiles, install dependencies before tasks
 run, and download and pin the tools themselves, so every developer and CI machine runs the same
@@ -21,7 +21,7 @@ A toolchain implements only the plugin functions (APIs) it needs, which are grou
   lockfiles, and dependencies, to infer project relationships, install dependencies, and hash
   locked versions.
 - **[Tier 3: Tool management](#tier-3-tool-management)** - Downloads, installs, and pins the tool
-  itself through [proto](../../../proto/docs/index.mdx).
+  itself through [Proto](../../../proto/docs/index.mdx).
 
 To see which APIs a toolchain implements, along with its settings and the files it looks for, run
 [`moon toolchain info <id>`](../commands/toolchain/info.mdx).
@@ -29,7 +29,7 @@ To see which APIs a toolchain implements, along with its settings and the files 
 ## Key characteristics
 
 - **Sandboxed** - Executed as WASM with whitelisted access to the file system, like
-  [extensions](./extension.mdx), and portable across every platform moon supports.
+  [extensions](./extension.mdx), and portable across every platform Moon supports.
 - **Configuration driven** - Enabled by ID in [`.moon/toolchains.config`](#configuration), where
   built-in toolchains need nothing else, and overridden per project in
   [`moon.config`](#project-overrides).
@@ -39,7 +39,7 @@ To see which APIs a toolchain implements, along with its settings and the files 
   [require others](#requiring-other-toolchains) that it runs on, like npm on Node.js.
 - **Self describing** - Each plugin reports its own name, description, and version, the files and
   executables it looks for, and may declare a schema for its settings.
-- **Optional APIs** - A plugin implements only the functions it needs, and moon skips the rest.
+- **Optional APIs** - A plugin implements only the functions it needs, and Moon skips the rest.
 
 ## Core features
 
@@ -52,7 +52,7 @@ configuration. See [project and task detection](#project-and-task-detection).
 
 ### File syncing
 
-Toolchains keep files in your repository in line with moon's configuration, to ensure a healthy repository state. Syncing runs automatically before
+Toolchains keep files in your repository in line with Moon's configuration, to ensure a healthy repository state. Syncing runs automatically before
 tasks, or on demand with [`moon sync`](../commands/sync.mdx). See
 [syncing operations](#syncing-operations).
 
@@ -74,7 +74,7 @@ manager already knows about don't need to be repeated in
 
 ### Dependency installation
 
-Before a task runs, moon installs dependencies for each of its toolchains, and sets up their
+Before a task runs, Moon installs dependencies for each of its toolchains, and sets up their
 environment first, like creating a Python virtual environment. Installs run once per
 [dependencies root](#locating-dependencies-root), no matter how many projects share it, and only
 when the lockfile, manifests, or toolchain settings have changed. See
@@ -96,14 +96,14 @@ invalidates the tasks of projects that use it, instead of every task in the repo
 
 ### Pinned tool versions
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version), and moon downloads and installs
-the tool through [proto](../../../proto/docs/index.mdx), and runs tasks with that version on `PATH`.
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version), and Moon downloads and installs
+the tool through [Proto](../../../proto/docs/index.mdx), and runs tasks with that version on `PATH`.
 Every developer and CI machine uses the same version without installing it themselves, and a
 project can pin a different one when it needs to. See [tier 3](#tier-3-tool-management).
 
 ## Built-in toolchains
 
-moon ships with the following toolchains, and knows where to find their plugins, so enabling them
+Moon ships with the following toolchains, and knows where to find their plugins, so enabling them
 only requires their ID (see [enabling a toolchain](#enabling-a-toolchain)). Refer to each
 toolchain's page for its settings and behavior.
 
@@ -128,7 +128,7 @@ toolchain's page for its settings and behavior.
 | [TypeScript](../toolchains/typescript.mdx)       | `typescript` | Syncs `tsconfig.json` project references                            |
 | System                                           | `system`     | Always enabled, see below                                           |
 
-The `system` toolchain is a bare-bones toolchain for native system commands. It's built into moon
+The `system` toolchain is a bare-bones toolchain for native system commands. It's built into Moon
 (it isn't a WASM plugin, so a `plugin` setting for it is ignored), always enabled without being
 configured, and is used as a fallback for projects and tasks that aren't associated with any other
 toolchain, so their commands run with the binaries on your `PATH`.
@@ -136,11 +136,11 @@ toolchain, so their commands run with the binaries on your `PATH`.
 ## Enabling a toolchain
 
 Toolchains are enabled in [`.moon/toolchains.config`](#configuration), where each top-level key is
-a toolchain ID. For built-in toolchains, the ID is all moon needs, so an empty entry enables a
+a toolchain ID. For built-in toolchains, the ID is all Moon needs, so an empty entry enables a
 toolchain with its default settings.
 
 Third-party and custom toolchains also require a [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
-locator, which tells moon where to download the WASM file from.
+locator, which tells Moon where to download the WASM file from.
 [Locators](../../../wasm/docs/plugin-locators.mdx) support the `file://`, `https://`,
 `github://`, and `registry://` protocols, and relative `file://` paths are resolved from the `.moon`
 directory. The ID is up to you, and is how projects, tasks, and environment variables refer to the
@@ -189,17 +189,17 @@ from a mirror instead, like in a restricted network, set the `MOON_BUILTIN_REGIS
 
 Toolchains that are still being developed may use an `unstable_` prefix in their ID, like
 `unstable_example`, to signal that their settings and behavior may change between releases. Use the
-full ID to enable them, and wherever moon refers to their configuration: project overrides in
+full ID to enable them, and wherever Moon refers to their configuration: project overrides in
 [`moon.config`](./project.mdx), task [`toolchains`](/moon/api/TaskConfig#toolchains), and
 environment variables like `MOON_UNSTABLE_EXAMPLE_VERSION` and `MOON_SKIP_INSTALL_DEPS`.
 
 A few places use the stable ID (without the prefix) instead, mostly because they're shared with
-proto:
+Proto:
 
 - **[`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>)** - Versions are inherited from
-  the `example` entry, not `unstable_example` (see [installing with proto](#installing-with-proto)).
+  the `example` entry, not `unstable_example` (see [installing with Proto](#installing-with-proto)).
 - **`PROTO_<ID>_VERSION`** - Set for tasks as `PROTO_EXAMPLE_VERSION`.
-- **[`moon bin`](../commands/bin.mdx)** - Passes the ID to proto, so run `moon bin example`.
+- **[`moon bin`](../commands/bin.mdx)** - Passes the ID to Proto, so run `moon bin example`.
 - **[`inheritedBy.toolchains`](/moon/api/InheritedByConfig#toolchains)** - Matches stable IDs, so
   tasks for every project that uses the toolchain are inherited with `example` (see
   [task inheritance](./task-inheritance.mdx#scoping-inheritance)).
@@ -209,11 +209,11 @@ rename it in your configuration.
 
 ## Creating a toolchain
 
-Toolchains are built with the same tooling as every other moon plugin. Read the
+Toolchains are built with the same tooling as every other Moon plugin. Read the
 [WASM plugin docs](../../../wasm/docs/index.mdx) first, as they cover how plugins work, the sandbox
 they run in, the host functions available to them, and how to create, build, and publish a plugin
 crate. Then implement the [toolchain specific API functions](../../../wasm/docs/toolchain.mdx) for
-each tier your toolchain supports. Tier 3 also requires proto's
+each tier your toolchain supports. Tier 3 also requires Proto's
 [tool API functions](../../../wasm/docs/tool.mdx), implemented in the same plugin.
 
 ## Configuration
@@ -224,7 +224,7 @@ Toolchains are configured in `.moon/toolchains.config`, by ID. Alongside its own
 - [`plugin`](/moon/api/ToolchainPluginConfig#plugin) <TypeLabel type="string" /> - The locator of the
   WASM plugin. Not required for [built-in toolchains](#built-in-toolchains).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  the tool to download and install through proto, for toolchains that support
+  the tool to download and install through Proto, for toolchains that support
   [tier 3](#tier-3-tool-management). When not defined, the tool's binary on your `PATH` is used.
 - [`versionFromPrototools`](/moon/api/ToolchainPluginConfig#versionfromprototools) <TypeLabel type="boolean | string" /> -
   Inherit `version` from [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) when it isn't configured. `true` matches the toolchain's
@@ -304,13 +304,13 @@ hashing its tasks, and scaffolding Docker images. A few things work differently:
 
 ## Tier 1: Syncing and usage detection
 
-Tier 1 makes moon aware of a toolchain: which projects and tasks use it, which files belong to it,
+Tier 1 makes Moon aware of a toolchain: which projects and tasks use it, which files belong to it,
 and how it takes part in syncing and Docker builds. Everything else a toolchain does for a task
 starts with the task being associated with it.
 
 ### Syncing operations
 
-Toolchains can keep files in your repository in line with moon's configuration, like writing a
+Toolchains can keep files in your repository in line with Moon's configuration, like writing a
 project's dependencies into its manifest, to ensure a healthy repository state. Syncing
 happens in two actions, both of which run before tasks:
 
@@ -364,7 +364,7 @@ uses the `system` toolchain.
 
 ### Docker integration
 
-Toolchains take part in moon's [Docker workflow](../guides/docker.mdx):
+Toolchains take part in Moon's [Docker workflow](../guides/docker.mdx):
 
 - [`moon docker scaffold`](../commands/docker/scaffold.mdx) - Copies every enabled toolchain's
   manifests, lockfiles, and configuration files from the workspace root, the root of each project,
@@ -390,17 +390,17 @@ Toolchains take part in moon's [Docker workflow](../guides/docker.mdx):
 ### Version detection
 
 When running [`moon toolchain add`](../commands/toolchain/add.mdx) for a toolchain that supports
-[tier 3](#tier-3-tool-management), moon detects the version to configure from ecosystem specific version files in the
+[tier 3](#tier-3-tool-management), Moon detects the version to configure from ecosystem specific version files in the
 current directory. Each toolchain checks its files
-in order, and the first match wins. When no version is found, moon prompts for one.
+in order, and the first match wins. When no version is found, Moon prompts for one.
 
-Version files are only read when adding a toolchain, never at runtime. When running tasks, moon uses
+Version files are only read when adding a toolchain, never at runtime. When running tasks, Moon uses
 the configured [`version`](/moon/api/ToolchainPluginConfig#version), or the one inherited from
 [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>).
 
 ## Tier 2: Ecosystem integration
 
-Tier 2 integrates moon with a language's ecosystem, like its manifests, lockfiles, and dependencies,
+Tier 2 integrates Moon with a language's ecosystem, like its manifests, lockfiles, and dependencies,
 so that the project graph, task execution, and task hashing understand your code. Much of it
 revolves around the [dependencies root](#locating-dependencies-root), where dependencies are
 installed, environments are set up, and lockfiles are read.
@@ -421,7 +421,7 @@ manager. When a toolchain requires another:
   required toolchain's matching action runs before or after its own, in the same dependencies root,
   or isn't ordered against it. For example, the JavaScript toolchain sets up Node.js and the package
   manager before installing dependencies, as installing runs them.
-- A required toolchain that's ordered against one of these actions must be enabled, otherwise moon
+- A required toolchain that's ordered against one of these actions must be enabled, otherwise Moon
   fails with an error like "Toolchain javascript requires the toolchain pnpm, but it has not been
   configured!". Disabling it in a project with `toolchains.<id>: false` fails the same way.
 
@@ -451,7 +451,7 @@ The files a toolchain reads are tracked, so changing them invalidates the projec
 
 Before a process runs, toolchains can modify it with the project's settings, at three levels:
 
-- **All commands** (`extend_command`) - Every command moon runs with the toolchain, which includes
+- **All commands** (`extend_command`) - Every command Moon runs with the toolchain, which includes
   tasks, and the commands that toolchains run to install dependencies and set up environments.
 - **Task commands** (`extend_task_command`) - Tasks that run a [`command`](./task.mdx#command).
 - **Task scripts** (`extend_task_script`) - Tasks that run a [`script`](./task.mdx#script).
@@ -483,7 +483,7 @@ located, so their environments are set up, and their manifests are hashed, in th
 
 Projects that share a root share a single install and environment setup, which run once per root,
 no matter how many projects need them. A project that isn't a member of its root is skipped, as is
-a project without a root, so moon only sets up the tool itself for them.
+a project without a root, so Moon only sets up the tool itself for them.
 
 Roots and the projects in them make up the [layout graph](../advanced/layout-graph.mdx). To see the
 root that each project was placed in, and its role there, run
@@ -491,12 +491,12 @@ root that each project was placed in, and its role there, run
 
 ### Installing and deduping dependencies
 
-Before running a task, moon installs dependencies in an `InstallDependencies` action, for each of
+Before running a task, Moon installs dependencies in an `InstallDependencies` action, for each of
 the task's toolchains that supports it, in the [dependencies root](#locating-dependencies-root) of
 the task's project. [`moon docker setup`](../commands/docker/setup.mdx) runs the same action for the
 focused projects.
 
-moon only installs when something has changed since the last install in that root:
+Moon only installs when something has changed since the last install in that root:
 
 - The contents of any of the toolchain's lockfiles.
 - The dependencies declared in the root's manifest and its members' manifests, which are only
@@ -506,7 +506,7 @@ moon only installs when something has changed since the last install in that roo
 - The configuration files of those toolchains in the root, like `.npmrc` or `.cargo/config.toml`.
 
 It always installs when dependencies haven't been installed yet. A toolchain can report whether
-they're installed, like Rust when `Cargo.lock` exists, and otherwise moon checks for its vendor
+they're installed, like Rust when `Cargo.lock` exists, and otherwise Moon checks for its vendor
 directory, like `node_modules`. Files that the install itself changes, like a lockfile it rewrites, don't
 trigger another install on the next run.
 
@@ -516,7 +516,7 @@ only runs locally, never in CI, and is skipped on the first install.
 The install is skipped when:
 
 - Running in CI, and dependencies are already installed in the dependencies root (as described
-  above), as moon assumes they were installed before it ran.
+  above), as Moon assumes they were installed before it ran.
 - There's no internet connection (see [offline mode](../guides/offline-mode.mdx)).
 - Running against affected files locally, unless dependencies haven't been installed yet, like in a
   fresh clone.
@@ -540,7 +540,7 @@ $ MOON_SKIP_INSTALL_DEPS=true moon run app:build
 
 ### Parsing manifest and lock files
 
-When hashing a task, moon parses the project's manifest, and resolves each dependency it declares
+When hashing a task, Moon parses the project's manifest, and resolves each dependency it declares
 against the lockfile in the [dependencies root](#locating-dependencies-root). The resolved version
 or checksum is included in the task's hash, so upgrading a dependency only invalidates the tasks of
 projects that declare it, instead of every task in the repository.
@@ -561,7 +561,7 @@ JavaScript toolchain, are set up in the same root, before or after its own, as t
 locate a root of their own. [`moon setup`](../commands/setup.mdx) also runs it, when the
 dependencies root is the workspace root.
 
-Commands are only re-run when they, or the toolchain's settings, change. moon doesn't check what
+Commands are only re-run when they, or the toolchain's settings, change. Moon doesn't check what
 they created on disk, so deleting a generated directory doesn't trigger a re-run.
 
 ### Hashing task content
@@ -589,15 +589,15 @@ inputs with `inputs: []` don't inherit them, and a toolchain can opt out of this
 
 ## Tier 3: Tool management
 
-Tier 3 lets moon download, install, and pin a tool for you, like Go, Node.js, or Python, so every
+Tier 3 lets Moon download, install, and pin a tool for you, like Go, Node.js, or Python, so every
 developer and CI machine runs the same version without installing it themselves. It's enabled by
 configuring a [`version`](/moon/api/ToolchainPluginConfig#version), or inheriting one from
-[`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>). Without a version, moon uses the
+[`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>). Without a version, Moon uses the
 tool's binary on your `PATH`, which must already be installed.
 
-### Installing with proto
+### Installing with Proto
 
-Tools are installed through [proto](../../../proto/docs/index.mdx), moon's multi-language version
+Tools are installed through [Proto](../../../proto/docs/index.mdx), Moon's multi-language version
 manager. The version comes from the first of:
 
 1. A project's `version` [override](#project-overrides), for that project's tasks.
@@ -606,29 +606,29 @@ manager. The version comes from the first of:
    like when [testing against multiple versions](../guides/open-source.mdx#testing-multiple-tool-versions)
    in CI.
 3. The `version` setting in [`.moon/toolchains.config`](#configuration).
-4. The [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) file in the directory moon
+4. The [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) file in the directory Moon
    runs in (normally the workspace root), matched by the toolchain's stable ID, unless
    [`versionFromPrototools`](/moon/api/ToolchainPluginConfig#versionfromprototools) is disabled.
 
-Tools are installed into proto's store, and versions that are already installed are reused, even
-across workspaces. If proto itself isn't installed yet, moon installs it first, at the version set
+Tools are installed into Proto's store, and versions that are already installed are reused, even
+across workspaces. If Proto itself isn't installed yet, Moon installs it first, at the version set
 by [`proto.version`](/moon/api/ProtoConfig#version) in `.moon/toolchains.config`.
 
-proto only applies the security-sensitive settings of a local
+Proto only applies the security-sensitive settings of a local
 [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) file, like `[env]`, `[plugins]`,
-and `[tools.*]`, once the file is trusted. As moon already runs the workspace's tasks, every
+and `[tools.*]`, once the file is trusted. As Moon already runs the workspace's tasks, every
 [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) file within the workspace is
 trusted automatically, while other local files, like one in a parent directory of the workspace,
 must be trusted with [`proto trust`](../../../proto/docs/commands/trust.mdx) first. In CI, every
 file is trusted.
 
-For tasks that use the toolchain, moon prepends the tool's executable directories (and its global
+For tasks that use the toolchain, Moon prepends the tool's executable directories (and its global
 packages directory) to `PATH`, and sets the `PROTO_<ID>_VERSION` environment variable (using the
 stable ID), so the task always runs the configured version. Commands that toolchains run, like
 installing dependencies, get the same environment.
 
 Some tools need more than a binary on `PATH`,
-like Java expecting `JAVA_HOME`. moon also activates the environment of each of
+like Java expecting `JAVA_HOME`. Moon also activates the environment of each of
 these toolchains, the same way [`proto activate`](../../../proto/docs/commands/activate.mdx) does in
 your shell, which may set environment variables and prepend more directories to `PATH`. Activation
 never overrides a variable that's already configured for the command, like a task's
@@ -638,13 +638,13 @@ precedence over the toolchains it requires. For example, npm's executables come 
 Node.js, so a task runs the configured npm, instead of the one that Node.js bundles.
 
 To use the binaries on your `PATH` instead, set the `MOON_TOOLCHAIN_FORCE_GLOBALS` environment
-variable to `true` for every toolchain, or to a comma-separated list of toolchain IDs. moon then
+variable to `true` for every toolchain, or to a comma-separated list of toolchain IDs. Moon then
 doesn't install those tools, or add them to `PATH`. This is useful in Docker images that already
 include the tools (see [using system binaries](../guides/docker.mdx#using-system-binaries)), or
 when [offline](../guides/offline-mode.mdx) and a tool isn't installed yet.
 
 ```shell
-# Print the path to the Node.js binary managed by moon
+# Print the path to the Node.js binary managed by Moon
 $ moon bin node
 
 # Run a task with a different Node.js version
@@ -656,7 +656,7 @@ $ MOON_TOOLCHAIN_FORCE_GLOBALS=go moon run server:build
 
 ### Setup and teardown
 
-moon installs a tool in a `SetupToolchain` action, which runs:
+Moon installs a tool in a `SetupToolchain` action, which runs:
 
 - Before tasks that use the toolchain, after the toolchains it requires are set up. When a project
   overrides `version`, that version is set up for its tasks.

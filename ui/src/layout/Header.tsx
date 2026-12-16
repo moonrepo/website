@@ -131,7 +131,7 @@ export function Header({ className, logoHref, nav, onSearch }: HeaderProps) {
 				className="shrink-0 font-display font-medium font-stretch-125% text-[22px] text-graphite-500 tracking-[0.06em] sm:text-[28px] dark:text-brand"
 				href={logoHref}
 			>
-				MOONREPO
+				TITON
 			</a>
 
 			<nav aria-label="Main" className="hidden items-center gap-8 lg:flex">

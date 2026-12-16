@@ -6,12 +6,12 @@ icon: ListTree
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { VersionLabel } from "@/components/VersionLabel";
 
-proto installs every version of a [tool](<./(plugin)/tool.mdx>) into its own directory in the
+Proto installs every version of a [tool](<./(plugin)/tool.mdx>) into its own directory in the
 [store](./store.mdx), like `~/.proto/tools/node/22.5.1`. Your shell doesn't look there, so something
-has to put those tools on your `PATH`, and decide which version runs when you type `node`. proto
+has to put those tools on your `PATH`, and decide which version runs when you type `node`. Proto
 offers three workflows for this, and they're designed to be combined:
 
-- **[Shims](#shims)** - Small executables in `~/.proto/shims` that hand every call to proto, which
+- **[Shims](#shims)** - Small executables in `~/.proto/shims` that hand every call to Proto, which
   [detects](./detection.mdx) the version for the current directory and runs it.
 - **[Binary linking](#binary-linking)** - Links in `~/.proto/bin` that point straight at a specific
   installed version, with no detection and no overhead.
@@ -26,8 +26,8 @@ linking for you. Shell activation is opt-in. Not sure which to use? See the
 
 A shim is a tiny executable in `~/.proto/shims`, named after an executable that a tool provides,
 like `node`, `npm`, or `npx`. A shim isn't a link to the tool. Every shim is the same
-`proto-shim` binary that ships with proto (with an `.exe` extension on Windows), which reads its own
-file name to determine the tool, and re-invokes proto with [`proto run`](../commands/run.mdx). These
+`proto-shim` binary that ships with Proto (with an `.exe` extension on Windows), which reads its own
+file name to determine the tool, and re-invokes Proto with [`proto run`](../commands/run.mdx). These
 are equivalent:
 
 ```shell
@@ -48,14 +48,14 @@ is on a different drive than `proto-shim`, the shim is a copy instead.
 
 Shims are the most flexible workflow: they pick the version for the directory you call them from,
 on every call, and work anywhere `~/.proto/shims` is on `PATH`, including scripts, editors, and CI.
-The trade-off is a small cost per call, as proto loads its configuration and the tool's plugin
+The trade-off is a small cost per call, as Proto loads its configuration and the tool's plugin
 before the tool starts. It's rarely noticeable for commands you run by hand, but adds up in
 something that spawns a tool thousands of times.
 
-A shim only runs a version that proto [detects](./detection.mdx) for the current directory, like a
-pin in [`.prototools`](./config.mdx) or a version in `.nvmrc`. If no version is detected, or proto
+A shim only runs a version that Proto [detects](./detection.mdx) for the current directory, like a
+pin in [`.prototools`](./config.mdx) or a version in `.nvmrc`. If no version is detected, or Proto
 doesn't manage the tool at all, the shim falls back to an executable with the same name elsewhere on
-`PATH`, like a system install, skipping proto's own directories. If there isn't one, it fails with
+`PATH`, like a system install, skipping Proto's own directories. If there isn't one, it fails with
 an error suggesting that you pin a version. So after installing a tool, pin a fallback version for
 it, as described in [setup](#setup).
 
@@ -82,9 +82,9 @@ A globals directory that's already on your `PATH`, like `~/.local/bin`, which ma
 into, isn't prepended again. It keeps the position you gave it, so it doesn't shadow the directories
 before it. Activation and [`proto exec`](../commands/exec.mdx) follow the same rule.
 
-On macOS and Linux, the shim and proto each replace their own process instead of spawning a child,
+On macOS and Linux, the shim and Proto each replace their own process instead of spawning a child,
 so signals like `Ctrl+C` go straight to the tool, and no extra processes linger. On Windows, where
-that isn't possible, the shim waits for proto and passes `Ctrl+C` through to the tool.
+that isn't possible, the shim waits for Proto and passes `Ctrl+C` through to the tool.
 
 Shims for secondary executables, like `npx` from npm or `bunx` from Bun, are described in
 `~/.proto/shims/registry.json`, which records the tool that owns the executable and any arguments to
@@ -120,11 +120,11 @@ doesn't pin its own version:
 $ proto pin node 22 --to global
 ```
 
-You don't create shims yourself. When you install a tool version, proto creates a shim for each
+You don't create shims yourself. When you install a tool version, Proto creates a shim for each
 executable that the tool's plugin exposes (a plugin can opt an executable out, see
 [executables](<./(plugin)/tool.mdx#executables>)). Re-running
 [`proto install`](../commands/install.mdx) for an installed version recreates any shims that are
-missing, and when a proto upgrade changes `proto-shim`, a tool's shims are recreated the next time
+missing, and when a Proto upgrade changes `proto-shim`, a tool's shims are recreated the next time
 you install it. A tool's shims are removed when its last version is uninstalled.
 
 If your shims are missing or broken, regenerate them with [`proto regen`](../commands/regen.mdx). It
@@ -141,16 +141,16 @@ $ proto regen
 ## Binary linking
 
 Binary linking puts symlinks in `~/.proto/bin` that point directly at a tool's executables, for a
-specific installed version. Running one runs the tool itself: proto isn't involved, so there's no
+specific installed version. Running one runs the tool itself: Proto isn't involved, so there's no
 version detection, no `[env]` variables, and no overhead.
 
 On Windows, binaries are symlinks too <VersionLabel version="0.64.0" />. Creating them requires
-Developer Mode or administrator privileges, and without either, proto copies the executables
+Developer Mode or administrator privileges, and without either, Proto copies the executables
 instead, which works the same but uses more disk space.
 [`proto diagnose`](../commands/diagnose.mdx) warns when that's the case.
 
 A linked binary doesn't follow the version you pinned. Each one points at the highest installed
-version within its range, and proto links several of them per tool:
+version within its range, and Proto links several of them per tool:
 
 - `~/.proto/bin/node` - The highest installed version.
 - `~/.proto/bin/node-<major>` - The highest installed version of each major, like `node-20` and
@@ -181,7 +181,7 @@ its [executables](<./(plugin)/tool.mdx#executables>) get a binary.
 Binaries are used when `~/.proto/bin` is on `PATH`, after `~/.proto/shims` if you use both.
 [`proto setup`](../commands/setup.mdx) adds it (see [shims setup](#setup)). Keep it on `PATH` even
 if you don't use binary linking, as `proto` and `proto-shim` themselves live there, unless you
-installed proto elsewhere, like with [Nix](../index.mdx#nix).
+installed Proto elsewhere, like with [Nix](../index.mdx#nix).
 
 Binaries update as you install and uninstall versions. Installing a version relinks the tool's
 binaries, so a new highest version takes over `node`, `node-22`, and so on. Uninstalling a version
@@ -203,7 +203,7 @@ $ proto regen --bin
 ## Shell activation
 
 Shell activation, also known as shell hooks, changes your shell session itself, instead of routing
-calls through proto. In your shell profile, you evaluate the output of
+calls through Proto. In your shell profile, you evaluate the output of
 [`proto activate`](../commands/activate.mdx), which registers a hook that runs whenever the prompt
 is drawn or the directory changes (depending on the [shell](#supported-shells)). Each time you move
 between projects, `node` is already the right version:
@@ -221,13 +221,13 @@ $ which node
 ```
 
 Because `node` resolves to the real executable, calls have no overhead. The cost moves to the hook
-instead, which runs proto once per prompt or directory change. And because variables and
-directories are exported into the session, everything you run sees them, not only the tools proto
+instead, which runs Proto once per prompt or directory change. And because variables and
+directories are exported into the session, everything you run sees them, not only the tools Proto
 runs, including executables from globally installed packages.
 
 ### How activation works
 
-Each time the hook runs, proto:
+Each time the hook runs, Proto:
 
 1. Undoes what the previous run applied, unsetting variables and aliases that are no longer
    configured, and removing its own `PATH` entries, so they don't pile up.
@@ -240,7 +240,7 @@ Each time the hook runs, proto:
    defines [shell aliases](#shell-aliases). Values are set as-is, and a variable whose name isn't a
    valid shell variable name (letters, digits, and underscores, not starting with a digit) is
    skipped with a warning.
-6. Puts a [pinned proto version](./config.mdx#pinning-proto) (an exact version) on `PATH`, and sets
+6. Puts a [pinned Proto version](./config.mdx#pinning-proto) (an exact version) on `PATH`, and sets
    `PROTO_HOME` when it isn't set.
 7. Appends `~/.proto/shims` and `~/.proto/bin` after the tool directories, so tools that weren't
    activated still resolve through [shims](#shims) and [binaries](#binary-linking).
@@ -451,11 +451,11 @@ Each workflow trades flexibility for speed differently:
 |                           | Shims                                                                                | Binary linking                           | Shell activation                                       |
 | ------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------ |
 | Version used              | Detected for the current directory, per call, or the next one on `PATH` when none is | Highest installed, or a versioned binary | Detected for the current directory, when the hook runs |
-| Overhead                  | proto runs before every call                                                         | None                                     | None per call; proto runs on each trigger              |
+| Overhead                  | Proto runs before every call                                                         | None                                     | None per call; Proto runs on each trigger              |
 | `[env]` variables         | Set for the tool's process                                                           | Not applied                              | Exported into the shell                                |
 | Global packages on `PATH` | Only within the tool's process                                                       | No                                       | Yes                                                    |
 | Missing versions          | Installed when `auto-install` is enabled                                             | Only installed versions are linked       | Skipped                                                |
-| Pinned proto version      | No                                                                                   | No                                       | Yes                                                    |
+| Pinned Proto version      | No                                                                                   | No                                       | Yes                                                    |
 | Scripts, editors, and CI  | Yes                                                                                  | Yes                                      | Interactive shells only                                |
 | Setup                     | `~/.proto/shims` on `PATH`                                                           | `~/.proto/bin` on `PATH`                 | A hook in your shell profile                           |
 
@@ -466,7 +466,7 @@ Which to use:
   in, everywhere. Binaries fill in behind them, with `proto` itself, versioned executables like
   `node-20`, and executables that don't have a shim.
 - **Add shell activation** - For your interactive shell, when you want `[env]` variables, shell
-  aliases, and globally installed packages in your session, a pinned proto version, or no overhead
+  aliases, and globally installed packages in your session, a pinned Proto version, or no overhead
   per call. Keep shims and binaries on `PATH` underneath, for scripts and editors, and for tools
   that activation skips.
 - **Binaries only** - When you want one version of each tool everywhere, with zero overhead, like in

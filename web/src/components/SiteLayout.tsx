@@ -1,6 +1,6 @@
-import { Footer } from '@moonrepo/ui/layout/Footer';
-import { Hatch, PageFrame } from '@moonrepo/ui/layout/Frame';
-import type { ProductTheme } from '@moonrepo/ui/theme';
+import { Footer } from '@titon/ui/layout/Footer';
+import { Hatch, PageFrame } from '@titon/ui/layout/Frame';
+import type { ProductTheme } from '@titon/ui/theme';
 import type { ReactNode } from 'react';
 import { footerProps } from '@/lib/site';
 import { SiteHeader } from './SiteHeader';

@@ -5,13 +5,13 @@ title: Ruby
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The Ruby toolchain integrates [Ruby](https://www.ruby-lang.org) into moon. With it enabled, moon:
+The Ruby toolchain integrates [Ruby](https://www.ruby-lang.org) into Moon. With it enabled, Moon:
 
 - Detects Ruby projects (from files like `Gemfile`, `*.gemspec`, and `Rakefile`) and Ruby tasks (from commands like `bundle`, `rake`, and `rspec`).
 - Configures [Bundler](https://bundler.io) to install gems into a local `vendor/bundle` directory, and runs `bundle install` before tasks whenever the lockfile changes.
 - Infers [project dependencies](<../(fundamentals)/project.mdx#dependencies>) from local gems in each `Gemfile` and from gemspec dependencies, and uses gem names as project [aliases](<../(fundamentals)/project.mdx#aliases>).
 - Adds binstubs (the `bin` directory next to a `Gemfile`) to `PATH` for tasks, and runs gem executables through `bundle exec`.
-- Downloads and installs a specific Ruby version through [proto](../../../proto/docs/index.mdx).
+- Downloads and installs a specific Ruby version through [Proto](../../../proto/docs/index.mdx).
 
 Enable it whenever your repository contains Ruby applications, services, or gems, such as a Rails app alongside a handful of internal gems, or scripts driven by `rake`.
 
@@ -19,14 +19,14 @@ Enable it whenever your repository contains Ruby applications, services, or gems
 
 Before enabling the Ruby toolchain, make sure you have the following:
 
-- **Ruby** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Ruby for you. Otherwise, a `ruby` binary must be available on your `PATH`.
-- **Bundler** - The toolchain runs `bundle` to configure Bundler and install gems. Bundler ships with Ruby as a default gem, so a Ruby installed by moon already includes it.
+- **Ruby** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Ruby for you. Otherwise, a `ruby` binary must be available on your `PATH`.
+- **Bundler** - The toolchain runs `bundle` to configure Bundler and install gems. Bundler ships with Ruby as a default gem, so a Ruby installed by Moon already includes it.
 - **A `Gemfile`** - Gems are only installed in directories that contain a `Gemfile` (or Bundler's alternative `gems.rb`), or its lockfile. See [locating dependencies root](#locating-dependencies-root).
-- **A supported platform** - When moon installs Ruby, it downloads a pre-built Ruby, which is only available for Linux (x64 and arm64) and macOS on Apple Silicon. On other platforms, install Ruby yourself and leave `version` unset. See [installing with proto](#installing-with-proto).
+- **A supported platform** - When Moon installs Ruby, it downloads a pre-built Ruby, which is only available for Linux (x64 and arm64) and macOS on Apple Silicon. On other platforms, install Ruby yourself and leave `version` unset. See [installing with Proto](#installing-with-proto).
 
 ### Repository structure
 
-The Ruby toolchain supports the following repository layouts. Directories only become moon
+The Ruby toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../(fundamentals)/project.mdx>) when they're matched by the [`projects`](/moon/api/WorkspaceConfig#projects)
 setting in [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>).
 
@@ -46,7 +46,7 @@ The repository is a single Ruby application or gem, configured as a [root-level 
 └── Gemfile.lock
 ```
 
-In this layout, the project and the dependencies root are the same directory, so moon configures Bundler and installs gems there before the project's tasks run.
+In this layout, the project and the dependencies root are the same directory, so Moon configures Bundler and installs gems there before the project's tasks run.
 
 #### A `Gemfile` per project
 
@@ -69,7 +69,7 @@ Each application and gem owns its `Gemfile` and lockfile, and applications refer
         └── Gemfile.lock
 ```
 
-In this layout, every project is its own dependencies root, with its own lockfile and `vendor/bundle` directory. moon installs gems per project, only for the projects whose tasks are running, and turns `path:` gems into [project dependencies](#extending-projects).
+In this layout, every project is its own dependencies root, with its own lockfile and `vendor/bundle` directory. Moon installs gems per project, only for the projects whose tasks are running, and turns `path:` gems into [project dependencies](#extending-projects).
 
 #### A shared root `Gemfile`
 
@@ -93,13 +93,13 @@ source "https://rubygems.org"
 gem "billing", path: "gems/billing"
 ```
 
-In this layout, every project resolves to the workspace root as its dependencies root. The local gems that the root `Gemfile` declares, like `gems/billing`, are members of the root, so moon installs the root's gems before their tasks run. Projects that aren't local gems of the root, like `apps/api`, still run their tasks with the root's bundle and binstubs, but don't trigger an install (see [caveats](#caveats)).
+In this layout, every project resolves to the workspace root as its dependencies root. The local gems that the root `Gemfile` declares, like `gems/billing`, are members of the root, so Moon installs the root's gems before their tasks run. Projects that aren't local gems of the root, like `apps/api`, still run their tasks with the root's bundle and binstubs, but don't trigger an install (see [caveats](#caveats)).
 
-Local gems in this layout shouldn't have a `Gemfile` of their own (like the one `bundle gem` generates), as moon would locate it as their dependencies root instead. See [locating dependencies root](#locating-dependencies-root) for how roots and their members are found.
+Local gems in this layout shouldn't have a `Gemfile` of their own (like the one `bundle gem` generates), as Moon would locate it as their dependencies root instead. See [locating dependencies root](#locating-dependencies-root) for how roots and their members are found.
 
 ## Installation
 
-The Ruby toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required. Enable it
+The Ruby toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required. Enable it
 by adding a `ruby` entry to [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../commands/toolchain/add.mdx), which writes the entry for you.
 
@@ -120,19 +120,19 @@ $ moon toolchain add ruby --yes
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Ruby for you (see
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install Ruby for you (see
 [tool management](#tier-3-tool-management)).
 
 ## Configuration
 
 The following settings are available under the `ruby` entry of [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>).
 
-- `bundlePath` <TypeLabel type="string" /> - Where Bundler installs gems, relative to the dependencies root. moon also checks this directory for installed gems, so it's only read from [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>). Defaults to `vendor/bundle`. See [Bundler configuration](#bundler-configuration).
+- `bundlePath` <TypeLabel type="string" /> - Where Bundler installs gems, relative to the dependencies root. Moon also checks this directory for installed gems, so it's only read from [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>). Defaults to `vendor/bundle`. See [Bundler configuration](#bundler-configuration).
 - `bundlerInstallArgs` <TypeLabel type="string[]" /> - Extra arguments appended to the `bundle install` command, such as `["--jobs", "4"]`. Defaults to `[]`. See [Bundler configuration](#bundler-configuration).
 - `frozen` <TypeLabel type="boolean" /> - Run installs in frozen mode, so Bundler fails instead of updating a lockfile that's out of sync with the `Gemfile`. Installs in CI are always frozen when a lockfile exists. Defaults to `false`. See [Bundler configuration](#bundler-configuration).
 - `packageManager` <TypeLabel type="bundler" /> - The dependency manager used to install gems. Bundler is currently the only option. Defaults to `bundler`.
 - `productionWithoutGroups` <TypeLabel type="string[]" /> - Gem groups to exclude from production installs, and to treat as development-only when inferring project dependencies. Not set by default, which excludes the `development` and `test` groups. See [production gem groups](#production-gem-groups).
-- [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of Ruby to download and install through proto. When not defined, the `ruby` binary on your `PATH` is used.
+- [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of Ruby to download and install through Proto. When not defined, the `ruby` binary on your `PATH` is used.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -164,7 +164,7 @@ their [`moon.config`](<../(fundamentals)/project.mdx>), as described in [project
   }}
 />
 
-`bundlePath` can't be overridden, as moon checks for installed gems in the workspace's directory, so a project's value is ignored with a warning. Installs in a [shared root `Gemfile`](#a-shared-root-gemfile) use the settings of the project at the root, if there is one, otherwise those in [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>) (see [versions and configuration](../advanced/layout-graph.mdx#versions-and-configuration)).
+`bundlePath` can't be overridden, as Moon checks for installed gems in the workspace's directory, so a project's value is ignored with a warning. Installs in a [shared root `Gemfile`](#a-shared-root-gemfile) use the settings of the project at the root, if there is one, otherwise those in [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>) (see [versions and configuration](../advanced/layout-graph.mdx#versions-and-configuration)).
 
 ## Core features
 
@@ -172,16 +172,16 @@ their [`moon.config`](<../(fundamentals)/project.mdx>), as described in [project
 
 Installs gems into a directory inside each dependencies root, instead of into a shared Ruby installation, which keeps each root isolated and easy to cache. It's enabled by default, and it runs before installing dependencies, while [setting up the environment](#setting-up-the-environment).
 
-moon sets Bundler's install path in the dependencies root's `.bundle/config` file, so that `bundle exec` and other Bundler commands find the gems. It only runs when the file doesn't already set `path` to `bundlePath`, and leaves your other settings in the file as-is.
+Moon sets Bundler's install path in the dependencies root's `.bundle/config` file, so that `bundle exec` and other Bundler commands find the gems. It only runs when the file doesn't already set `path` to `bundlePath`, and leaves your other settings in the file as-is.
 
 ```shell
 # Runs when `.bundle/config` doesn't set `path` to `bundlePath`
 $ bundle config set --local path vendor/bundle
 ```
 
-- `bundlePath` sets where gems are installed. moon also uses this directory to decide whether gems are installed: it always installs when the directory is missing or empty, skips the install in CI when it isn't, and never copies it into Docker skeletons.
-- `frozen` sets `BUNDLE_FROZEN` on the `bundle install` that moon runs, so it fails instead of updating a lockfile that's out of sync with the `Gemfile`. As it isn't persisted in `.bundle/config`, `bundle add` and `bundle update` keep working outside of moon. Installs in CI are always frozen when the dependencies root has a lockfile, even when `frozen` is disabled.
-- `bundlerInstallArgs` appends extra arguments to every `bundle install` that moon runs.
+- `bundlePath` sets where gems are installed. Moon also uses this directory to decide whether gems are installed: it always installs when the directory is missing or empty, skips the install in CI when it isn't, and never copies it into Docker skeletons.
+- `frozen` sets `BUNDLE_FROZEN` on the `bundle install` that Moon runs, so it fails instead of updating a lockfile that's out of sync with the `Gemfile`. As it isn't persisted in `.bundle/config`, `bundle add` and `bundle update` keep working outside of Moon. Installs in CI are always frozen when the dependencies root has a lockfile, even when `frozen` is disabled.
+- `bundlerInstallArgs` appends extra arguments to every `bundle install` that Moon runs.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -244,7 +244,7 @@ The Ruby toolchain integrates with the following steps of the [Docker workflow](
 
 ### Version detection
 
-When running [`moon toolchain add`](../commands/toolchain/add.mdx), moon detects the Ruby version from the following files, and uses the first match:
+When running [`moon toolchain add`](../commands/toolchain/add.mdx), Moon detects the Ruby version from the following files, and uses the first match:
 
 1. `.ruby-version` - A version, with or without a `ruby-` prefix (`3.4.7` or `ruby-3.4.7`). Versions of other Ruby engines, like JRuby, are ignored.
 
@@ -252,7 +252,7 @@ When running [`moon toolchain add`](../commands/toolchain/add.mdx), moon detects
 
 ### Extending projects
 
-When building the [project graph](<../(fundamentals)/project-graph.mdx>), moon asks the Ruby toolchain to extend each project
+When building the [project graph](<../(fundamentals)/project-graph.mdx>), Moon asks the Ruby toolchain to extend each project
 with information from its `Gemfile` (or `gems.rb`) and gemspec:
 
 - **Dependencies** - Local gems in the project's `Gemfile` that point to another project become implicit [project dependencies](<../(fundamentals)/project.mdx#dependencies>). Local gems are declared with `path:`, inside a `path "<dir>" do` block, or with `gemspec path:`, and are matched to a project by their directory, or by their gem name. They're scoped as `development` when the gem belongs to a development-only group, and `production` otherwise (see [production gem groups](#production-gem-groups)).
@@ -284,12 +284,12 @@ end
 
 In this example, the `billing` project is aliased as `billing`, and depends on the `money` project with the `production` scope, and on the `test_support` project with the `development` scope. Gems that aren't projects in the workspace are ignored.
 
-`Gemfile` and gemspec files are Ruby code, and moon doesn't evaluate them. Only literal declarations are recognized (see [caveats](#caveats)).
+`Gemfile` and gemspec files are Ruby code, and Moon doesn't evaluate them. Only literal declarations are recognized (see [caveats](#caveats)).
 
 ### Extending tasks
 
-- **Binstubs** - For every task, moon prepends the `bin` directory of the project's [dependencies root](#locating-dependencies-root) to `PATH`, when the directory exists. This includes binstubs generated with `bundle binstubs`, and the `bin` directory that Rails apps include by default.
-- **Gem executables** - When a task's command is a gem executable that's only installed in the bundle, moon runs it with `bundle exec`, as it isn't on `PATH` otherwise. A binstub of the same name in `bin` takes precedence. Scripts aren't rewritten, so prefix their commands with `bundle exec` yourself.
+- **Binstubs** - For every task, Moon prepends the `bin` directory of the project's [dependencies root](#locating-dependencies-root) to `PATH`, when the directory exists. This includes binstubs generated with `bundle binstubs`, and the `bin` directory that Rails apps include by default.
+- **Gem executables** - When a task's command is a gem executable that's only installed in the bundle, Moon runs it with `bundle exec`, as it isn't on `PATH` otherwise. A binstub of the same name in `bin` takes precedence. Scripts aren't rewritten, so prefix their commands with `bundle exec` yourself.
 - **Inputs** - Tasks inherit `.../{Gemfile,Gemfile.lock,gems.locked,gems.rb}` as an [input](<../(fundamentals)/task.mdx#inputs>) that's only used for affected tracking, so changing a `Gemfile` or lockfile in the project, or in any parent directory, affects the task. Tasks that set [`inputs`](/moon/api/TaskConfig#inputs) to an empty list don't inherit it.
 
 <ConfigTabs
@@ -312,7 +312,7 @@ In this example, the `billing` project is aliased as `billing`, and depends on t
 
 ### Locating dependencies root
 
-The dependencies root is the directory where Ruby installs dependencies, and where the `Gemfile.lock` lives. For each project, moon
+The dependencies root is the directory where Ruby installs dependencies, and where the `Gemfile.lock` lives. For each project, Moon
 walks up from the project's root and uses the first directory that contains:
 
 1. A `Gemfile.lock`, `gems.locked`, `Gemfile`, or `gems.rb` file.
@@ -325,7 +325,7 @@ inspected with [`moon layout-graph`](../commands/layout-graph.mdx).
 
 ### Installing and deduping dependencies
 
-Before running a task that uses the Ruby toolchain, moon installs dependencies in the project's
+Before running a task that uses the Ruby toolchain, Moon installs dependencies in the project's
 [dependencies root](#locating-dependencies-root):
 
 ```shell
@@ -334,15 +334,15 @@ $ bundle install
 ```
 
 Any `bundlerInstallArgs` are appended to the command, and `BUNDLE_FROZEN` is set when installing in frozen mode (see
-[Bundler configuration](#bundler-configuration)). When a `version` is configured, moon also sets `PROTO_RUBY_VERSION`, so
-proto's `bundle` shim runs with the configured Ruby, even in a root that isn't a project.
+[Bundler configuration](#bundler-configuration)). When a `version` is configured, Moon also sets `PROTO_RUBY_VERSION`, so
+Proto's `bundle` shim runs with the configured Ruby, even in a root that isn't a project.
 
-moon re-installs when the lockfile, the gems declared in `Gemfile` files, files like `*.gemspec` and `.ruby-version` in the
+Moon re-installs when the lockfile, the gems declared in `Gemfile` files, files like `*.gemspec` and `.ruby-version` in the
 root, or the toolchain's settings change, and always when the `bundlePath` directory is missing or empty.
 
 ### Parsing manifest and lock files
 
-When hashing a task, moon parses the `Gemfile` (or `gems.rb`) in the task's project, and resolves each gem it declares against
+When hashing a task, Moon parses the `Gemfile` (or `gems.rb`) in the task's project, and resolves each gem it declares against
 the `Gemfile.lock` (or `gems.locked`) in the [dependencies root](#locating-dependencies-root). The locked version of every
 declared gem is included in the task's hash, so tasks re-run after a `bundle update` changes them. Git gems are hashed by
 their locked revision, as their version often stays the same between commits.
@@ -352,31 +352,31 @@ local gems in a shared root, don't hash gem versions. A lockfile that can't be p
 
 ### Setting up the environment
 
-Before installing dependencies, moon sets up the Ruby environment in each [dependencies root](#locating-dependencies-root), which
+Before installing dependencies, Moon sets up the Ruby environment in each [dependencies root](#locating-dependencies-root), which
 configures Bundler to install gems into `bundlePath` (see [Bundler configuration](#bundler-configuration)). This step only runs
 a command when the root's `.bundle/config` file doesn't already set `path` to `bundlePath`.
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Ruby through [proto](../../../proto/docs/index.mdx), by
-downloading a prebuilt archive. Versions that are already installed are reused. See proto's [Ruby](../../../proto/docs/tools/ruby.mdx) page for more information.
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Ruby through [Proto](../../../proto/docs/index.mdx), by
+downloading a prebuilt archive. Versions that are already installed are reused. See Proto's [Ruby](../../../proto/docs/tools/ruby.mdx) page for more information.
 
-- **Versions** - Fully-qualified versions (`3.4.7`), partial versions (`3.4`), and the `latest` alias are resolved against Ruby's releases (from the `ruby/ruby` repository's git tags), and the pre-built Ruby builds listed in moonrepo's registry. Pre-releases like `4.0.0-preview.2` are supported (Ruby's own `4.0.0-preview2` format is accepted too), and a build suffix like `3.4.5+4` pins a specific pre-built.
+- **Versions** - Fully-qualified versions (`3.4.7`), partial versions (`3.4`), and the `latest` alias are resolved against Ruby's releases (from the `ruby/ruby` repository's git tags), and the pre-built Ruby builds listed in Titon's registry. Pre-releases like `4.0.0-preview.2` are supported (Ruby's own `4.0.0-preview2` format is accepted too), and a build suffix like `3.4.5+4` pins a specific pre-built.
 - **Platforms** - Pre-built Ruby is available for Linux (x64 and arm64) and macOS on Apple Silicon. Intel macOS and Windows aren't supported, and setup fails when no pre-built exists for the version and platform.
 - **Executables** - `ruby`, `bundle`, `gem`, `rake`, and `irb`, from the installation's `bin` directory.
-- **Store** - Ruby is installed into proto's store under the `ruby` tool identifier (for example
-  `~/.proto/tools/ruby/3.4.7`). This store is shared with proto, so a version previously installed
+- **Store** - Ruby is installed into Proto's store under the `ruby` tool identifier (for example
+  `~/.proto/tools/ruby/3.4.7`). This store is shared with Proto, so a version previously installed
   with [`proto install ruby`](../../../proto/docs/commands/install.mdx) is reused as-is.
 
 ## Caveats
 
 - **Projects outside a root don't install gems.** In a [shared root `Gemfile`](#a-shared-root-gemfile), only the project at the root and the local gems that the `Gemfile` declares belong to it. Running the tasks of other projects doesn't install the root's gems. Give such projects their own `Gemfile`, or run a task of a [root-level project](../guides/root-project.mdx), which installs them.
 - **Lockfiles must list your CI platform.** Installs in CI are frozen, so a lockfile that doesn't include the CI machine's platform fails the install. Add it with `bundle lock --add-platform <platform>`, like `x86_64-linux`.
-- **`Gemfile` scanning is best-effort.** Dynamic paths (like `File.expand_path(...)`) and `git:` gems are ignored. Use [`dependsOn`](/moon/api/ProjectConfig#dependson) for anything moon can't infer.
+- **`Gemfile` scanning is best-effort.** Dynamic paths (like `File.expand_path(...)`) and `git:` gems are ignored. Use [`dependsOn`](/moon/api/ProjectConfig#dependson) for anything Moon can't infer.
 - **Limited platforms for managed Ruby.** On platforms without a pre-built Ruby (see
-  [installing with proto](#installing-with-proto)), either leave `version` unset and install Ruby
-  yourself, or build it ahead of time with proto
+  [installing with Proto](#installing-with-proto)), either leave `version` unset and install Ruby
+  yourself, or build it ahead of time with Proto
   ([`proto install ruby 3.4.7 --build`](../../../proto/docs/commands/install.mdx), not available on
-  Windows), which moon then reuses.
+  Windows), which Moon then reuses.

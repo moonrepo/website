@@ -1,21 +1,21 @@
 ---
-title: Install proto
+title: Install Proto
 ---
 
-proto is a pluggable version manager for programming languages and their tooling, written in Rust.
+Proto is a pluggable version manager for programming languages and their tooling, written in Rust.
 It installs any number of versions of a [tool](<./(fundamentals)/(plugin)/tool.mdx>) side by side, and
 [detects](<./(fundamentals)/detection.mdx>) which one to run from the current directory, using a
 [`.prototools`](<./(fundamentals)/config.mdx>) file or the tool's own ecosystem files, like
 `.nvmrc`. One CLI manages Node.js, Python, Rust, Go, and more, and
-[plugins](<./(fundamentals)/(plugin)/plugin.mdx>) add support for anything else. proto also powers the
-toolchain of [moon](../../moon/docs/index.mdx).
+[plugins](<./(fundamentals)/(plugin)/plugin.mdx>) add support for anything else. Proto also powers the
+toolchain of [Moon](../../moon/docs/index.mdx).
 
-This page covers how to install proto, and how to keep it up to date. Already installed? Jump to
+This page covers how to install Proto, and how to keep it up to date. Already installed? Jump to
 [getting started](./start/index.mdx).
 
 ## Supported platforms
 
-proto is shipped as 2 self-contained binaries: `proto`, and `proto-shim`, which powers
+Proto is shipped as 2 self-contained binaries: `proto`, and `proto-shim`, which powers
 [shims](<./(fundamentals)/workflows.mdx#shims>). They're built for the following targets:
 
 | Operating system | Architecture          | Target                       |
@@ -30,7 +30,7 @@ proto is shipped as 2 self-contained binaries: `proto`, and `proto-shim`, which 
 
 ## Requirements
 
-proto unpacks tool archives itself, so it doesn't need external archive utilities. It does need:
+Proto unpacks tool archives itself, so it doesn't need external archive utilities. It does need:
 
 - **Git** - Most built-in tools load their available versions from Git tags (with
   `git ls-remote`), so `git` must be on your `PATH`.
@@ -126,14 +126,14 @@ $ & ([scriptblock]::Create((irm https://moonrepo.dev/install/proto.ps1))) 0.63.2
 
 ### Nix
 
-proto's repository provides a Nix flake for Linux (x64 and ARM64) and macOS on Apple Silicon. Run
-proto from the flake without installing it:
+Proto's repository provides a Nix flake for Linux (x64 and ARM64) and macOS on Apple Silicon. Run
+Proto from the flake without installing it:
 
 ```shell
 $ nix run github:moonrepo/proto -- --version
 ```
 
-Or, for a flake-based NixOS or home-manager configuration, add proto as an input, and use its
+Or, for a flake-based NixOS or home-manager configuration, add Proto as an input, and use its
 `default` package, which includes both binaries:
 
 ```nix title="flake.nix"
@@ -147,7 +147,7 @@ Or, for a flake-based NixOS or home-manager configuration, add proto as an input
 }
 ```
 
-Nix only provides the `proto` binaries. Tools that proto installs still live in `~/.proto`, so run
+Nix only provides the `proto` binaries. Tools that Proto installs still live in `~/.proto`, so run
 [`proto setup`](./commands/setup.mdx) (or use [shell
 activation](<./(fundamentals)/workflows.mdx#shell-activation>)) to put them on your `PATH`.
 
@@ -161,10 +161,10 @@ shell.
 
 ## Upgrading
 
-proto can upgrade itself with [`proto upgrade`](./commands/upgrade.mdx). It installs the new version
+Proto can upgrade itself with [`proto upgrade`](./commands/upgrade.mdx). It installs the new version
 into the [store](<./(fundamentals)/store.mdx>) like any other tool, then replaces `proto` and
 `proto-shim` in `~/.proto/bin`. The previous binaries are moved aside as `.backup` files, which the
-next command removes. If another proto process is running, it asks for confirmation first, as
+next command removes. If another Proto process is running, it asks for confirmation first, as
 replacing the binaries may interrupt it.
 
 ```shell
@@ -181,29 +181,29 @@ $ proto upgrade 0.62.0
 Upgrading requires an internet connection. Re-running an install script also installs the latest
 (or requested) version, overwriting the previous one.
 
-proto checks for a newer version in the background, at most once every 12 hours, and prints a
+Proto checks for a newer version in the background, at most once every 12 hours, and prints a
 notice when one is available. Set the `PROTO_VERSION_CHECK` environment variable to `false` to
 turn this off.
 
 ## Uninstalling
 
-proto keeps everything in its home directory, `~/.proto` (or `PROTO_HOME`), including every tool
+Proto keeps everything in its home directory, `~/.proto` (or `PROTO_HOME`), including every tool
 it installed. To uninstall it:
 
-1. Delete the `~/.proto` directory. This also removes every tool, plugin, and cached file proto
+1. Delete the `~/.proto` directory. This also removes every tool, plugin, and cached file Proto
    downloaded.
 2. Remove the `PROTO_HOME` and `PATH` lines that [`proto setup`](./commands/setup.mdx) added to your
    shell profile.
 3. On Windows, also remove `~\.proto\shims` and `~\.proto\bin` from the `Path` environment variable
    of your user account.
 
-If you installed proto with Nix, remove it from your configuration instead of steps 1 and 3.
+If you installed Proto with Nix, remove it from your configuration instead of steps 1 and 3.
 
 ## How to
 
 ### Verify the installation
 
-Once installed, confirm proto is on your `PATH` by printing its version:
+Once installed, confirm Proto is on your `PATH` by printing its version:
 
 ```shell
 $ proto --version
@@ -218,7 +218,7 @@ You can also enable tab-completion for commands and options in your shell, with
 
 ### Pin a version
 
-Different proto versions can behave differently, so everyone working in a repository, including CI,
+Different Proto versions can behave differently, so everyone working in a repository, including CI,
 should run the same version. Pin it in the repository's
 [`.prototools`](<./(fundamentals)/config.mdx>), like any other tool:
 
@@ -230,26 +230,26 @@ The pinned version is installed like any other tool, with [`proto install`](./co
 With [shell activation](<./(fundamentals)/workflows.mdx#shell-activation>) and an exact version
 pinned, it's then added to your `PATH` within that directory, ahead of `~/.proto/shims` and
 `~/.proto/bin`, so `proto`, and the shims that run your tools, use it instead of the globally
-installed version. See [pinning proto](<./(fundamentals)/config.mdx#pinning-proto>) for details.
+installed version. See [pinning Proto](<./(fundamentals)/config.mdx#pinning-proto>) for details.
 
 <Callout type="warning">
-  Pinning proto is a security-sensitive setting, so a local
+  Pinning Proto is a security-sensitive setting, so a local
   [`.prototools`](<./(fundamentals)/config.mdx>) must be
   [trusted](<./(fundamentals)/trust.mdx>) before the pin is applied.
 </Callout>
 
 ### Customize install location
 
-Both install scripts, and proto itself, use the first of the following directories as proto's home
+Both install scripts, and Proto itself, use the first of the following directories as Proto's home
 directory:
 
 1. `$PROTO_HOME`
 2. `$XDG_DATA_HOME/proto`
 3. `~/.proto`
 
-This directory holds proto's binaries (`bin`), [shims](<./(fundamentals)/workflows.mdx#shims>)
+This directory holds Proto's binaries (`bin`), [shims](<./(fundamentals)/workflows.mdx#shims>)
 (`shims`), and installed tools (`tools`), as described in [the
-store](<./(fundamentals)/store.mdx>). Set the variable in your shell profile, so that proto
+store](<./(fundamentals)/store.mdx>). Set the variable in your shell profile, so that Proto
 resolves the same directory in every session.
 
 To install without modifying your shell profile, like in a Docker image or a CI job where you
@@ -265,8 +265,8 @@ Then add `$PROTO_HOME/shims` and `$PROTO_HOME/bin` to `PATH` yourself.
 
 ### Setup continuous integration
 
-CI machines need proto too. On GitHub Actions, the
-[`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain) action installs proto,
+CI machines need Proto too. On GitHub Actions, the
+[`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain) action installs Proto,
 and caches the store between runs. With other providers, use the install script. See the
 [CI guide](./guides/ci.mdx) for complete workflows.
 

@@ -1,6 +1,6 @@
-import type { NavMenuItem, NavMenuLink } from '@moonrepo/ui/components/NavMenu';
-import type { FooterProps } from '@moonrepo/ui/layout/Footer';
-import type { HeaderProps } from '@moonrepo/ui/layout/Header';
+import type { NavMenuItem, NavMenuLink } from '@titon/ui/components/NavMenu';
+import type { FooterProps } from '@titon/ui/layout/Footer';
+import type { HeaderProps } from '@titon/ui/layout/Header';
 import { BookOpen, Braces, Newspaper, ScrollText } from 'lucide-react';
 import { siDiscord, siGithub, siRss, siX } from 'simple-icons';
 import { BrandIcon } from '@/components/BrandIcon';
@@ -76,7 +76,7 @@ export const headerProps: Omit<HeaderProps, 'onSearch'> = {
 };
 
 export const footerProps: FooterProps = {
-	copyright: `Copyright © ${new Date().getFullYear()}, moonrepo, inc.`,
+	copyright: `Copyright © ${new Date().getFullYear()}, Titon Tech, LLC.`,
 	socials: [
 		{
 			label: 'GitHub',

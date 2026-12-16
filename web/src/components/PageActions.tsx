@@ -1,4 +1,4 @@
-import { buttonClassName } from '@moonrepo/ui/components/Button';
+import { buttonClassName } from '@titon/ui/components/Button';
 import {
 	MarkdownCopyButton,
 	ViewOptionsPopover,

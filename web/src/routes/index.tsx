@@ -10,7 +10,7 @@ export const Route = createFileRoute('/')({
 	head: () =>
 		seo({
 			description:
-				'Open source, Rust-powered developer tools: moon, a build system for monorepos, and proto, a version manager for every language.',
+				'Open source, Rust-powered developer tools: Moon, a build system for monorepos, and Proto, a version manager for every language.',
 			path: '/',
 		}),
 	loader: () => serverLoader(),

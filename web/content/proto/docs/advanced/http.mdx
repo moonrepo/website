@@ -6,7 +6,7 @@ icon: Globe
 import { TypeLabel } from "@/components/TypeLabel";
 import { VersionLabel } from "@/components/VersionLabel";
 
-proto talks to the network whenever it needs something it doesn't have yet: a
+Proto talks to the network whenever it needs something it doesn't have yet: a
 [plugin](<../(fundamentals)/(plugin)/plugin.mdx>), the list of a tool's available versions, a tool's
 archive and checksum, or the [registry](<../(fundamentals)/(plugin)/tool.mdx#community-tools>) of
 community tools. All of these requests go through a single HTTP client, which you can configure for
@@ -24,7 +24,7 @@ The client is designed to work out of the box:
 - **Credentials** - Logins in your [`.netrc`](https://everything.curl.dev/usingcurl/netrc.html) file
   are sent as basic authentication to the hosts they're configured for, which is useful for a mirror
   that requires a login.
-- **User agent** - Requests identify themselves as `warpgate@<version>`, proto's plugin and HTTP
+- **User agent** - Requests identify themselves as `warpgate@<version>`, Proto's plugin and HTTP
   layer. Override it with [`user-agent`](<../(fundamentals)/config.mdx#user-agent>), if your network
   filters on it.
 
@@ -49,7 +49,7 @@ retry-count = 5
 
 ## Proxies
 
-Without any proxy settings, proto uses the standard proxy environment variables, in uppercase or
+Without any proxy settings, Proto uses the standard proxy environment variables, in uppercase or
 lowercase: `HTTPS_PROXY` for HTTPS requests, `HTTP_PROXY` for plain HTTP requests, `ALL_PROXY` for
 both, and `NO_PROXY` for a comma-separated list of hosts to connect to directly. Proxies configured
 in your operating system's network settings aren't detected, so set the variables when you rely on
@@ -60,17 +60,17 @@ $ export HTTPS_PROXY="http://proxy.corp.internal:8080"
 $ export NO_PROXY="localhost,.corp.internal"
 ```
 
-To configure proxies for proto alone, list them in `[settings.http]`. This replaces the environment
+To configure proxies for Proto alone, list them in `[settings.http]`. This replaces the environment
 variables, including `NO_PROXY`, so every request goes through the proxies you configure:
 
-- [`proxies`](<../(fundamentals)/config.mdx#proxies>) <TypeLabel type="string[]" /> - proto decides
+- [`proxies`](<../(fundamentals)/config.mdx#proxies>) <TypeLabel type="string[]" /> - Proto decides
   which requests each proxy handles from the proxy's own URL. An `https:` URL, or an `http:` URL on
   port `443`, handles HTTPS requests. Any other `http:` URL handles plain HTTP requests. URLs with any
   other scheme are ignored, with a warning.
 - [`secure-proxies`](<../(fundamentals)/config.mdx#secure-proxies>) <TypeLabel type="string[]" /> -
   Proxies that handle HTTPS requests, whatever their own URL.
 
-Nearly everything proto downloads is served over HTTPS, so which list a proxy belongs in matters.
+Nearly everything Proto downloads is served over HTTPS, so which list a proxy belongs in matters.
 Corporate proxies are commonly reached over plain HTTP, on a port like `8080` or `3128`, and tunnel
 HTTPS traffic through it. In `proxies`, such a proxy would only handle plain HTTP requests, and HTTPS
 requests would bypass it, so put it in `secure-proxies`:
@@ -86,7 +86,7 @@ credentials out of committed files.
 
 ## Insecure URLs
 
-proto only downloads from secure `https://` URLs, as a download and
+Proto only downloads from secure `https://` URLs, as a download and
 its checksum fetched over plain `http://` can both be replaced in transit. A request to an `http://`
 URL fails, as does a redirect from a secure URL to an insecure one. This applies to tool archives and
 their checksum files, [builds from source](../guides/build-from-source.mdx), the sources of
@@ -104,10 +104,10 @@ allow-insecure-urls = true
 
 ## Certificates
 
-proto verifies TLS certificates with your operating system's certificate verifier: the Keychain on
+Proto verifies TLS certificates with your operating system's certificate verifier: the Keychain on
 macOS, the certificate store on Windows, and the system's CA bundle on Linux, or the files in
 `SSL_CERT_FILE` and `SSL_CERT_DIR` when they're set. So when your organization installs its root
-certificate system-wide, which is common with proxies that inspect HTTPS traffic, proto trusts it
+certificate system-wide, which is common with proxies that inspect HTTPS traffic, Proto trusts it
 without any configuration.
 
 When the certificate isn't installed system-wide, point
@@ -130,7 +130,7 @@ you sort out a proper certificate.
 
 [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>) changes where downloads come from,
 without changing any plugin. It maps [regular expressions](https://docs.rs/regex/latest/regex/#syntax)
-to replacements, which are applied to a URL before it's requested. This is how you point proto at an
+to replacements, which are applied to a URL before it's requested. This is how you point Proto at an
 internal mirror, like Artifactory or Nexus, when your network can't reach the public internet, or
 your organization requires downloads to come from an approved source.
 
@@ -148,7 +148,7 @@ more than one entry. Capture groups are referenced with `$1`, `$2`, and so on, o
 `$name` for a group like `(?<name>...)`. Write patterns as single-quoted TOML strings, which are
 literal, so backslashes don't need to be escaped.
 
-Rewrites apply to the URLs of files that proto downloads itself:
+Rewrites apply to the URLs of files that Proto downloads itself:
 
 - Tool archives, and their checksum files.
 - Plugins with an `https://` [locator](../../../wasm/docs/plugin-locators.mdx), including built-in
@@ -162,7 +162,7 @@ mirrored through other means, like a [registry](<../(fundamentals)/(plugin)/plug
 for built-in plugins. To list a tool's versions from a mirror as well <VersionLabel version="0.64.0" />,
 point its [`versions-source`](<../(fundamentals)/config.mdx#tools-versions-source>) at a mirrored
 Git repository or index. To check that a rewrite matches, run the install with `--log trace`, which
-logs every URL that proto downloads.
+logs every URL that Proto downloads.
 
 ## GitHub authentication
 
@@ -184,8 +184,8 @@ so, and what to do about it.
 
 The token is only sent to the GitHub API, as a bearer token, and needs no scopes for public
 repositories. On GitHub Actions, the `GITHUB_TOKEN` secret that every workflow receives works as-is.
-`PROTO_GITHUB_TOKEN` is also used by proto's own update check, which reads the latest release of
-proto from GitHub.
+`PROTO_GITHUB_TOKEN` is also used by Proto's own update check, which reads the latest release of
+Proto from GitHub.
 
 Built-in tools don't use the token. Most load their versions with `git ls-remote`, which
 authenticates through Git's own credentials, and download from their project's own servers or
@@ -193,7 +193,7 @@ GitHub release assets, which aren't subject to the API limit.
 
 ## Response caching
 
-proto caches what it downloads, so that repeat commands don't hit the network:
+Proto caches what it downloads, so that repeat commands don't hit the network:
 
 - **HTTP responses** - Responses to `GET` and `HEAD` requests are cached in
   `~/.proto/cache/requests-v2`, following the caching headers that servers send, like
@@ -204,7 +204,7 @@ proto caches what it downloads, so that repeat commands don't hit the network:
   are never written to disk. The cache is
   disabled inside Docker containers.
 - **Available versions** - Each tool's list of available versions is cached for 12 hours, in
-  `~/.proto/tools/<id>/remote-versions.json`. When loading the list fails, proto falls back to the
+  `~/.proto/tools/<id>/remote-versions.json`. When loading the list fails, Proto falls back to the
   cached list, even when it's older. Set `PROTO_CACHE=off` to ignore the cache, and load the list
   every time.
 - **Plugins** - Downloaded plugins are kept for the
@@ -216,7 +216,7 @@ proto caches what it downloads, so that repeat commands don't hit the network:
   cached for 24 hours, in `~/.proto/cache/registry`. When a registry can't be refreshed, the cached
   one is used, with a warning.
 
-When you're offline, proto uses whatever it has cached, regardless of age. See
+When you're offline, Proto uses whatever it has cached, regardless of age. See
 [offline mode](../guides/offline-mode.mdx) for how it detects that. To remove cached responses,
 run [`proto clean cache`](../commands/clean.mdx), which deletes cache files that are older than 30
 days, or the number of days passed to `--days`.

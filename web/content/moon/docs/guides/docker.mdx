@@ -6,7 +6,7 @@ icon: Container
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-Using [Docker](https://www.docker.com/) to run your applications, or to build your artifacts? moon
+Using [Docker](https://www.docker.com/) to run your applications, or to build your artifacts? Moon
 has a robust integration layer for Docker, built on top of the
 [project graph](<../(fundamentals)/project-graph.mdx>), that takes full advantage of Docker's layer
 caching without copying the entire repository into every image.
@@ -22,7 +22,7 @@ Looking to speed up your Docker builds? Want to build in the cloud? [Give Depot 
 ### Ignoring the cache
 
 The first requirement, which is very important, is adding `.moon/cache` to the `.dockerignore` at
-the workspace root (moon assumes builds are run from the root). Not all files in `.moon/cache` are
+the workspace root (Moon assumes builds are run from the root). Not all files in `.moon/cache` are
 portable across machines and environments, so copying them into an image will cause
 interoperability issues.
 
@@ -45,14 +45,14 @@ other means, the warning can be ignored.
 
 ### Git within Docker
 
-moon runs `git` commands under the hood, so there are some considerations when running moon inside
+Moon runs `git` commands under the hood, so there are some considerations when running Moon inside
 a container. The skeletons created by [`moon docker scaffold`](#scaffolding-the-repository) never
-include the `.git` directory, so by default moon runs without Git in the image. You have 2 options:
+include the `.git` directory, so by default Moon runs without Git in the image. You have 2 options:
 
-1. _(Recommended)_ Add `.git` to `.dockerignore`, so that it's not part of the build context. moon
+1. _(Recommended)_ Add `.git` to `.dockerignore`, so that it's not part of the build context. Moon
    continues to work, but functionality that depends on Git is disabled, like task output caching
-   and affected detection. Within Docker, layer caching takes the place of moon's cache anyway.
-2. Install `git` in the image, and copy the `.git` directory into the stage that runs moon. moon
+   and affected detection. Within Docker, layer caching takes the place of Moon's cache anyway.
+2. Install `git` in the image, and copy the `.git` directory into the stage that runs Moon. Moon
    works with full functionality, at the cost of a larger build context and image. The scaffolded
    skeletons include each project's `.gitignore`, so that installed dependencies aren't treated as
    untracked files.
@@ -61,7 +61,7 @@ include the `.git` directory, so by default moon runs without Git in the image. 
 
 Before writing a `Dockerfile`, let's look at the pain points we're trying to avoid. To use layer
 caching effectively in a monorepo, you need to copy _only_ the manifests and lockfiles that are
-required to install dependencies, then install, and only then copy source files. Without moon, that
+required to install dependencies, then install, and only then copy source files. Without Moon, that
 looks something like the following.
 
 ```docker title="Dockerfile"
@@ -90,17 +90,17 @@ RUN pnpm --filter client build
 This is very brittle. Every time a project is added, renamed, or gains a new dependency, every
 `Dockerfile` in the repository has to be updated. Because it's so tedious, most developers give up
 and write `COPY . .`, which invalidates the dependency layer on every change and copies far more than
-the build needs. Let's remedy this by letting moon do the bookkeeping!
+the build needs. Let's remedy this by letting Moon do the bookkeeping!
 
 ## How it works
 
-moon's integration is made up of the [`moon docker`](../commands/docker.mdx) commands, which are
+Moon's integration is made up of the [`moon docker`](../commands/docker.mdx) commands, which are
 chained together within a `Dockerfile`:
 
 1. [`moon docker scaffold`](../commands/docker/scaffold.mdx) - Copies a skeleton of the repository
    into `.moon/docker`, split into 2 independent directories:
    - `configs` - Mirrors the folder structure of the entire workspace, but only contains the files
-     needed to install dependencies: manifests, lockfiles, `moon.config` files, and moon's own
+     needed to install dependencies: manifests, lockfiles, `moon.config` files, and Moon's own
      configuration in `.moon`.
    - `sources` - Contains all source files of the projects passed to the command, and the projects
      they depend on (resolved transitively through the project graph), but not the rest of the
@@ -186,7 +186,7 @@ COPY --from=build /app /app
 CMD moon run client:start
 ```
 
-When no image is provided or [configured](#configuring-generation), moon uses the image of the
+When no image is provided or [configured](#configuring-generation), Moon uses the image of the
 first of the project's toolchains that defines one (for
 example, `node:<version>` for [Node.js](../toolchains/javascript/node.mdx#docker-integration)), and
 otherwise `scratch`. When no build or start task is chosen, that step (or the entire `start` stage)
@@ -235,7 +235,7 @@ setting or the `--template` option. The template is rendered with the following 
 - `build_task` and `start_task` - The fully qualified targets of the build and start tasks (like
   `client:build`), when chosen.
 - `run_setup` and `run_prune` - Whether to run `moon docker setup` and `moon docker prune`.
-- `disable_toolchain` - Whether to rely on system binaries instead of moon's toolchain (see
+- `disable_toolchain` - Whether to rely on system binaries instead of Moon's toolchain (see
   [system binaries](#using-system-binaries)).
 
 ```docker title="docker/Dockerfile.tera"
@@ -265,7 +265,7 @@ There are 2 approaches to choose from:
 
 <Callout type="warning">
   This guide, and our Docker approach, is merely a suggestion and not a
-  requirement for using moon with Docker! Use it as a starting point, or not at
+  requirement for using Moon with Docker! Use it as a starting point, or not at
   all. Choose the approach that works best for you!
 </Callout>
 
@@ -284,7 +284,7 @@ and running your package manager's install command.
 FROM node:24 AS base
 WORKDIR /app
 
-# Install moon binary
+# Install Moon binary
 RUN curl -fsSL https://moonrepo.dev/install/moon.sh | bash
 ENV PATH="/root/.moon/bin:/root/.proto/bin:$PATH"
 
@@ -319,7 +319,7 @@ before `docker build`.
 FROM node:24
 WORKDIR /app
 
-# Install moon binary
+# Install Moon binary
 RUN curl -fsSL https://moonrepo.dev/install/moon.sh | bash
 ENV PATH="/root/.moon/bin:/root/.proto/bin:$PATH"
 
@@ -406,7 +406,7 @@ updating any of them!
 FROM node:24 AS base
 WORKDIR /app
 
-# Install moon binary
+# Install Moon binary
 RUN curl -fsSL https://moonrepo.dev/install/moon.sh | bash
 ENV PATH="/root/.moon/bin:/root/.proto/bin:$PATH"
 
@@ -452,7 +452,7 @@ CMD moon run client:start
 FROM node:24
 WORKDIR /app
 
-# Install moon binary
+# Install Moon binary
 RUN curl -fsSL https://moonrepo.dev/install/moon.sh | bash
 ENV PATH="/root/.moon/bin:/root/.proto/bin:$PATH"
 
@@ -484,7 +484,7 @@ Out of the box, each toolchain decides which files are copied into the skeletons
 vendor directories (like `node_modules`) are always excluded. Every toolchain's page documents
 what it contributes, under its "Docker integration" section (for example,
 [JavaScript](../toolchains/javascript/index.mdx#docker-integration) and
-[Rust](../toolchains/rust.mdx#docker-integration)). moon also copies the `moon.config` and
+[Rust](../toolchains/rust.mdx#docker-integration)). Moon also copies the `moon.config` and
 `.gitignore` file of each project, and of the workspace root.
 
 When your build needs more than that, like a `tsconfig.json` during install, or a `.env` file while
@@ -547,7 +547,7 @@ dependencies that were installed for the build, disable both steps:
 
 ## Running `docker` commands
 
-When running `docker` commands, they _must_ be run from moon's workspace root (typically the
+When running `docker` commands, they _must_ be run from Moon's workspace root (typically the
 repository root), so that the project graph and all `moon docker` commands resolve correctly.
 
 ```shell
@@ -569,7 +569,7 @@ $ moon docker scaffold client && docker build -f ./apps/client/Dockerfile .
 ### Using system binaries
 
 By default, [`moon docker setup`](../commands/docker/setup.mdx) installs the toolchains configured in
-[`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>) through [proto](/proto/docs). If your
+[`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>) through [Proto](/proto/docs). If your
 base image already contains the binaries you need, like `node` in a `node:*` image, set the
 `MOON_TOOLCHAIN_FORCE_GLOBALS` environment variable to use them instead. It accepts `true` (or `1`)
 for every toolchain, or a comma-separated list of toolchain IDs, like `node,pnpm`, for only some of
@@ -587,8 +587,8 @@ ENV MOON_TOOLCHAIN_FORCE_GLOBALS=true
 
 ### Alpine images
 
-moon's install script requires Bash and `curl`, which Alpine based images don't include by default,
-so install them before installing moon. When the base image's name contains `alpine`,
+Moon's install script requires Bash and `curl`, which Alpine based images don't include by default,
+so install them before installing Moon. When the base image's name contains `alpine`,
 [`moon docker file`](../commands/docker/file.mdx) also sets `MOON_TOOLCHAIN_FORCE_GLOBALS` (see
 [system binaries](#using-system-binaries)), so that the binaries provided by the image are used.
 
@@ -596,10 +596,10 @@ so install them before installing moon. When the base image's name contains `alp
 FROM node:24-alpine AS base
 WORKDIR /app
 
-# Install requirements for the moon install script
+# Install requirements for the Moon install script
 RUN apk add --no-cache bash curl
 
-# Install moon binary
+# Install Moon binary
 RUN curl -fsSL https://moonrepo.dev/install/moon.sh | bash
 ENV PATH="/root/.moon/bin:/root/.proto/bin:$PATH"
 

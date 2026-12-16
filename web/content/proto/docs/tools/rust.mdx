@@ -7,15 +7,15 @@ reliability, and memory safety. It's a
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `rust` ID, so it
 works without configuring a plugin.
 
-proto installs Rust with [rustup](https://rustup.rs/), Rust's official toolchain manager, instead
+Proto installs Rust with [rustup](https://rustup.rs/), Rust's official toolchain manager, instead
 of downloading archives itself: installing a version of Rust runs `rustup toolchain install`, and
 uninstalling one runs `rustup toolchain uninstall`. Toolchains are shared with rustup, so `cargo`,
-`rustc`, and `rustup` keep working as usual, while proto adds version pinning, detection, and the
+`rustc`, and `rustup` keep working as usual, while Proto adds version pinning, detection, and the
 same workflow you use for every other tool.
 
 ## Prerequisites
 
-- **rustup** - If `rustup` isn't on `PATH`, proto installs it the first time you install Rust, with
+- **rustup** - If `rustup` isn't on `PATH`, Proto installs it the first time you install Rust, with
   rustup's official installer, and without a default toolchain. The installer adds `~/.cargo/bin`
   to `PATH` in your shell profile, so open a new shell afterwards.
 - **Git** - Versions are listed from the tags of the
@@ -23,7 +23,7 @@ same workflow you use for every other tool.
   must be on your `PATH` (see [requirements](../index.mdx#requirements)).
 - **A supported platform** - Rust can be installed on Linux, macOS, and Windows. Other platforms
   fail with an unsupported platform error.
-- **`~/.cargo/bin` on `PATH`** - proto doesn't create
+- **`~/.cargo/bin` on `PATH`** - Proto doesn't create
   [shims or binaries](<../(fundamentals)/(plugin)/tool.mdx#executables>) for Rust, as rustup's
   proxies in `~/.cargo/bin` (or `$CARGO_HOME/bin`) already provide `cargo`, `rustc`, and friends.
 
@@ -64,7 +64,7 @@ browse with [`proto versions rust`](../commands/versions.mdx).
 Binaries installed with `cargo install`, like `cargo install cargo-nextest`, go into a single
 directory that every Rust version shares.
 
-proto looks for their executables in the following directories, in order, skipping any whose
+Proto looks for their executables in the following directories, in order, skipping any whose
 environment variable isn't set:
 
 1. `$CARGO_INSTALL_ROOT/bin`, when `CARGO_INSTALL_ROOT` is set.
@@ -79,7 +79,7 @@ A variable that already points to a `bin` directory is used as-is. Since `~/.car
 $ cargo install cargo-nextest
 $ proto bin rust --dir globals
 
-# Print the directories that proto looks in
+# Print the directories that Proto looks in
 $ proto bin rust --dir globals --all
 ```
 
@@ -88,7 +88,7 @@ To pin a crate's version per project instead, install it as a tool with the
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a Rust version from the following
 files, checked in this order in each directory:
 
@@ -100,7 +100,7 @@ files, checked in this order in each directory:
 
 When `rust-toolchain` contains only a channel, the version is read from the first line with
 content, ignoring comments after `#` or `//`. Otherwise, only the `channel` of the `[toolchain]`
-table is read, and a file without one is skipped. proto installs the toolchain without the file's
+table is read, and a file without one is skipped. Proto installs the toolchain without the file's
 `components` and `targets`, so add those with `rustup component add` and `rustup target add`.
 
 ```toml title="rust-toolchain.toml"
@@ -115,24 +115,24 @@ components = ["clippy", "rustfmt"]
 
 Use a fully-qualified version or a channel in these files, not a partial version like `1.85`.
 rustup installs a partial version as a toolchain of its own, separate from the `1.85.x` toolchain
-that proto resolves it to, so Rust ends up installed twice. proto warns when it reads one.
+that Proto resolves it to, so Rust ends up installed twice. Proto warns when it reads one.
 
-proto doesn't write to these files, so [`proto pin --tool-native`](../commands/pin.mdx) isn't
+Proto doesn't write to these files, so [`proto pin --tool-native`](../commands/pin.mdx) isn't
 supported. Edit them by hand.
 
 ## Ecosystem
 
 ### Versions & aliases
 
-The plugin provides the following aliases, in addition to proto's
+The plugin provides the following aliases, in addition to Proto's
 [built-in aliases](<../(fundamentals)/version-spec.mdx#built-in-aliases>):
 
 - `stable`, `beta`, and `nightly` - rustup's release channels, for the newest release of each.
 
-Channels are installed with rustup as-is, instead of resolving to a version, and proto's `canary`
+Channels are installed with rustup as-is, instead of resolving to a version, and Proto's `canary`
 installs `nightly`. Dated channels, like `nightly-2025-01-15`, aren't supported.
 
-A channel moves as new releases land, but proto doesn't update a channel that's already installed,
+A channel moves as new releases land, but Proto doesn't update a channel that's already installed,
 so update it with rustup instead. As a channel never resolves to a version, passing `--resolve` to
 [`proto pin`](../commands/pin.mdx) pins the channel itself. To pin a version that doesn't move, pin
 it directly, or pin `latest` with `--resolve`, which pins the newest version, like `1.85.0`. Prefer
@@ -151,9 +151,9 @@ $ proto pin rust latest --resolve
 
 Without shims, which toolchain runs `cargo` or `rustc` depends on how it's run:
 
-- **Through proto** - [`proto run`](../commands/run.mdx) and
+- **Through Proto** - [`proto run`](../commands/run.mdx) and
   [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>) use the version that
-  proto [detects](<../(fundamentals)/detection.mdx>), and [`proto exec`](../commands/exec.mdx) the
+  Proto [detects](<../(fundamentals)/detection.mdx>), and [`proto exec`](../commands/exec.mdx) the
   version you pass it (see
   [detection by command](<../(fundamentals)/detection.mdx#detection-by-command>)). `cargo` is the
   primary executable, so [`proto run rust -- build`](../commands/run.mdx) runs `cargo build`.
@@ -171,13 +171,13 @@ if you rely on it.
 
 ### `cargo` isn't found
 
-`cargo` and `rustc` come from `~/.cargo/bin`, not from proto. If they aren't found after
+`cargo` and `rustc` come from `~/.cargo/bin`, not from Proto. If they aren't found after
 installing, open a new shell so the `PATH` changes from rustup's installer apply, or add
 `~/.cargo/bin` (or `$CARGO_HOME/bin`) to `PATH` yourself.
 
 ### No default toolchain is configured
 
-When proto installs rustup, it doesn't set a default toolchain, so `cargo` fails in directories
+When Proto installs rustup, it doesn't set a default toolchain, so `cargo` fails in directories
 without a toolchain file. Set a default with rustup, or add a `rust-toolchain.toml`:
 
 ```shell
@@ -199,6 +199,6 @@ $ rustup default 1.85.0
   `pc-windows-msvc` on Windows, so Windows GNU toolchains aren't supported. Add cross-compilation
   targets with `rustup target add`.
 - **Downloads are managed by rustup** - rustup downloads and verifies toolchains itself, so they
-  aren't recorded in [lockfiles](../advanced/lockfile.mdx), and proto's
+  aren't recorded in [lockfiles](../advanced/lockfile.mdx), and Proto's
   [HTTP settings](../advanced/http.mdx), like proxies and URL rewrites, don't apply to them.
   Configure rustup instead.

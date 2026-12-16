@@ -9,8 +9,8 @@ package once on disk and links it into every project's `node_modules`. It's a
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `pnpm` ID, so it
 works without configuring a plugin.
 
-proto installs pnpm from the npm registry, so each project runs the pnpm version it pins, and
-changing directories changes versions. pnpm requires [Node.js](./node.mdx), so proto runs it
+Proto installs pnpm from the npm registry, so each project runs the pnpm version it pins, and
+changing directories changes versions. pnpm requires [Node.js](./node.mdx), so Proto runs it
 alongside the `node` version detected for the same directory.
 
 The plugin also reads the version from the `packageManager` and `devEngines` fields in
@@ -94,7 +94,7 @@ npm registry. Defaults to `https://registry.npmjs.org`.
 registry-url = "https://npm.example.com"
 ```
 
-When an `.npmrc` has credentials for this registry, proto sends them with every request: an
+When an `.npmrc` has credentials for this registry, Proto sends them with every request: an
 `_authToken` as a bearer token, and `_auth`, or `username` and `_password`, as basic authentication.
 They're read from the project's `.npmrc`, in the closest directory with a `package.json`, and from
 `~/.npmrc`. The `registry` setting in `.npmrc` isn't used, so set `registry-url` even when your
@@ -141,19 +141,19 @@ experimental. Defaults to `false`.
 shared-globals-dir = true
 ```
 
-When enabled, `pnpm add -g` installs into the shared directory whenever pnpm runs through proto
+When enabled, `pnpm add -g` installs into the shared directory whenever pnpm runs through Proto
 (see [execution environment](#execution-environment)), and links executables into
 `~/.proto/tools/node/globals/bin`, which becomes the only
-[globals directory](#global-packages) that proto looks in. Shell activation adds it to `PATH`.
+[globals directory](#global-packages) that Proto looks in. Shell activation adds it to `PATH`.
 Otherwise, add it to `PATH` in your shell profile.
 
 ## Core features
 
 ### Execution environment
 
-Whenever pnpm runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+Whenever pnpm runs through Proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto:
 
 - Adds the `node` version detected for the directory to pnpm's environment, by putting its
   executables on `PATH` and setting `PROTO_NODE_VERSION`. pnpm, your scripts, and the executables
@@ -172,7 +172,7 @@ Whenever pnpm runs through proto, with a [shim](<../(fundamentals)/workflows.mdx
 pnpm installs global packages with `pnpm add -g`, and links their executables into `$PNPM_HOME`, or
 `$PNPM_HOME/bin` for v11 and newer.
 
-proto looks for their executables in the following directories, in order, skipping any whose
+Proto looks for their executables in the following directories, in order, skipping any whose
 environment variable isn't set:
 
 1. `$PREFIX/bin`, and `$PREFIX/shims`.
@@ -185,7 +185,7 @@ environment variable isn't set:
 5. `~/.proto/tools/node/globals/bin`, the shared directory. With
    [`shared-globals-dir`](#shared-globals-dir) enabled, it's the only one.
 
-proto adds these directories to `PATH` whenever pnpm runs through proto, and with
+Proto adds these directories to `PATH` whenever pnpm runs through Proto, and with
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>). With shims alone, set
 `PNPM_HOME` in your shell profile, and add it (or `$PNPM_HOME/bin` for v11 and newer) to your
 `PATH` yourself.
@@ -194,13 +194,13 @@ proto adds these directories to `PATH` whenever pnpm runs through proto, and wit
 # Install a package globally
 $ pnpm add -g cowsay
 
-# Print the directories that proto looks in
+# Print the directories that Proto looks in
 $ proto bin pnpm --dir globals --all
 ```
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a pnpm version from the following
 fields of `package.json`, checked in this order, and skips any `package.json` within
 `node_modules`:
@@ -240,7 +240,7 @@ broad range that describes compatibility, rather than the version to run, consid
 
 ### Versions & aliases
 
-The plugin provides the following aliases, in addition to proto's
+The plugin provides the following aliases, in addition to Proto's
 [built-in aliases](<../(fundamentals)/version-spec.mdx#built-in-aliases>):
 
 - `<dist-tag>` - The version that any other dist-tag of the `pnpm` package points to, like
@@ -259,9 +259,9 @@ $ proto versions pnpm --aliases
 
 ### Major versions
 
-pnpm v11 and v12 changed how pnpm is shipped, and proto adapts to the version being installed:
+pnpm v11 and v12 changed how pnpm is shipped, and Proto adapts to the version being installed:
 
-- **v10 and below** - The JavaScript `pnpm` package, which runs on the Node.js version that proto
+- **v10 and below** - The JavaScript `pnpm` package, which runs on the Node.js version that Proto
   adds to its environment. Provides `pnpm` and `pnpx`, and links global executables into
   `$PNPM_HOME`.
 - **v11** - Still the JavaScript package, and it requires Node.js 22.13 or newer. Adds the `pn` and
@@ -314,19 +314,19 @@ aren't found in your shell, check where they were linked with
 
 ### Downloads from a private registry fail
 
-An unauthorized error means proto didn't find credentials for [`registry-url`](#registry-url) in
+An unauthorized error means Proto didn't find credentials for [`registry-url`](#registry-url) in
 your `.npmrc` files. A "not found" error for pnpm v12 and newer usually means that the registry
 doesn't proxy the `@pnpm/exe.*` platform packages.
 
 ## Caveats
 
-- **Shims only for v11 and below** - The JavaScript versions need proto to put Node.js on `PATH`,
+- **Shims only for v11 and below** - The JavaScript versions need Proto to put Node.js on `PATH`,
   so they aren't [linked as binaries](<../(fundamentals)/workflows.mdx#binary-linking>) in
   `~/.proto/bin`. Use shims or shell activation to run them.
-- **`pnpm self-update` isn't redirected** - Unlike the self-upgrade commands of some tools, proto
+- **`pnpm self-update` isn't redirected** - Unlike the self-upgrade commands of some tools, Proto
   doesn't intercept it (see [running tools](<../(fundamentals)/(plugin)/tool.mdx#running-tools>)).
   To upgrade yourself, run [`proto install pnpm latest --pin`](../commands/install.mdx).
-- **Published hashes aren't verified** - proto doesn't verify pnpm's downloads against the
+- **Published hashes aren't verified** - Proto doesn't verify pnpm's downloads against the
   registry's integrity hashes, so it
   [records a checksum](../advanced/checksums.mdx#tools-without-checksums) from the first download,
   and with a [lockfile](../advanced/lockfile.mdx), later installs must match it. As v12 downloads

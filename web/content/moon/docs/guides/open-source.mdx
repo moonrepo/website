@@ -5,12 +5,12 @@ icon: HeartHandshake
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-Although moon was designed for large monorepos, it can also be used for open source projects,
+Although Moon was designed for large monorepos, it can also be used for open source projects,
 especially when coupled with our [built-in continuous integration support](./ci.mdx).
 
 ## Testing multiple tool versions
 
-A pain point with moon is that each tool in the [toolchain](<../(fundamentals)/toolchain.mdx>) has an
+A pain point with Moon is that each tool in the [toolchain](<../(fundamentals)/toolchain.mdx>) has an
 explicitly configured version, but open source projects typically need to run checks against
 multiple versions! For example, a library may pin Node.js 24 for development, while still supporting
 older releases.
@@ -29,13 +29,13 @@ of `MOON_<TOOLCHAIN>_VERSION`. `<TOOLCHAIN>` is the toolchain's ID as configured
 [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx#configuration>), in uppercase with
 dashes converted to underscores, like `MOON_NODE_VERSION`, `MOON_RUST_VERSION`, or
 `MOON_PYTHON_VERSION`. The variable only applies to toolchains that are configured, and
-accepts any version that proto supports, like `22` or `22.12.0`.
+accepts any version that Proto supports, like `22` or `22.12.0`.
 
 The variable takes precedence over the [`version`](/moon/api/ToolchainPluginConfig#version) setting
-and [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>), and moon installs the
-requested version through proto before running tasks. A project's own version
+and [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>), and Moon installs the
+requested version through Proto before running tasks. A project's own version
 [override](<../(fundamentals)/toolchain.mdx#project-overrides>) still wins for that project's tasks
-(see [installing with proto](<../(fundamentals)/toolchain.mdx#installing-with-proto>)).
+(see [installing with Proto](<../(fundamentals)/toolchain.mdx#installing-with-proto>)).
 
 In CI, set the variable from your build matrix, so each job runs against a different version.
 
@@ -65,7 +65,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
       # Install dependencies
       - run: "yarn install --immutable"
-      # Run moon and affected tasks
+      # Run Moon and affected tasks
       - run: "yarn moon ci"
         env:
           MOON_NODE_VERSION: ${{ matrix.node-version }}

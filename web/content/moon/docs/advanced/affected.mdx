@@ -5,9 +5,9 @@ icon: FingerprintPattern
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-Affected tracking is how moon decides which [projects](<../(fundamentals)/project.mdx>) and
+Affected tracking is how Moon decides which [projects](<../(fundamentals)/project.mdx>) and
 [tasks](<../(fundamentals)/task.mdx>) are impacted by a set of changes. Instead of running every
-task on every pull request, moon compares the changed files against each project's source directory
+task on every pull request, Moon compares the changed files against each project's source directory
 and each task's [inputs](<../(fundamentals)/task.mdx#inputs>), then follows the dependency
 relationships between them, so that only the work whose result could be different runs.
 
@@ -91,7 +91,7 @@ like `--dependents deep`, and they're filtered by affected state like any other 
 direction, the dependencies of a task are always run before it, whether they're affected or not,
 unless `--no-dependencies` is passed.
 
-When the depth isn't `none`, moon loads and checks every project and task in the workspace
+When the depth isn't `none`, Moon loads and checks every project and task in the workspace
 (including internal tasks), as a task can only be marked through a relation once the task it depends
 on has been marked. With `none`, only the selected tasks are checked, which is cheaper in very large
 workspaces.
@@ -104,7 +104,7 @@ report (see [inspecting](#inspecting)).
 
 ### Files
 
-Changed files are the primary signal. moon gathers them from VCS, as paths relative to the workspace
+Changed files are the primary signal. Moon gathers them from VCS, as paths relative to the workspace
 root:
 
 - **Locally**, only uncommitted changes in the working tree are used: staged, unstaged, and untracked
@@ -127,7 +127,7 @@ when it matches one of the task's inputs. See [for projects](#for-projects) and
 
 <Callout type="warning">
   Comparing revisions requires VCS history. In a shallow checkout, like the
-  default of GitHub's `actions/checkout`, moon can't determine changed files
+  default of GitHub's `actions/checkout`, Moon can't determine changed files
   unless a base revision is passed explicitly (and even then, the result may be
   inaccurate). Commands that run tasks then disable affected tracking, so every
   selected task runs. Fetch the full history (`fetch-depth: 0`) to keep affected
@@ -250,7 +250,7 @@ A task is directly affected by the first of the following checks that applies:
    globs, so they're matched the same way.
 
 When a file input has a [`content`](/moon/api/FileInput#content) pattern, a change to the file isn't
-enough on its own: moon reads the file and only marks the task affected when its contents match the
+enough on its own: Moon reads the file and only marks the task affected when its contents match the
 pattern. A deleted file has no contents, so it never matches.
 
 Inputs marked as [affected only](<../(fundamentals)/task.mdx#affected-only>) are matched like any

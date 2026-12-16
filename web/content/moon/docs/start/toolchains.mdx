@@ -6,10 +6,10 @@ icon: Grid2x2Plus
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-At this point, moon knows about your projects, but not which languages they're written in. Every
+At this point, Moon knows about your projects, but not which languages they're written in. Every
 task runs through the `system` toolchain, which runs commands with the binaries on your `PATH`.
 That works, but leaves a lot on the table. Enabling a [toolchain](<../(fundamentals)/toolchain.mdx>)
-for a language teaches moon about its ecosystem, so it can:
+for a language teaches Moon about its ecosystem, so it can:
 
 - **Detect usage** - Recognize which projects and tasks use the language, from files like
   `package.json` or `Cargo.toml`, and commands like `node` or `cargo`.
@@ -226,10 +226,10 @@ $ moon toolchain add rust
 </Tab>
 <Tab>
 
-Using a language or tool that moon doesn't support out of the box? Toolchains are WASM plugins, so
+Using a language or tool that Moon doesn't support out of the box? Toolchains are WASM plugins, so
 you can enable a third-party toolchain, or
 [create your own](<../(fundamentals)/toolchain.mdx#creating-a-toolchain>). Unlike built-in
-toolchains, moon doesn't know where to download these plugins from, so they require a
+toolchains, Moon doesn't know where to download these plugins from, so they require a
 [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator that points to the plugin's `.wasm` file.
 Pass it as the second argument to `moon toolchain add`:
 
@@ -259,7 +259,7 @@ $ moon toolchain add example file://../plugins/example_toolchain.wasm
 The ID (`example` above) is up to you, and is how projects, tasks, and environment variables refer to
 the toolchain. Locators support the `file://`, `https://`, `github://`, and `registry://` protocols
 (see [plugin locators](../../../wasm/docs/plugin-locators.mdx)), and relative `file://` paths are
-resolved from the `.moon` directory. Any setting that isn't one of moon's own, like `someSetting`, is
+resolved from the `.moon` directory. Any setting that isn't one of Moon's own, like `someSetting`, is
 passed to the plugin as its configuration.
 
 </Tab>
@@ -267,21 +267,21 @@ passed to the plugin as its configuration.
 
 Run [`moon projects`](../commands/projects.mdx) again, and the toolchains column now lists the
 toolchains detected for each project. See [built-in toolchains](<../(fundamentals)/toolchain.mdx#built-in-toolchains>)
-for every toolchain that moon supports out of the box.
+for every toolchain that Moon supports out of the box.
 
 ## Pinning tool versions
 
-The `version` setting is what makes moon manage the tool for you. When a task needs a toolchain
-with a version, moon downloads and installs that version through [proto](../../../proto/docs/index.mdx)
-(installing proto itself first, if needed), and runs the task with it on `PATH`. Every developer and
+The `version` setting is what makes Moon manage the tool for you. When a task needs a toolchain
+with a version, Moon downloads and installs that version through [Proto](../../../proto/docs/index.mdx)
+(installing Proto itself first, if needed), and runs the task with it on `PATH`. Every developer and
 CI machine gets the exact same version, without installing anything themselves.
 
-Without a `version`, moon uses the tool's binary on your `PATH` instead, which must already be
+Without a `version`, Moon uses the tool's binary on your `PATH` instead, which must already be
 installed.
 
 If your repository already pins versions in a
 [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) file, you can leave `version` out
-of `.moon/toolchains.config`, as moon inherits versions from
+of `.moon/toolchains.config`, as Moon inherits versions from
 [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) by default:
 
 ```toml title=".prototools"

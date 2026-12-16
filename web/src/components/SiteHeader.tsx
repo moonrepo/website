@@ -1,6 +1,6 @@
-import { Header } from '@moonrepo/ui/layout/Header';
-import { dashed } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+import { Header } from '@titon/ui/layout/Header';
+import { dashed } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import { useSearchContext } from 'fumadocs-ui/contexts/search';
 import { headerProps } from '@/lib/site';
 

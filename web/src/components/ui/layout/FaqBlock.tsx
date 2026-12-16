@@ -1,5 +1,5 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { Text } from '@moonrepo/ui/components/Text';
+import { Heading } from '@titon/ui/components/Heading';
+import { Text } from '@titon/ui/components/Text';
 
 export interface FaqBlockProps {
 	questions: {

@@ -7,7 +7,7 @@ import { ConfigTabs } from "@/components/ConfigTabs";
 
 VCS hooks (most popular with [Git](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks)) are a
 mechanism for running scripts at pre-defined phases in the VCS's lifecycle, most commonly
-pre-commit, pre-push, or pre-merge. With moon, we provide a built-in solution for managing hooks,
+pre-commit, pre-push, or pre-merge. With Moon, we provide a built-in solution for managing hooks,
 and syncing them across developers and machines, without needing a separate tool like Husky or
 Lefthook.
 
@@ -21,7 +21,7 @@ names (in the format required by your VCS, like `pre-commit` or `pre-push` for G
 arbitrary commands to run within the hook script. Commands are used as-is and are not formatted or
 interpolated in any way, and a hook with an empty list of commands is not generated.
 
-To demonstrate this, let's configure a `pre-commit` hook that runs a moon `lint` task for affected
+To demonstrate this, let's configure a `pre-commit` hook that runs a Moon `lint` task for affected
 projects, and also verifies that the commit message abides by a specified format (using
 [pre-commit](https://pre-commit.com/) and the
 [commitlint hook](https://github.com/alessandrojcm/commitlint-pre-commit-hook), for example).
@@ -44,7 +44,7 @@ Commands are run in order, and the hook stops at the first command that fails, w
 operation (like the commit) as well.
 
 <Callout>
-  All commands are executed from the repository root (not moon's workspace root)
+  All commands are executed from the repository root (not Moon's workspace root)
   and must exist on `PATH`. If `moon` is installed as an npm dependency, you can
   execute it using a repository relative path, like `./node_modules/.bin/moon`.
 </Callout>
@@ -66,7 +66,7 @@ When hooks are generated as PowerShell scripts (on Windows), these references ar
 ## Enabling hooks
 
 Hooks are a divisive subject, as some developers love them, and others hate them. Finding a viable
-solution for everyone can be difficult, so with moon, we opted to support 2 distinct options, but
+solution for everyone can be difficult, so with Moon, we opted to support 2 distinct options, but
 only 1 can be used at a time. Choose the option that works best for your project, team, or company!
 
 ### Automatically for everyone
@@ -113,7 +113,7 @@ $ moon sync vcs-hooks
 ```
 
 When the hooks change in the future, each developer will need to run the command again. Pass
-`--force` to regenerate the scripts, even when moon thinks they're up to date.
+`--force` to regenerate the scripts, even when Moon thinks they're up to date.
 
 ## Disabling hooks
 
@@ -160,11 +160,11 @@ When hooks are [enabled](#enabling-hooks), the following processes will take pla
 2. We then sync these generated hook scripts with the current VCS. For Git, we set `core.hooksPath`
    (scoped to the current worktree) to the absolute path of the hooks directory, which tells Git to
    look for hook scripts in that directory instead of the default `.git/hooks` directory. When the
-   repository has linked worktrees, moon also enables Git's `extensions.worktreeConfig`, so each
+   repository has linked worktrees, Moon also enables Git's `extensions.worktreeConfig`, so each
    worktree can be configured independently.
 
 <Callout type="warning">
-  Git only supports a single `core.hooksPath`, so moon replaces any path
+  Git only supports a single `core.hooksPath`, so Moon replaces any path
   configured by another hooks manager, like Husky or Lefthook. Migrate those
   hooks to [`vcs.hooks`](/moon/api/VcsConfig#hooks) instead of using both.
 </Callout>

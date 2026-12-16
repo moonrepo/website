@@ -5,11 +5,11 @@ title: Bun
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The Bun toolchain integrates [Bun](https://bun.com) into moon. With it enabled, moon:
+The Bun toolchain integrates [Bun](https://bun.com) into Moon. With it enabled, Moon:
 
 - Detects which projects and tasks use Bun, so tasks can be shared between every Bun project with
   task inheritance.
-- Downloads, installs, and pins a version of Bun through proto, so every machine runs the same
+- Downloads, installs, and pins a version of Bun through Proto, so every machine runs the same
   version.
 - Installs dependencies with `bun install` whenever they change, from a frozen lockfile in CI,
   together with the JavaScript toolchain.
@@ -44,7 +44,7 @@ Before enabling the Bun toolchain, make sure you have the following:
   [JavaScript toolchain](./index.mdx), with its `packageManager` setting set to `bun`. The Bun
   toolchain on its own never runs `bun install` or reads `bun.lock`.
   [`moon toolchain add bun`](../../commands/toolchain/add.mdx) adds it for you.
-- **Bun** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs
+- **Bun** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs
   Bun for you. Otherwise, a `bun` binary must be available on your `PATH`.
 - **`bun` on `PATH` for `bun.lockb`** - The legacy binary lockfile can only be read by Bun itself,
   using the `bun` binary on your `PATH`. See
@@ -55,7 +55,7 @@ Before enabling the Bun toolchain, make sure you have the following:
 
 ### Repository structure
 
-The Bun toolchain supports the following repository layouts. Directories only become moon
+The Bun toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>).
@@ -105,7 +105,7 @@ found.
 
 ## Installation
 
-The Bun toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+The Bun toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
 locator is required. Enable it by adding a `bun` entry to
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
@@ -135,7 +135,7 @@ Bun's dependencies. Its `packageManager` is detected from the `packageManager` o
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Bun for you
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install Bun for you
 (see [tool management](#tier-3-tool-management)).
 
 To run tasks with Bun while another package manager installs dependencies, enable `bun` next to your
@@ -172,7 +172,7 @@ The following settings are available under the `bun` entry of
   See
   [installing and deduping dependencies](#installing-and-deduping-dependencies). Defaults to `[]`.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  Bun to download and install through proto. When not defined, the `bun` binary on your `PATH` is
+  Bun to download and install through Proto. When not defined, the `bun` binary on your `PATH` is
   used. The version also determines which install behavior is enabled (see
   [prerequisites](#prerequisites)).
 
@@ -294,7 +294,7 @@ $ bun install --production --filter @acme/web
 
 ### Version detection
 
-When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the Bun version
+When running [`moon toolchain add`](../../commands/toolchain/add.mdx), Moon detects the Bun version
 from the following files, and uses the first match:
 
 1. `.bumrc` - The first line that isn't empty or a comment.
@@ -364,7 +364,7 @@ The [JavaScript toolchain](./index.mdx#locating-dependencies-root) handles this 
 [layout graph](../../advanced/layout-graph.mdx)).
 
 The dependencies root is the directory where Bun installs dependencies, and where the `bun.lock`
-lives. For each project, moon walks up from the project's root and uses the first directory that
+lives. For each project, Moon walks up from the project's root and uses the first directory that
 contains:
 
 1. A `bun.lock` or `bun.lockb` lockfile.
@@ -396,13 +396,13 @@ $ bun install --frozen-lockfile
 
 The `installArgs` setting is appended to `bun install` (including production installs for
 [Docker](#docker-integration)), but not to `bun dedupe`. Settings in `bunfig.toml`
-still apply, as moon runs Bun's own commands. Changes to `bunfig.toml` in the
+still apply, as Moon runs Bun's own commands. Changes to `bunfig.toml` in the
 dependencies root also trigger a new install.
 
 ### Parsing manifest and lock files
 
 The [JavaScript toolchain](./index.mdx#parsing-manifest-and-lock-files) handles this for Bun when
-`packageManager` is `bun`. When hashing a task, moon resolves each dependency in the project's
+`packageManager` is `bun`. When hashing a task, Moon resolves each dependency in the project's
 `package.json` against the lockfile in the [dependencies root](#locating-dependencies-root). Both of
 Bun's lockfile formats are supported:
 
@@ -411,9 +411,9 @@ Bun's lockfile formats are supported:
   packages with their `version`. GitHub (`github:`) dependencies are recorded with their integrity
   hash when the lockfile includes one, while dependencies installed from a Git or tarball URL are
   skipped.
-- `bun.lockb` - The legacy binary lockfile. moon runs `bun bun.lockb` in the lockfile's directory,
+- `bun.lockb` - The legacy binary lockfile. Moon runs `bun bun.lockb` in the lockfile's directory,
   which prints its contents in the Yarn v1 lockfile format, and parses that output. This uses the
-  `bun` binary on your `PATH`, not the version moon installs. When it fails, the lockfile is
+  `bun` binary on your `PATH`, not the version Moon installs. When it fails, the lockfile is
   skipped with a warning.
 
 Bun's `catalog` and `catalogs` are read from the `package.json` at the dependencies root, either at
@@ -439,10 +439,10 @@ without changing their hash.
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Bun through
-[proto](../../../../proto/docs/index.mdx), by downloading a prebuilt archive.
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Bun through
+[Proto](../../../../proto/docs/index.mdx), by downloading a prebuilt archive.
 
 - Available versions are loaded from the Git tags of the
   [oven-sh/bun](https://github.com/oven-sh/bun) repository. The `canary` version
@@ -456,21 +456,21 @@ When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon 
   newer.
 - `bun` is the primary executable, and `bunx` is provided as an alias for `bun x`.
 
-For tasks that use the Bun toolchain, moon also prepends Bun's global binaries directory
+For tasks that use the Bun toolchain, Moon also prepends Bun's global binaries directory
 (`~/.bun/bin`) to `PATH`, so packages installed with `bun add --global` can be used as task
 commands.
 
 ## Caveats
 
 - **`bun.lockb` requires a global `bun`.** Reading the binary lockfile runs `bun` from your `PATH`,
-  so a Bun installed by moon isn't enough on its own. Without a `bun` on `PATH` (or proto's shims),
+  so a Bun installed by Moon isn't enough on its own. Without a `bun` on `PATH` (or Proto's shims),
   the lockfile is skipped, so task hashes don't include locked versions. Migrating to the text-based
   `bun.lock` avoids this.
-- **`syncPackageManagerField` doesn't apply to Bun.** moon never writes Bun's version to the
+- **`syncPackageManagerField` doesn't apply to Bun.** Moon never writes Bun's version to the
   `packageManager` field in `package.json`, even when the JavaScript toolchain's
   `syncPackageManagerField` setting is enabled.
 - **Version-gated behavior needs a configured version.** Without a `version` (or with an alias other
-  than `latest` or `stable`), moon can't tell which features are available, and assumes they
+  than `latest` or `stable`), Moon can't tell which features are available, and assumes they
   aren't: `bun dedupe` never runs, and Docker focused installs omit workspace dependencies. Version
   requirements are compared by their lowest version, so `^1.4` is treated as v1.4.0, while `latest`,
   `stable`, and `canary` enable everything.

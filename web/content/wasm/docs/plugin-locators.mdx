@@ -5,7 +5,7 @@ icon: MapPin
 
 To use a WASM plugin, it must be configured with a
 [plugin locator](https://docs.rs/warpgate_api/latest/warpgate_api/enum.PluginLocator.html), for
-example the `plugin` setting in moon, or tools in proto. A locator string is composed of 2 parts
+example the `plugin` setting in Moon, or tools in Proto. A locator string is composed of 2 parts
 separated by `://`: the protocol, and the location.
 
 ```
@@ -109,14 +109,14 @@ registry://unpack_extension:2.0.0
 ```
 
 <Callout>
-  When the host is omitted, moon/proto search through the configured registries
+  When the host is omitted, Moon/Proto search through the configured registries
   in order (using each registry's namespace), which include `ghcr.io/moonrepo`
   by default. To pull from any other registry, include the host.
 </Callout>
 
 The first segment of the location is treated as the host when it contains a period (like
-`ghcr.io`). Registries are configured with proto's `registries` setting in
-[`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>), which moon also reads.
+`ghcr.io`). Registries are configured with Proto's `registries` setting in
+[`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>), which Moon also reads.
 
 The image must have a layer with the `application/wasm` media type, or a tar layer (optionally
 compressed with gzip or zstd) that contains a `.wasm` file.
@@ -130,17 +130,17 @@ supported.
 
 ## Caching
 
-Plugins located by GitHub, URL, or registry are downloaded and cached in `~/.moon/plugins` (moon)
-or `~/.proto/plugins` (proto, or the `PROTO_PLUGINS_DIR` environment variable). Each plugin is
+Plugins located by GitHub, URL, or registry are downloaded and cached in `~/.moon/plugins` (Moon)
+or `~/.proto/plugins` (Proto, or the `PROTO_PLUGINS_DIR` environment variable). Each plugin is
 cached by its locator, so changing the locator, like bumping a tag, downloads the new plugin.
 
 A plugin with an explicit version or tag, like `github://moonrepo/example-repo@v1.2.3` or
 `registry://ghcr.io/moonrepo/unpack_extension:2.0.0`, can't change, so it's never downloaded again.
 Other plugins are considered stale after 180 days, and are then re-downloaded: `github://` and
 `registry://` locators without a tag (or with `latest`), and URLs that contain `latest`, or a
-`master` or `main` branch on a Git host. To change the duration, set proto's `cache-duration`
+`master` or `main` branch on a Git host. To change the duration, set Proto's `cache-duration`
 setting in [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) (in seconds), or the
-`PROTO_CACHE_DURATION` environment variable, both of which moon also respects. A duration of `0`
+`PROTO_CACHE_DURATION` environment variable, both of which Moon also respects. A duration of `0`
 re-downloads every plugin whenever it's loaded.
 
 A stale plugin is only replaced once the new download succeeds. If it fails, or when offline, the

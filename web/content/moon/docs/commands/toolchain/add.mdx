@@ -10,8 +10,8 @@ values from you. Once complete, a new block is appended to (or updated within)
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), persisting the toolchain's plugin locator (for third-party toolchains),
 detected or confirmed version, and any configured settings, so that it's used going forward.
 
-For moon's [built-in toolchains](<../../(fundamentals)/toolchain.mdx#built-in-toolchains>), the
-`plugin` argument can be omitted, as moon already knows the locator to use. For third-party or
+For Moon's [built-in toolchains](<../../(fundamentals)/toolchain.mdx#built-in-toolchains>), the
+`plugin` argument can be omitted, as Moon already knows the locator to use. For third-party or
 custom toolchains, `plugin` is required and must be a valid
 [plugin locator](../../../../wasm/docs/plugin-locators.mdx) string, such as a `file://` path
 or an `https://` URL pointing to the `.wasm` file.
@@ -21,15 +21,15 @@ $ moon toolchain add typescript
 $ moon toolchain add my-toolchain https://example.com/path/to/plugin.wasm
 ```
 
-If the toolchain manages a versioned tool (tier 3), moon attempts to detect an existing version
+If the toolchain manages a versioned tool (tier 3), Moon attempts to detect an existing version
 from the current directory, and otherwise prompts you to confirm which version to manage through
-moon.
+Moon.
 
 The toolchains that a toolchain needs, and that aren't configured yet, are added before it, with
 their own prompts: the toolchain whose dependencies root it inherits, and each toolchain it
 [requires](<../../(fundamentals)/toolchain.mdx#requiring-other-toolchains>), recursively. For
 example, adding `bun` or `deno` also adds the `javascript` toolchain, which installs their
-dependencies. A needed third-party toolchain isn't added, as it requires a plugin locator, so moon
+dependencies. A needed third-party toolchain isn't added, as it requires a plugin locator, so Moon
 reports it instead.
 
 ```shell
@@ -49,7 +49,7 @@ $ moon toolchain add typescript --yes
 - `<ID>` - Unique ID to register the toolchain under. For built-in toolchains this must match one
   of the known identifiers.
 - `[PLUGIN]` - Plugin locator string used to locate and load the toolchain's WASM file. Required
-  for anything other than moon's built-in toolchains.
+  for anything other than Moon's built-in toolchains.
 
 ## Options
 

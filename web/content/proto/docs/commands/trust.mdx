@@ -3,19 +3,19 @@ title: proto trust
 ---
 
 Trust a local [`.prototools`](<../(fundamentals)/config.mdx>) file, or every config within a
-directory, so that proto applies their [security-sensitive
+directory, so that Proto applies their [security-sensitive
 settings](<../(fundamentals)/trust.mdx#security-sensitive-settings>): environment variables, shell
 aliases, plugins, and pins for backend tools and tools without a built-in plugin. Until a config is
-trusted, proto
-ignores those settings, applies the rest, and warns about what it skipped. It's proto's equivalent
+trusted, Proto
+ignores those settings, applies the rest, and warns about what it skipped. It's Proto's equivalent
 of `direnv allow`. See [trust & safety](<../(fundamentals)/trust.mdx>) for the full model.
 
 Run it after you clone a repository and read its [`.prototools`](<../(fundamentals)/config.mdx>), or
-when proto warns that it ignored a config's settings ([`proto status`](./status.mdx) lists the
+when Proto warns that it ignored a config's settings ([`proto status`](./status.mdx) lists the
 untrusted configs that apply where you are). You don't need it for your own user and global configs,
 in [CI](../guides/ci.mdx#trust-in-ci), within the directories listed in your
 [trust settings](<../(fundamentals)/trust.mdx#trust-settings>) or
-[`PROTO_TRUSTED_PATHS`](../advanced/env-vars.mdx#trust), or for settings that a proto command added
+[`PROTO_TRUSTED_PATHS`](../advanced/env-vars.mdx#trust), or for settings that a Proto command added
 for you, as those are [trusted automatically](<../(fundamentals)/trust.mdx#automatically-trusted>).
 To trust every repository you clone into a directory, like `~/work`, list it in the
 [`paths`](<../(fundamentals)/config.mdx#paths>) trust setting instead of running this command in
@@ -47,7 +47,7 @@ Trust only flows downwards, so trusting `packages/web` doesn't trust the root
 commands print suggest trusting the config's file path, which covers only that file, so trust the
 repository's root directory instead when you want all of its configs applied.
 
-proto doesn't ask for confirmation, so read the config before you trust it. Once trusted, it prints
+Proto doesn't ask for confirmation, so read the config before you trust it. Once trusted, it prints
 the sensitive settings it will now apply. Check that it's what you expected, and if it isn't, run
 [`proto untrust`](./untrust.mdx). Trusting your home directory, or a directory above it, prints a
 warning, as it trusts every config within your home directory, including repositories you clone in

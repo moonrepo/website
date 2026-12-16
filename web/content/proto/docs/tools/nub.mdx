@@ -10,15 +10,15 @@ dependencies, and manages Node.js versions, while your code still runs on a regu
 a [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `nub` ID, so it
 works without configuring a plugin.
 
-proto downloads Nub's native binary for your platform from the npm registry, exposes its
+Proto downloads Nub's native binary for your platform from the npm registry, exposes its
 executables, and detects the version to use from `package.json`. Unlike [npm](./npm.mdx),
-[pnpm](./pnpm.mdx), and [Yarn](./yarn.mdx), Nub doesn't require proto's [`node`](./node.mdx) tool
+[pnpm](./pnpm.mdx), and [Yarn](./yarn.mdx), Nub doesn't require Proto's [`node`](./node.mdx) tool
 to install, though it needs a Node.js runtime to run your code (see [Node.js](#nodejs)).
 
 ## Prerequisites
 
 - **Node.js** - Nub requires Node.js 18.19 or newer to run your code, but not to install, so the
-  [`node`](./node.mdx) tool is optional. Nub uses the `node` on `PATH`, like one that proto
+  [`node`](./node.mdx) tool is optional. Nub uses the `node` on `PATH`, like one that Proto
   manages, or downloads one itself (see [Node.js](#nodejs)).
 - **A supported platform** - Nub is published for macOS, Linux (glibc or musl), and Windows, on x64
   or arm64. Other platforms, like FreeBSD, fail with an unsupported platform error.
@@ -63,7 +63,7 @@ shim and a binary:
 - `nubr` - Runs a file, a script, or a package binary, checking for a file first, then a script,
   then a binary.
 
-All three are the same binary, which picks its mode from the name it's run as, and proto's shims
+All three are the same binary, which picks its mode from the name it's run as, and Proto's shims
 pass that name along.
 
 ## Configuration
@@ -130,9 +130,9 @@ shared-globals-dir = true
 
 ### Execution environment
 
-Whenever Nub runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+Whenever Nub runs through Proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto sets
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto sets
 `npm_config_global_dir` to `~/.proto/tools/node/globals`, and `npm_config_global_bin_dir` to its
 `bin` directory, when [`shared-globals-dir`](#shared-globals-dir) is enabled. Nub reads both to
 decide where global packages are installed, and where their executables are linked.
@@ -142,7 +142,7 @@ decide where global packages are installed, and where their executables are link
 Install global packages with Nub's `-g` flag. Nub links their executables into `$XDG_BIN_HOME`, or
 `~/.local/bin` by default.
 
-proto looks for their executables in the following directories, in order, skipping any whose
+Proto looks for their executables in the following directories, in order, skipping any whose
 environment variable isn't set:
 
 1. `$PREFIX/bin`, when `PREFIX` is set.
@@ -153,7 +153,7 @@ environment variable isn't set:
 
 With [`shared-globals-dir`](#shared-globals-dir) enabled, only the shared directory is used.
 
-proto adds these directories to `PATH` whenever Nub runs through proto, and with
+Proto adds these directories to `PATH` whenever Nub runs through Proto, and with
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>). With shims alone and
 [`shared-globals-dir`](#shared-globals-dir) enabled, add `~/.proto/tools/node/globals/bin` to your
 `PATH` yourself.
@@ -162,13 +162,13 @@ proto adds these directories to `PATH` whenever Nub runs through proto, and with
 # Install a package globally
 $ nub add -g cowsay
 
-# Print the directories that proto looks in
+# Print the directories that Proto looks in
 $ proto bin nub --dir globals --all
 ```
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a Nub version from the following
 fields of `package.json`, checked in this order, and skips any `package.json` within
 `node_modules`:
@@ -193,7 +193,7 @@ The first field with a valid version for `nub` wins, and fields for other packag
 }
 ```
 
-To write `devEngines.packageManager` from proto, run [`proto pin`](../commands/pin.mdx) with
+To write `devEngines.packageManager` from Proto, run [`proto pin`](../commands/pin.mdx) with
 `--tool-native`. It only accepts versions and ranges, so pass `--resolve` to pin an alias like
 `latest`.
 
@@ -211,10 +211,10 @@ version, like in `.nvmrc`, `.node-version`, or `engines.node`, Nub uses the `nod
 matches, and otherwise downloads a matching release into its own cache. Without a pin, it uses the
 `node` on `PATH`.
 
-To keep Node.js managed by proto, pin `node` alongside Nub, and add it to
+To keep Node.js managed by Proto, pin `node` alongside Nub, and add it to
 [`requires`](<../(fundamentals)/config.mdx#tools-requires>).
 [`proto install`](../commands/install.mdx) then installs Node.js first, and its executables are put
-on `PATH` whenever Nub runs, so Nub uses proto's version, as long as it satisfies the project's pin.
+on `PATH` whenever Nub runs, so Nub uses Proto's version, as long as it satisfies the project's pin.
 
 ```toml title=".prototools"
 node = "24.11.0"
@@ -235,8 +235,8 @@ credentials for that host, and that the registry hosts the platform packages, no
 
 ### A global package's command isn't found
 
-proto doesn't read Nub's own `global-bin-dir` setting, so it doesn't look in a directory that it
-points to. To move the directory, set `XDG_BIN_HOME` instead, which both Nub and proto respect, and
+Proto doesn't read Nub's own `global-bin-dir` setting, so it doesn't look in a directory that it
+points to. To move the directory, set `XDG_BIN_HOME` instead, which both Nub and Proto respect, and
 make sure it's on `PATH`.
 
 ## Caveats
@@ -244,7 +244,7 @@ make sure it's on `PATH`.
 - **A lockfile record per platform** - Nub is downloaded as a native binary per platform, so a
   [lockfile](../advanced/lockfile.mdx) has a record for each operating system and architecture,
   unlike npm. Lock the platforms that CI uses with [`proto lock --platform`](../commands/lock.mdx).
-- **Published hashes aren't verified** - proto doesn't verify Nub's downloads against the registry's
+- **Published hashes aren't verified** - Proto doesn't verify Nub's downloads against the registry's
   integrity hashes, so it [records a checksum](../advanced/checksums.mdx#tools-without-checksums)
   from the first download, and with a [lockfile](../advanced/lockfile.mdx), later installs must
   match it.

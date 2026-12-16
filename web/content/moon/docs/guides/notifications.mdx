@@ -5,7 +5,7 @@ icon: BellRing
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-moon can send operating system desktop notifications for specific events in the
+Moon can send operating system desktop notifications for specific events in the
 [action pipeline](<../(fundamentals)/action.mdx>), on behalf of your terminal application. This is
 useful for long-running builds and test suites: kick off a command, switch to something else, and
 get a notification when it's done (or when something breaks), instead of checking back on the
@@ -53,13 +53,13 @@ message.
 
 ### Where notifications aren't sent
 
-Desktop notifications only make sense when someone is sitting at the machine, so moon skips them in
+Desktop notifications only make sense when someone is sitting at the machine, so Moon skips them in
 remote environments, even when enabled:
 
 - CI environments.
 - SSH sessions.
 - Cloud development environments, like GitHub Codespaces, Gitpod, or VS Code Dev Containers.
-- When stdin or stdout isn't a terminal, for example, when piping moon's output to another command.
+- When stdin or stdout isn't a terminal, for example, when piping Moon's output to another command.
 
 Because of this, it's safe to enable notifications in configuration that's shared with CI.
 
@@ -72,7 +72,7 @@ Because of this, it's safe to enable notifications in configuration that's share
 ## Setup
 
 Notifications must also be allowed at the operating system level. If you've enabled the setting but
-don't see anything, check the following for your platform. To confirm whether moon attempted to
+don't see anything, check the following for your platform. To confirm whether Moon attempted to
 send a notification (and whether the OS rejected it), run the command with `--log debug`.
 
 ### Linux
@@ -95,7 +95,7 @@ Notifications are sent with the `moon` application name.
 - Ensure "Allow notifications" is enabled.
 - Customize the other settings as desired.
 
-Notifications are sent on behalf of the terminal application you're running moon in, so they
+Notifications are sent on behalf of the terminal application you're running Moon in, so they
 respect that application's notification settings. The application is detected from the
 `__CFBundleIdentifier` environment variable (which macOS sets for processes launched from an
 application), falling back to the `TERM_PROGRAM` environment variable. If the terminal can't be
@@ -108,6 +108,6 @@ detected, notifications are sent from "Finder".
 - Select "Notifications" (or "Notifications & actions") in the sidebar.
 - Ensure notifications are enabled, both globally and for your terminal application.
 
-Notifications are sent from Windows Terminal when moon is running inside of it, or when it's
+Notifications are sent from Windows Terminal when Moon is running inside of it, or when it's
 installed (the `wt` command is available on `PATH`). Otherwise, they're sent from Windows
 PowerShell.

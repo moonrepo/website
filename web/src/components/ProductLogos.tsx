@@ -1,5 +1,5 @@
-import { heading, wordmark } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+import { heading, wordmark } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 
 // Shared by the product landing pages and the homepage, which would otherwise
 // pull in each landing page's module for its logo.

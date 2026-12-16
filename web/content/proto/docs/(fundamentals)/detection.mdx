@@ -5,12 +5,12 @@ icon: ScanSearch
 
 import { VersionLabel } from "@/components/VersionLabel";
 
-Version detection is how proto decides which version of a [tool](<./(plugin)/tool.mdx>) to run when
+Version detection is how Proto decides which version of a [tool](<./(plugin)/tool.mdx>) to run when
 you haven't said. Whenever a tool runs through a [shim](./workflows.mdx#shims) or
 [`proto run`](../commands/run.mdx), or [shell activation](./workflows.mdx#shell-activation) builds
-your environment, proto checks the environment and the current directory, and uses the first version
+your environment, Proto checks the environment and the current directory, and uses the first version
 it finds. This is what lets `node` be Node.js 22 in one repository and 20 in another, without
-switching anything by hand. It also means proto respects the version files your projects already
+switching anything by hand. It also means Proto respects the version files your projects already
 have, like `.nvmrc` or `rust-toolchain.toml`.
 
 Detection finds a [version specification](./version-spec.mdx), like `22.14.0`, `^3.12`, or `lts`.
@@ -22,7 +22,7 @@ In short: a version on the command line wins, then a `PROTO_<TOOL>_VERSION` envi
 then the closest [`.prototools`](./config.mdx) or ecosystem file, like `.nvmrc`, walking up from the
 working directory, and finally your global config.
 
-proto checks these sources in order, from most to least explicit, and stops at the first one that
+Proto checks these sources in order, from most to least explicit, and stops at the first one that
 has a version for the tool. Steps 3 and 4 happen together, in a single walk up the file system, so
 whichever is closest to the working directory wins. A [detection strategy](#detection-strategies)
 can change this, and some commands skip a source, as listed in
@@ -50,7 +50,7 @@ environment variable instead.
 
 ### 2. Environment variable
 
-Next, proto checks the `PROTO_<TOOL>_VERSION` environment variable. `<TOOL>` is the tool's
+Next, Proto checks the `PROTO_<TOOL>_VERSION` environment variable. `<TOOL>` is the tool's
 [identifier](<./(plugin)/tool.mdx#tool-identifiers>), uppercased, with dashes converted to
 underscores and every other non-alphanumeric character removed. A
 [backend](<./(plugin)/backend.mdx>) prefix isn't part of the name, so `typescript` and
@@ -74,15 +74,15 @@ $ PROTO_NODE_VERSION=20 node --version
 $ export PROTO_PYTHON_VERSION=3.12
 ```
 
-proto also sets these variables itself when it runs a tool, for the tool and the tools it
+Proto also sets these variables itself when it runs a tool, for the tool and the tools it
 requires, so that child processes use the same versions. For example, running `npm` sets both
 `PROTO_NPM_VERSION` and `PROTO_NODE_VERSION`, so the `node` processes it spawns match, even if
 they run in a directory that pins another version. See
-[variables proto sets](../advanced/env-vars.mdx#within-tool-processes).
+[variables Proto sets](../advanced/env-vars.mdx#within-tool-processes).
 
 ### 3. Local configuration
 
-proto then looks for a [`.prototools`](./config.mdx) file that pins the tool, starting in the
+Proto then looks for a [`.prototools`](./config.mdx) file that pins the tool, starting in the
 working directory and walking up through each parent directory. The closest pin wins, so a pin in a
 project overrides one at the repository root. This is where [`proto pin`](../commands/pin.mdx)
 writes by default.
@@ -94,7 +94,7 @@ pnpm = "10"
 
 When the working directory is within your home directory, the walk stops there, so your user config,
 [`~/.prototools`](./config.mdx#locations), is the last file it checks. Don't confuse it with the
-global config, `~/.proto/.prototools`, which lives in proto's own directory, and is checked
+global config, `~/.proto/.prototools`, which lives in Proto's own directory, and is checked
 separately, [after the walk](#5-global-configuration). Outside of your home directory, like in
 `/tmp`, the walk continues to the root of the file system, and `~/.prototools` isn't checked.
 
@@ -109,16 +109,16 @@ setting `PROTO_ENV` never lets an ecosystem file win over a pin.
 <Callout>
   A [`.prototools`](./config.mdx) that hasn't been [trusted](./trust.mdx) only
   applies pins for built-in tools. Pins for tools loaded from other plugins,
-  tools using a backend, like `npm:typescript`, and proto itself are skipped, as
+  tools using a backend, like `npm:typescript`, and Proto itself are skipped, as
   if they weren't there, until the file is trusted.
 </Callout>
 
 ### 4. Ecosystem files
 
-While walking up, proto also checks each directory for the files that a tool's own ecosystem uses to
+While walking up, Proto also checks each directory for the files that a tool's own ecosystem uses to
 declare a version, right after that directory's [`.prototools`](./config.mdx). The tool's
 [plugin](<./(plugin)/plugin.mdx>) decides which files these are, and how to read them. This means a
-repository with an `.nvmrc`, or a `package.json` with `engines`, works with proto as-is, with no
+repository with an `.nvmrc`, or a `package.json` with `engines`, works with Proto as-is, with no
 [`.prototools`](./config.mdx) required.
 
 In each directory, files are checked in the order the plugin lists them, and the first with a
@@ -135,7 +135,7 @@ directory isn't.
 `.python-version`, can contain comments, like other version managers allow. The
 version is read from the first line with content, skipping blank lines and
 comments, which is everything after a `#` or `//`. A byte order mark at the
-start of the file, which some Windows editors add, is skipped too. proto does
+start of the file, which some Windows editors add, is skipped too. Proto does
 this for plugins that don't parse their files themselves, and the built-in
 plugins follow the same rules. A file with nothing but comments is skipped, like
 an empty one.
@@ -160,7 +160,7 @@ managers, this writes to `devEngines` in `package.json`. Bun writes to its `.bum
 
 ### 5. Global configuration
 
-When nothing pins the tool while walking up, proto falls back to the global config, at
+When nothing pins the tool while walking up, Proto falls back to the global config, at
 [`~/.proto/.prototools`](./config.mdx#locations) (or `$PROTO_HOME/.prototools`). Unlike your user
 config, it isn't part of the walk, and only holds fallback versions. It's your machine-wide default,
 used in any directory without a pin of its own, and is where
@@ -188,7 +188,7 @@ version that's missing, but never picks a version to install on its own.
 
 <Callout type="warning">
   The fallback to `PATH` means a tool may still run in a directory without a
-  pin, just not with a version managed by proto. If an unexpected version runs,
+  pin, just not with a version managed by Proto. If an unexpected version runs,
   check what was detected with [`proto status`](../commands/status.mdx).
 </Callout>
 
@@ -238,7 +238,7 @@ the global config's `24` is used.
 
 ## Detection by command
 
-Detection runs whenever proto needs a version you didn't provide, but commands differ in which
+Detection runs whenever Proto needs a version you didn't provide, but commands differ in which
 sources they check, and in what they do when nothing is found. Commands that act on a project
 default to the `upwards` [resolution mode](./config.mdx#upwards), so they don't check the global
 config.
@@ -272,7 +272,7 @@ $ proto install --config-mode upwards-global
 
 ## Detection strategies
 
-By default, proto treats [`.prototools`](./config.mdx) and ecosystem files equally, and whichever is
+By default, Proto treats [`.prototools`](./config.mdx) and ecosystem files equally, and whichever is
 closest to the working directory wins. The [`detect-strategy`](./config.mdx#detect-strategy) setting
 changes how they're ordered. It supports the following values:
 

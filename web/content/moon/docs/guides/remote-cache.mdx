@@ -11,7 +11,7 @@ although nothing has changed? Do you wish to reuse the same local cache across o
 environments? These are just a few scenarios that remote caching aims to solve.
 
 Remote caching shares task artifacts between machines, to improve performance, reduce unnecessary
-computation time, and alleviate resources. moon uploads the artifacts of a task to a remote cache
+computation time, and alleviate resources. Moon uploads the artifacts of a task to a remote cache
 service, keyed by the task's [hash](../advanced/cache.mdx), and downloads them on demand when another
 machine runs a task with the same hash. The service decides where artifacts are stored, like local
 disk, AWS S3, or Google Cloud Storage.
@@ -20,11 +20,11 @@ disk, AWS S3, or Google Cloud Storage.
 
 Once a remote cache is configured, it's used alongside the local cache whenever a task runs:
 
-- **Reading** - Before running a task, moon checks the local cache first, and then the remote cache.
+- **Reading** - Before running a task, Moon checks the local cache first, and then the remote cache.
   On a hit, the task's outputs are downloaded and restored, its logs are replayed, and the task is
   skipped.
 - **Writing** - After a task runs successfully, its artifact is uploaded in the background, so the
-  next task doesn't wait on the upload. Before exiting, moon waits for pending uploads to complete
+  next task doesn't wait on the upload. Before exiting, Moon waits for pending uploads to complete
   (for up to 5 minutes).
 - **Failing safely** - A remote cache is an optimization, so it never fails a run. If the service
   can't be connected to, it's disabled for the rest of the command, and errors while reading are
@@ -40,7 +40,7 @@ the remote cache without uploading to it.
 
 ## Self-hosted
 
-moon supports any remote caching service that's compatible with the
+Moon supports any remote caching service that's compatible with the
 [Bazel Remote Execution v2 API](https://github.com/bazelbuild/remote-apis/tree/main/build/bazel/remote/execution/v2),
 such as [`bazel-remote`](https://github.com/buchgr/bazel-remote). The service must support the
 following features:
@@ -85,9 +85,9 @@ Depot, follow these steps:
 - Create an organization
 - Go to organization settings -> API tokens
 - Create a new API token
-- Add the token as a `DEPOT_TOKEN` environment variable to your moon pipelines
+- Add the token as a `DEPOT_TOKEN` environment variable to your Moon pipelines
 
-Once these steps have been completed, you can enable remote caching in moon with the following
+Once these steps have been completed, you can enable remote caching in Moon with the following
 configuration. If your Depot account has more than 1 organization, you'll need to set the
 `X-Depot-Org` header.
 
@@ -204,7 +204,7 @@ repositories, without their artifacts mixing.
 ### Authentication
 
 For services that require a bearer token, configure [`auth.token`](/moon/api/RemoteAuthConfig#token)
-with the _name_ of an environment variable that contains the token, not the token itself. moon
+with the _name_ of an environment variable that contains the token, not the token itself. Moon
 sends it as an `Authorization: Bearer <token>` header with every request. Additional headers can be
 configured with [`auth.headers`](/moon/api/RemoteAuthConfig#headers), whose values can reference
 environment variables with `$VAR` or `${VAR}`.
@@ -224,8 +224,8 @@ environment variables with `$VAR` or `${VAR}`.
   }}
 />
 
-If the token's environment variable isn't set, moon logs a warning and disables the remote cache. The
-exception is when [`cache.localReadOnly`](#read-only-local-caches) is enabled, where moon still
+If the token's environment variable isn't set, Moon logs a warning and disables the remote cache. The
+exception is when [`cache.localReadOnly`](#read-only-local-caches) is enabled, where Moon still
 connects without a token, so that developers can read from a cache that allows anonymous reads.
 
 ### TLS and mTLS
@@ -296,8 +296,8 @@ transfer, at the cost of some CPU time.
   }}
 />
 
-moon checks the compressors that the service supports when connecting. If it doesn't support
-Zstandard, moon logs a warning and falls back to uncompressed blobs. Compression is ignored by the
+Moon checks the compressors that the service supports when connecting. If it doesn't support
+Zstandard, Moon logs a warning and falls back to uncompressed blobs. Compression is ignored by the
 HTTP API.
 
 ### Retries
@@ -323,7 +323,7 @@ environment variable), where `0` disables retries. Retries are not supported for
 ## Debugging
 
 To understand why the remote cache isn't being hit, run a task with [`--log debug`](../commands/overview.mdx#logging),
-which logs how moon connected to the service, and whether each task was a cache hit or miss. For
+which logs how Moon connected to the service, and whether each task was a cache hit or miss. For
 even more detail, like internal connection and request errors, set the `MOON_DEBUG_REMOTE`
 environment variable.
 
@@ -335,10 +335,10 @@ $ MOON_DEBUG_REMOTE=true moon run app:build --log debug
 
 #### What is an artifact?
 
-In the context of moon and remote caching, an artifact is the
+In the context of Moon and remote caching, an artifact is the
 [outputs of a task](<../(fundamentals)/task.mdx#outputs>), as well as the stdout, stderr, and exit
 code of the task that generated the outputs. Artifacts are uniquely identified by the
-[moon generated hash](../advanced/cache.mdx).
+[Moon generated hash](../advanced/cache.mdx).
 
 #### Do I have to use remote caching?
 
@@ -353,11 +353,11 @@ No, remote caching _does not_ store source code. It stores the
 [outputs of a task](<../(fundamentals)/task.mdx#outputs>), which is typically built and compiled code,
 and only the files that match the task's configured outputs are uploaded.
 
-#### Does moon collect any personally identifiable information?
+#### Does Moon collect any personally identifiable information?
 
-No, moon does not collect any PII as part of the remote caching process.
+No, Moon does not collect any PII as part of the remote caching process.
 
 #### Are artifacts encrypted?
 
-We do not encrypt on moon's side, as encryption is provided by your remote caching service and
+We do not encrypt on Moon's side, as encryption is provided by your remote caching service and
 storage provider. Use a secure host (`grpcs://` or `https://`) to encrypt artifacts in transit.

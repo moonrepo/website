@@ -4,26 +4,26 @@ title: Migrate Turborepo
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-The `migrate-turborepo` extension migrates a [Turborepo](https://turborepo.com) repository to moon,
-by converting every `turbo.json` (or `turbo.jsonc`) file into moon configuration. Use it when
-adopting moon in an existing Turborepo repository, to get a working starting point instead of
+The `migrate-turborepo` extension migrates a [Turborepo](https://turborepo.com) repository to Moon,
+by converting every `turbo.json` (or `turbo.jsonc`) file into Moon configuration. Use it when
+adopting Moon in an existing Turborepo repository, to get a working starting point instead of
 rewriting every task by hand.
 
-Turborepo and moon are quite different, so the result won't be a 1:1 conversion. Treat it as a
+Turborepo and Moon are quite different, so the result won't be a 1:1 conversion. Treat it as a
 first draft: review the generated configuration, and test each task one at a time.
 
 ## Prerequisites
 
-- **A moon workspace** - Run [`moon init`](../commands/init.mdx) in the repository root first, so
+- **A Moon workspace** - Run [`moon init`](../commands/init.mdx) in the repository root first, so
   that a `.moon` directory exists.
 - **Named packages** - Every package that tasks are migrated for must have a `package.json` with a
   `name` field.
-- **Version control** - The extension rewrites moon configuration, and can delete Turborepo files,
+- **Version control** - The extension rewrites Moon configuration, and can delete Turborepo files,
   so commit or stash your changes beforehand, to review the result as a diff.
 
 ## Installation
 
-The `migrate-turborepo` extension is built into moon, so no
+The `migrate-turborepo` extension is built into Moon, so no
 [`plugin`](/moon/api/ExtensionPluginConfig#plugin) locator is required. Register it by adding a
 `migrate-turborepo` entry to [`.moon/extensions.config`](<../(fundamentals)/extension.mdx>), or by
 running [`moon extension add`](../commands/extension/add.mdx), which writes the entry for you.
@@ -39,7 +39,7 @@ $ moon extension add migrate-turborepo
   }}
 />
 
-The extension has no settings. Without a `plugin` locator, moon uses the version of the extension
+The extension has no settings. Without a `plugin` locator, Moon uses the version of the extension
 that it was released with. To use a different version, set the
 [locator](../../../wasm/docs/plugin-locators.mdx) explicitly, for example
 `registry://ghcr.io/moonrepo/migrate_turborepo_extension:2.0.0`.
@@ -148,7 +148,7 @@ converted as follows:
   contain `*` becoming environment variable globs.
 - `inputs` become [`inputs`](/moon/api/TaskConfig#inputs). For structured inputs (objects with a
   `mode`):
-  - `startup` and `jit` globs both become regular inputs, as moon hashes a task's inputs right
+  - `startup` and `jit` globs both become regular inputs, as Moon hashes a task's inputs right
     before it runs.
   - `withDefaults: true` adds `**/*`, like `$TURBO_DEFAULT$`.
   - `dependencyOutputs` inputs are dropped. A dependency already invalidates the task when the
@@ -170,12 +170,12 @@ converted as follows:
 
 Turborepo's microsyntax is converted as well:
 
-- `$TURBO_DEFAULT$` in `inputs` becomes `**/*`, every file in the project. moon uses the same
+- `$TURBO_DEFAULT$` in `inputs` becomes `**/*`, every file in the project. Moon uses the same
   [default inputs](<../(fundamentals)/task.mdx#inputs>), but only when a task has no inputs, so
   it's written explicitly.
 - `$TURBO_ROOT$/` in `inputs` and `outputs` becomes `/`, which makes the path workspace-relative,
   so `$TURBO_ROOT$/tsconfig.base.json` becomes `/tsconfig.base.json`.
-- `$TURBO_EXTENDS$` is dropped from every list, as appending to the inherited values is moon's
+- `$TURBO_EXTENDS$` is dropped from every list, as appending to the inherited values is Moon's
   default [merge strategy](<../(fundamentals)/task-inheritance.mdx#merge-strategies>).
 
 ### Projects
@@ -190,10 +190,10 @@ When a project doesn't have a `moon.yml` yet, the new file also sets
 
 ## Unsupported settings
 
-The following have no moon equivalent, and are ignored:
+The following have no Moon equivalent, and are ignored:
 
 - Top-level settings like `extends`, `cacheDir`, `daemon`, `envMode`, `ui`, `noUpdateNotifier`,
-  `futureFlags`, and `dangerouslyDisablePackageManagerCheck`. moon projects inherit tasks
+  `futureFlags`, and `dangerouslyDisablePackageManagerCheck`. Moon projects inherit tasks
   automatically, so a package's `extends: ["//"]` isn't needed.
 - `global` settings other than `inputs` and `env`, like `cacheDir`, `envMode`, and `ui`.
 - `globalPassThroughEnv`, `global.passThroughEnv`, and task `passThroughEnv`.
@@ -201,7 +201,7 @@ The following have no moon equivalent, and are ignored:
 - The `from` setting of structured inputs.
 - `outputLogs` values of `full` and `none`.
 
-To replace `daemon`, configure moon's [daemon](../guides/daemon.mdx) separately.
+To replace `daemon`, configure Moon's [daemon](../guides/daemon.mdx) separately.
 
 ## Caveats
 
@@ -212,25 +212,25 @@ To replace `daemon`, configure moon's [daemon](../guides/daemon.mdx) separately.
 - **Root tasks** - `//#` tasks are written to a `moon.yml` in the workspace root, but the root
   isn't added to `projects`. Add it to make it a [root-level project](../guides/root-project.mdx).
 - **Replacing inherited values** - In Turborepo, a package task's lists replace the inherited
-  ones, unless they include `$TURBO_EXTENDS$`. In moon, a project task
+  ones, unless they include `$TURBO_EXTENDS$`. In Moon, a project task
   [appends](<../(fundamentals)/task-inheritance.mdx#merge-strategies>) to the inherited task by
   default, so every migrated package task appends, with or without `$TURBO_EXTENDS$`. For tasks
   that should replace instead, set a merge option, like
   [`options.mergeOutputs`](/moon/api/TaskOptionsConfig#mergeoutputs), to `replace`.
 - **Environment variable only inputs** - In Turborepo, `env` is hashed in addition to the task's
-  default file inputs. In moon, any configured input, including an environment variable, replaces
+  default file inputs. In Moon, any configured input, including an environment variable, replaces
   the `**/*` default. A task with `env` but no `inputs` is only hashed by its environment variables
   after migrating, so add `**/*` to its inputs to keep hashing the project's files.
 - **Negated environment variables** - Negated `env`, `globalEnv`, and `global.env` entries, like
-  `!MY_API_SECRET`, are written as `$!MY_API_SECRET`. moon's environment variable inputs don't
+  `!MY_API_SECRET`, are written as `$!MY_API_SECRET`. Moon's environment variable inputs don't
   support negation, so these aren't treated as environment variables, and don't exclude anything.
   Remove them after migrating.
 - **Unknown packages** - The migration fails when a key, `dependsOn`, or `with` entry references a
   package that doesn't exist in the workspace, or that doesn't have a `name`.
 - **Multiple `.env` files** - A legacy `dotEnv` with multiple files becomes `envFile: true`, which
-  loads moon's [default list of `.env` files](<../(fundamentals)/task.mdx#env-files>) instead of
+  loads Moon's [default list of `.env` files](<../(fundamentals)/task.mdx#env-files>) instead of
   the files you listed. List them in [`options.envFile`](/moon/api/TaskOptionsConfig#envfile)
   instead, which accepts a list.
-- **Configuration formats** - Only existing YAML files are merged. Since moon resolves YAML files
+- **Configuration formats** - Only existing YAML files are merged. Since Moon resolves YAML files
   before other formats, a generated `.yml` file takes precedence over an existing configuration
   file in another format (like `.moon/workspace.json`), so merge them by hand afterwards.

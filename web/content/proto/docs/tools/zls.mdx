@@ -7,9 +7,9 @@ import { TypeLabel } from "@/components/TypeLabel";
 [ZLS](https://zigtools.org/zls/) is the language server for [Zig](./zig.mdx), which gives your
 editor completions, diagnostics, and go-to-definition for Zig code. It's an unstable
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `zls` ID, so it
-works without configuring a plugin, but proto prints a warning when installing it.
+works without configuring a plugin, but Proto prints a warning when installing it.
 
-proto installs ZLS from the official prebuilt releases published by the Zigtools team. A ZLS
+Proto installs ZLS from the official prebuilt releases published by the Zigtools team. A ZLS
 release only works well with the Zig release it was built for. To keep them matched, the plugin
 reads the same version files as the [Zig](./zig.mdx) tool and picks the compatible ZLS release. A
 project that declares its Zig version in `.zig-version` gets a matching ZLS without pinning it
@@ -86,7 +86,7 @@ only changes where versions are listed from.
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a ZLS version from the following
 files, checked in this order in each directory:
 
@@ -133,20 +133,20 @@ When pinning in [`.prototools`](<../(fundamentals)/config.mdx>), pin both tools,
 doesn't apply to `zls`. Pin ZLS with a partial version or range, like `0.15` or `~0.15`, since a ZLS
 release with Zig's exact patch number may not exist.
 
-Development builds of Zig, like `master`, need a development build of ZLS, which proto can't
+Development builds of Zig, like `master`, need a development build of ZLS, which Proto can't
 install. Install a matching nightly by following the
 [ZLS installation guide](https://zigtools.org/zls/install/), and point your editor at it.
 
 ### Editor setup
 
 Your editor starts ZLS for you, so it needs to know where the executable is. There are 2 ways to
-point it at the ZLS that proto installed:
+point it at the ZLS that Proto installed:
 
 - **The shim** - The `zls` [shim](<../(fundamentals)/workflows.mdx#shims>), in `~/.proto/shims`,
   detects the version for the directory the editor starts it in, so it follows each project's Zig
   version. Editors that look up `zls` on `PATH` find it when `~/.proto/shims` is on `PATH`.
 - **The executable** - The executable within an installed version, like
-  `~/.proto/tools/zls/0.15.1/zls`. It starts without going through proto, but the path changes
+  `~/.proto/tools/zls/0.15.1/zls`. It starts without going through Proto, but the path changes
   whenever the version does.
 
 [`proto bin`](../commands/bin.mdx) prints either path, for editors that need an absolute one:
@@ -186,7 +186,7 @@ declared in ecosystem files, like `.zig-version`.
 
 The detected Zig version is a development build, like `master` or `0.16.0-dev.123+abc`, which maps
 to `canary`, so installing fails with `ZLS does not support canary/nightly versions.` Use a tagged
-Zig release, or install a nightly ZLS outside of proto (see
+Zig release, or install a nightly ZLS outside of Proto (see
 [matching Zig versions](#matching-zig-versions)). For the same reason,
 [`proto install`](../commands/install.mdx) with no arguments fails to install ZLS in that project,
 while other tools still install.

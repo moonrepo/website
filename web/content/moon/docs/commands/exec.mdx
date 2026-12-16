@@ -4,7 +4,7 @@ title: moon exec
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-The most general and low-level command for executing task [targets](<../(fundamentals)/target.mdx>) through moon's
+The most general and low-level command for executing task [targets](<../(fundamentals)/target.mdx>) through Moon's
 action pipeline. It's the foundation that the higher-level [`moon run`](./run.mdx),
 [`moon check`](./check.mdx), and [`moon ci`](./ci.mdx) commands are built on top of — each of those
 commands internally assembles a set of `exec` arguments (a fixed `--on-failure` mode, a resolved
@@ -14,7 +14,7 @@ and pipeline behavior than those convenience commands expose.
 
 Targets can be passed as arguments on the command line, using the standard
 [target syntax](<../(fundamentals)/target.mdx>) (`project:task`, `:task`, `#tag:task`, `~:task`, and so on). When no
-targets are provided, and none are defined by an execution plan either, moon prompts with a
+targets are provided, and none are defined by an execution plan either, Moon prompts with a
 multi-select list of every task in the workspace.
 
 Instead of (or in addition to) command line flags, a declarative
@@ -28,11 +28,11 @@ is logged. See [using a plan](../guides/exec-plan.mdx#usage) for how the two are
 
 Once the pipeline completes, any actions that failed are listed together in a summary at the
 bottom of the output, instead of being interleaved with every other action, and the command exits
-with a non-zero code. When moon receives `SIGINT` (Ctrl+C), `SIGTERM`, or `SIGHUP` (the terminal was
+with a non-zero code. When Moon receives `SIGINT` (Ctrl+C), `SIGTERM`, or `SIGHUP` (the terminal was
 closed), running tasks receive the same signal and are force killed after
-[`pipeline.killProcessThreshold`](/moon/api/PipelineConfig#killprocessthreshold), and moon exits
+[`pipeline.killProcessThreshold`](/moon/api/PipelineConfig#killprocessthreshold), and Moon exits
 with `128` plus the signal number: `130`, `143`, or `129` respectively. When the command reading
-moon's output exits early (a broken pipe, like `moon exec ... | head`), moon exits quietly with
+Moon's output exits early (a broken pipe, like `moon exec ... | head`), Moon exits quietly with
 `141`.
 
 ```shell

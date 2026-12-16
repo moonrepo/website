@@ -5,10 +5,10 @@ icon: Tag
 
 import { VersionLabel } from "@/components/VersionLabel";
 
-A **version specification**, or spec, is how you tell proto which version of a
+A **version specification**, or spec, is how you tell Proto which version of a
 [tool](<./(plugin)/tool.mdx>) to use. It can be an exact version like `20.11.0`, a partial version
 or requirement like `20` or `^20.11`, a range like `>=18 <21`, or an alias like `latest`. Specs are
-accepted anywhere proto asks for a version: as an argument to commands like
+accepted anywhere Proto asks for a version: as an argument to commands like
 [`proto install`](../commands/install.mdx) and [`proto run`](../commands/run.mdx), in
 [`.prototools`](./config.mdx), in `PROTO_<TOOL>_VERSION`
 [environment variables](./detection.mdx#2-environment-variable), and in the
@@ -33,7 +33,7 @@ python = "3.12"
 rust = "stable"
 ```
 
-What you write is an _unresolved_ spec. Before proto can install or run a tool, it _resolves_ the
+What you write is an _unresolved_ spec. Before Proto can install or run a tool, it _resolves_ the
 spec to an exact version, from the versions that the tool's plugin reports as available:
 
 - A **version** resolves to itself, as long as the tool has that version. When running a tool, it's
@@ -53,7 +53,7 @@ Not sure which kind to write? See [choosing a spec](#choosing-a-spec).
 ## Requirements and ranges
 
 A **requirement** is an operator followed by a full or partial version, like `^20.11` or `>=18`. It
-accepts a family of versions instead of a single one, and proto resolves it to the highest version
+accepts a family of versions instead of a single one, and Proto resolves it to the highest version
 that matches. A **range** combines multiple requirements, like `>=18 <21` or `^20 || ^22`. The
 syntax is compatible with most ranges you'll find in ecosystem files, like `engines` in
 `package.json`.
@@ -127,13 +127,13 @@ as separators, aren't supported.
 ### Guidelines
 
 - **Partial versions are requirements.** `20` matches any `20.x.x` release, and `20.11` any
-  `20.11.x`, so they follow a release line. Unlike Cargo, which reads `1.2` as `^1.2`, proto stays
-  within the last part you wrote. When proto writes one for you, like with
+  `20.11.x`, so they follow a release line. Unlike Cargo, which reads `1.2` as `^1.2`, Proto stays
+  within the last part you wrote. When Proto writes one for you, like with
   [`proto pin`](../commands/pin.mdx), it adds the operator, so `20` is written as `~20`, which means
   the same thing.
 - **A full version isn't a requirement.** `20.11.0` only resolves to `20.11.0`. To accept newer
   patch or minor releases, add an operator, like `~20.11.0` or `^20.11.0`.
-- **The highest installed match wins.** When proto resolves a requirement to run a tool, it prefers
+- **The highest installed match wins.** When Proto resolves a requirement to run a tool, it prefers
   the highest matching version that's already installed, and only checks the available versions
   when none match. So with `node = "20"` and 20.11.0 installed, 20.11.0 keeps running after 20.12.0
   is released, until you install the newer one. [`proto outdated`](../commands/outdated.mdx)
@@ -163,7 +163,7 @@ as separators, aren't supported.
 ## Semantic versions
 
 [Semantic versioning](https://semver.org) (semver) is the format most tools use: a major, minor,
-and patch number, like `1.2.3`, with an optional pre-release and build metadata. In proto, only a
+and patch number, like `1.2.3`, with an optional pre-release and build metadata. In Proto, only a
 spec with all three numbers is a semantic _version_. With fewer numbers, like `1.2`, it's a
 [requirement](#requirements-and-ranges) instead.
 
@@ -189,13 +189,13 @@ node = "20.11.0"
 - **Pre-release** - Starts with `-`, followed by `.` separated identifiers made of letters, digits,
   `-`, and `_`, like `alpha.1` or `rc-2`.
 - **Build metadata** - Starts with `+`, followed by identifiers in the same format, like `build.5`.
-- **Prefix** - A leading `v` or `V` is accepted, and dropped, so proto writes `v1.2.3` as `1.2.3`.
+- **Prefix** - A leading `v` or `V` is accepted, and dropped, so Proto writes `v1.2.3` as `1.2.3`.
 
 ### Guidelines
 
 - **Full versions don't move.** A full version runs the same on every machine and in CI, which is
   why it's the recommended spec for [shared configs](#choosing-a-spec). It's also the fastest to
-  run, as proto doesn't need to load the tool's available versions to resolve it.
+  run, as Proto doesn't need to load the tool's available versions to resolve it.
 - **Versions match exactly.** A version must exist exactly as written, build metadata included, so
   `21.0.2` doesn't resolve to a release published as `21.0.2+13`. The
   [requirement](#requirements-and-ranges) `=21.0.2` ignores build metadata, so it does match it.
@@ -206,13 +206,13 @@ node = "20.11.0"
   [requirements and ranges](#requirements-and-ranges).
 - **Plugins normalize other formats.** A tool whose releases don't follow semver is converted by its
   plugin, so the version you write may differ from the tool's own. For example, Python's `3.13.0rc1`
-  is `3.13.0-rc.1` in proto. When unsure, list the tool's versions with
+  is `3.13.0-rc.1` in Proto. When unsure, list the tool's versions with
   [`proto versions`](../commands/versions.mdx).
 
 ### Revisions
 
 <VersionLabel version="0.64.0" /> Some tools put a 4th number on the end of a version, like Java's
-`18.0.2.1`. proto calls it the _revision_, and supports it in versions, requirements, and ranges,
+`18.0.2.1`. Proto calls it the _revision_, and supports it in versions, requirements, and ranges,
 like `18.0.2.1`, `>=18.0.2.1`, and `18.0.2.*`.
 
 ```toml title=".prototools"
@@ -262,7 +262,7 @@ my-tool = "2024-02-26"
   mistaken for a month or day. `2024-02-rc.1` has a pre-release, while `2024-02-26-1` is invalid.
 - **Build metadata** - Starts with `+`, like semver. There's no separate "micro" number, so a
   release counter goes here, like `2024-02-26+2`.
-- **Normalized form** - proto writes years with 4 digits, and months and days with 2, so `24-2-6`
+- **Normalized form** - Proto writes years with 4 digits, and months and days with 2, so `24-2-6`
   is written as `2024-02-06`.
 
 ### Guidelines
@@ -280,12 +280,12 @@ my-tool = "2024-02-26"
 ## Aliases
 
 An **alias** is a name that maps to another spec, like `latest` to `22.11.0`, or `work` to `^20`.
-Aliases come from proto itself, from the tool's plugin, or from your own configuration. Any spec
+Aliases come from Proto itself, from the tool's plugin, or from your own configuration. Any spec
 that isn't a version, requirement, or range is an alias: a name that starts with a letter, followed
 by letters, digits, `-`, `_`, `.`, `/`, or `\`. That's why `lts-iron` and `lts/iron` are aliases,
 while `node-20` is a [scoped requirement](#version-scopes), and `v20` is the requirement `~20`.
 
-When resolving an alias, proto looks it up in the following order, and resolves the spec it maps to,
+When resolving an alias, Proto looks it up in the following order, and resolves the spec it maps to,
 which may be a version, a requirement, a range, or another alias. An alias that isn't defined fails
 to resolve.
 
@@ -302,10 +302,10 @@ $ proto versions node --aliases
 
 ### Built-in aliases
 
-proto itself handles 2 aliases, for every tool:
+Proto itself handles 2 aliases, for every tool:
 
 - **`latest`** - The newest stable release, as reported by the tool's plugin. This is usually the
-  highest version that isn't a pre-release. When a plugin doesn't report one, proto uses the highest
+  highest version that isn't a pre-release. When a plugin doesn't report one, Proto uses the highest
   available version that isn't a pre-release. It's also what
   [`proto install <tool>`](../commands/install.mdx) installs when no version is configured or
   detected, and the [`pin-latest`](./config.mdx#pin-latest) setting pins the version it resolved to
@@ -427,7 +427,7 @@ or `>=temurin-17 <temurin-22`.
 - **Scoped requirements stay in their scope.** `temurin-21` only matches versions scoped to
   `temurin`, never `zulu-21.0.2` or an unscoped `21.0.2`. An unscoped requirement, like `21`,
   matches versions in any scope.
-- **Use one scope per spec.** proto loads and caches a tool's available versions for the spec's
+- **Use one scope per spec.** Proto loads and caches a tool's available versions for the spec's
   scope. A spec that mixes scopes, like `temurin-17 || zulu-21`, has no single scope to load them
   for.
 - **Watch out for dashed names.** A name followed by a dash and a number, like `node-20`, is a

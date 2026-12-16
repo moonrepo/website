@@ -38,15 +38,15 @@ a `[backends.<id>]` table). Running the command again for the same ID overwrites
 a plugin in every project, add it with `--to user` rather than `--to global`, as the global config
 isn't loaded by commands that act on a project.
 
-Before writing the file, proto loads the plugin to verify that it works, the same way it's loaded
+Before writing the file, Proto loads the plugin to verify that it works, the same way it's loaded
 once configured: [`url-rewrites`](<../../(fundamentals)/config.mdx#url-rewrites>) are applied, and a
 relative `file://` path is resolved from the directory of the
 [`.prototools`](<../../(fundamentals)/config.mdx>) it's written to. If the plugin can't be found,
-isn't a valid plugin, or requires a newer version of proto, the command fails, and the file isn't
-changed. The `proto` ID is reserved for proto itself, and can't be added.
+isn't a valid plugin, or requires a newer version of Proto, the command fails, and the file isn't
+changed. The `proto` ID is reserved for Proto itself, and can't be added.
 
 If the file had no [security-sensitive
-settings](<../../(fundamentals)/trust.mdx#security-sensitive-settings>) before, proto [trusts it
+settings](<../../(fundamentals)/trust.mdx#security-sensitive-settings>) before, Proto [trusts it
 automatically](<../../(fundamentals)/trust.mdx#automatically-trusted>), with a warning. A project config that
 already had untrusted settings stays untrusted, and other commands ignore the plugin until you run
 [`proto trust`](../trust.mdx).

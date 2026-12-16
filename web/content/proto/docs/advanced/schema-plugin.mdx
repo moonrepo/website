@@ -7,14 +7,14 @@ import { SchemaTabs } from "@/components/proto/SchemaTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
 A non-WASM schema plugin describes a tool in a JSON, TOML, or YAML file, instead of in code. The schema tells
-proto where to find the tool's versions, which file to download for each platform, and which
-executables it contains, and proto takes care of the rest:
+Proto where to find the tool's versions, which file to download for each platform, and which
+executables it contains, and Proto takes care of the rest:
 [detecting versions](<../(fundamentals)/detection.mdx>), downloading and
 [verifying](./checksums.mdx) archives, and creating shims and binaries. There's nothing to compile,
-so it's the quickest way to add a tool that proto doesn't support, like the many CLIs that publish
+so it's the quickest way to add a tool that Proto doesn't support, like the many CLIs that publish
 prebuilt archives on GitHub releases.
 
-proto doesn't interpret the schema itself. It passes the parsed file to a built-in WASM plugin,
+Proto doesn't interpret the schema itself. It passes the parsed file to a built-in WASM plugin,
 which implements the [tool plugin functions](../../../wasm/docs/tool.mdx) from your settings. A
 schema plugin is therefore downloaded, cached, and sandboxed like any other
 [plugin](<../(fundamentals)/(plugin)/plugin.mdx>), but it can only do what a schema can describe:
@@ -36,7 +36,7 @@ For real-world examples of both formats, browse the
 ## Creating a plugin
 
 Create a file named after the tool, with a `.toml`, `.json`, `.jsonc`, `.yaml`, or `.yml`
-extension. The extension tells proto how to parse the file, and every file type supports the same
+extension. The extension tells Proto how to parse the file, and every file type supports the same
 settings, so pick whichever you prefer.
 
 For example, the following schema describes Protostar, a fictional CLI that publishes an archive for
@@ -80,7 +80,7 @@ That's all most tools need:
 - `install` builds the [download URL](#downloading-and-installing) from tokens, like `{version}`
   and `{download_name}`, which are replaced for the version and platform being installed.
 
-No executables are configured, so proto [locates](#locating-executables) a primary executable named
+No executables are configured, so Proto [locates](#locating-executables) a primary executable named
 after the tool's ID at the root of the archive, like `protostar`, or `protostar.exe` on Windows.
 
 To try it out, [enable the plugin](#enabling-a-plugin) with a `file://` locator, then install and
@@ -95,7 +95,7 @@ $ proto install protostar
 $ proto run protostar -- --version
 ```
 
-Local files aren't cached, so changes to the schema apply the next time proto runs. Lists of
+Local files aren't cached, so changes to the schema apply the next time Proto runs. Lists of
 versions are cached for up to 12 hours though, so set `PROTO_CACHE=off` after changing how versions
 are resolved. [`proto versions`](../commands/versions.mdx) lists the versions that your schema
 resolves, and [`proto plugin info`](../commands/plugin/info.mdx) shows the executables it locates.
@@ -147,26 +147,26 @@ spelling.
 
 ### Plugin metadata
 
-The `metadata` section registers the tool with proto, like the output of
+The `metadata` section registers the tool with Proto, like the output of
 [`register_tool`](../../../wasm/docs/tool.mdx#register_tool). `name` and `type` are required:
 
-- `name` <TypeLabel type="string" /> - The tool's human-readable name, displayed in proto's output.
+- `name` <TypeLabel type="string" /> - The tool's human-readable name, displayed in Proto's output.
 - `type` <TypeLabel type="string" /> - The kind of tool: `command-line` (or `cli`), `language` (or
   `lang`), `dependency-manager` (or `dm`, `pm`), or `version-manager` (or `vm`).
 - `requires` <TypeLabel type="string[]" /> - IDs of other tools that this tool requires, like `node`
   for a tool that's a Node.js script. A required tool must have a version configured, is installed
   first, and is added to the environment when this tool runs.
 - `self_upgrade_commands` <TypeLabel type="string[]" /> - Arguments that make the tool upgrade
-  itself, like `upgrade` or `self-update`. proto refuses to run them, as it manages the tool's
-  versions, and offers to upgrade through proto instead.
+  itself, like `upgrade` or `self-update`. Proto refuses to run them, as it manages the tool's
+  versions, and offers to upgrade through Proto instead.
 - `deprecations` <TypeLabel type="string[]" /> - Messages displayed to users of the plugin, like
   for a setting or tool that's going away.
 - `unstable` <TypeLabel type="boolean | string" /> - Marks the tool as unstable, which displays a
   warning when it's installed. A string is used as the warning's message.
 - `plugin_version` <TypeLabel type="string" /> - The version of your schema. Defaults to the
   version of the built-in schema plugin.
-- `minimum_proto_version` <TypeLabel type="string" /> - The oldest version of proto that the schema
-  supports, which fails with an error when proto is older. It's never lower than the version that
+- `minimum_proto_version` <TypeLabel type="string" /> - The oldest version of Proto that the schema
+  supports, which fails with an error when Proto is older. It's never lower than the version that
   the built-in schema plugin requires.
 - `inventory_options` and `lock_options` <TypeLabel type="object" /> - Customize where versions are
   installed, and how they're recorded in the [lockfile](./lockfile.mdx), with
@@ -196,7 +196,7 @@ The optional `plugin` section describes the plugin itself, with `description`, `
 
 ### Detecting versions
 
-proto [detects](<../(fundamentals)/detection.mdx>) the version of a tool to use from the command
+Proto [detects](<../(fundamentals)/detection.mdx>) the version of a tool to use from the command
 line, environment variables, and [`.prototools`](<../(fundamentals)/config.mdx>) files, without
 any configuration. The `detect` section adds the tool's own version files, which are checked in
 each directory while traversing upwards, like `.nvmrc` for Node.js (see
@@ -221,14 +221,14 @@ or an alias.
 
 ### Resolving versions
 
-proto resolves a version requirement, like `1.4` or `^2`, against the list of versions that a schema
+Proto resolves a version requirement, like `1.4` or `^2`, against the list of versions that a schema
 provides. The list is loaded from a Git repository or a JSON index, configured with the `resolve`
 section, and combined with any explicit versions in the `source` section. Resolving fails when
 neither provides a version.
 
 The highest stable version becomes the `latest` alias, unless
 [configured otherwise](#explicit-versions-and-aliases). Git tags and indexes are loaded through
-proto, so users can point them at a mirror with the
+Proto, so users can point them at a mirror with the
 [`versions-source`](<../(fundamentals)/config.mdx#tools-versions-source>) setting, without changing
 your schema.
 
@@ -350,7 +350,7 @@ Archives, like `.tar.gz`, `.tar.xz`, and `.zip`, are unpacked into the install d
 file is treated as the executable itself, and copied into the install directory under the tool's ID.
 
 - `download_url` <TypeLabel type="string" /> - URL of the file to download. Required.
-- `download_name` <TypeLabel type="string" /> - Name of the downloaded file, which proto uses to
+- `download_name` <TypeLabel type="string" /> - Name of the downloaded file, which Proto uses to
   detect the archive format. Defaults to the last segment of the URL. Usually set for each
   [platform](#platform-variations) instead.
 - `archive_prefix` <TypeLabel type="string" /> - Name of the folder in the archive that contains the
@@ -464,14 +464,14 @@ Architectures are named `x86`, `x64`, `arm`, `arm64`, `riscv64`, `s390x`, and so
 
 #### Checksums
 
-proto [verifies every download](./checksums.mdx) against the checksum or signature that a tool
-publishes, when the schema provides one. Without one, proto computes a SHA-256 checksum of the
+Proto [verifies every download](./checksums.mdx) against the checksum or signature that a tool
+publishes, when the schema provides one. Without one, Proto computes a SHA-256 checksum of the
 download, and records it instead.
 
 - `checksum_url` <TypeLabel type="string" /> - URL of a checksum or signature file, like
   `SHASUMS256.txt`, `protostar.tar.gz.sha256`, or `protostar.tar.gz.minisig`. Supports the same
   tokens as `download_url`, plus `{checksum_name}`.
-- `checksum_name` <TypeLabel type="string" /> - Name of the checksum file, which proto uses to
+- `checksum_name` <TypeLabel type="string" /> - Name of the checksum file, which Proto uses to
   detect the algorithm. Defaults to the last segment of the URL. Usually set for each
   [platform](#platform-variations) instead.
 - `checksum_public_key` <TypeLabel type="string" /> - The public key that a
@@ -494,7 +494,7 @@ download, and records it instead.
 
 ### Locating executables
 
-Once installed, proto needs to know which [executables](<../(fundamentals)/(plugin)/tool.mdx#executables>)
+Once installed, Proto needs to know which [executables](<../(fundamentals)/(plugin)/tool.mdx#executables>)
 the tool provides, to create shims and binaries for them. The `locate` section configures them, like
 the output of [`locate_executables`](../../../wasm/docs/tool.mdx#locate_executables):
 
@@ -546,7 +546,7 @@ executable is marked as primary, one is created that's named after the tool's ID
 #### Global packages
 
 Tools with their own package manager, like npm or Cargo, can install packages globally. The
-following settings tell proto where those packages' executables are, so that
+following settings tell Proto where those packages' executables are, so that
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>) and
 [`proto exec`](../commands/exec.mdx) add them to `PATH`, and
 [`proto bin --dir globals`](../commands/bin.mdx) prints them:
@@ -558,7 +558,7 @@ following settings tell proto where those packages' executables are, so that
 
 Directories support environment variables, like `$PROTOSTAR_HOME`, and are skipped when a variable
 isn't set, or when the directory isn't an absolute path once expanded. A leading `~` and `$HOME` are
-your home directory, `$PROTO_HOME` is proto's
+your home directory, `$PROTO_HOME` is Proto's
 [store](<../(fundamentals)/store.mdx>), and `$TOOL_DIR` is the install directory of the version.
 
 <SchemaTabs
@@ -661,7 +661,7 @@ loaded from.
 ## Format v1
 
 The v1 format is used when the schema doesn't set `format`. Keys are kebab-case in TOML, and
-camelCase in JSON and YAML, which proto converts to kebab-case (except user-defined keys, like
+camelCase in JSON and YAML, which Proto converts to kebab-case (except user-defined keys, like
 operating systems, architectures, executables, and aliases). v1 supports most of what v2 does, with
 a different layout, but doesn't support [overrides](#overrides), HTTP headers, or post-install
 scripts, so consider [format v2](#format-v2) for new plugins.
@@ -670,7 +670,7 @@ scripts, so consider [format v2](#format-v2) for new plugins.
 
 Metadata is spread across the top level and the `metadata` section:
 
-- `name` <TypeLabel type="string" /> - The tool's human-readable name, displayed in proto's output.
+- `name` <TypeLabel type="string" /> - The tool's human-readable name, displayed in Proto's output.
 - `type` <TypeLabel type="string" /> - The kind of tool: `command-line` (or `cli`), `language`,
   `dependency-manager` (or `package-manager`), or `version-manager`. Defaults to `language`.
 - `deprecations` <TypeLabel type="string[]" /> - Messages displayed to users of the plugin.
@@ -678,7 +678,7 @@ Metadata is spread across the top level and the `metadata` section:
   A required tool must have a version configured, is installed first, and is added to the
   environment when this tool runs.
 - `metadata.self-upgrade-commands` <TypeLabel type="string[]" /> - Arguments that make the tool
-  upgrade itself, like `upgrade`, which proto refuses to run.
+  upgrade itself, like `upgrade`, which Proto refuses to run.
 - `metadata.plugin-version` <TypeLabel type="string" /> - The version of your schema. Defaults to
   the version of the built-in schema plugin.
 
@@ -702,7 +702,7 @@ The optional `plugin` section describes the plugin itself, with `description`, `
 
 ### Detecting versions [#v1-detecting-versions]
 
-The `detect` section adds the tool's own version files, which proto checks in each directory while
+The `detect` section adds the tool's own version files, which Proto checks in each directory while
 [detecting](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a version:
 
 - `version-files` <TypeLabel type="string[]" /> - Names of version files to check, in order of
@@ -879,7 +879,7 @@ it. Every supported operating system needs a table, and BSD-based systems fall b
   [minisign](./checksums.mdx#minisign-signatures) or [GPG](./checksums.mdx#gpg-signatures)
   signature is verified with.
 
-When the platform doesn't set `checksum-file`, proto extracts the checksum file's name from the URL,
+When the platform doesn't set `checksum-file`, Proto extracts the checksum file's name from the URL,
 which it uses to detect the algorithm.
 
 <SchemaTabs
@@ -940,7 +940,7 @@ deprecated. Use `install.exes`, `exe-path`, and `exes-dirs` instead.
 
 #### Global packages [#v1-global-packages]
 
-The `packages` section tells proto where globally installed packages' executables are, like
+The `packages` section tells Proto where globally installed packages' executables are, like
 [`locate`](#global-packages) in format v2:
 
 - `globals-lookup-dirs` <TypeLabel type="string[]" /> - Directories where global executables may be

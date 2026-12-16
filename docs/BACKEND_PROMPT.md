@@ -6,9 +6,9 @@ See `docs/DOCS_STYLE_GUIDE.md`.
 
 ## Reference
 
-What a backend is and how it functions can be found in proto: `/Users/miles/Projects/proto`.
+What a backend is and how it functions can be found in Proto: `/Users/miles/Projects/proto`.
 
-The source code for each backend can be found at `/Users/miles/Projects/moonrepo/plugins/backends`. Refer to the implementation for detailed information on how each backend is structured, what configuration settings it supports, how the tiers are defined, and how it integrates with the proto ecosystem.
+The source code for each backend can be found at `/Users/miles/Projects/moonrepo/plugins/backends`. Refer to the implementation for detailed information on how each backend is structured, what configuration settings it supports, how the tiers are defined, and how it integrates with the Proto ecosystem.
 
 Additionally, backend functionality is based on what WASM functions are implemented within each backend (via extism), and they're defined here: `/Users/miles/Projects/proto/crates/pdk-api/src`.
 

@@ -1,5 +1,5 @@
-import { Footer } from '@moonrepo/ui/layout/Footer';
-import { Hatch } from '@moonrepo/ui/layout/Frame';
+import { Footer } from '@titon/ui/layout/Footer';
+import { Hatch } from '@titon/ui/layout/Frame';
 import { footerProps } from '@/lib/site';
 
 /** The site footer, for full-width layouts outside the design's frame. */

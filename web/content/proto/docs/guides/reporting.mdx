@@ -3,7 +3,7 @@ title: Reporting
 icon: ScrollText
 ---
 
-Everything a proto command prints goes through a _reporter_, which decides what the output looks
+Everything a Proto command prints goes through a _reporter_, which decides what the output looks
 like: tables, colors, and progress bars for people, or JSON for scripts, CI pipelines, and AI agents.
 You choose one with the global [`--reporter`](../commands/overview.mdx#output-formats) option (or
 `PROTO_REPORTER`), and the same command then produces the same information in a different shape.
@@ -32,7 +32,7 @@ $ proto status --reporter ndjson
 
 When both `--json` and `--reporter` are passed, a JSON reporter wins, so `--json --reporter ndjson`
 prints NDJSON, and `--json --reporter text` prints JSON. The JSON reporters never include colors:
-proto sets `NO_COLOR=1`, and removes `FORCE_COLOR`, for itself and the tools it runs.
+Proto sets `NO_COLOR=1`, and removes `FORCE_COLOR`, for itself and the tools it runs.
 
 Output goes to stdout, unless something else needs it:
 
@@ -114,7 +114,7 @@ $ proto status --reporter ndjson | jq -c 'select(.type == "data") | .data'
 
 ## AI agents and bots
 
-When proto detects that it's run by an AI coding agent, it defaults to the `ndjson` reporter, so
+When Proto detects that it's run by an AI coding agent, it defaults to the `ndjson` reporter, so
 the agent receives structured output that it can parse reliably, without colors or progress bars
 that waste tokens. Agents are detected from the environment variables they set, like `CLAUDECODE`
 for Claude Code, and `CODEX_SANDBOX` for Codex, along with Cursor, Gemini CLI, GitHub Copilot,
@@ -137,11 +137,11 @@ human-readable output back, pass `--reporter text`, or set `PROTO_REPORTER=text`
 
 Detecting an agent changes a few other behaviors:
 
-- **Offline mode** - When the agent runs proto in a sandbox that reports its network policy, proto
+- **Offline mode** - When the agent runs Proto in a sandbox that reports its network policy, Proto
   follows that policy instead of checking for a connection. See
   [how detection works](./offline-mode.mdx#how-detection-works).
 - **JSON-only behaviors** - As NDJSON is a JSON reporter, commands behave like they do with
   `--json`, so [`proto upgrade`](../commands/upgrade.mdx) only reports instead of upgrading.
 
-For a deeper integration than the CLI, agents can manage tools through proto's
+For a deeper integration than the CLI, agents can manage tools through Proto's
 [MCP server](./mcp.mdx) instead.

@@ -26,7 +26,7 @@ $ proto ui go 1.25.0 --yes
 A version resolves to exactly one installed version, the highest that matches, unless a
 [lockfile](../advanced/lockfile.mdx) record locks another. So with 20.10.0 and 20.11.0 installed,
 `proto uninstall node 20` only removes 20.11.0. To see exactly what's installed, run
-[`proto versions node --installed`](./versions.mdx). If nothing matches, proto prints a warning and
+[`proto versions node --installed`](./versions.mdx). If nothing matches, Proto prints a warning and
 exits with code `1`.
 
 Uninstalling also cleans up everything that points at what it removes, which is why it's better than
@@ -47,11 +47,11 @@ To remove a third-party tool entirely, follow up with [`proto plugin remove`](./
 
 For a tool whose inventory lives [outside the
 store](<../(fundamentals)/store.mdx#custom-locations>), like Rust's `~/.rustup/toolchains`,
-uninstalling without a version only removes the versions that proto installed, and leaves the rest
+uninstalling without a version only removes the versions that Proto installed, and leaves the rest
 of that directory alone. Uninstalling every version fails while another process is installing a
 version of the tool, so wait for it to finish.
 
-Before removing anything, proto asks for confirmation. The prompt is skipped when the global `--yes`
+Before removing anything, Proto asks for confirmation. The prompt is skipped when the global `--yes`
 option is passed (see [prompts](./overview.mdx#prompts)), or in a CI environment. When the output
 isn't a terminal, the prompt can't be shown and nothing is uninstalled,
 so always pass `--yes` in scripts.

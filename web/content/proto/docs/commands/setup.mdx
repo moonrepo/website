@@ -4,7 +4,7 @@ title: proto setup
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-Configure your environment so that proto, and the tools it installs, can be found. It puts the
+Configure your environment so that Proto, and the tools it installs, can be found. It puts the
 `shims` and `bin` directories of the [store](<../(fundamentals)/store.mdx>) on your `PATH`, which
 is all that [shims](<../(fundamentals)/workflows.mdx#shims>) and
 [binary linking](<../(fundamentals)/workflows.mdx#binary-linking>) need to work, by appending a few
@@ -26,7 +26,7 @@ $ proto setup --shell fish --yes
 $ proto setup --no-modify-profile --no-modify-path
 ```
 
-proto detects your shell from `$SHELL` and its parent processes, and asks you to pick one when it
+Proto detects your shell from `$SHELL` and its parent processes, and asks you to pick one when it
 can't. `$SHELL` holds your _login_ shell, so pass `--shell` when you're running a different one. It
 then lists the profile files for that shell, and asks which one to update. You can also enter a path
 of your own, or choose none. Set the [`PROTO_SHELL_PROFILE`](../advanced/env-vars.mdx#installation)
@@ -39,7 +39,7 @@ export PROTO_HOME="$HOME/.proto";
 export PATH="$PROTO_HOME/shims:$PROTO_HOME/bin:$PATH";
 ```
 
-On Windows, proto also prepends the `shims` and `bin` directories to the `Path` of your user
+On Windows, Proto also prepends the `shims` and `bin` directories to the `Path` of your user
 account, which doesn't require administrator access, and covers programs that don't load your
 profile. It skips a directory that's already listed, however it's written, and notifies other
 programs of the change, so terminals you open from the Start menu or taskbar pick it up without
@@ -48,11 +48,11 @@ signing out.
 A few more things to know:
 
 - **Open a new terminal.** Your current terminal isn't affected by the changes.
-- **It only sets up a shell without proto.** When the `shims` or `bin` directory is already on the
-  current `PATH`, proto exits without changing anything. A shell you start from one that's set up
-  inherits its `PATH`, so to add proto to another shell, add the lines
+- **It only sets up a shell without Proto.** When the `shims` or `bin` directory is already on the
+  current `PATH`, Proto exits without changing anything. A shell you start from one that's set up
+  inherits its `PATH`, so to add Proto to another shell, add the lines
   to that shell's profile yourself.
-- **It never duplicates lines.** proto looks for the line that adds proto to `PATH`, ignoring
+- **It never duplicates lines.** Proto looks for the line that adds Proto to `PATH`, ignoring
   comments, and only appends what's missing. A profile that already sets `PROTO_HOME`, like to a
   custom location, keeps it, and only gets the `PATH` line.
 - **Pass `--yes` in scripts.** The global `--yes` option (see [prompts](./overview.mdx#prompts))
@@ -60,7 +60,7 @@ A few more things to know:
   output isn't a terminal, the first option of each prompt is selected, which may be a profile that
   doesn't exist yet. Prompts are also skipped in CI.
 
-proto remembers the profile it chose, and adds to it when a tool needs environment variables after
+Proto remembers the profile it chose, and adds to it when a tool needs environment variables after
 it's installed. [`proto diagnose`](./diagnose.mdx) reports it. To undo the setup, follow
 [uninstalling](../index.mdx#uninstalling).
 
@@ -71,6 +71,6 @@ it's installed. [`proto diagnose`](./diagnose.mdx) reports it. To undo the setup
 - `--no-modify-profile` - Don't append the lines to a shell profile, and print them instead, so you
   can add them yourself. Also available as `--no-profile`, or by setting the
   `PROTO_NO_MODIFY_PROFILE` environment variable to `true`.
-- `--no-modify-path` - Don't add proto's directories to the `Path` of your user account. Only has an
+- `--no-modify-path` - Don't add Proto's directories to the `Path` of your user account. Only has an
   effect on Windows. Can also be set with the `PROTO_NO_MODIFY_PATH` environment variable, set to
   `true`.

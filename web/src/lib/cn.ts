@@ -1,1 +1,1 @@
-export { cn } from '@moonrepo/ui/utils/cn';
+export { cn } from '@titon/ui/utils/cn';

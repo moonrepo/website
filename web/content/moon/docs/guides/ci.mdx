@@ -8,7 +8,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 All companies and projects rely on continuous integration (CI) to ensure high quality code and to
 avoid regressions. Because this is such a critical piece of every developer's workflow, we wanted to
-support it as a first-class feature within moon, and we do just that with the
+support it as a first-class feature within Moon, and we do just that with the
 [`moon ci`](../commands/ci.mdx) command.
 
 ## How it works
@@ -38,7 +38,7 @@ refer to the [`moon ci`](../commands/ci.mdx) command.
 
 Not every task belongs in CI. Development servers never complete, and one-off scripts like
 formatters or deploys may not make sense on every pull request. When
-[`options.runInCI`](/moon/api/TaskOptionsConfig#runinci) isn't configured, moon decides based on the
+[`options.runInCI`](/moon/api/TaskOptionsConfig#runinci) isn't configured, Moon decides based on the
 task's [type](<../(fundamentals)/task.mdx#types>):
 
 - `build` and `test` tasks run in CI, which covers building, linting, typechecking, testing, and so
@@ -81,7 +81,7 @@ following values:
 
 <Callout type="warning">
   A task that runs in CI can't depend on a task that doesn't, as the pipeline
-  wouldn't be able to run it correctly, so moon errors when building the tasks.
+  wouldn't be able to run it correctly, so Moon errors when building the tasks.
   Either enable `runInCI` for the dependency, set it to `"skip"` so that the
   task runs in CI without it, or disable `runInCI` for the task as well.
 </Callout>
@@ -96,11 +96,11 @@ can tell a misconfigured task from a mistyped target. To run them anyway, pass `
 
 ## Integrating with a provider
 
-The following examples can be referenced for setting up moon and its CI workflow in popular
+The following examples can be referenced for setting up Moon and its CI workflow in popular
 providers. For GitHub, we're using our
-[`setup-toolchain` action](https://github.com/moonrepo/setup-toolchain) to install proto and moon.
-For other providers, the examples assume moon is already available, for example by installing it
-with [proto](/proto/docs), or by adding `@moonrepo/cli` as a development dependency and running it
+[`setup-toolchain` action](https://github.com/moonrepo/setup-toolchain) to install Proto and Moon.
+For other providers, the examples assume Moon is already available, for example by installing it
+with [Proto](/proto/docs), or by adding `@moonrepo/cli` as a development dependency and running it
 through your package manager (`yarn moon ci`).
 
 <Tabs groupId="ci-env" items={['GitHub', 'Buildkite', 'CircleCI', 'TravisCI']}>
@@ -166,9 +166,9 @@ script: "moon ci"
 </Tabs>
 
 <Callout>
-  moon requires the full commit history to accurately determine the merge base
+  Moon requires the full commit history to accurately determine the merge base
   and changed files between revisions. With a shallow clone (like a fetch depth
-  of 1), moon can't diff against the base, so when no base revision is known, it
+  of 1), Moon can't diff against the base, so when no base revision is known, it
   disables affected checks and runs _every_ task. When a base is known, it diffs
   anyway, but the result may be inaccurate. If clone speed is a concern, use a
   blobless [partial clone](https://git-scm.com/docs/partial-clone) instead, like
@@ -184,7 +184,7 @@ changed files and are configured to [run in CI](#configuring-tasks-to-run). This
 catch-all solution, but may not vibe with your workflow or requirements.
 
 If you'd prefer more control, you can pass a list of [targets](<../(fundamentals)/target.mdx>) to
-`moon ci`, instead of moon attempting to detect them. The targets are still only ran when affected
+`moon ci`, instead of Moon attempting to detect them. The targets are still only ran when affected
 by changed files, and still filtered by `runInCI`.
 
 ```shell
@@ -200,7 +200,7 @@ For even more control, like partitioning targets across jobs by hand, define the
 
 ## Comparing revisions
 
-To determine changed files, moon diffs a head revision against the merge base of a base revision.
+To determine changed files, Moon diffs a head revision against the merge base of a base revision.
 These revisions are resolved from the first of the following that's set:
 
 1. The `MOON_BASE` and `MOON_HEAD` environment variables, which take the highest precedence. Empty
@@ -212,12 +212,12 @@ These revisions are resolved from the first of the following that's set:
 4. Otherwise, the configured [`vcs.defaultBranch`](/moon/api/VcsConfig#defaultbranch) for the base
    revision, and `HEAD` for the head revision.
 
-When finding the merge base, moon also considers the base on each remote in
+When finding the merge base, Moon also considers the base on each remote in
 [`vcs.remoteCandidates`](/moon/api/VcsConfig#remotecandidates), like `origin/master`, so a missing or
 stale local branch doesn't skew the comparison.
 
 When an explicit head is behind the base, like when redeploying the target branch over a feature
-branch, their merge base is the head itself, which would result in no changes. In this case, moon
+branch, their merge base is the head itself, which would result in no changes. In this case, Moon
 diffs the 2 revisions directly instead.
 
 ```shell
@@ -228,19 +228,19 @@ $ moon ci --base <REV> --head <REV>
 $ MOON_BASE=<REV> MOON_HEAD=<REV> moon ci
 ```
 
-When running on the default branch itself, with no base or head set, moon compares `HEAD` against
+When running on the default branch itself, with no base or head set, Moon compares `HEAD` against
 the previous commit instead. If a single pipeline run can contain multiple commits, like a push of
 several commits at once, pass the revision from before the push as the base, so that every commit's
 changes are included.
 
 ## Parallelizing tasks
 
-If your CI environment supports sharding across multiple jobs, then you can utilize moon's built in
+If your CI environment supports sharding across multiple jobs, then you can utilize Moon's built in
 parallelism by passing `--job-total` and `--job` options (or the `MOON_JOB_TOTAL` and `MOON_JOB`
 environment variables). The `--job-total` option is an integer of the total number of jobs
 available, and `--job` is the current index (0 based) amongst the total.
 
-When these options are passed, moon first filters tasks down to those that are affected, then splits
+When these options are passed, Moon first filters tasks down to those that are affected, then splits
 them evenly across the jobs, and only runs the slice for the current job. Each job still runs the
 dependencies of its own tasks, so pair sharding with [remote caching](./remote-cache.mdx) to avoid
 rebuilding shared dependencies in every job.
@@ -331,7 +331,7 @@ demand.
 ### Manual persistence
 
 If you'd prefer to _not use_ remote caching at this time, you can persist artifacts between runs
-yourself, using your CI provider's cache. moon archives the outputs of cacheable tasks into the
+yourself, using your CI provider's cache. Moon archives the outputs of cacheable tasks into the
 `.moon/cache/blobs` and `.moon/cache/manifests` directories, keyed by their hash (see the
 [cache engine](../advanced/cache.mdx#folder-structure)), and that's all a later run needs for a
 cache hit. All other files and folders in `.moon/cache` are specific to the machine, and _should
@@ -360,9 +360,9 @@ the remote caching service exists.
 
 ## Keeping dependencies updated
 
-To automate toolchain and dependency updates, moon integrates with
+To automate toolchain and dependency updates, Moon integrates with
 [Renovate](https://docs.renovatebot.com/). Tool versions in [`.prototools`](/proto/docs) are updated
-out of the box, and moon publishes a shared preset for updating moon-specific configuration. Refer
+out of the box, and Moon publishes a shared preset for updating Moon-specific configuration. Refer
 to the [Renovate guide](./renovate.mdx) for setup.
 
 ## Reporting run results
@@ -392,7 +392,7 @@ The report looks something like the following:
 
 ![moon ci run report](./images/run-report.png)
 
-The action is powered by the [report](<../(fundamentals)/action.mdx#reports>) that moon writes after
+The action is powered by the [report](<../(fundamentals)/action.mdx#reports>) that Moon writes after
 every run, which you can use to build your own tooling. `moon ci` writes it to
 `.moon/cache/ciReport.json`, while other commands, like [`moon run`](../commands/run.mdx), write it
 to `.moon/cache/runReport.json`. Because these files live in `.moon/cache`, later runs overwrite

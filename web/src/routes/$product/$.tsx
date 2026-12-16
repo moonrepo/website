@@ -1,9 +1,9 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { BlueprintGrid } from '@moonrepo/ui/layout/Frame';
-import { tech } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
+import { Heading } from '@titon/ui/components/Heading';
+import { BlueprintGrid } from '@titon/ui/layout/Frame';
+import { tech } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import { flattenTree } from 'fumadocs-core/page-tree';
 import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import type { TOCItemType } from 'fumadocs-core/toc';

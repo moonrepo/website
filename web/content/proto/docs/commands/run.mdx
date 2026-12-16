@@ -30,30 +30,30 @@ $ PROTO_AUTO_INSTALL=true proto run node 24 -- ./script.mjs
 
 <Callout type="warning">
   Arguments for the tool must come after `--`. Everything before it is parsed by
-  proto, so the tool's flags are treated as proto's own, and its first argument
+  Proto, so the tool's flags are treated as Proto's own, and its first argument
   as the version to run.
 </Callout>
 
-Without a version, proto [detects](<../(fundamentals)/detection.mdx#detection-order>) one from the
+Without a version, Proto [detects](<../(fundamentals)/detection.mdx#detection-order>) one from the
 environment, the closest [`.prototools`](<../(fundamentals)/config.mdx>) or ecosystem file, and
 finally your global [`~/.proto/.prototools`](<../(fundamentals)/config.mdx>). A partial version
 typically runs the highest matching version you already have.
 
-When that version isn't installed, proto installs it first if
+When that version isn't installed, Proto installs it first if
 [`auto-install`](<../(fundamentals)/config.mdx#auto-install>) is enabled, without writing to a
 [lockfile](../advanced/lockfile.mdx), and otherwise fails with the [`proto install`](./install.mdx)
-command to run. Only when proto can't pick a managed version at all, because it doesn't know the
+command to run. Only when Proto can't pick a managed version at all, because it doesn't know the
 tool or no version is detected, does it fall back to an executable of the same name elsewhere on
 `PATH`.
 
-proto runs the tool's primary [executable](<../(fundamentals)/(plugin)/tool.mdx#executables>),
+Proto runs the tool's primary [executable](<../(fundamentals)/(plugin)/tool.mdx#executables>),
 unless you pass `--exe` or the name of a secondary one. To list a tool's executables, run
 [`proto plugin info`](./plugin/info.mdx).
 
-Before the tool starts, proto adds its directories to `PATH`, and applies the
+Before the tool starts, Proto adds its directories to `PATH`, and applies the
 [`[env]`](<../(fundamentals)/config.mdx#env>) variables of your
 [`.prototools`](<../(fundamentals)/config.mdx>) (see [variables within tool
-processes](../advanced/env-vars.mdx#within-tool-processes)). Everything proto prints goes to stderr,
+processes](../advanced/env-vars.mdx#within-tool-processes)). Everything Proto prints goes to stderr,
 so stdout and the exit code belong to the tool. Pass `--log debug` (see [global
 options](./overview.mdx#global-options)) to see what was detected and executed. A tool's own upgrade
 command is blocked, with an error suggesting [`proto install bun latest --pin`](./install.mdx)

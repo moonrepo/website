@@ -5,16 +5,16 @@ icon: Wrench
 
 import { VersionLabel } from "@/components/VersionLabel";
 
-A **tool** is anything proto installs, versions, and runs: a programming language like Node.js or
-Python, a package manager like pnpm or uv, or a command-line program like moon. proto itself doesn't
-know how any of them work. Each tool is powered by a [plugin](./plugin.mdx), which tells proto where
+A **tool** is anything Proto installs, versions, and runs: a programming language like Node.js or
+Python, a package manager like pnpm or uv, or a command-line program like Moon. Proto itself doesn't
+know how any of them work. Each tool is powered by a [plugin](./plugin.mdx), which tells Proto where
 to find its versions, what to download for your platform, and which executables it provides. That
 split is what lets one CLI manage every language in a repository, and lets you add any tool that
-proto doesn't support out of the box.
+Proto doesn't support out of the box.
 
 Every tool, built-in or not, goes through the same lifecycle:
 
-1. **Resolve** - proto [detects](../detection.mdx) a version requirement, like `24` or `~3.12`, from
+1. **Resolve** - Proto [detects](../detection.mdx) a version requirement, like `24` or `~3.12`, from
    the command line, the environment, a [`.prototools`](../config.mdx) file, or the tool's own
    files, like `.nvmrc`. It then resolves the requirement to an exact version, from the versions the
    plugin lists.
@@ -26,13 +26,13 @@ Every tool, built-in or not, goes through the same lifecycle:
    [lockfile](../../advanced/lockfile.mdx) when it's enabled.
 4. **Install** - The archive is unpacked into the [store](../store.mdx), in a directory per version,
    like `~/.proto/tools/node/24.1.0`, so any number of versions live side by side.
-5. **Locate** - proto locates the tool's [executables](#executables), and makes them available
+5. **Locate** - Proto locates the tool's [executables](#executables), and makes them available
    through [shims, binaries, or shell activation](../workflows.mdx).
 
 ## Key characteristics
 
-- **Powered by plugins** - Every tool, including those built into proto, is a
-  [WASM or schema plugin](./plugin.mdx#plugin-formats). proto provides the workflow, and the plugin
+- **Powered by plugins** - Every tool, including those built into Proto, is a
+  [WASM or schema plugin](./plugin.mdx#plugin-formats). Proto provides the workflow, and the plugin
   provides the knowledge: where versions are listed, what to download for each platform, and where
   the executables are.
 - **Named by an ID** - A short [identifier](#tool-identifiers), like `node` or `npm:prettier`, names
@@ -79,12 +79,12 @@ In full, an ID may contain Unicode letters and numbers, dashes (`-`), underscore
 (`.`), and forward slashes (`/`), plus a leading `@`, so that scoped npm packages like
 `@biomejs/biome` are valid. Anything else, including spaces, fails with an invalid identifier error.
 
-The ID is also how proto finds a tool's plugin: a plugin configured for the ID comes first, then the
+The ID is also how Proto finds a tool's plugin: a plugin configured for the ID comes first, then the
 [built-in tools](#built-in-tools), the [community tools](#community-tools), and a default registry
 (see [resolution order](./plugin.mdx#resolution-order)). Because configuration is checked first, you
 can [replace a built-in tool](#overriding-built-in-tools) with another plugin under the same ID. The
-`proto` ID is reserved for proto itself, which is how you
-[pin proto's version](../config.mdx#pinning-proto).
+`proto` ID is reserved for Proto itself, which is how you
+[pin Proto's version](../config.mdx#pinning-proto).
 
 ### Backend prefixed
 
@@ -112,7 +112,7 @@ A tool provides one or more executables, which its plugin locates within each in
 - **Secondary** - Other executables that ship with the tool, like `npx` with npm, or `gofmt` with
   Go.
 
-Once a version is installed, proto exposes its executables through the
+Once a version is installed, Proto exposes its executables through the
 [workflow](../workflows.mdx) you've chosen:
 
 - [Shims](../workflows.mdx#shims) in `~/.proto/shims`, one per executable. A shim runs
@@ -150,10 +150,10 @@ A few things to know about [`proto run`](../../commands/run.mdx), and the shims 
   install it, unless [`auto-install`](../config.mdx#auto-install) is enabled.
 - Secondary executables can also be run by name, like [`proto run npx`](../../commands/run.mdx),
   once the tool that provides them is installed.
-- If proto doesn't know the tool, or can't detect a version for it, it falls back to an executable
-  with the same name on your `PATH`, outside of proto.
+- If Proto doesn't know the tool, or can't detect a version for it, it falls back to an executable
+  with the same name on your `PATH`, outside of Proto.
 - A tool's own self-upgrade command, like `bun upgrade`, is blocked, as it would replace a version
-  that proto manages. <VersionLabel version="0.64.0" /> In an interactive terminal, proto offers to
+  that Proto manages. <VersionLabel version="0.64.0" /> In an interactive terminal, Proto offers to
   upgrade it for you instead: it installs the `latest` version, and pins it to the
   [`.prototools`](../config.mdx) that the current version was detected from, or to the one in the
   current directory. Elsewhere, like in CI, it fails with the
@@ -189,11 +189,11 @@ $ proto bin npm --dir globals
 
 ## Built-in tools
 
-proto ships with plugins for the following tools, developed in the
+Proto ships with plugins for the following tools, developed in the
 [moonrepo/plugins](https://github.com/moonrepo/plugins) repository, so they work by ID with no
-configuration. Each proto release pins a version of every built-in plugin, which is downloaded from
+configuration. Each Proto release pins a version of every built-in plugin, which is downloaded from
 `ghcr.io/moonrepo` the first time it's used (or from a
-[mirror](./plugin.mdx#mirroring-built-in-plugins)). Upgrading proto with
+[mirror](./plugin.mdx#mirroring-built-in-plugins)). Upgrading Proto with
 [`proto upgrade`](../../commands/upgrade.mdx) is how you get newer versions of them. Refer to each
 tool's page for its settings and behavior.
 
@@ -205,7 +205,7 @@ tool's page for its settings and behavior.
 | [Go](../../tools/go.mdx)         | `go`                 |                                             |
 | [Java](../../tools/java.mdx)     | `java`, `jdk`, `jre` | `jre` installs the runtime only. Unstable   |
 | [Kotlin](../../tools/kotlin.mdx) | `kotlin`             | Unstable                                    |
-| [moon](../../tools/moon.mdx)     | `moon`               | Build system and repository management tool |
+| [Moon](../../tools/moon.mdx)     | `moon`               | Build system and repository management tool |
 | [Node.js](../../tools/node.mdx)  | `node`               | JavaScript runtime                          |
 | [npm](../../tools/npm.mdx)       | `npm`                | Package manager, requires `node`            |
 | [Nub](../../tools/nub.mdx)       | `nub`                | Node.js toolkit and package manager         |
@@ -220,7 +220,7 @@ tool's page for its settings and behavior.
 | [Zig](../../tools/zig.mdx)       | `zig`                | Unstable                                    |
 | [ZLS](../../tools/zls.mdx)       | `zls`                | Zig language server. Unstable               |
 
-Unstable tools are still maturing, and proto prints a warning when installing them. proto itself is
+Unstable tools are still maturing, and Proto prints a warning when installing them. Proto itself is
 also a built-in tool, with the reserved `proto` ID, and the asdf, Cargo, and npm
 [backends](./backend.mdx#built-in-backends) are built in too.
 
@@ -235,7 +235,7 @@ node = "https://github.com/moonrepo/plugins/releases/download/node_tool-v0.17.13
 ```
 
 To limit which built-in tools are available, use the [`builtin-tools`](../config.mdx#builtin-tools)
-setting. `false` disables all of them, and a list enables only the IDs in it. proto itself is always
+setting. `false` disables all of them, and a list enables only the IDs in it. Proto itself is always
 available. This is useful in locked-down environments, where every plugin must come from an
 approved source.
 
@@ -258,8 +258,8 @@ install-tested on Linux, macOS, and Windows, and new tools are added with a pull
 repository. Browse its README for the full list.
 
 Community tools work by ID, without configuring a plugin. When an ID isn't configured or built in,
-proto looks it up in the community registry, an index of these plugins that's published in the
-proto repository (`registry/data/community.json`), and cached locally for 24 hours.
+Proto looks it up in the community registry, an index of these plugins that's published in the
+Proto repository (`registry/data/community.json`), and cached locally for 24 hours.
 
 ```shell
 # No plugin configuration required
@@ -278,7 +278,7 @@ community-tools = false
 ```
 
 <Callout>
-  Community plugins aren't shipped with proto, so pinning a community tool in a
+  Community plugins aren't shipped with Proto, so pinning a community tool in a
   project's [`.prototools`](../config.mdx) requires [trusting](../trust.mdx)
   that configuration first. Pins for built-in tools are always applied.
 </Callout>
@@ -287,12 +287,12 @@ community-tools = false
 
 Any other tool can be used through a plugin of its own: one published by its authors or someone in
 the community, or one you create yourself, as a [WASM](../../../../wasm/docs/creating.mdx) or
-[schema](../../advanced/schema-plugin.mdx#creating-a-plugin) plugin. proto doesn't resolve
+[schema](../../advanced/schema-plugin.mdx#creating-a-plugin) plugin. Proto doesn't resolve
 these automatically, so you register the plugin under an ID of your choosing, with a
-[locator](../../../../wasm/docs/plugin-locators.mdx) that tells proto where to download it from.
+[locator](../../../../wasm/docs/plugin-locators.mdx) that tells Proto where to download it from.
 
 Find published plugins with [`proto plugin search`](../../commands/plugin/search.mdx), which
-searches the third-party registry (`registry/data/third-party.json` in the proto repository) by ID,
+searches the third-party registry (`registry/data/third-party.json` in the Proto repository) by ID,
 name, and description, and prints each plugin's locator. Then register it with
 [`proto plugin add`](../../commands/plugin/add.mdx), and install it like any other tool:
 
@@ -319,7 +319,7 @@ example = "file://./plugins/example.toml"
 ```
 
 To make your own plugin appear in search results, add it to the third-party registry with a pull
-request to the proto repository.
+request to the Proto repository.
 
 <Callout type="warning">
   Plugins are executable code, so a locator in a project's

@@ -7,13 +7,13 @@ import { ConfigTabs } from "@/components/ConfigTabs";
 
 The **project graph** is a directed graph of every [project](./project.mdx) in the
 [workspace](./workspace.mdx), connected by the dependency relationships between them. It's the first
-graph moon builds, and everything else is derived from it: the [task graph](./task-graph.mdx) is
+graph Moon builds, and everything else is derived from it: the [task graph](./task-graph.mdx) is
 layered on top of it, the [action graph](./action-graph.mdx) is built from both, and affected
 detection, syncing, and Docker scaffolding all walk it.
 
 Nodes are projects, and edges are dependencies pointing from a project to the projects it depends
 on. Each edge is labelled with the [scope](./project.mdx#scopes) of that dependency, which is what
-allows moon to answer questions like "what does this project need in production?" separately from
+allows Moon to answer questions like "what does this project need in production?" separately from
 "what does it need to be developed?".
 
 ## Graph partitions
@@ -31,7 +31,7 @@ single partition. The practical consequence is that a cycle is only an error whe
 _within_ one partition — a cycle that crosses the production/development boundary is allowed.
 
 This matters more often than it sounds. A library depending on a test helper (`development`) that
-depends back on the library (`production`) is a perfectly reasonable arrangement, and moon permits
+depends back on the library (`production`) is a perfectly reasonable arrangement, and Moon permits
 it because the two edges live in different partitions.
 
 ## Focusing

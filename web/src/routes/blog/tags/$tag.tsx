@@ -12,7 +12,7 @@ export const Route = createFileRoute('/blog/tags/$tag')({
 	head: ({ loaderData, params }) =>
 		seo({
 			title: `Posts tagged “${loaderData?.tag.name ?? params.tag}”`,
-			description: `moonrepo blog posts tagged “${loaderData?.tag.name ?? params.tag}”.`,
+			description: `Titon blog posts tagged “${loaderData?.tag.name ?? params.tag}”.`,
 			path: loaderData?.tag.url ?? `/blog/tags/${params.tag}`,
 		}),
 });

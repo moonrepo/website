@@ -6,9 +6,9 @@ See `docs/DOCS_STYLE_GUIDE.md`.
 
 ## Reference
 
-What an toolchain is and how it functions can be found in moon: `/Users/miles/Projects/moon`.
+What an toolchain is and how it functions can be found in Moon: `/Users/miles/Projects/moon`.
 
-The source code for real world toolchains can be found at `/Users/miles/Projects/moonrepo/plugins/toolchains`. Refer to the implementation for detailed information on how each toolchain is structured, what configuration settings it supports, and how it integrates with the moon ecosystem.
+The source code for real world toolchains can be found at `/Users/miles/Projects/moonrepo/plugins/toolchains`. Refer to the implementation for detailed information on how each toolchain is structured, what configuration settings it supports, and how it integrates with the Moon ecosystem.
 
 ## Structure
 

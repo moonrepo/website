@@ -1,4 +1,4 @@
-import type { ProductTheme } from '@moonrepo/ui/theme';
+import type { ProductTheme } from '@titon/ui/theme';
 import { BoltIcon, MoonIcon, PuzzleIcon, SparklesIcon } from 'lucide-react';
 
 // Kept separate from `source.ts`, so that routes can validate products
@@ -6,22 +6,22 @@ import { BoltIcon, MoonIcon, PuzzleIcon, SparklesIcon } from 'lucide-react';
 
 export const PRODUCTS = {
 	moon: {
-		title: 'moon',
+		title: 'Moon',
 		description: 'Build system for managing monorepos and codebases',
 		icon: MoonIcon,
 	},
 	proto: {
-		title: 'proto',
+		title: 'Proto',
 		description: 'Multi-language toolchain version manager',
 		icon: SparklesIcon,
 	},
 	schematic: {
-		title: 'schematic',
+		title: 'Schematic',
 		description: 'Layered configuration and schema modeling for Rust',
 		icon: BoltIcon,
 	},
 	wasm: {
-		title: 'wasm',
+		title: 'WASM',
 		description: 'WASM based plugins',
 		icon: PuzzleIcon,
 	},

@@ -1,15 +1,15 @@
 # AGENTS.md
 
-Guidance for agents writing and editing documentation in this repository (the moonrepo website).
+Guidance for agents writing and editing documentation in this repository (the Titon website).
 
 ## Repository layout
 
-- `web/content/moon/docs` - moon documentation (MDX). This is where most writing happens.
+- `web/content/moon/docs` - Moon documentation (MDX). This is where most writing happens.
   - `(fundamentals)` - core concepts (projects, tasks, targets, workspace, etc). The `(group)` folder does not appear in URLs.
   - `commands` - one page per CLI command; sub-commands live in sub-directories.
   - `guides`, `advanced`, `toolchains`, `editors` - topic pages.
-- `web/content/proto/docs` - proto documentation.
-- `web/content/schematic/docs` - schematic documentation.
+- `web/content/proto/docs` - Proto documentation.
+- `web/content/schematic/docs` - Schematic documentation.
 - `web/content/moon/api` (and `proto/api`) - configuration API reference, one page per config type (struct or enum). Link to these pages; don't edit them while writing docs.
 - Content paths map to URLs, with `(group)` folders and `index` files removed. For example, `web/content/moon/docs/(fundamentals)/task.mdx` is served at `/moon/docs/task`.
 - `web/content/blog` - blog posts. Set `unlisted: true` in the frontmatter of a post that isn't published yet, so it's only reachable by its URL.
@@ -18,7 +18,7 @@ Guidance for agents writing and editing documentation in this repository (the mo
 
 ## Source of truth
 
-- The moon source code at `/Users/miles/Projects/moon` (primarily `crates/`) is the source of truth. Verify behavior, defaults, and setting names there before documenting them.
+- The Moon source code at `/Users/miles/Projects/moon` (primarily `crates/`) is the source of truth. Verify behavior, defaults, and setting names there before documenting them.
   - Commands: `crates/app/src/commands`.
   - Configuration: `crates/config`.
 - The API reference pages under `web/content/moon/api` are the source of truth for setting names, types, and anchors.
@@ -26,12 +26,24 @@ Guidance for agents writing and editing documentation in this repository (the mo
 
 ## Tone and audience
 
-Write as a staff-level engineer with deep knowledge of moon/proto, for junior-to-senior engineers who are new to moon/proto or deepening their understanding.
+Write as a staff-level engineer with deep knowledge of Moon/Proto, for junior-to-senior engineers who are new to Moon/Proto or deepening their understanding.
 
 - Friendly, approachable, and informative. Clear and concise; avoid unnecessary jargon.
 - Explain _why_ and _when_, not just _what_. Use practical examples and real use cases.
 - Prefer short paragraphs, bullet lists for enumerations, and examples after each concept.
 - Don't pad pages. If a section has nothing meaningful to say, leave it out (or empty, if a prompt's table of contents requires it).
+
+### Product names
+
+Titlecase product names in copy: Moon, Proto, Schematic, Starbase, and Warpgate (and Titon, the company). WASM is always uppercase. This includes possessives, compounds like "Moon-managed", headings, page titles, and comments in code examples.
+
+Keep them lowercase when they're something a reader types, or that a program prints:
+
+- Commands and binaries, like `moon run`, including the titles of command pages (`title: moon <command>`).
+- File names, paths, URLs, package and crate names, setting names, and tool or plugin IDs.
+- Text quoted from real output or UI, like the "moon: Open settings" command in VS Code.
+
+Published blog posts keep the names as they were written.
 
 ## Page structure
 
@@ -80,7 +92,7 @@ Links are the backbone of these docs. Link generously, but deliberately.
 
 ### Configuration files
 
-Always write configuration file names with the `.config` extension (moon supports multiple formats), wrap them in code ticks, and link to the relevant page:
+Always write configuration file names with the `.config` extension (Moon supports multiple formats), wrap them in code ticks, and link to the relevant page:
 
 | File                      | Link to                              |
 | ------------------------- | ------------------------------------ |
@@ -136,7 +148,7 @@ Use for every configuration example. Write the config as a JSON object; the comp
 />
 ```
 
-Use `file=".moon/workspace"`, `file=".moon/tasks/node"`, etc for non-project configs. Don't write raw YAML code blocks for moon configuration.
+Use `file=".moon/workspace"`, `file=".moon/tasks/node"`, etc for non-project configs. Don't write raw YAML code blocks for Moon configuration.
 
 ### `TypeLabel`
 
@@ -173,7 +185,7 @@ For notes, caveats, and warnings that readers shouldn't miss. Use sparingly.
 
 Before finishing:
 
-1. Confirm every setting name, default, and behavior against the moon source.
+1. Confirm every setting name, default, and behavior against the Moon source.
 2. Confirm every API anchor exists as a heading in `web/content/moon/api/<Type>.mdx`.
 3. Validate links (run from `web/`):
 

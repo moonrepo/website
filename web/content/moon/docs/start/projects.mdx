@@ -5,9 +5,9 @@ icon: SquarePlus
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-A [project](<../(fundamentals)/project.mdx>) is a directory in the workspace that moon manages, like
+A [project](<../(fundamentals)/project.mdx>) is a directory in the workspace that Moon manages, like
 an application, library, or tool. Each project has its own tasks and configuration, and can depend
-on other projects. A new workspace doesn't have any, so the next step is to tell moon where to find
+on other projects. A new workspace doesn't have any, so the next step is to tell Moon where to find
 them.
 
 ## Locating projects
@@ -30,7 +30,7 @@ Projects are located with the [`projects`](/moon/api/WorkspaceConfig#projects) s
 
 Every matching directory becomes a project, and its ID is inferred from the directory name, so this
 workspace has three projects: `client`, `server`, and `utils`. IDs are how you refer to projects
-everywhere in moon, like in commands, configuration, and task targets.
+everywhere in Moon, like in commands, configuration, and task targets.
 
 If you'd prefer explicit control, or IDs that don't match directory names, map each ID to its path
 instead:
@@ -52,7 +52,7 @@ for every option.
 
 ## Listing projects
 
-Confirm moon found what you expected with [`moon projects`](../commands/projects.mdx), which prints
+Confirm Moon found what you expected with [`moon projects`](../commands/projects.mdx), which prints
 a table of every project and its source path, and inspect a single project with
 [`moon project`](../commands/project.mdx):
 
@@ -92,7 +92,7 @@ None of these settings are required, but they become more useful as a repository
 
 - [`language`](/moon/api/ProjectConfig#language) - The primary programming language of the project.
 - [`layer`](/moon/api/ProjectConfig#layer) - The role of the project, like `application`,
-  `library`, or `tool`. moon can use layers to stop a library from depending on an application (see
+  `library`, or `tool`. Moon can use layers to stop a library from depending on an application (see
   [project constraints](<../(fundamentals)/workspace.mdx#project-constraints>)).
 - [`tags`](/moon/api/ProjectConfig#tags) - Labels for grouping projects, which can be used to run a
   task in every project with a tag, like `moon run '#frontend:lint'`.
@@ -107,7 +107,7 @@ Settings like `language`, `layer`, and `tags` can also decide which shared tasks
 ## Declaring dependencies
 
 In the example repository, both apps import code from `utils`, so `utils` needs to be built before
-either app. Tell moon about this relationship with the
+either app. Tell Moon about this relationship with the
 [`dependsOn`](/moon/api/ProjectConfig#dependson) setting, in both `apps/client/moon.config` and
 `apps/server/moon.config`:
 
@@ -119,7 +119,7 @@ either app. Tell moon about this relationship with the
 />
 
 Dependencies form the edges of the [project graph](<../(fundamentals)/project-graph.mdx>), which
-moon uses in a few important ways:
+Moon uses in a few important ways:
 
 - **Ordering** - A task can depend on the same task in every project it depends on, so `utils` is
   built before the apps. You'll set this up when [creating tasks](./tasks.mdx#depending-on-others).

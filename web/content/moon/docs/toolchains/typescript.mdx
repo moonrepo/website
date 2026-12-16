@@ -5,8 +5,8 @@ title: TypeScript
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The TypeScript toolchain keeps the `tsconfig.json` files in your repository in sync with moon's
-[project graph](<../(fundamentals)/project-graph.mdx>). With it enabled, moon:
+The TypeScript toolchain keeps the `tsconfig.json` files in your repository in sync with Moon's
+[project graph](<../(fundamentals)/project-graph.mdx>). With it enabled, Moon:
 
 - Syncs each project's [dependencies](<../(fundamentals)/project.mdx#dependencies>) as `references`
   in the project's `tsconfig.json`.
@@ -14,14 +14,14 @@ The TypeScript toolchain keeps the `tsconfig.json` files in your repository in s
   builds everything.
 - Creates a `tsconfig.json` for TypeScript projects that don't have one yet.
 - Optionally syncs `compilerOptions.paths` aliases, adds dependency sources and shared types to
-  `include`, prunes stale references, and routes `outDir` into moon's cache.
+  `include`, prunes stale references, and routes `outDir` into Moon's cache.
 - Detects TypeScript projects, and copies `tsconfig` files into Docker skeletons.
 
 Enable it whenever your repository contains TypeScript projects that use (or want to use)
 [project references](https://www.typescriptlang.org/docs/handbook/project-references.html).
 Project references give you incremental builds, faster editors, and enforced boundaries between
 packages, but keeping every `references` list accurate by hand gets tedious once a repository has
-more than a handful of packages. moon derives those relationships from the project graph instead,
+more than a handful of packages. Moon derives those relationships from the project graph instead,
 and writes them for you whenever a project is synced.
 
 TypeScript support is shared with the [JavaScript toolchain](./javascript/index.mdx), which
@@ -35,16 +35,16 @@ Before enabling the TypeScript toolchain, make sure you have the following:
 
 - **TypeScript** - The TypeScript toolchain doesn't install TypeScript, so add the `typescript`
   package with your package manager (typically as a root development dependency), which provides
-  the `tsc` binary. No minimum version is enforced. Paths that moon writes
+  the `tsc` binary. No minimum version is enforced. Paths that Moon writes
   are always prefixed with `./` or `../`, so they're valid without `baseUrl`, which newer versions
   of TypeScript are phasing out.
 - **Root configs** - A root config (`tsconfig.json`) and a shared compiler options config
-  (`tsconfig.options.json`) in the TypeScript root. moon adds references to the former, and the
+  (`tsconfig.options.json`) in the TypeScript root. Moon adds references to the former, and the
   project configs it creates extend the latter, but it never creates either file.
 
 ### Repository structure
 
-The TypeScript toolchain supports the following repository layouts. Directories only become moon
+The TypeScript toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>).
@@ -76,7 +76,7 @@ In this layout, the root `tsconfig.json` references every project, the root
 `tsconfig.options.json` holds shared compiler options, and each project's `tsconfig.json` is
 synced with the project's dependencies.
 
-The root `tsconfig.json` compiles no files itself. moon adds each project to its `references` as
+The root `tsconfig.json` compiles no files itself. Moon adds each project to its `references` as
 the project is synced (see [root references](#root-project)).
 
 ```json title="tsconfig.json"
@@ -86,7 +86,7 @@ the project is synced (see [root references](#root-project)).
 }
 ```
 
-The `tsconfig.options.json` file holds compiler options shared by all projects. moon never writes
+The `tsconfig.options.json` file holds compiler options shared by all projects. Moon never writes
 to it, so this is the place for your own settings. Referenced projects must enable `composite`, so
 it's best to enable it here once.
 
@@ -101,7 +101,7 @@ it's best to enable it here once.
 }
 ```
 
-Each project's `tsconfig.json` extends the shared options, and moon manages its `references` (and
+Each project's `tsconfig.json` extends the shared options, and Moon manages its `references` (and
 optionally `include`, `paths`, and `outDir`) based on the project's dependencies.
 
 ```json title="apps/app/tsconfig.json"
@@ -164,7 +164,7 @@ In polyglot repositories, TypeScript may only live in a sub-directory.
 ```
 
 In this layout, the `root` setting is set to that directory (relative to the workspace root), and
-moon looks for the root config, the shared options config, and the shared `types` folder there
+Moon looks for the root config, the shared options config, and the shared `types` folder there
 instead.
 
 <ConfigTabs
@@ -181,7 +181,7 @@ All paths are written relative to the file being updated, so `frontend/tsconfig.
 
 ## Installation
 
-The TypeScript toolchain is built into moon, so no
+The TypeScript toolchain is built into Moon, so no
 [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required. Enable it by adding a
 `typescript` entry to [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>), or by
 running [`moon toolchain add`](../commands/toolchain/add.mdx), which writes the entry for you.
@@ -194,7 +194,7 @@ $ moon toolchain add typescript
 $ moon toolchain add typescript --yes
 ```
 
-When adding the toolchain, moon asks whether to sync project references (and if so, whether to
+When adding the toolchain, Moon asks whether to sync project references (and if so, whether to
 also sync them as `paths` aliases and add their sources to `include`), and whether to include
 shared types. Every setting is optional, so an empty `typescript` entry is enough to get started.
 
@@ -227,7 +227,7 @@ The following settings are available under the `typescript` entry of
   project. This is the file that's created, updated, and referenced. Defaults to
   `"tsconfig.json"`. See [custom file names](#custom-file-names).
 - `pruneProjectReferences` <TypeLabel type="boolean" /> - Treat
-  the `references` in each project config as fully managed by moon, removing any that moon doesn't
+  the `references` in each project config as fully managed by Moon, removing any that Moon doesn't
   expect. Only applies when `syncProjectReferences` is enabled. Defaults to `false`, in which case
   references are only ever added. See [pruning references](#pruning).
 - `root` <TypeLabel type="string" /> - Path to the TypeScript root, relative from the workspace
@@ -240,7 +240,7 @@ The following settings are available under the `typescript` entry of
   holds shared compiler options, and that created project configs extend. Defaults to
   `"tsconfig.options.json"`.
 - `routeOutDirToCache` <TypeLabel type="boolean" /> - Set `compilerOptions.outDir` in each project
-  config to a folder in moon's cache. Defaults to `false`. See
+  config to a folder in Moon's cache. Defaults to `false`. See
   [output directory routing](#output-directory-routing).
 - `syncProjectReferences` <TypeLabel type="boolean" /> - Sync each project's dependencies as
   `references` in its project config, and register each project in the root config. Defaults to
@@ -307,7 +307,7 @@ project config. The list is sorted and de-duplicated. For example, if `app` depe
 
 Dependencies come from the project graph, so both explicit
 [`dependsOn`](/moon/api/ProjectConfig#dependson) entries and implicit dependencies (such as those
-the JavaScript toolchain infers from `package.json`) are synced. moon skips any dependency that:
+the JavaScript toolchain infers from `package.json`) are synced. Moon skips any dependency that:
 
 - Isn't associated with the TypeScript toolchain.
 - Is the workspace [root-level project](../guides/root-project.mdx).
@@ -335,14 +335,14 @@ so that `tsc --build` at the root builds every project. It's enabled along with
 }
 ```
 
-The root config must already exist, as moon won't create it. A project located at the workspace
+The root config must already exist, as Moon won't create it. A project located at the workspace
 root or the TypeScript root is only added when its project config file name differs from the root
 config file name, so that the root config never references itself. Existing references without
 the `./` prefix are replaced with the prefixed path.
 
 #### Pruning
 
-Treats the `references` in each project config as fully managed by moon, so stale references are
+Treats the `references` in each project config as fully managed by Moon, so stale references are
 removed when a dependency is removed or renamed. Enable it with the `pruneProjectReferences`
 setting.
 
@@ -355,7 +355,7 @@ setting.
   }}
 />
 
-When syncing, the list is replaced with exactly the references moon expects: the project's
+When syncing, the list is replaced with exactly the references Moon expects: the project's
 dependencies, plus the shared `types` folder when it's synced as a reference (see
 [shared types](#shared-types)). Anything else, including references you've added by hand, is
 removed. Pruning only applies to project configs; the [root config](#root-project) is never
@@ -424,7 +424,7 @@ that imports resolve to source files without building the dependency first. Enab
 
 The package name is the `name` field in the dependency's `package.json`.
 
-- The package name maps to the first index file found. If the dependency has a `src` folder, moon
+- The package name maps to the first index file found. If the dependency has a `src` folder, Moon
   checks `src/index.ts`, `src/index.tsx`, `index.ts`, and `index.tsx`, otherwise only `index.ts`
   and `index.tsx`. If none exist, only the wildcard is mapped.
 - A wildcard (`<name>/*`) maps to `src/*` if a `src` folder exists, otherwise to `*`.
@@ -442,7 +442,7 @@ For example, if `utils` is named `@acme/utils` and has a `src/index.ts`:
 }
 ```
 
-Existing aliases for other names are preserved, but moon overwrites the entries for the names it
+Existing aliases for other names are preserved, but Moon overwrites the entries for the names it
 manages. Dependencies without a `package.json` name are referenced, but not aliased.
 
 ### Shared types
@@ -486,7 +486,7 @@ If the folder has its own project config file (`tsconfig.json` by default), and
 
 ### Output directory routing
 
-Sets `compilerOptions.outDir` in each project config to a folder in moon's cache, keeping compiled
+Sets `compilerOptions.outDir` in each project config to a folder in Moon's cache, keeping compiled
 output (typically declarations) out of the project. Enable it with the `routeOutDirToCache`
 setting.
 
@@ -517,12 +517,12 @@ If your workspace configuration lives in `.config/moon` instead of `.moon`, the 
 
 ### Syncing operations
 
-Before running a task, moon syncs the task's project with the TypeScript toolchain, which updates
+Before running a task, Moon syncs the task's project with the TypeScript toolchain, which updates
 the project's `tsconfig.json` and the root `tsconfig.json` to match the project's dependencies.
 Each enabled [core feature](#core-features) runs in turn, and those that update the project config
 skip projects without one.
 
-Files are only written when something changed. When they are, moon updates only the fields it
+Files are only written when something changed. When they are, Moon updates only the fields it
 manages, and writes the file with the indentation defined in your `.editorconfig`.
 
 ### Project and task detection
@@ -573,7 +573,7 @@ The TypeScript toolchain integrates with the following steps of the
   of the project being synced, so overriding `projectConfigFileName` or `root` for a single
   project can cause its dependencies to not be found.
 - **Comments are removed when files are updated.** `tsconfig.json` files may contain comments and
-  trailing commas, but moon rewrites a file as standard JSON whenever it changes something in it.
+  trailing commas, but Moon rewrites a file as standard JSON whenever it changes something in it.
   Files that don't need changes are left untouched.
 - **Most syncing is additive.** Root references, `include` entries, and `paths` aliases are added
   but never removed, and so are project references unless `pruneProjectReferences` is enabled.

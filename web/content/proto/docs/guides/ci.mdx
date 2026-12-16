@@ -6,13 +6,13 @@ icon: Repeat
 import { TypeLabel } from "@/components/TypeLabel";
 
 CI machines need the same tools as your team, and the same
-[`.prototools`](<../(fundamentals)/config.mdx>) gets them there: install proto, run
+[`.prototools`](<../(fundamentals)/config.mdx>) gets them there: install Proto, run
 [`proto install`](../commands/install.mdx), and every tool the repository pins is installed at the
 versions you run locally. This guide builds on [running in CI](../start/team.mdx#running-in-ci),
-and covers setting proto up on GitHub Actions and other providers, caching the store between runs,
+and covers setting Proto up on GitHub Actions and other providers, caching the store between runs,
 and making the [lockfile](../advanced/lockfile.mdx) the source of truth.
 
-proto detects CI from environment variables that most providers set for you:
+Proto detects CI from environment variables that most providers set for you:
 
 - When `CI` is set to any value other than `false`, every configuration is
   [trusted](#trust-in-ci), so security-sensitive settings apply without running
@@ -24,7 +24,7 @@ proto detects CI from environment variables that most providers set for you:
 
 ## GitHub Actions
 
-The [`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain) action installs proto,
+The [`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain) action installs Proto,
 adds `~/.proto/shims` and `~/.proto/bin` to `PATH` for the rest of the job, and
 [caches the store](#caching-the-store) between runs. Enable `auto-install` to also run
 [`proto install`](../commands/install.mdx), so every pinned tool is ready for the steps that follow:
@@ -49,28 +49,28 @@ jobs:
 The action works on Linux, macOS, and Windows runners, and accepts the following inputs:
 
 - `auto-install` <TypeLabel type="boolean" /> - Run [`proto install`](../commands/install.mdx)
-  after installing proto and restoring the cache. Defaults to `false`.
+  after installing Proto and restoring the cache. Defaults to `false`.
 - `cache` <TypeLabel type="boolean" /> - Cache the store between runs. Defaults to `true`.
 - `cache-base` <TypeLabel type="string" /> - Only save the cache on branches that match this value,
   like `master`. Other branches restore that cache, without saving their own, which keeps pull
   requests from filling up your cache storage.
 - `cache-version` <TypeLabel type="string" /> - A value included in the cache key. Change it to
   start over with an empty cache.
-- `proto-version` <TypeLabel type="string" /> - The version of proto to install. Defaults to
+- `proto-version` <TypeLabel type="string" /> - The version of Proto to install. Defaults to
   `latest`.
 - `workspace-root` <TypeLabel type="string" /> - The directory to run
   [`proto install`](../commands/install.mdx) in, relative to the repository root, when the
   repository's [`.prototools`](<../(fundamentals)/config.mdx>) isn't at its root.
-- `moon-version` and `auto-setup` - For repositories that use [moon](../../../moon/docs/index.mdx),
+- `moon-version` and `auto-setup` - For repositories that use [Moon](../../../moon/docs/index.mdx),
   which the action also installs when it finds a `.moon` directory.
 
-Pin `proto-version`, so a new proto release doesn't change how CI behaves before you've tried it. If
-the repository [pins proto](<../(fundamentals)/config.mdx#pinning-proto>) in its
+Pin `proto-version`, so a new Proto release doesn't change how CI behaves before you've tried it. If
+the repository [pins Proto](<../(fundamentals)/config.mdx#pinning-proto>) in its
 [`.prototools`](<../(fundamentals)/config.mdx>), use the same version, as that pin only applies with
 shell activation, which CI doesn't use.
 
 Plugins with a `github://` locator are resolved through the GitHub API, whose limit of 60
-unauthenticated requests per hour is easy to hit in CI. Pass the workflow's token to proto to raise
+unauthenticated requests per hour is easy to hit in CI. Pass the workflow's token to Proto to raise
 it (see [GitHub authentication](../advanced/http.mdx#github-authentication)):
 
 ```yaml title=".github/workflows/ci.yml"
@@ -83,15 +83,15 @@ jobs:
 
 ## Other providers
 
-Elsewhere, install proto with the [install script](../index.mdx#macos-linux-and-wsl), add its
+Elsewhere, install Proto with the [install script](../index.mdx#macos-linux-and-wsl), add its
 directories to `PATH`, and run [`proto install`](../commands/install.mdx). The machine needs `git`,
 `curl`, `tar`, and `xz`, as listed in the [requirements](../index.mdx#requirements).
 
 ```shell
-# Install a specific version of proto, without editing a shell profile
+# Install a specific version of Proto, without editing a shell profile
 $ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) 0.65.0 --no-modify-profile
 
-# Make proto, and the tools it installs, available
+# Make Proto, and the tools it installs, available
 $ export PATH="$HOME/.proto/shims:$HOME/.proto/bin:$PATH"
 
 # Install every tool the repository pins
@@ -124,7 +124,7 @@ With other providers, or your own cache steps, do the same:
   short-lived files (see [directory layout](<../(fundamentals)/store.mdx#directory-layout>)).
 - **Key the cache on your pins** - Hash every [`.prototools`](<../(fundamentals)/config.mdx>) and
   `.protolock`, and include the operating system and architecture, as an installed tool only runs on
-  the platform it was installed for. Including proto's version is a good idea too, as a new release
+  the platform it was installed for. Including Proto's version is a good idea too, as a new release
   can change the store.
 - **Install after restoring** - [`proto install`](../commands/install.mdx) skips
   versions that are already installed, but recreates their shims and bins, which aren't cached.
@@ -133,7 +133,7 @@ With other providers, or your own cache steps, do the same:
   to remove versions that haven't run in 30 days (see [cleaning](<../(fundamentals)/store.mdx#cleaning>)).
 
 `moonrepo/setup-toolchain` keys its cache on the runner's operating system and architecture, the
-[`.prototools`](<../(fundamentals)/config.mdx>) and `.protolock` at the repository root, proto's
+[`.prototools`](<../(fundamentals)/config.mdx>) and `.protolock` at the repository root, Proto's
 major and minor version, and `cache-version`. Without an exact match, it restores the most recent
 cache for the same platform, then cleans the store and saves it under the new key at the end of the
 job. Nested [`.prototools`](<../(fundamentals)/config.mdx>) files aren't part of the key, so bump

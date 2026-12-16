@@ -9,7 +9,7 @@ install dependencies and run `package.json` scripts in JavaScript projects. It's
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `npm` ID, so it
 works without configuring a plugin.
 
-proto downloads npm from the npm registry, and manages it separately from [Node.js](./node.mdx),
+Proto downloads npm from the npm registry, and manages it separately from [Node.js](./node.mdx),
 so a project can pin the npm version it needs, whatever Node.js version it runs on. It detects the
 version to use from [`.prototools`](<../(fundamentals)/config.mdx>) or `package.json`, and runs it
 with the Node.js version detected for the current directory. npm is written in JavaScript, so it
@@ -133,9 +133,9 @@ shared-globals-dir = true
 
 ### Execution environment
 
-Whenever npm runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+Whenever npm runs through Proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto:
 
 - Adds the directory of the Node.js version detected for the directory to `PATH`, after npm's own,
   and sets `PROTO_NODE_VERSION` to that version. So npm, and every script it runs, like `npm test`
@@ -155,7 +155,7 @@ version that runs it, like `~/.proto/tools/node/24.11.0`. Their executables are 
 therefore has its own global packages, so after switching versions, install them again, or enable
 [`shared-globals-dir`](#shared-globals-dir).
 
-proto looks for their executables in the following directories, in order, skipping any whose
+Proto looks for their executables in the following directories, in order, skipping any whose
 environment variable isn't set:
 
 1. `$PREFIX/bin`, when `PREFIX` is set.
@@ -167,7 +167,7 @@ On Windows, the first three are used without `/bin`, and when a variable already
 directory, it's used as-is. With [`shared-globals-dir`](#shared-globals-dir) enabled, only the
 shared directory is used.
 
-proto adds these directories to `PATH` whenever npm runs through proto, and with
+Proto adds these directories to `PATH` whenever npm runs through Proto, and with
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), along with the Node.js
 version's directory, so the executables of global packages, like `tsc`, are found. With shims
 alone, enable [`shared-globals-dir`](#shared-globals-dir) and add `~/.proto/tools/node/globals/bin`
@@ -180,7 +180,7 @@ $ npm install -g typescript
 # Print the executables directory of the detected Node.js version, where tsc is linked by default
 $ proto bin node --dir exes
 
-# Print the directories that proto looks in
+# Print the directories that Proto looks in
 $ proto bin npm --dir globals --all
 ```
 
@@ -192,7 +192,7 @@ a version you can pin, and shims for its executables. The backend runs on this t
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) an npm version from the following
 fields of `package.json`, checked in this order, and skips any `package.json` within
 `node_modules`:
@@ -204,7 +204,7 @@ fields of `package.json`, checked in this order, and skips any `package.json` wi
 3. `volta.npm` - Including from the file that `volta.extends` points to.
 4. `engines.npm` - Only versions and ranges are read.
 
-The first field with a valid version for `npm` wins. A field that proto can't parse, like a URL in
+The first field with a valid version for `npm` wins. A field that Proto can't parse, like a URL in
 `packageManager`, is skipped in favor of the next one, and fields for other package managers are
 ignored. In the following example, npm `11.6.2` is used:
 
@@ -218,7 +218,7 @@ ignored. In the following example, npm `11.6.2` is used:
 }
 ```
 
-`engines.npm` is often a broad compatibility range, like `>=10`, which proto treats as the version
+`engines.npm` is often a broad compatibility range, like `>=10`, which Proto treats as the version
 to run. To only use explicit pins, change the
 [detection strategy](<../(fundamentals)/detection.mdx#detection-strategies>).
 
@@ -240,7 +240,7 @@ $ proto pin npm latest --resolve --tool-native
 
 ### Versions & aliases
 
-The plugin provides the following aliases, in addition to proto's
+The plugin provides the following aliases, in addition to Proto's
 [built-in aliases](<../(fundamentals)/version-spec.mdx#built-in-aliases>):
 
 - `bundled` - The version that ships with the detected Node.js version (see
@@ -267,7 +267,7 @@ it takes precedence over the copy in Node.js. Without it, the copy in Node.js is
 wherever Node.js's directory is on `PATH`, like with shell activation and
 [`proto exec`](../commands/exec.mdx), but not through shims.
 
-To use the npm that ships with your Node.js version, while still managing it with proto, pin the
+To use the npm that ships with your Node.js version, while still managing it with Proto, pin the
 `bundled` alias. It resolves to the npm version of the Node.js version detected for the current
 directory, so npm moves along with Node.js whenever you upgrade it. Then enable Node.js's
 [`bundled-npm`](./node.mdx#bundled-npm) setting, which installs that npm version whenever you
@@ -296,10 +296,10 @@ independent of Node.js upgrades.
 ### Private registries
 
 To install npm from a private registry or mirror, instead of the public registry, set
-[`registry-url`](#registry-url). proto doesn't read the `registry` setting from `.npmrc`, so set it
+[`registry-url`](#registry-url). Proto doesn't read the `registry` setting from `.npmrc`, so set it
 even when npm itself is already configured for that registry.
 
-When the registry requires authentication, proto reads its credentials from `.npmrc`, like npm
+When the registry requires authentication, Proto reads its credentials from `.npmrc`, like npm
 does: the project's `.npmrc`, next to the closest `package.json`, takes precedence over your user
 `~/.npmrc`. Credentials are matched to the registry's URL, and sent with every request for versions
 and downloads:
@@ -311,13 +311,13 @@ and downloads:
 //npm.corp.internal/:_authToken=<token>
 ```
 
-This only affects how proto downloads npm itself. Once installed, npm reads `.npmrc` on its own.
+This only affects how Proto downloads npm itself. Once installed, npm reads `.npmrc` on its own.
 
 ## Troubleshooting
 
 ### `npm install -g npm` doesn't change the version
 
-proto runs the npm version it detects for the directory, while a global install only adds another
+Proto runs the npm version it detects for the directory, while a global install only adds another
 copy to npm's global prefix, like the Node.js version's directory. To upgrade, install and pin a
 newer version, like with [`proto install npm latest --pin`](../commands/install.mdx).
 
@@ -328,20 +328,20 @@ With shims alone, the executables of global packages aren't on `PATH`. See
 
 ### `bundled` installs the latest npm
 
-When proto can't find the Node.js version to look up, like when Node.js isn't installed yet, or is
+When Proto can't find the Node.js version to look up, like when Node.js isn't installed yet, or is
 a canary build, `bundled` falls back to `latest`. Install Node.js first, or pin an explicit npm
 version.
 
 ### Downloads from a private registry fail
 
-proto doesn't read the `registry` setting from `.npmrc`, so it downloads from
+Proto doesn't read the `registry` setting from `.npmrc`, so it downloads from
 [`registry-url`](#registry-url), with the `.npmrc` credentials for that host. Check that
 `registry-url` is set, and that your `.npmrc` has credentials for its host (see
 [private registries](#private-registries)).
 
 ## Caveats
 
-- **Published hashes aren't verified** - proto doesn't verify npm's downloads against the registry's
+- **Published hashes aren't verified** - Proto doesn't verify npm's downloads against the registry's
   integrity hashes, so it [records a checksum](../advanced/checksums.mdx#tools-without-checksums)
   from the first download, and with a [lockfile](../advanced/lockfile.mdx), later installs must
   match it.

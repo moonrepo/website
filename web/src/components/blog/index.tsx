@@ -1,5 +1,5 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { Text } from '@moonrepo/ui/components/Text';
+import { Heading } from '@titon/ui/components/Heading';
+import { Text } from '@titon/ui/components/Text';
 import {
 	accent,
 	caps,
@@ -8,7 +8,7 @@ import {
 	heading,
 	muted,
 	tech,
-} from '@moonrepo/ui/layout/styles';
+} from '@titon/ui/layout/styles';
 import { Image } from 'fumadocs-core/framework';
 import Link from 'fumadocs-core/link';
 import type { TOCItemType } from 'fumadocs-core/toc';

@@ -1,9 +1,9 @@
 import { Tabs } from '@base-ui/react/tabs';
-import { ButtonLink } from '@moonrepo/ui/components/Button';
-import { Text } from '@moonrepo/ui/components/Text';
-import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
-import { accent, code, codeBox, link, tech } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+import { ButtonLink } from '@titon/ui/components/Button';
+import { Text } from '@titon/ui/components/Text';
+import { Divider, Figure, Hatch } from '@titon/ui/layout/Frame';
+import { accent, code, codeBox, link, tech } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import {
 	Activity,
 	ArrowRight,
@@ -209,7 +209,7 @@ function Hero() {
 					Adopt
 				</ButtonLink>
 			}
-			subtitle="proto is a version manager for every language. It installs any number of
+			subtitle="Proto is a version manager for every language. It installs any number of
 					versions side by side, and runs the one each project pins, on every machine."
 			title="Never switch versions by hand again"
 		/>
@@ -239,7 +239,7 @@ function Positioning() {
 					body: 'nvm, pyenv, rbenv, and friends. Each has its own installer, shell setup, version file, and commands, and most stop at macOS and Linux.',
 				},
 				{
-					title: 'Just right: proto',
+					title: 'Just right: Proto',
 					body: 'One CLI for every language, on every operating system. It reads the version files you already have, and adds a lockfile, checksums, and trust when your team needs them.',
 				},
 				{
@@ -314,7 +314,7 @@ function Detection() {
 			linkLabel="How detection works"
 			subtitle={
 				<>
-					Every time a tool runs, proto works out which version the current
+					Every time a tool runs, Proto works out which version the current
 					directory needs, from a <code className={code}>.prototools</code> file
 					or from the files your projects already have. Change directory, and
 					the version changes with you.
@@ -446,11 +446,11 @@ function ContinuousIntegration() {
 				</Figure>
 			}
 			linkHref="/proto/docs/guides/ci"
-			linkLabel="Run proto in CI"
+			linkLabel="Run Proto in CI"
 			subtitle={
 				<>
 					On GitHub Actions,{' '}
-					<code className={code}>moonrepo/setup-toolchain</code> installs proto,
+					<code className={code}>moonrepo/setup-toolchain</code> installs Proto,
 					restores its store from the cache, and installs every pinned tool. One
 					step replaces a setup action per language, and CI runs the versions
 					your team runs locally.
@@ -498,7 +498,7 @@ my-tool = "https://example.com/my-tool.wasm"
 			linkHref="/proto/docs/trust"
 			linkLabel="How trust works"
 			reversed
-			subtitle="proto downloads tools from the internet and runs them on your machine, so it
+			subtitle="Proto downloads tools from the internet and runs them on your machine, so it
 				checks every download against the checksum or signature its publisher
 				provides. If they don't match, nothing is unpacked."
 			title="Verified before anything runs"
@@ -546,7 +546,7 @@ function PluginTraits() {
 				{
 					icon: <ShieldCheck />,
 					title: 'Sandboxed',
-					body: 'Each plugin runs in its own memory, and only reaches the parts of your file system that proto maps into it.',
+					body: 'Each plugin runs in its own memory, and only reaches the parts of your file system that Proto maps into it.',
 				},
 				{
 					icon: <Globe />,
@@ -561,7 +561,7 @@ function PluginTraits() {
 				{
 					icon: <PackageCheck />,
 					title: 'Independent',
-					body: 'A fix for a tool ships in its plugin, without waiting on a proto release, and you can pin the plugin version you trust.',
+					body: 'A fix for a tool ships in its plugin, without waiting on a Proto release, and you can pin the plugin version you trust.',
 				},
 			]}
 		/>
@@ -625,7 +625,7 @@ pub fn download_prebuilt(
 					Cargo.
 				</>
 			}
-			title="Teach proto a tool, or a whole ecosystem"
+			title="Teach Proto a tool, or a whole ecosystem"
 		/>
 	);
 }
@@ -675,7 +675,7 @@ download_url = "https://github.com/example/protostar/releases/download/v{version
 			linkLabel="Write a schema plugin"
 			reversed
 			subtitle="Most CLIs just publish prebuilt archives. Describe one in a short TOML,
-				JSON, or YAML file, and proto's built-in schema plugin does the rest, with
+				JSON, or YAML file, and Proto's built-in schema plugin does the rest, with
 				nothing to compile."
 			title="Missing a tool? It's a TOML file away"
 		/>
@@ -721,7 +721,7 @@ function Agents() {
 			linkHref="/proto/docs/guides/mcp"
 			linkLabel="Connect an agent"
 			subtitle="Coding agents run commands in fresh shells, which often skip the shell hooks
-				that tools like nvm rely on. proto's shims are plain executables, so an
+				that tools like nvm rely on. Proto's shims are plain executables, so an
 				agent runs the same version you do, and the CLI speaks JSON when it knows
 				an agent is asking."
 			title="Agents get the right version too"
@@ -810,10 +810,10 @@ function Toolbox() {
 		},
 		{
 			icon: <Pin />,
-			title: 'Pin proto itself',
+			title: 'Pin Proto itself',
 			body: (
 				<>
-					Pin proto in <code className={code}>.prototools</code> too, so
+					Pin Proto in <code className={code}>.prototools</code> too, so
 					everyone runs the same release.
 				</>
 			),
@@ -831,7 +831,7 @@ function Toolbox() {
 		{
 			icon: <Snowflake />,
 			title: 'Nix flake',
-			body: 'Run proto from its flake, or add it to a NixOS or home-manager configuration.',
+			body: 'Run Proto from its flake, or add it to a NixOS or home-manager configuration.',
 		},
 	];
 
@@ -843,18 +843,18 @@ function MoonBridge() {
 		<HorizontalCtaBlock
 			primaryAction={
 				<ButtonLink href="/moon">
-					Meet moon
+					Meet Moon
 					<ArrowRight className="ml-3 size-5" />
 				</ButtonLink>
 			}
 			secondaryAction={
 				<ButtonLink href="/moon/docs/toolchain" variant="secondary">
-					How moon uses proto
+					How Moon uses Proto
 				</ButtonLink>
 			}
 			subtitle={
 				<>
-					proto focuses on tool versions. moon, our build system, adds tasks,
+					Proto focuses on tool versions. Moon, our build system, adds tasks,
 					caching, and affected detection on top, and reads the same{' '}
 					<code className={code}>.prototools</code>, so nothing changes about
 					how your tools are pinned.
@@ -908,7 +908,7 @@ function Adopt() {
 		<StepsBlock
 			subtitle={
 				<>
-					proto reads the version files your projects already use, so there's
+					Proto reads the version files your projects already use, so there's
 					nothing to convert. Other version managers can stay installed while
 					you try it: whichever comes first on your{' '}
 					<code className={code}>PATH</code> wins.
@@ -916,7 +916,7 @@ function Adopt() {
 			}
 			title="Keep your version files. Keep nvm, for now."
 		>
-			<Step number={1} title="Install proto">
+			<Step number={1} title="Install Proto">
 				<InstallTabs />
 			</Step>
 
@@ -969,7 +969,7 @@ function OpenSource() {
 					Read the changelog
 				</ButtonLink>
 			}
-			subtitle="proto is MIT licensed, with no paid tier, and nothing to sign up for. Its
+			subtitle="Proto is MIT licensed, with no paid tier, and nothing to sign up for. Its
 				built-in plugins are open source too, so you can read exactly how each
 				tool is installed."
 			title="Open source. Free to use."
@@ -983,7 +983,7 @@ function Faq() {
 			question: 'Do I have to convert my version files?',
 			answer: (
 				<>
-					No. proto reads <code className={code}>.nvmrc</code>,{' '}
+					No. Proto reads <code className={code}>.nvmrc</code>,{' '}
 					<code className={code}>.node-version</code>,{' '}
 					<code className={code}>.python-version</code>,{' '}
 					<code className={code}>.ruby-version</code>,{' '}
@@ -1011,19 +1011,19 @@ function Faq() {
 				'macOS (Apple Silicon and Intel), Linux (x64 and ARM64, with glibc or musl), and Windows (x64), natively, without WSL. A few tools, like Ruby, are not available on Windows.',
 		},
 		{
-			question: 'Does proto run tasks or install packages?',
+			question: 'Does Proto run tasks or install packages?',
 			answer:
-				'No. proto manages the versions of your tools, and your package managers keep managing packages. For tasks, moon builds on proto, and reads the same configuration.',
+				'No. Proto manages the versions of your tools, and your package managers keep managing packages. For tasks, Moon builds on Proto, and reads the same configuration.',
 		},
 		{
-			question: 'How is proto different from asdf or mise?',
+			question: 'How is Proto different from asdf or mise?',
 			answer:
-				"asdf plugins are shell scripts, and asdf doesn't run on Windows. proto's plugins are sandboxed WebAssembly or a schema file, and run everywhere proto does. mise bundles tasks and machine setup into one CLI, while proto focuses on tool versions, and leaves tasks to moon.",
+				"asdf plugins are shell scripts, and asdf doesn't run on Windows. Proto's plugins are sandboxed WebAssembly or a schema file, and run everywhere Proto does. mise bundles tasks and machine setup into one CLI, while Proto focuses on tool versions, and leaves tasks to Moon.",
 		},
 		{
 			question: 'Does it work offline?',
 			answer:
-				"Yes. Tools you've already installed run without a connection. proto detects when you're offline, and fails early on anything that needs a download.",
+				"Yes. Tools you've already installed run without a connection. Proto detects when you're offline, and fails early on anything that needs a download.",
 		},
 	];
 

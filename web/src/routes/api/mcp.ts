@@ -19,7 +19,7 @@ function toPagePath(url: string): string {
 
 const handler = createMcpHandler(() => {
 	const mcp = new McpServer({
-		name: 'moonrepo',
+		name: 'Titon',
 		version: '1.0.0',
 	});
 
@@ -30,7 +30,7 @@ const handler = createMcpHandler(() => {
 		{
 			title: 'List Pages',
 			description:
-				'List all docs pages of every moonrepo product with their pathnames (URLs)',
+				'List all docs pages of every Titon product with their pathnames (URLs)',
 			inputSchema: z.object({}),
 		},
 		async () => ({ content: [{ type: 'text', text: await getLlmIndex() }] }),

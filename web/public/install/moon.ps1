@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# Copyright 2022 moonrepo, Inc.
+# Copyright 2026 Titon Tech, LLC.
 
 # Thanks to Deno for the original script:
 # https://github.com/denoland/deno_install/blob/master/install.ps1
@@ -63,7 +63,7 @@ if (!(";${Path};".ToLower() -like "*;${InstallDir};*".ToLower())) {
   $Env:Path = "${InstallDir};${Env:Path}"
 }
 
-Write-Output "Successfully installed moon to ${BinPath}"
+Write-Output "Successfully installed Moon to ${BinPath}"
 Write-Output "Run 'moon --help' to get started!"
 Write-Output ""
 Write-Output "Need help? Join our Discord https://discord.gg/qCh9MEynv2"

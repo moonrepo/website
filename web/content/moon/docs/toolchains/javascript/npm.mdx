@@ -6,9 +6,9 @@ import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
 The npm toolchain integrates [npm](https://docs.npmjs.com), the package manager that ships with
-Node.js, into moon. With it enabled, moon:
+Node.js, into Moon. With it enabled, Moon:
 
-- Downloads and installs a pinned version of npm through [proto](../../../../proto/docs/index.mdx),
+- Downloads and installs a pinned version of npm through [Proto](../../../../proto/docs/index.mdx),
   so every developer and CI machine runs the same npm.
 - Detects which projects and tasks use npm, and copies npm's files into Docker skeletons.
 - Installs dependencies with `npm install` (or `npm ci` in CI) whenever they change, and dedupes
@@ -31,15 +31,15 @@ Before enabling the npm toolchain, make sure you have the following:
 - **JavaScript toolchain** - Set the [JavaScript toolchain's](./index.mdx) `packageManager` setting
   to `npm`. Without it, the npm toolchain only installs npm and detects usage, but dependencies
   aren't installed and `package-lock.json` isn't read.
-- **npm** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs
+- **npm** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs
   npm for you. Otherwise, an `npm` binary must be available on your `PATH`, like the one that ships
   with Node.js (see [bundled npm](#bundled-npm)).
 - **`package.json`** - At the root of your package or workspace. A committed `package-lock.json` (or
-  `npm-shrinkwrap.json`) is strongly recommended, as moon only uses `npm ci` in CI when one exists.
+  `npm-shrinkwrap.json`) is strongly recommended, as Moon only uses `npm ci` in CI when one exists.
 
 ### Repository structure
 
-The npm toolchain supports the following repository layouts. Directories only become moon
+The npm toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>).
@@ -88,7 +88,7 @@ See [locating dependencies root](#locating-dependencies-root) for how the root i
 
 ## Installation
 
-The npm toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+The npm toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
 locator is required. Enable it by adding an `npm` entry to
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
@@ -124,7 +124,7 @@ Otherwise, its prompt defaults to `npm`.
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install npm for you
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install npm for you
 (see [tool management](#tier-3-tool-management)).
 
 ## Configuration
@@ -136,7 +136,7 @@ The following settings are available under the `npm` entry of
   and `npm dedupe` commands that the JavaScript toolchain runs, including production installs during
   [`moon docker prune`](../../commands/docker/prune.mdx). Defaults to `[]`.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  npm to download and install through [proto](../../../../proto/docs/index.mdx). When not defined,
+  npm to download and install through [Proto](../../../../proto/docs/index.mdx). When not defined,
   the `npm` binary on your `PATH` is used (see
   [bundled npm](#bundled-npm)). The version is also written to `package.json` (see
   [setting up the environment](#setting-up-the-environment)).
@@ -183,7 +183,7 @@ separately. Enable it by leaving out the npm toolchain's
 [`version`](/moon/api/ToolchainPluginConfig#version), and it applies to tasks and dependency
 installs.
 
-Without a `version`, moon uses whichever `npm` it finds on `PATH`. When moon manages Node.js, that's
+Without a `version`, Moon uses whichever `npm` it finds on `PATH`. When Moon manages Node.js, that's
 the npm bundled with the configured Node.js version, as the [Node.js toolchain](./node.mdx) places
 its executables directory in front of `PATH`.
 
@@ -212,7 +212,7 @@ The `npm` entry is still required, even when empty, as the JavaScript toolchain 
 
 The [JavaScript toolchain](./index.mdx#syncing-operations) handles this for npm when
 `packageManager` is `npm`. When its `syncProjectWorkspaceDependencies` setting is enabled (the
-default), it writes each project's moon dependencies, like
+default), it writes each project's Moon dependencies, like
 [`dependsOn`](/moon/api/ProjectConfig#dependson), to the project's `package.json`, formatted with its
 `dependencyVersionFormat` setting.
 
@@ -260,7 +260,7 @@ The npm toolchain integrates with the following steps of the
 
 ### Version detection
 
-When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the npm version
+When running [`moon toolchain add`](../../commands/toolchain/add.mdx), Moon detects the npm version
 from the following files, and uses the first match:
 
 1. `package.json` - The first valid version from these fields, checked in order:
@@ -290,7 +290,7 @@ The [JavaScript toolchain](./index.mdx#extending-projects) handles this for npm.
 - **Tasks** - When the JavaScript toolchain's `inferTasksFromScripts` setting is enabled, and
   `packageManager` is `npm`, each `package.json` script becomes a task that runs
   `npm run <script> --`, with the `javascript`, `npm`, and `node` toolchains. The trailing `--`
-  passes arguments given to moon, like in
+  passes arguments given to Moon, like in
   [`moon run web:build -- --watch`](../../commands/run.mdx), to the script instead of npm.
 
 ```json title="apps/web/package.json"
@@ -312,7 +312,7 @@ The [JavaScript toolchain](./index.mdx#locating-dependencies-root) handles this 
 `packageManager` is `npm`.
 
 The dependencies root is the directory where npm installs dependencies, and where the
-`package-lock.json` lives. For each project, moon walks up from the project's root and uses the
+`package-lock.json` lives. For each project, Moon walks up from the project's root and uses the
 first directory that contains:
 
 1. A `package-lock.json` or `npm-shrinkwrap.json` file.
@@ -346,7 +346,7 @@ $ npm ci
 dependencies root, and installs exactly what's locked (see [caveats](#caveats)). For example, with
 `installArgs` set to `["--no-audit"]`, CI runs `npm ci --no-audit`.
 
-After installing locally, moon dedupes dependencies with `npm dedupe`, also followed by
+After installing locally, Moon dedupes dependencies with `npm dedupe`, also followed by
 `installArgs`, as deduping resolves the dependency tree again, and needs the same flags, like
 `--legacy-peer-deps`.
 
@@ -355,7 +355,7 @@ After installing locally, moon dedupes dependencies with `npm dedupe`, also foll
 The [JavaScript toolchain](./index.mdx#parsing-manifest-and-lock-files) handles this for npm when
 `packageManager` is `npm`.
 
-When hashing a task, moon parses the project's `package.json`, and resolves each dependency it
+When hashing a task, Moon parses the project's `package.json`, and resolves each dependency it
 declares against the `package-lock.json` (or `npm-shrinkwrap.json`) in the
 [dependencies root](#locating-dependencies-root). The resolved checksum is included in the task's
 hash, so upgrading a dependency only invalidates the tasks of projects that declare it.
@@ -373,7 +373,7 @@ The [JavaScript toolchain](./index.mdx#setting-up-the-environment) handles this 
 `packageManager` is `npm`. Before dependencies are installed, and when the JavaScript toolchain's
 `syncPackageManagerField` setting is enabled (the default), the configured npm `version` is written
 to the `package.json` at the dependencies root. This keeps tools that read it aligned
-with the version moon installs.
+with the version Moon installs.
 
 ```json title="package.json"
 {
@@ -389,10 +389,10 @@ ranges (`^11.0.0`), and aliases (`latest`) are skipped.
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs npm through
-[proto](../../../../proto/docs/index.mdx), by downloading it from the npm registry. Versions that
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs npm through
+[Proto](../../../../proto/docs/index.mdx), by downloading it from the npm registry. Versions that
 are already installed are reused.
 
 - Available versions are loaded from the `npm` package on the npm registry, and its dist-tags, like
@@ -408,7 +408,7 @@ are already installed are reused.
   [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>). Credentials for the registry
   are read from `.npmrc` files in the workspace and your home directory.
 
-See the [proto npm page](../../../../proto/docs/tools/npm.mdx) for more information.
+See the [Proto npm page](../../../../proto/docs/tools/npm.mdx) for more information.
 
 ## Caveats
 
@@ -423,10 +423,10 @@ See the [proto npm page](../../../../proto/docs/tools/npm.mdx) for more informat
   regular dependencies create a cycle, which fails the
   [project graph](<../../(fundamentals)/project-graph.mdx#graph-partitions>). Move one of them to
   `devDependencies`, so the cycle crosses the production and development partitions.
-- **The `bundled` version doesn't follow the Node.js toolchain.** proto's npm plugin accepts
-  `bundled` as a version, which resolves to the npm that ships with the current Node.js. When moon
+- **The `bundled` version doesn't follow the Node.js toolchain.** Proto's npm plugin accepts
+  `bundled` as a version, which resolves to the npm that ships with the current Node.js. When Moon
   resolves it, the current Node.js is determined by the `PROTO_NODE_VERSION` environment variable,
-  or the `node` binary on `PATH`, of the shell that moon was started from, not by the Node.js
+  or the `node` binary on `PATH`, of the shell that Moon was started from, not by the Node.js
   toolchain's `version`. Resolution fails when neither exists, and falls back to `latest` when the
   Node.js version can't be matched. To match the managed Node.js, use the
   [bundled npm](#bundled-npm) instead.

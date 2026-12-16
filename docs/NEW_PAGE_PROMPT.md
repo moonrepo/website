@@ -1,4 +1,4 @@
-Write a moon documentation page in markdown about `____` and save it to `web/content/moon/docs/(fundamentals)/_____.mdx`.
+Write a Moon documentation page in markdown about `____` and save it to `web/content/moon/docs/(fundamentals)/_____.mdx`.
 
 ## Requirements
 

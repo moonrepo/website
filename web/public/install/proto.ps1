@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# Copyright 2022 moonrepo, Inc.
+# Copyright 2026 Titon Tech, LLC.
 
 # Thanks to Deno for the original script:
 # https://github.com/denoland/deno_install/blob/master/install.ps1
@@ -85,7 +85,7 @@ if ($GitHubToken) {
   if ($AssetUrl) {
     $DownloadUrl = $AssetUrl
   } else {
-    Write-Output "Unable to resolve the proto release through the GitHub API, downloading without authentication"
+    Write-Output "Unable to resolve the Proto release through the GitHub API, downloading without authentication"
   }
 }
 
@@ -134,7 +134,7 @@ $env:STARBASE_FORCE_TTY = "true"
 
 # Start-Process -FilePath $BinPath -ArgumentList $SetupArgs -NoNewWindow -Wait
 
-Write-Output "Successfully installed proto! Run the command below to finish setting"
+Write-Output "Successfully installed Proto! Run the command below to finish setting"
 Write-Output "up your environment, by modifying PATH, and configuring your shell."
 Write-Output ""
 Write-Output "  $BinPath setup"

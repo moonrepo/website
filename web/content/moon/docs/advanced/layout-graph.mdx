@@ -6,11 +6,11 @@ icon: LayoutPanelLeft
 The layout graph describes how a workspace is laid out for its
 [toolchains](<../(fundamentals)/toolchain.mdx>): which dependencies roots exist, like a package
 manager workspace, and which [projects](<../(fundamentals)/project.mdx>) belong to each of them. It
-answers a question that many parts of moon need to agree on: for a project and one of its
+answers a question that many parts of Moon need to agree on: for a project and one of its
 toolchains, where are its dependencies installed, what is the project's role there, and which
 version and configuration apply?
 
-moon builds the layout graph from the [project graph](<../(fundamentals)/project-graph.mdx>) and
+Moon builds the layout graph from the [project graph](<../(fundamentals)/project-graph.mdx>) and
 the configured toolchains, and uses it to build the
 [action graph](<../(fundamentals)/action-graph.mdx>), to hash tasks, and to prune Docker images.
 It can be inspected with the [`moon layout-graph`](../commands/layout-graph.mdx) command.
@@ -48,7 +48,7 @@ Projects are grouped by toolchain and configuration, and each group is located i
 when the plugin supports it, while different toolchains locate their roots concurrently. A root is
 only recorded once, no matter how many projects locate it.
 
-For each root, moon also records the files it finds there, from the names that the toolchain
+For each root, Moon also records the files it finds there, from the names that the toolchain
 registers: its lockfiles, its manifests, and its vendor directory (like `node_modules`), along with
 whether the toolchain supports setting up the environment and installing dependencies in it.
 
@@ -63,7 +63,7 @@ Once a root is located, the project's role in it is determined:
 
 A project that located a root, but isn't a member of it, like a project that isn't matched by the
 workspace's member globs, is placed **outside** of the root. Its dependencies aren't installed by the
-root, and moon only sets up the toolchain for it.
+root, and Moon only sets up the toolchain for it.
 
 ### Versions and configuration
 
@@ -76,7 +76,7 @@ project, or the owner disables the toolchain, the root uses the version and conf
 
 Each project still runs its own tasks with its own version. When a member overrides the version of
 its root, its dependencies are installed with the root's version, while its tasks run with its own,
-which moon reports as a [diagnostic](#diagnostics).
+which Moon reports as a [diagnostic](#diagnostics).
 
 ## Building the graph
 
@@ -97,7 +97,7 @@ are never placed.
 
 ### Action graph
 
-When building the [action graph](<../(fundamentals)/action-graph.mdx#how-the-graph-is-built>), moon
+When building the [action graph](<../(fundamentals)/action-graph.mdx#how-the-graph-is-built>), Moon
 places the toolchains of the selected tasks into the layout graph, before inserting any actions, so
 that roots are located concurrently, instead of one at a time. The `SetupEnvironment` and
 `InstallDependencies` [actions](<../(fundamentals)/action.mdx#types>) are then scoped to a root,
@@ -135,7 +135,7 @@ belong to it. Projects that aren't in a root are skipped.
 
 ## Diagnostics
 
-While building the graph, moon records diagnostics for placements that may be unexpected. They're
+While building the graph, Moon records diagnostics for placements that may be unexpected. They're
 shown by [`moon layout-graph --info`](../commands/layout-graph.mdx), and are only complete for a
 full graph:
 

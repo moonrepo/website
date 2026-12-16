@@ -4,24 +4,24 @@ title: Migrate Nx
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-The `migrate-nx` extension migrates an [Nx](https://nx.dev) repository to moon, by converting the
+The `migrate-nx` extension migrates an [Nx](https://nx.dev) repository to Moon, by converting the
 `workspace.json`, `nx.json`, and `project.json` files (and the `nx` field in `package.json` files)
-into moon configuration. Use it when adopting moon in an existing Nx repository, to get a working
+into Moon configuration. Use it when adopting Moon in an existing Nx repository, to get a working
 starting point instead of rewriting every target by hand.
 
-Nx and moon are quite different, so the result won't be a 1:1 conversion. Treat it as a first draft:
+Nx and Moon are quite different, so the result won't be a 1:1 conversion. Treat it as a first draft:
 review the generated configuration, and test each task one at a time.
 
 ## Prerequisites
 
-- **A moon workspace** - Run [`moon init`](../commands/init.mdx) in the repository root first, so
+- **A Moon workspace** - Run [`moon init`](../commands/init.mdx) in the repository root first, so
   that a `.moon` directory exists.
-- **Version control** - The extension rewrites moon configuration, and can delete Nx files, so
+- **Version control** - The extension rewrites Moon configuration, and can delete Nx files, so
   commit or stash your changes beforehand, to review the result as a diff.
 
 ## Installation
 
-The `migrate-nx` extension is built into moon, so no
+The `migrate-nx` extension is built into Moon, so no
 [`plugin`](/moon/api/ExtensionPluginConfig#plugin) locator is required. Register it by adding a
 `migrate-nx` entry to [`.moon/extensions.config`](<../(fundamentals)/extension.mdx>), or by running
 [`moon extension add`](../commands/extension/add.mdx), which writes the entry for you.
@@ -37,7 +37,7 @@ $ moon extension add migrate-nx
   }}
 />
 
-The extension has no settings. Without a `plugin` locator, moon uses the version of the extension
+The extension has no settings. Without a `plugin` locator, Moon uses the version of the extension
 that it was released with. To use a different version, set the
 [locator](../../../wasm/docs/plugin-locators.mdx) explicitly, for example
 `registry://ghcr.io/moonrepo/migrate_nx_extension:2.0.0`.
@@ -98,7 +98,7 @@ Each file is written in YAML, and is merged with an existing YAML file of the sa
 ## Conversions
 
 Identifiers (project names, task names, tags, file group names, and the projects and targets in
-`dependsOn`) are converted to valid moon IDs: a leading `@` is removed, `:` is replaced with `.`,
+`dependsOn`) are converted to valid Moon IDs: a leading `@` is removed, `:` is replaced with `.`,
 and other unsupported characters are replaced with `-`. For example, `@org/utils` becomes
 `org/utils`, and `build:prod` becomes `build.prod`.
 
@@ -143,7 +143,7 @@ From `project.json`, or the `nx` field in `package.json`:
 - `tags` become [`tags`](/moon/api/ProjectConfig#tags).
 - `namedInputs` become project [`fileGroups`](/moon/api/ProjectConfig#filegroups).
 - `metadata` fields are added to [`project`](/moon/api/ProjectConfig#project) as custom
-  [`metadata`](/moon/api/ProjectMetadataConfig#metadata). Fields that share a name with a moon
+  [`metadata`](/moon/api/ProjectMetadataConfig#metadata). Fields that share a name with a Moon
   setting, like `description` and `owner`, map to that setting.
 - `targets` become [`tasks`](/moon/api/ProjectConfig#tasks) (see [targets](#targets)).
 
@@ -177,7 +177,7 @@ command line:
 - Strings become `--<option> <value>`. The `{projectRoot}` and `{workspaceRoot}` interpolations
   become `$projectRoot` and `$workspaceRoot` [tokens](../advanced/tokens.mdx), and other values
   that look like paths or globs are prefixed with `$workspaceRoot/`, as Nx options are relative to
-  the workspace root, while moon tasks run from the project root.
+  the workspace root, while Moon tasks run from the project root.
 - Other values become `--<option> <json>`, and `null` values are skipped.
 
 Each entry in `configurations` becomes an additional `<task>.<configuration>` task, which
@@ -196,10 +196,10 @@ The rest of the target is converted as follows:
     for each project. Without `projects`, `dependencies: true` becomes `^:<task>`, and the same
     project is used when neither is set.
   - `waitFor` becomes a [`wait` dependency](<../(fundamentals)/task.mdx#dependency-types>), which
-    only waits for the dependency to start running. moon doesn't distinguish between `started`
+    only waits for the dependency to start running. Moon doesn't distinguish between `started`
     and `ready`.
 - `inputs` become [`inputs`](/moon/api/TaskConfig#inputs). File paths, globs, and `{ fileset }`
-  inputs are kept, `{ json }` inputs include the entire file (moon can't filter by `fields`),
+  inputs are kept, `{ json }` inputs include the entire file (Moon can't filter by `fields`),
   named inputs become [`@group`](../advanced/tokens.mdx) token functions, and `{ env }` inputs
   become environment variable inputs.
 - `outputs` become [`outputs`](/moon/api/TaskConfig#outputs).
@@ -208,7 +208,7 @@ The rest of the target is converted as follows:
 - `continuous: true` becomes [`options.persistent`](/moon/api/TaskOptionsConfig#persistent), and
   also enables [`options.runInCI`](/moon/api/TaskOptionsConfig#runinci), as
   [persistent tasks](<../(fundamentals)/task.mdx#persistent>) don't run in CI by default. Even
-  then, moon only runs a persistent task in CI when another task depends on it, or when it's
+  then, Moon only runs a persistent task in CI when another task depends on it, or when it's
   passed explicitly.
 
 A non-persistent task can't depend on a persistent task with a regular dependency, as it would
@@ -216,14 +216,14 @@ never complete. So once every project is migrated, each dependency on a continuo
 a [`wait` dependency](<../(fundamentals)/task.mdx#dependency-types>) as well.
 
 The `...` spread token, which Nx uses to include the values of a target default, is removed from
-`inputs`, `outputs`, `dependsOn`, `options`, `configurations`, and the `env` option. moon merges a
+`inputs`, `outputs`, `dependsOn`, `options`, `configurations`, and the `env` option. Moon merges a
 project's task with the inherited task of the same name by default, so the values of target
 defaults keyed by a target name are still included (see [caveats](#caveats)).
 
-In inputs, outputs, and file groups, Nx's interpolations are replaced with moon paths and
+In inputs, outputs, and file groups, Nx's interpolations are replaced with Moon paths and
 [tokens](../advanced/tokens.mdx):
 
-| Nx                         | moon                                    |
+| Nx                         | Moon                                    |
 | -------------------------- | --------------------------------------- |
 | `{projectRoot}/src/**/*`   | `src/**/*` (relative to the project)    |
 | `{workspaceRoot}/tsconfig` | `/tsconfig` (relative to the workspace) |
@@ -231,7 +231,7 @@ In inputs, outputs, and file groups, Nx's interpolations are replaced with moon 
 
 ## Unsupported settings
 
-The following have no moon equivalent, and are ignored:
+The following have no Moon equivalent, and are ignored:
 
 - Most `nx.json` settings, like `plugins`, `generators`, `release`, `tasksRunnerOptions`,
   `defaultProject`, `parallel`, `cacheDirectory`, `useDaemonProcess`, and all Nx Cloud settings.
@@ -241,13 +241,13 @@ The following have no moon equivalent, and are ignored:
 - Inputs that reference other projects: `^`-prefixed named inputs (like `^production`),
   `{ input }` objects, and `{ fileset }` objects with `dependencies: true`.
 - `dependentTasksOutputFiles`, `externalDependencies`, `runtime`, and `workingDirectory` inputs.
-  moon already includes lockfile dependencies and tool versions in task hashes.
+  Moon already includes lockfile dependencies and tool versions in task hashes.
 - Named inputs that reference other named inputs, as file groups can't reference each other.
 - Wildcard targets in `dependsOn` (like `build-*`).
 - A target's `defaultConfiguration`, and `params` in `dependsOn`.
-- Project `root` and `sourceRoot`, as moon derives them from the project's location.
+- Project `root` and `sourceRoot`, as Moon derives them from the project's location.
 
-To replace `useDaemonProcess` and Nx Cloud's remote caching, configure moon's
+To replace `useDaemonProcess` and Nx Cloud's remote caching, configure Moon's
 [daemon](../guides/daemon.mdx) and [remote cache](../guides/remote-cache.mdx) separately.
 
 ## Caveats
@@ -263,7 +263,7 @@ To replace `useDaemonProcess` and Nx Cloud's remote caching, configure moon's
 - **Extracted commands** - Commands extracted from executor names (like `js tsc`) are placeholders,
   not real binaries. Replace them with the command that the executor runs.
 - **Merging with target defaults** - Nx replaces a target default's `inputs`, `outputs`, and
-  `dependsOn` with the target's own, unless they include `...`. moon instead
+  `dependsOn` with the target's own, unless they include `...`. Moon instead
   [merges](<../(fundamentals)/task-inheritance.mdx#merge-strategies>) a project's task with the
   inherited task using the `append` strategy, so a migrated task can end up with more inputs,
   outputs, dependencies, or arguments than the Nx target had. Set a merge option, like
@@ -284,10 +284,10 @@ To replace `useDaemonProcess` and Nx Cloud's remote caching, configure moon's
   [`command`](<../(fundamentals)/task.mdx#supported-syntax>) doesn't support. Move it to
   [`script`](<../(fundamentals)/task.mdx#script>) instead.
 - **Working directory** - The `cwd` option of `nx:run-commands` is preserved as a `CWD` environment
-  variable, which moon doesn't use as the working directory. Tasks run from the project root by
+  variable, which Moon doesn't use as the working directory. Tasks run from the project root by
   default (or the workspace root with
   [`options.runFromWorkspaceRoot`](/moon/api/TaskOptionsConfig#runfromworkspaceroot)), so adjust
   paths in the command if needed.
-- **Configuration formats** - Only existing YAML files are merged. Since moon resolves YAML files
+- **Configuration formats** - Only existing YAML files are merged. Since Moon resolves YAML files
   before other formats, a generated `.yml` file takes precedence over an existing configuration
   file in another format (like `.moon/workspace.json`), so merge them by hand afterwards.

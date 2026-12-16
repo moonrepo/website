@@ -4,7 +4,7 @@ title: proto regen
 
 Rebuilds the [shims](<../(fundamentals)/workflows.mdx#shims>) in `~/.proto/shims` from scratch, and
 with `--bin`, the [linked binaries](<../(fundamentals)/workflows.mdx#binary-linking>) in
-`~/.proto/bin` too. proto keeps both up to date as you install and uninstall tools, so you rarely
+`~/.proto/bin` too. Proto keeps both up to date as you install and uninstall tools, so you rarely
 need this command. Reach for it when they've drifted out of sync with what's installed:
 
 - A shim is missing or fails to run, for example after files in `~/.proto/shims` were deleted or
@@ -12,7 +12,7 @@ need this command. Reach for it when they've drifted out of sync with what's ins
 - A binary in `~/.proto/bin` is broken, or points to the wrong version.
 - You've [moved the store](<../(fundamentals)/store.mdx#moving-the-store>). Binaries are symlinks to
   absolute paths, so they keep pointing to the old location until you relink them with `--bin`.
-- You've upgraded proto, and want every shim replaced with a copy of the new `proto-shim` at once.
+- You've upgraded Proto, and want every shim replaced with a copy of the new `proto-shim` at once.
 
 ```shell
 # Regenerate every shim
@@ -26,8 +26,8 @@ $ proto pin bun 1 --to global
 $ proto regen
 ```
 
-Nothing is repaired in place. proto deletes the existing shims, and with `--bin`, every file in
-`~/.proto/bin` except `proto` and `proto-shim`, whether proto created it or not, so don't keep your
+Nothing is repaired in place. Proto deletes the existing shims, and with `--bin`, every file in
+`~/.proto/bin` except `proto` and `proto-shim`, whether Proto created it or not, so don't keep your
 own executables in there. It then recreates them for each tool with a version configured in the
 [`.prototools`](<../(fundamentals)/config.mdx>) files that apply to the current directory. It never
 installs, uninstalls, or pins anything.

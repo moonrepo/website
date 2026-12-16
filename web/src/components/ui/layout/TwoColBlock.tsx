@@ -1,5 +1,5 @@
-import { dashed } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+import { dashed } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 
 export interface TwoColBlockProps {
 	left: React.ReactNode;

@@ -11,7 +11,7 @@ export const Route = createFileRoute('/blog/tags/')({
 	head: () =>
 		seo({
 			title: 'Blog tags',
-			description: 'Browse moonrepo blog posts by tag.',
+			description: 'Browse Titon blog posts by tag.',
 			path: '/blog/tags',
 		}),
 	loader: () => serverLoader(),

@@ -1,4 +1,4 @@
-import { capsSm } from '@moonrepo/ui/layout/styles';
+import { capsSm } from '@titon/ui/layout/styles';
 import { cn } from '@/lib/cn';
 
 export type LabelVariant = 'failure' | 'info' | 'success' | 'warning';

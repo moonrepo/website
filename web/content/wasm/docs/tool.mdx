@@ -3,10 +3,10 @@ title: Tools
 icon: Wrench
 ---
 
-Tools are [proto](../../proto/docs/index.mdx) plugins that teach proto how to manage a tool, like
+Tools are [Proto](../../proto/docs/index.mdx) plugins that teach Proto how to manage a tool, like
 Node.js, Go, or Rust: which versions exist, how to download and install them, and which executables
-to run. The same functions power [tier 3](./toolchain.mdx#tier-3) of moon toolchains, which install
-tools through proto.
+to run. The same functions power [tier 3](./toolchain.mdx#tier-3) of Moon toolchains, which install
+tools through Proto.
 
 This page is a reference for the functions a tool can implement. If you haven't built a plugin
 before, start with [creating a plugin](./creating.mdx). The input and output types are provided by
@@ -26,15 +26,15 @@ use proto_pdk::*;
 
 A tool is a set of exported functions. [`register_tool`](#register_tool),
 [`load_versions`](#load_versions), and [`locate_executables`](#locate_executables) are required, as
-proto calls them without checking whether they exist, along with at least one way to install the
+Proto calls them without checking whether they exist, along with at least one way to install the
 tool: [`native_install`](#native_install), [`download_prebuilt`](#download_prebuilt), or
-[`build_instructions`](#build_instructions). proto checks whether each of the other functions exists
+[`build_instructions`](#build_instructions). Proto checks whether each of the other functions exists
 before calling it. The following table lists when each function is called.
 
 | Function                                        | Called when                                                                                                                                                                                          |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`register_tool`](#register_tool)               | The tool is loaded, for any command that uses it                                                                                                                                                     |
-| [`define_tool_config`](#define_tool_config)     | Never, as proto doesn't use the schema yet                                                                                                                                                           |
+| [`define_tool_config`](#define_tool_config)     | Never, as Proto doesn't use the schema yet                                                                                                                                                           |
 | [`detect_version_files`](#detect_version_files) | Detecting a version from the current directory and its parents                                                                                                                                       |
 | [`parse_version_file`](#parse_version_file)     | A file from `detect_version_files` is found while detecting a version                                                                                                                                |
 | [`load_versions`](#load_versions)               | Resolving a version, unless it's fully qualified and only being run, and running [`proto versions`](../../proto/docs/commands/versions.mdx)                                                          |
@@ -50,14 +50,14 @@ before calling it. The following table lists when each function is called.
 | [`pin_version`](#pin_version)                   | Running [`proto pin --tool-native`](../../proto/docs/commands/pin.mdx)                                                                                                                               |
 | [`unpin_version`](#unpin_version)               | Running [`proto unpin --tool-native`](../../proto/docs/commands/unpin.mdx)                                                                                                                           |
 | [`sync_manifest`](#sync_manifest)               | After installing or uninstalling a version, and running [`proto clean`](../../proto/docs/commands/clean.mdx)                                                                                         |
-| [`sync_shell_profile`](#sync_shell_profile)     | After proto installs a version, including auto-installs                                                                                                                                              |
+| [`sync_shell_profile`](#sync_shell_profile)     | After Proto installs a version, including auto-installs                                                                                                                                              |
 
 ### Context
 
 Most inputs include information about the current tool in the `context` field. Functions that run
 before a version has been resolved, like detecting and resolving versions, receive a
 [`PluginUnresolvedContext`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.PluginUnresolvedContext.html),
-with the version of proto (`proto_version`), and [virtual paths](./virtual-paths.mdx) to the
+with the version of Proto (`proto_version`), and [virtual paths](./virtual-paths.mdx) to the
 tool's temporary directory (`temp_dir`) and the current working directory (`working_dir`).
 
 Functions that run for a specific version, like installing it and locating its executables, receive
@@ -97,12 +97,12 @@ Versions and requirements can also include a scope prefix, like `temurin-21.0.5`
 distribution. A requirement with a scope only matches versions with the same scope, and the
 available versions are loaded and cached separately for each scope.
 
-### Using in moon
+### Using in Moon
 
-When a moon toolchain plugin also implements the functions on this page, moon uses them to install
-the tool for [tier 3](./toolchain.mdx#tier-3). moon calls the resolution, installation, and
+When a Moon toolchain plugin also implements the functions on this page, Moon uses them to install
+the tool for [tier 3](./toolchain.mdx#tier-3). Moon calls the resolution, installation, and
 execution functions, but not [`pin_version`](#pin_version), [`unpin_version`](#unpin_version), or
-[`sync_shell_profile`](#sync_shell_profile), which only apply to proto's command line. It installs
+[`sync_shell_profile`](#sync_shell_profile), which only apply to Proto's command line. It installs
 with the `default_install_strategy` returned from [`register_tool`](#register_tool), and memoizes
 [`activate_environment`](#activate_environment).
 
@@ -110,10 +110,10 @@ with the `default_install_strategy` returned from [`register_tool`](#register_to
 
 Users configure a tool in the `[tools.<id>]` table of a
 [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) file. Except for the settings that
-proto handles itself (`aliases`, `env`, and `plugin`), every setting is passed through to the plugin
+Proto handles itself (`aliases`, `env`, and `plugin`), every setting is passed through to the plugin
 when it's loaded, and can be read from any function with
 [`get_tool_config`](https://docs.rs/proto_pdk/latest/proto_pdk/fn.get_tool_config.html). Settings
-are merged from every [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) file that proto
+are merged from every [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) file that Proto
 loads, with files closer to the current directory taking precedence.
 
 ```toml title=".prototools"
@@ -136,9 +136,9 @@ pub struct ExampleToolConfig {
 let config = get_tool_config::<ExampleToolConfig>()?;
 ```
 
-When the tool is part of a moon toolchain, moon reads the same `[tools.<id>]` settings from
+When the tool is part of a Moon toolchain, Moon reads the same `[tools.<id>]` settings from
 [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>), using the toolchain's ID. To test
-with settings, see [testing proto plugins](./testing.mdx#proto).
+with settings, see [testing Proto plugins](./testing.mdx#proto).
 
 ## APIs
 
@@ -148,19 +148,19 @@ with settings, see [testing proto plugins](./testing.mdx#proto).
 | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`RegisterToolInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.RegisterToolInput.html) | [`RegisterToolOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.RegisterToolOutput.html) | Yes      | Yes      |
 
-Registers the tool and returns metadata about it, and is called whenever proto loads the tool. The input contains the [ID](./plugin-id.mdx) the tool was configured
+Registers the tool and returns metadata about it, and is called whenever Proto loads the tool. The input contains the [ID](./plugin-id.mdx) the tool was configured
 with, which lets a single plugin manage multiple tools. Besides a display `name`, a
 [`PluginType`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/enum.PluginType.html)
-(`type_of`), and a `plugin_version`, the metadata controls how proto treats the tool:
+(`type_of`), and a `plugin_version`, the metadata controls how Proto treats the tool:
 
-- `minimum_proto_version` - Fails with an error when the running proto is older.
+- `minimum_proto_version` - Fails with an error when the running Proto is older.
 - `requires` - Other tools this tool needs, like Poetry requiring Python. A required tool must have
   a version configured to install this tool, is installed first when installing multiple tools, and
   is added to the environment when running this tool.
 - `default_install_strategy` - Builds from source instead of downloading a prebuilt by default
   (see [`build_instructions`](#build_instructions)).
 - `self_upgrade_commands` - Arguments that would make the tool upgrade itself, like `upgrade`, which
-  proto refuses to run, as it manages the tool's versions.
+  Proto refuses to run, as it manages the tool's versions.
 - `inventory_options` and `lock_options` - Customize where versions are installed, and how they're
   recorded in the lockfile, with
   [`ToolInventoryOptions`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.ToolInventoryOptions.html)
@@ -190,9 +190,9 @@ pub fn register_tool(Json(_): Json<RegisterToolInput>) -> FnResult<Json<Register
 | N/A   | [`DefineToolConfigOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.DefineToolConfigOutput.html) | No       | N/A      |
 
 Describes the shape of the tool's [configuration](#configuration) as a schema, built with the
-[schematic](https://crates.io/crates/schematic) crate. proto doesn't call this function yet, so the
+[Schematic](https://crates.io/crates/schematic) crate. Proto doesn't call this function yet, so the
 schema isn't used for validation, but it documents the available settings in a machine-readable
-format, and our official plugins implement it. Derive schematic's
+format, and our official plugins implement it. Derive Schematic's
 [`Schematic`](https://docs.rs/schematic/latest/schematic/trait.Schematic.html) trait on the
 configuration struct, and doc comments are used as setting descriptions.
 
@@ -222,7 +222,7 @@ schematic = { version = "0.20", default-features = false, features = ["schema"] 
 ### Resolution
 
 Resolution turns what a user asked for into a version to install or run. When no version was
-provided explicitly, proto first detects one from the current directory, from either a
+provided explicitly, Proto first detects one from the current directory, from either a
 [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) file, or a file from the tool's
 ecosystem, like `.nvmrc`. It then resolves that version, which may be an alias or a requirement,
 against the versions that are available.
@@ -234,15 +234,15 @@ against the versions that are available.
 | [`DetectVersionInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.DetectVersionInput.html) | [`DetectVersionOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.DetectVersionOutput.html) | No       | Yes      |
 
 Returns a list of files from the tool's ecosystem that may contain a version, like `.nvmrc` or
-`package.json`. When detecting a version, proto checks each directory from the current directory
+`package.json`. When detecting a version, Proto checks each directory from the current directory
 upwards, and within each directory, checks the files in order, using the first version it finds.
 Empty files are skipped. Whether these files are checked before or after
-[`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) files, if at all, depends on proto's
+[`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) files, if at all, depends on Proto's
 `detect-strategy` setting, and a `PROTO_<ID>_VERSION` environment variable takes precedence over
 both.
 
 The output can also list patterns to `ignore`, and a directory is skipped when its path contains
-one of them, like `node_modules`. moon also uses this function when a toolchain is added with
+one of them, like `node_modules`. Moon also uses this function when a toolchain is added with
 [`moon toolchain add`](../../moon/docs/commands/toolchain/add.mdx).
 
 ```rust
@@ -298,15 +298,15 @@ pub fn parse_version_file(
 | [`LoadVersionsInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.LoadVersionsInput.html) | [`LoadVersionsOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.LoadVersionsOutput.html) | Yes      | Yes      |
 
 Returns every version of the tool that can be installed, along with the `latest` version, and a map
-of `aliases`, like `stable` or `lts`. proto resolves aliases and requirements against this list,
+of `aliases`, like `stable` or `lts`. Proto resolves aliases and requirements against this list,
 preferring versions that are already installed, and validates fully qualified versions against it
 before installing them. Resolving only skips this function when running a fully qualified version,
 or when [`resolve_version`](#resolve_version) returns a version explicitly. The input contains the
 version being resolved (`initial`), which is mainly useful for its [scope](#versions).
 
-Versions are typically loaded from the network, so proto caches the output on disk for 12 hours,
+Versions are typically loaded from the network, so Proto caches the output on disk for 12 hours,
 except when installing with [`proto install`](../../proto/docs/commands/install.mdx), which always
-loads the latest list. When loading fails, proto falls back to a previously cached list, if there is
+loads the latest list. When loading fails, Proto falls back to a previously cached list, if there is
 one. Most tools load versions from Git tags with
 [`load_git_tags`](https://docs.rs/warpgate_pdk/latest/warpgate_pdk/fn.load_git_tags.html), or from a
 JSON index with [`fetch_json`](https://docs.rs/warpgate_pdk/latest/warpgate_pdk/fn.fetch_json.html).
@@ -377,15 +377,15 @@ pub fn resolve_version(
 
 ### Installation
 
-proto installs a version into its own directory, `~/.proto/tools/<id>/<version>`, which is passed to
+Proto installs a version into its own directory, `~/.proto/tools/<id>/<version>`, which is passed to
 these functions as the `install_dir` virtual path. If the plugin implements
-[`native_install`](#native_install), it takes precedence over everything else. Otherwise, proto
+[`native_install`](#native_install), it takes precedence over everything else. Otherwise, Proto
 downloads a prebuilt with [`download_prebuilt`](#download_prebuilt), or builds from source with
 [`build_instructions`](#build_instructions) when running
 [`proto install --build`](../../proto/docs/commands/install.mdx), or when it's the tool's
 `default_install_strategy`.
 
-After installing, proto creates bins and shims from [`locate_executables`](#locate_executables), and
+After installing, Proto creates bins and shims from [`locate_executables`](#locate_executables), and
 calls [`sync_manifest`](#sync_manifest). Versions that are already installed are skipped, unless
 forced.
 
@@ -396,15 +396,15 @@ forced.
 | [`NativeInstallInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.NativeInstallInput.html) | [`NativeInstallOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.NativeInstallOutput.html) | No       | No       |
 
 Installs the tool however it needs to be installed, like running its own installer, for tools that
-can't be installed from a prebuilt archive or source. proto creates the `install_dir` before calling
+can't be installed from a prebuilt archive or source. Proto creates the `install_dir` before calling
 it, and the output determines what happens next:
 
-- `installed` - The install succeeded, and proto continues as normal. An optional `checksum` is
+- `installed` - The install succeeded, and Proto continues as normal. An optional `checksum` is
   used for the lockfile.
-- `skip_install` - proto falls back to its other strategies, like downloading a prebuilt.
+- `skip_install` - Proto falls back to its other strategies, like downloading a prebuilt.
 - Neither - The install fails with the `error` message.
 
-Unlike the other strategies, proto doesn't verify that files were written to the `install_dir`, so
+Unlike the other strategies, Proto doesn't verify that files were written to the `install_dir`, so
 make sure [`locate_executables`](#locate_executables) can find them. Commands that exit with a
 non-zero code aren't errors, so check the `exit_code` yourself (see
 [executing commands](./host-funcs.mdx#executing-commands)).
@@ -449,7 +449,7 @@ pub fn native_install(
 | [`NativeUninstallInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.NativeUninstallInput.html) | [`NativeUninstallOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.NativeUninstallOutput.html) | No       | No       |
 
 Undoes what [`native_install`](#native_install) did outside of the install directory, like removing
-the version from the tool's own installer. It's called when a version is uninstalled, before proto
+the version from the tool's own installer. It's called when a version is uninstalled, before Proto
 deletes the version's directory (`uninstall_dir`), which happens regardless. Return `uninstalled`
 or `skip_uninstall`, otherwise the uninstall fails with the `error` message.
 
@@ -476,8 +476,8 @@ pub fn native_uninstall(
 | [`DownloadPrebuiltInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.DownloadPrebuiltInput.html) | [`DownloadPrebuiltOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.DownloadPrebuiltOutput.html) | No       | Yes      |
 
 Returns where to download a prebuilt version of the tool for the current
-[host environment](./host-env.mdx), which is how most tools are installed. proto downloads the
-`download_url` (which is subject to proto's `url-rewrites` setting, and must be a secure `https://`
+[host environment](./host-env.mdx), which is how most tools are installed. Proto downloads the
+`download_url` (which is subject to Proto's `url-rewrites` setting, and must be a secure `https://`
 URL) into the tool's temporary directory, verifies it, and installs it:
 
 - **Archives** (like `.zip`, `.tar.gz`, and `.tar.xz`) are unpacked into a temporary directory, which
@@ -492,13 +492,13 @@ To verify the download, return a `checksum_url` to a checksum file, like `SHASUM
 expected `checksum` itself. The algorithm is detected from the checksum file's extension, name, or
 content, and SHA-256 and SHA-512 hashes, minisign signatures (`.minisig`), and GPG signatures
 (`.sig` and `.asc`) are supported. Signatures also require the `checksum_public_key`. When no
-checksum is provided, proto generates one for the lockfile instead. Implement
+checksum is provided, Proto generates one for the lockfile instead. Implement
 [`verify_checksum`](#verify_checksum) to verify it yourself.
 
 The output also supports `download_name` and `checksum_name` for when the file name can't be
 extracted from the URL (only the file name is used, without any directories), `http_headers` to
 include in requests, and a `post_script` (relative to the install directory) to execute after
-installing, which proto makes executable first.
+installing, which Proto makes executable first.
 
 ```rust
 #[plugin_fn]
@@ -549,10 +549,10 @@ Returns how to build the tool from source, for when a user runs
 [`proto install --build`](../../proto/docs/commands/install.mdx), or when the tool's
 `default_install_strategy` is
 [`BuildFromSource`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/enum.InstallStrategy.html),
-like Ruby. proto then builds the tool in the following order:
+like Ruby. Proto then builds the tool in the following order:
 
 1. Installs the `system_dependencies` with the system's package manager, like `apt` or `brew`,
-   unless disabled with proto's `build.install-system-packages` setting.
+   unless disabled with Proto's `build.install-system-packages` setting.
 2. Checks the `requirements`, like a command existing on `PATH`, and fails if one isn't met (see
    [`BuildRequirement`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/enum.BuildRequirement.html)).
 3. Downloads the `source` into the install directory, from an archive or a Git repository (see
@@ -594,9 +594,9 @@ pub fn build_instructions(
 | [`UnpackArchiveInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.UnpackArchiveInput.html) | N/A    | No       | No       |
 
 Unpacks a file downloaded by [`download_prebuilt`](#download_prebuilt) (`input_file`) into the
-install directory (`output_dir`), replacing proto's own unpacking, which handles common archive
+install directory (`output_dir`), replacing Proto's own unpacking, which handles common archive
 formats, and on macOS, `.pkg` installers and `.dmg` disk images. Only implement it for formats
-proto can't handle, as the `archive_prefix` isn't applied.
+Proto can't handle, as the `archive_prefix` isn't applied.
 
 WASM can't change file permissions, so archives can't be unpacked from within the plugin. Instead,
 [execute a command](./host-funcs.mdx#executing-commands) on the host, passing it real paths.
@@ -629,14 +629,14 @@ pub fn unpack_archive(Json(input): Json<UnpackArchiveInput>) -> FnResult<()> {
 | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`VerifyChecksumInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.VerifyChecksumInput.html) | [`VerifyChecksumOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.VerifyChecksumOutput.html) | No       | No       |
 
-Verifies a file downloaded by [`download_prebuilt`](#download_prebuilt), replacing proto's own
+Verifies a file downloaded by [`download_prebuilt`](#download_prebuilt), replacing Proto's own
 verification, which for SHA hashes expects each line of the checksum file to be a hash, optionally
 followed by the name of the downloaded file. It's only called when [`download_prebuilt`](#download_prebuilt)
 returns a `checksum_url` or `checksum`, and the download fails when `verified` is false.
 
-Before calling this function, proto generates a
+Before calling this function, Proto generates a
 [`Checksum`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.Checksum.html) of the
-download (`download_checksum`), which is also used for the lockfile, so proto must still be able to
+download (`download_checksum`), which is also used for the lockfile, so Proto must still be able to
 detect the algorithm from the checksum file (`checksum_file`).
 
 ```rust
@@ -658,9 +658,9 @@ pub fn verify_checksum(
 
 ### Execution
 
-Once a version is installed, proto needs to know which executables to expose, and the environment
+Once a version is installed, Proto needs to know which executables to expose, and the environment
 to run them in. These functions are used whenever the tool runs, whether through a shim, a bin,
-[`proto run`](../../proto/docs/commands/run.mdx), or moon.
+[`proto run`](../../proto/docs/commands/run.mdx), or Moon.
 
 ### `locate_executables`
 
@@ -676,8 +676,8 @@ versions. The output contains the following:
   [`ExecutableConfig`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.ExecutableConfig.html),
   with a path relative to the install directory (not a virtual path), which must stay within it.
   Names must be a single file name, and can't be `proto` or `proto-shim`, which are reserved for
-  proto itself. One executable should be the `primary`, which proto runs for the tool. Without one, proto looks for an executable named after
-  the tool's ID at the root of the install directory. proto creates a bin (a symlink in `~/.proto/bin`) and a
+  Proto itself. One executable should be the `primary`, which Proto runs for the tool. Without one, Proto looks for an executable named after
+  the tool's ID at the root of the install directory. Proto creates a bin (a symlink in `~/.proto/bin`) and a
   shim (in `~/.proto/shims`) for each executable, which can be disabled with `no_bin` and
   `no_shim`. Executables that must be run by another, like a JavaScript file with `node`, can set a
   `parent_exe_name`.
@@ -727,8 +727,8 @@ pub fn locate_executables(
 Sets up the environment for tools that need more than an executable on `PATH`, like Java expecting
 `JAVA_HOME`. It's called for installed versions when running the tool with
 [`proto run`](../../proto/docs/commands/run.mdx) or a shim, with
-[`proto exec`](../../proto/docs/commands/exec.mdx), and when activating proto in a shell with
-[`proto activate`](../../proto/docs/commands/activate.mdx). moon also calls it before running
+[`proto exec`](../../proto/docs/commands/exec.mdx), and when activating Proto in a shell with
+[`proto activate`](../../proto/docs/commands/activate.mdx). Moon also calls it before running
 commands for [tier 3](./toolchain.mdx#tier-3) toolchains.
 
 Return environment variables to set as `env`, which overwrite existing variables, and directories to
@@ -753,7 +753,7 @@ pub fn activate_environment(
 
 ### Management
 
-These functions integrate proto with files outside of its own directory, like a tool's native
+These functions integrate Proto with files outside of its own directory, like a tool's native
 version files, or the user's shell profile.
 
 ### `pin_version`
@@ -827,10 +827,10 @@ pub fn unpin_version(Json(input): Json<UnpinVersionInput>) -> FnResult<Json<Unpi
 | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`SyncManifestInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.SyncManifestInput.html) | [`SyncManifestOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.SyncManifestOutput.html) | No       | No       |
 
-Syncs proto's list of installed versions (the tool's manifest) with versions that were installed
-outside of proto, for tools that manage their own versions, like Rust with rustup. It's called after
+Syncs Proto's list of installed versions (the tool's manifest) with versions that were installed
+outside of Proto, for tools that manage their own versions, like Rust with rustup. It's called after
 a version is installed or uninstalled, when running
-[`proto clean`](../../proto/docs/commands/clean.mdx), and after moon installs a toolchain's tool.
+[`proto clean`](../../proto/docs/commands/clean.mdx), and after Moon installs a toolchain's tool.
 Return the installed `versions`, which replace the list in the manifest, or nothing (or `skip_sync`)
 to leave it unchanged.
 
@@ -865,10 +865,10 @@ pub fn sync_manifest(Json(_): Json<SyncManifestInput>) -> FnResult<Json<SyncMani
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`SyncShellProfileInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.SyncShellProfileInput.html) | [`SyncShellProfileOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.SyncShellProfileOutput.html) | No       | No       |
 
-Adds environment variables and `PATH` entries to the user's shell profile after proto installs a
-version (including auto-installs when running a tool), for tools that need them outside of proto,
-like Go's `GOBIN`. proto only updates
-the profile that was chosen when proto was set up, and only if the profile doesn't already contain
+Adds environment variables and `PATH` entries to the user's shell profile after Proto installs a
+version (including auto-installs when running a tool), for tools that need them outside of Proto,
+like Go's `GOBIN`. Proto only updates
+the profile that was chosen when Proto was set up, and only if the profile doesn't already contain
 the `check_var` variable, so it's not added twice.
 
 Return the variables to export as `export_vars`, and the paths to prepend to `PATH` as
@@ -899,7 +899,7 @@ pub fn sync_shell_profile(
   [`PluginError`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/enum.PluginError.html)
   variants for common failures, like unsupported platforms, so the messages are consistent across
   tools.
-- **Memoized functions run once per input** - Within a single run of proto (or moon), a memoized
+- **Memoized functions run once per input** - Within a single run of Proto (or Moon), a memoized
   function isn't called again with the same input, so keep these functions free of side effects.
 - **Versions are cached for 12 hours** - Changes to [`load_versions`](#load_versions) may not appear
   until the cache expires. Set the `PROTO_CACHE` environment variable to `off` to bypass it while
