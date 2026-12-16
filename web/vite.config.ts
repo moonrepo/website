@@ -52,6 +52,11 @@ function includeInSitemap({
 		return undefined;
 	}
 
+	// Pages with `noindex` in `seo()`, like unlisted blog posts
+	if (/<meta[^>]+name="robots"[^>]+noindex/i.test(html)) {
+		return undefined;
+	}
+
 	return { path: normalizePath(page.path), sitemap: { exclude: false } };
 }
 

@@ -12,6 +12,8 @@ export const blogPageSchema = pageSchema.extend({
 	authors: z.array(z.string()).optional(),
 	/** cover image URL */
 	image: z.string().optional(),
+	/** only reachable by its URL, left out of lists, feeds, and search engines */
+	unlisted: z.boolean().optional(),
 });
 
 export interface BlogAuthor {
@@ -46,6 +48,8 @@ export interface BlogPost {
 	icon?: string;
 	/** estimated reading time, see `readingMinutes()` */
 	minutes?: number;
+	/** only reachable by its URL, see `getListedPosts()` */
+	unlisted?: boolean;
 }
 
 interface BlogPage {
@@ -92,6 +96,7 @@ export function getPosts(
 			description: data.description,
 			date: data.date === undefined ? undefined : new Date(data.date),
 			image: data.image,
+			unlisted: data.unlisted,
 			tags: [],
 			authors: [],
 		};
@@ -111,19 +116,27 @@ export function getPosts(
 	);
 }
 
-/** the post of `url`, and the posts published right after (`newer`) and before (`older`) it */
+/** posts to show in lists, feeds, and tags */
+export function getListedPosts(posts: BlogPost[]): BlogPost[] {
+	return posts.filter((post) => !post.unlisted);
+}
+
+/**
+ * the post of `url`, and the listed posts published right after (`newer`) and
+ * before (`older`) it, which an unlisted post doesn't have
+ */
 export function findPost(
 	posts: BlogPost[],
 	url: string,
 ): { post: BlogPost; newer?: BlogPost; older?: BlogPost } | undefined {
-	const index = posts.findIndex((post) => post.url === url);
-	if (index === -1) return;
+	const post = posts.find((item) => item.url === url);
+	if (!post) return;
+	if (post.unlisted) return { post };
 
-	return {
-		post: posts[index],
-		newer: posts[index - 1],
-		older: posts[index + 1],
-	};
+	const listed = getListedPosts(posts);
+	const index = listed.indexOf(post);
+
+	return { post, newer: listed[index - 1], older: listed[index + 1] };
 }
 
 /** tags of posts with their number of posts, most used first */
