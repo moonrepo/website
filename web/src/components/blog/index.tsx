@@ -43,7 +43,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 });
 
 const chip =
-	'flex h-6 items-center gap-1.5 rounded-[3px] border border-graphite-700/70 px-[7px] font-display font-semibold text-caps-sm text-graphite-800 uppercase transition-colors hover:border-olive hover:text-olive dark:border-paper-100 dark:text-paper-50 dark:hover:border-tangerine dark:hover:text-tangerine';
+	'flex h-6 items-center gap-1.5 rounded-[3px] border border-paper-500/60 px-[7px] font-display font-semibold text-caps-sm text-graphite-500 uppercase transition-colors hover:border-olive hover:text-olive dark:border-graphite-500/70 dark:text-sand-400 dark:hover:border-tangerine dark:hover:text-tangerine';
 
 export function BlogCards({
 	posts,
@@ -494,7 +494,7 @@ export function BlogTagCards({
 				<li key={tag.slug}>
 					<Link className={chip} href={tag.url}>
 						{tag.name}
-						<span className="text-graphite-500 dark:text-sand">
+						<span className="text-graphite-400 dark:text-sand-500">
 							{tag.count}
 						</span>
 					</Link>
