@@ -7,7 +7,7 @@ current workspace, without also installing dependencies, syncing projects, or sy
 workspace. It's the toolchain-only counterpart to what happens automatically before a task runs.
 
 Internally, the command builds an action graph scoped to environment and toolchain setup only. It
-first ensures [proto](/proto/docs) itself is installed, as it's a dependency for every toolchain
+first ensures [Proto](/proto/docs) itself is installed, as it's a dependency for every toolchain
 plugin's setup. It then walks each toolchain configured in
 [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>) (or the [`toolchains`](/moon/api/ProjectConfig#toolchains) setting in a project's
 [`moon.config`](<../(fundamentals)/project.mdx>)), resolving its version specification and queuing the actions necessary
@@ -29,7 +29,7 @@ is set up, [`moon bin`](./bin.mdx) will return the absolute path to its installe
 $ moon setup
 ```
 
-Because moon automatically sets up toolchains as needed when running other commands (detecting
+Because Moon automatically sets up toolchains as needed when running other commands (detecting
 affected projects, running a task, generating a build artifact, and so on), you'll rarely need to
 run this command manually. It's most useful for warming a toolchain cache ahead of time, such as
 in a CI job, or for troubleshooting toolchain installation issues in isolation. Within a

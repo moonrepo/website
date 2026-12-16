@@ -32,7 +32,7 @@ else
 	"Linux aarch64") target="moon-aarch64-unknown-linux" ;;
 	"Linux x86_64") target="moon-x86_64-unknown-linux" ;;
 	*)
-		echo "Unsupported system or architecture \"$arch\". Unable to install moon!"
+		echo "Unsupported system or architecture \"$arch\". Unable to install Moon!"
 		exit 1
 	 ;;
 	esac
@@ -84,7 +84,7 @@ fi
 curl --fail --location --progress-bar --output "$bin_path" "$download_url"
 chmod +x "$bin_path"
 
-echo "Successfully installed moon to $bin_path"
+echo "Successfully installed Moon to $bin_path"
 echo "Manually update PATH in your shell to get started!"
 echo
 echo "  export PATH=\"$install_dir:\$PATH\""

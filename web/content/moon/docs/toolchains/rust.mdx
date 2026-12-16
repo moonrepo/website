@@ -5,8 +5,8 @@ title: Rust
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The Rust toolchain integrates [Rust](https://www.rust-lang.org) and [Cargo](https://doc.rust-lang.org/cargo/) into moon.
-With it enabled, moon:
+The Rust toolchain integrates [Rust](https://www.rust-lang.org) and [Cargo](https://doc.rust-lang.org/cargo/) into Moon.
+With it enabled, Moon:
 
 - Detects which projects and tasks use Rust, and infers project aliases and dependencies from `Cargo.toml` manifests.
 - Includes the crate versions locked in `Cargo.lock` in task hashes, so upgrading a crate only invalidates the projects that
@@ -23,16 +23,16 @@ members, or a polyglot monorepo where Rust is one language of many.
 
 Before enabling the Rust toolchain, make sure you have the following:
 
-- **Rust** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Rust for you (with
+- **Rust** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Rust for you (with
   rustup, which is installed first if it's missing). Otherwise, a `cargo` binary must be available on your `PATH`, typically
-  installed with [rustup](https://rustup.rs). Besides running tasks, moon runs `cargo` itself to generate lockfiles, install
+  installed with [rustup](https://rustup.rs). Besides running tasks, Moon runs `cargo` itself to generate lockfiles, install
   [`bins`](#cargo-binaries), and read package metadata when pruning Docker images. The toolchain doesn't require a minimum
   Rust version.
 - **rustup** - Required by the [`components` and `targets`](#components-and-targets) settings, which run `rustup` directly.
 
 ### Repository structure
 
-The Rust toolchain supports the following repository layouts. Directories only become moon
+The Rust toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../(fundamentals)/project.mdx>) when they're matched by the [`projects`](/moon/api/WorkspaceConfig#projects)
 setting in [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>). The toolchain doesn't discover Cargo workspace
 members on its own.
@@ -55,7 +55,7 @@ In this layout, the crate is both the project and its own dependencies root.
 #### Multiple crates workspace
 
 The most common layout for monorepos, where the root `Cargo.toml` is a virtual manifest that only defines a `[workspace]`
-table, and each member crate is a moon project.
+table, and each member crate is a Moon project.
 
 ```text
 ./
@@ -120,7 +120,7 @@ See [locating dependencies root](#locating-dependencies-root) for how the root i
 
 ## Installation
 
-The Rust toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required. Enable
+The Rust toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required. Enable
 it by adding a `rust` entry to [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../commands/toolchain/add.mdx), which writes the entry for you.
 
@@ -132,7 +132,7 @@ $ moon toolchain add rust
 $ moon toolchain add rust --yes
 ```
 
-When adding the toolchain, moon also asks whether to enable [`syncToolchainConfig`](#syncing-rust-toolchaintoml), which
+When adding the toolchain, Moon also asks whether to enable [`syncToolchainConfig`](#syncing-rust-toolchaintoml), which
 `--yes` enables and `--minimal` skips.
 
 <ConfigTabs
@@ -144,7 +144,7 @@ When adding the toolchain, moon also asks whether to enable [`syncToolchainConfi
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Rust for you, and run tasks with it
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install Rust for you, and run tasks with it
 (see [tool management](#tier-3-tool-management)).
 
 ## Configuration
@@ -173,8 +173,8 @@ The following settings are available under the `rust` entry of
 - `targets` <TypeLabel type="string[]" /> - A list of target triples to install with rustup, like `wasm32-unknown-unknown`
   or `x86_64-unknown-linux-musl`. Defaults to `[]`. See [components and targets](#components-and-targets).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of Rust to download and
-  install through proto, and to run tasks with. When not defined, the `cargo` binary on your `PATH` is used. Accepts a Rust
-  release or a rustup channel (see [installing with proto](#installing-with-proto)).
+  install through Proto, and to run tasks with. When not defined, the `cargo` binary on your `PATH` is used. Accepts a Rust
+  release or a rustup channel (see [installing with Proto](#installing-with-proto)).
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -218,13 +218,13 @@ takes effect for standalone crates, and the root of a Cargo workspace.
 ### Syncing `rust-toolchain.toml`
 
 Writes the configured `version` to the `rust-toolchain.toml` file in the dependencies root, and merges `components` and
-`targets` into it, so rustup, your editor, and anyone running Cargo directly use the same toolchain as moon. Enable it with
-the `syncToolchainConfig` setting, and it runs when moon [sets up the environment](#setting-up-the-environment).
+`targets` into it, so rustup, your editor, and anyone running Cargo directly use the same toolchain as Moon. Enable it with
+the `syncToolchainConfig` setting, and it runs when Moon [sets up the environment](#setting-up-the-environment).
 
-moon runs tasks with the configured `version` by setting `RUSTUP_TOOLCHAIN` (see [extending tasks](#extending-tasks)),
-which takes precedence over `rust-toolchain.toml`. Everything outside of moon still goes through rustup, which uses the
+Moon runs tasks with the configured `version` by setting `RUSTUP_TOOLCHAIN` (see [extending tasks](#extending-tasks)),
+which takes precedence over `rust-toolchain.toml`. Everything outside of Moon still goes through rustup, which uses the
 closest `rust-toolchain.toml` file (searching upwards from the working directory), and otherwise falls back to your default
-toolchain. Without this setting, your editor and ad-hoc `cargo` commands can run a different toolchain than moon's tasks.
+toolchain. Without this setting, your editor and ad-hoc `cargo` commands can run a different toolchain than Moon's tasks.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -259,7 +259,7 @@ contents become the `toolchain.channel` field, or the file is renamed if it alre
 
 Writes the configured `version` as the [minimum supported Rust version](https://doc.rust-lang.org/cargo/reference/rust-version.html)
 (MSRV) in the dependencies root's `Cargo.toml`, so Cargo reports a clear error when someone builds with an older toolchain.
-Enable it with the `addMsrvConstraint` setting (it also requires `version`), and it runs when moon
+Enable it with the `addMsrvConstraint` setting (it also requires `version`), and it runs when Moon
 [sets up the environment](#setting-up-the-environment).
 
 - For a Cargo workspace, the version is written to `workspace.package.rust-version`, which members can inherit with
@@ -293,7 +293,7 @@ rust-version = "1.90.0"
 
 Installs [rustup components](https://rust-lang.github.io/rustup/concepts/components.html) and
 [compilation targets](https://doc.rust-lang.org/rustc/platform-support.html), so every machine
-has the tools your tasks expect. Enable it with the `components` and `targets` settings, and it runs when moon
+has the tools your tasks expect. Enable it with the `components` and `targets` settings, and it runs when Moon
 [sets up the environment](#setting-up-the-environment).
 
 <ConfigTabs
@@ -306,7 +306,7 @@ has the tools your tasks expect. Enable it with the `components` and `targets` s
   }}
 />
 
-moon runs `rustup component add` and `rustup target add` in the dependencies root. When `version` is a fully-qualified
+Moon runs `rustup component add` and `rustup target add` in the dependencies root. When `version` is a fully-qualified
 version or a channel, they're added to that toolchain with `--toolchain`, the same toolchain that tasks run with.
 Otherwise, they're added to whichever toolchain rustup resolves there.
 
@@ -317,7 +317,7 @@ so rustup installs them for your editor and ad-hoc `cargo` commands too.
 
 Installs Cargo binaries into Cargo's bin directory with
 [`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall), which downloads prebuilt binaries instead of compiling
-them. Enable it with the `bins` setting, and it runs when moon [sets up the environment](#setting-up-the-environment).
+them. Enable it with the `bins` setting, and it runs when Moon [sets up the environment](#setting-up-the-environment).
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -328,9 +328,9 @@ them. Enable it with the `bins` setting, and it runs when moon [sets up the envi
   }}
 />
 
-- If `cargo-binstall` isn't in Cargo's bin directory yet, moon first installs it from its prebuilt GitHub release, pinned
+- If `cargo-binstall` isn't in Cargo's bin directory yet, Moon first installs it from its prebuilt GitHub release, pinned
   to `binstallVersion` when set. On hosts without a prebuilt release (anything other than x64 and arm64 Linux, macOS, and
-  Windows), or when downloading or unpacking it (with `tar`) fails, moon logs a warning and compiles it with
+  Windows), or when downloading or unpacking it (with `tar`) fails, Moon logs a warning and compiles it with
   `cargo install cargo-binstall --force --locked` instead.
 - Binaries are then installed with `cargo binstall --no-confirm`.
 - Binaries that already exist in Cargo's bin directory are skipped, unless `force` is enabled. Binaries marked as `local`
@@ -376,26 +376,26 @@ Deleting the target directory can be disabled with
 
 ### Version detection
 
-When running [`moon toolchain add`](../commands/toolchain/add.mdx), moon detects the Rust version from the following files,
+When running [`moon toolchain add`](../commands/toolchain/add.mdx), Moon detects the Rust version from the following files,
 and uses the first match:
 
 1. `rust-toolchain` - The file's contents, in the legacy plain text format (or a `[toolchain]` table). rustup prefers this
-   file when both exist, so moon does too.
+   file when both exist, so Moon does too.
 2. `rust-toolchain.toml` - The `toolchain.channel` field.
 
-A partial version, like `1.90`, logs a warning, as rustup installs it as a separate toolchain from the one moon installs.
+A partial version, like `1.90`, logs a warning, as rustup installs it as a separate toolchain from the one Moon installs.
 
 ## Tier 2: Ecosystem integration
 
 ### Extending projects
 
-When building the [project graph](<../(fundamentals)/project-graph.mdx>), moon asks the Rust toolchain to extend each project
+When building the [project graph](<../(fundamentals)/project-graph.mdx>), Moon asks the Rust toolchain to extend each project
 with information from its `Cargo.toml`:
 
 - **Alias** - The `package.name` becomes a project [alias](<../(fundamentals)/project.mdx#aliases>), so the project can be
   referenced by it wherever a project ID is accepted. For example, a crate named `api_client` can be referenced as
   `api_client`.
-- **Dependencies** - Local `path` dependencies on crates that are moon projects become implicit
+- **Dependencies** - Local `path` dependencies on crates that are Moon projects become implicit
   [project dependencies](<../(fundamentals)/project.mdx#dependencies>), scoped as `production` for `[dependencies]`,
   `development` for `[dev-dependencies]`, and `build` for `[build-dependencies]`, including their target-specific tables,
   like `[target.'cfg(unix)'.dependencies]`. Registry and git dependencies are ignored.
@@ -429,10 +429,10 @@ test-utils = { workspace = true }
 
 ### Extending tasks
 
-When running a task that uses the Rust toolchain, moon extends it as follows:
+When running a task that uses the Rust toolchain, Moon extends it as follows:
 
 - **Toolchain** - When `version` is a fully-qualified version (`1.90.0`) or a channel (`stable`, `beta`, `nightly`, or a
-  dated nightly), moon sets `RUSTUP_TOOLCHAIN` to it, so rustup runs that toolchain for the task, whether it's a
+  dated nightly), Moon sets `RUSTUP_TOOLCHAIN` to it, so rustup runs that toolchain for the task, whether it's a
   [`command`](/moon/api/TaskConfig#command) or a [`script`](/moon/api/TaskConfig#script). This takes precedence over
   `rust-toolchain.toml` and `rustup override`, so enable [`syncToolchainConfig`](#syncing-rust-toolchaintoml) to keep
   other tools in step. A `RUSTUP_TOOLCHAIN` set in your shell still takes precedence, but one set in a task's
@@ -464,8 +464,8 @@ For example, both of the following tasks run `cargo nextest run` when `cargo-nex
 ### Locating dependencies root
 
 The dependencies root is the directory where Cargo resolves dependencies, and where the `Cargo.lock` lives. Cargo resolves
-dependencies for a whole workspace at once, with a single `Cargo.lock` and `target` directory, and moon mirrors that. For each
-project, moon walks up from the project's root looking for each of the following in order, and uses the first directory it
+dependencies for a whole workspace at once, with a single `Cargo.lock` and `target` directory, and Moon mirrors that. For each
+project, Moon walks up from the project's root looking for each of the following in order, and uses the first directory it
 finds:
 
 1. A directory containing a `Cargo.lock`.
@@ -478,7 +478,7 @@ records which root each project belongs to, and can be inspected with [`moon lay
 
 ### Installing and deduping dependencies
 
-Before running a task that uses the Rust toolchain, moon installs dependencies in the project's
+Before running a task that uses the Rust toolchain, Moon installs dependencies in the project's
 [dependencies root](#locating-dependencies-root):
 
 ```shell
@@ -492,7 +492,7 @@ installed whenever a `Cargo.lock` exists, wherever the `target` directory is.
 
 ### Parsing manifest and lock files
 
-When hashing a task, moon parses the project's `Cargo.toml`, and resolves each dependency it declares against the
+When hashing a task, Moon parses the project's `Cargo.toml`, and resolves each dependency it declares against the
 `Cargo.lock` in the [dependencies root](#locating-dependencies-root). The resolved checksum (or version, for crates without a
 checksum) is included in the task's hash, so upgrading a dependency only invalidates the tasks of projects that declare it.
 
@@ -511,7 +511,7 @@ it.
 
 ### Setting up the environment
 
-Before installing dependencies, moon sets up the Rust environment in each [dependencies root](#locating-dependencies-root),
+Before installing dependencies, Moon sets up the Rust environment in each [dependencies root](#locating-dependencies-root),
 which syncs configuration files and installs extra tooling.
 
 Each step only runs when its setting is configured, in the following order:
@@ -527,37 +527,37 @@ Each step only runs when its setting is configured, in the following order:
 
 ### Hashing task content
 
-When hashing a task that uses the Rust toolchain, moon also includes the following in the task's hash:
+When hashing a task that uses the Rust toolchain, Moon also includes the following in the task's hash:
 
 - The host operating system, architecture, and libc. Compiled Rust artifacts are platform specific, so cache entries are
   never shared across platforms (for example, macOS locally and Linux in CI).
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Rust through
-[proto](../../../proto/docs/index.mdx), with [rustup](https://rustup.rs). Versions that are already installed are reused.
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Rust through
+[Proto](../../../proto/docs/index.mdx), with [rustup](https://rustup.rs). Versions that are already installed are reused.
 
 - The version can be a Rust release (`1.90.0`), a partial version (`1.90`) that resolves to the latest matching release, or
   a rustup channel: `stable`, `beta`, `nightly`, or a dated nightly like `nightly-2025-06-01`. Channels are passed to rustup
   as-is. Prefer a release or a channel, as only those are pinned for tasks (see [extending tasks](#extending-tasks)).
-- If `rustup` isn't found, moon downloads and runs the official rustup installer (from `sh.rustup.rs`, or `win.rustup.rs` on
+- If `rustup` isn't found, Moon downloads and runs the official rustup installer (from `sh.rustup.rs`, or `win.rustup.rs` on
   Windows) with `--default-toolchain none`, so no default toolchain is installed or changed.
-- If the toolchain isn't installed yet, moon runs `rustup toolchain install <version>-<host triple>`. A broken (empty)
+- If the toolchain isn't installed yet, Moon runs `rustup toolchain install <version>-<host triple>`. A broken (empty)
   toolchain directory is uninstalled and reinstalled.
 - Toolchains are installed into rustup's own directory (`~/.rustup/toolchains`, or `$RUSTUP_HOME/toolchains`) instead of
-  proto's store, so they're shared with your regular rustup usage, and no proto shims are created.
+  Proto's store, so they're shared with your regular rustup usage, and no Proto shims are created.
 
-For tasks that use the Rust toolchain, moon prepends Cargo's bin directories (`$CARGO_INSTALL_ROOT/bin` and
+For tasks that use the Rust toolchain, Moon prepends Cargo's bin directories (`$CARGO_INSTALL_ROOT/bin` and
 `$CARGO_HOME/bin` when those variables are set, and `~/.cargo/bin`) to `PATH`, ahead of the installed toolchain's `bin`
-directory. As a result, `cargo` and `rustc` run through rustup's proxies, which run the toolchain that moon pins with
+directory. As a result, `cargo` and `rustc` run through rustup's proxies, which run the toolchain that Moon pins with
 `RUSTUP_TOOLCHAIN` (see [extending tasks](#extending-tasks)).
 
 ## Caveats
 
-- **The configured `version` wins over `rust-toolchain.toml` for moon's tasks.** When `version` is a release or a channel,
-  a project with its own `rust-toolchain.toml` still runs the workspace's `version` in moon. Override `version` for that
+- **The configured `version` wins over `rust-toolchain.toml` for Moon's tasks.** When `version` is a release or a channel,
+  a project with its own `rust-toolchain.toml` still runs the workspace's `version` in Moon. Override `version` for that
   project instead (see [project overrides](#project-overrides)).
 - **Git dependencies aren't included in task hashes.** Git dependencies without a `version` have no requirement to resolve
   against `Cargo.lock`, so changing their revision marks tasks as affected, but doesn't invalidate the cache. Add the root

@@ -16,14 +16,14 @@ between operating systems), so it's handy for:
 
 ## Prerequisites
 
-- **Network access** - The file is downloaded by moon itself, so no other tools are required.
+- **Network access** - The file is downloaded by Moon itself, so no other tools are required.
 - **A destination inside the workspace** - The extension runs in a WASM sandbox, and can only
-  write to [directories that moon exposes to it](../../../wasm/docs/virtual-paths.mdx), like
+  write to [directories that Moon exposes to it](../../../wasm/docs/virtual-paths.mdx), like
   the workspace root.
 
 ## Installation
 
-The `download` extension is built into moon, so no [`plugin`](/moon/api/ExtensionPluginConfig#plugin)
+The `download` extension is built into Moon, so no [`plugin`](/moon/api/ExtensionPluginConfig#plugin)
 locator is required. Register it by adding a `download` entry to
 [`.moon/extensions.config`](<../(fundamentals)/extension.mdx>), or by running
 [`moon extension add`](../commands/extension/add.mdx), which writes the entry for you.
@@ -39,7 +39,7 @@ $ moon extension add download
   }}
 />
 
-The extension has no settings. Without a `plugin` locator, moon uses the version of the extension
+The extension has no settings. Without a `plugin` locator, Moon uses the version of the extension
 that it was released with. To use a different version, set the
 [locator](../../../wasm/docs/plugin-locators.mdx) explicitly, for example
 `registry://ghcr.io/moonrepo/download_extension:2.0.0`.
@@ -63,7 +63,7 @@ $ moon ext download -- --url https://github.com/moonrepo/proto/releases/latest/d
   `http://` or `https://`. Required.
 - `--dest`, `-d` <TypeLabel type="string" /> - The directory to save the file in. Relative paths
   are resolved from the current working directory, while absolute paths must be within a directory
-  that moon exposes to the extension. Defaults to the current working directory.
+  that Moon exposes to the extension. Defaults to the current working directory.
 - `--name` <TypeLabel type="string" /> - The file name to save as. Defaults to the last segment of
   the URL's path, without the query string or fragment, so
   `https://example.com/app.zip?token=abc` is saved as `app.zip`.
@@ -75,7 +75,7 @@ When executed, the extension:
 1. Validates that `--url` starts with `http://` or `https://`.
 2. Resolves the destination directory, and fails if the destination is an existing file.
 3. Creates the destination directory if it doesn't exist.
-4. Downloads the file on the host machine, through moon's HTTP client
+4. Downloads the file on the host machine, through Moon's HTTP client
    ([plugins can't make network requests on their own](../../../wasm/docs/host-funcs.mdx#downloading-files)).
    The response is streamed into the file, instead of being loaded into memory, and the download
    fails if the response isn't a `2xx` status.

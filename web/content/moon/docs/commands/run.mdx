@@ -4,7 +4,7 @@ title: moon run
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-Run one or many [targets](<../(fundamentals)/target.mdx>) (and their dependencies) through moon's action
+Run one or many [targets](<../(fundamentals)/target.mdx>) (and their dependencies) through Moon's action
 pipeline, in topological order. This is the command you'll reach for most often: it resolves the
 tasks that match the given targets, builds an action graph from them (installing dependencies,
 syncing projects, running dependency tasks, and so on), and then executes that graph, caching each
@@ -18,7 +18,7 @@ after a failure, use [`moon exec`](./exec.mdx) directly with `--on-failure conti
 a run, like pressing Ctrl+C, stops the running tasks and exits with a non-zero code (`130` for
 Ctrl+C); refer to [`moon exec`](./exec.mdx) for every exit code.
 
-If no targets are provided on the command line, moon prompts interactively with a multi-select
+If no targets are provided on the command line, Moon prompts interactively with a multi-select
 list of all known tasks in the workspace, letting you choose which ones to run.
 
 ```shell
@@ -51,7 +51,7 @@ This command can also be run as `moon r`, so `moon r app:lint` is the same as `m
 
 ## Arguments
 
-- `[TARGETS...]` - List of explicit [task targets](<../(fundamentals)/target.mdx>) to run. When omitted, moon prompts
+- `[TARGETS...]` - List of explicit [task targets](<../(fundamentals)/target.mdx>) to run. When omitted, Moon prompts
   interactively for a selection of tasks.
 - `-- [ARGS...]` - Additional arguments to pass through to the underlying task command. They're
   appended to the command of every task selected by the targets, like both tasks in
@@ -87,7 +87,7 @@ This command can also be run as `moon r`, so `moon r app:lint` is the same as `m
   `MOON_NO_ACTIONS` environment variable.
 - `--affected` <TypeLabel type="boolean | string" /> - Only run tasks that are
   [affected](../advanced/affected.mdx) by changed files, or by an affected dependency task (see
-  `--affected-depth`). Can also be set via the `MOON_AFFECTED` environment variable. When no other affected filters are provided, moon
+  `--affected-depth`). Can also be set via the `MOON_AFFECTED` environment variable. When no other affected filters are provided, Moon
   compares against locally modified files; passing a string value (for example
   `--affected=remote`) customizes the comparison source. When a task isn't affected, it's skipped
   entirely (unless `--force` is also passed).

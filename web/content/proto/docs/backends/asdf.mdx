@@ -7,19 +7,19 @@ import { TypeLabel } from "@/components/TypeLabel";
 [asdf](https://asdf-vm.com/) is a version manager that installs tools through community plugins:
 Git repositories of shell scripts that list, download, and install a tool's versions. Hundreds of
 them are registered in the [asdf-plugins](https://github.com/asdf-vm/asdf-plugins) index, which
-makes the backend a way to install tools that proto has no plugin for. It's an unstable
+makes the backend a way to install tools that Proto has no plugin for. It's an unstable
 [built-in backend](<../(fundamentals)/(plugin)/backend.mdx#built-in-backends>) with the `asdf`
-prefix, so it works without configuring a plugin, but proto prints a warning when installing a tool
+prefix, so it works without configuring a plugin, but Proto prints a warning when installing a tool
 with it.
 
-proto clones a tool's asdf plugin, lists its versions with the plugin's `bin/list-all` script, and
+Proto clones a tool's asdf plugin, lists its versions with the plugin's `bin/list-all` script, and
 installs a version by running its `bin/download` and `bin/install` scripts, like asdf does (see
 [resolving and installing](<../(fundamentals)/(plugin)/backend.mdx#resolving-and-installing>)).
-proto runs the scripts itself, so asdf doesn't need to be installed.
+Proto runs the scripts itself, so asdf doesn't need to be installed.
 
 ## Prerequisites
 
-- **Bash** - asdf plugins are shell scripts, which proto runs with the interpreter in their shebang
+- **Bash** - asdf plugins are shell scripts, which Proto runs with the interpreter in their shebang
   (`bash` for most of them), and it sources `bin/exec-env` with `bash`, so `bash` must be on your
   `PATH`.
 - **Git** - Each asdf plugin's repository is cloned with `git clone`, and updated with `git pull`,
@@ -55,7 +55,7 @@ $ proto versions asdf:terraform
 "asdf:terraform" = "1.17.2"
 ```
 
-`<name>` is the tool's name in the asdf-plugins index, like `terraform`, which tells proto which
+`<name>` is the tool's name in the asdf-plugins index, like `terraform`, which tells Proto which
 asdf plugin to clone (see [plugins and repositories](#plugins-and-repositories)). For a plugin with
 a different name, or one that isn't in the index, configure [`shortname`](#tool-shortname) or
 [`repository`](#tool-repository).
@@ -63,7 +63,7 @@ a different name, or one that isn't in the index, configure [`shortname`](#tool-
 Besides versions and ranges, asdf tools support the `latest`
 [alias](<../(fundamentals)/version-spec.mdx#built-in-aliases>), but not `canary`. `latest` is the
 highest version that `bin/list-all` prints, without a pre-release or build metadata. See
-[versions & aliases](#versions--aliases) for how asdf's versions map to proto's, and the aliases
+[versions & aliases](#versions--aliases) for how asdf's versions map to Proto's, and the aliases
 the backend provides.
 
 Unlike pins for built-in tools, or for the npm and cargo backends, a pin for an asdf tool only
@@ -91,7 +91,7 @@ $ proto run asdf:terraform 1.16 -- version
 Tool settings go in a tool's own table of [`.prototools`](<../(fundamentals)/config.mdx>), like
 `[tools."asdf:terraform"]`, and require [trust](<../(fundamentals)/trust.mdx>) in a project's
 [`.prototools`](<../(fundamentals)/config.mdx>). The backend has no settings of its own, so the
-`[backends.asdf]` table only supports proto's [`env`](<../(fundamentals)/config.mdx#backends-env>)
+`[backends.asdf]` table only supports Proto's [`env`](<../(fundamentals)/config.mdx#backends-env>)
 and [`plugin`](<../(fundamentals)/config.mdx#backends-plugin>) settings, and the backend ignores
 anything else in it.
 
@@ -104,7 +104,7 @@ anything else in it.
 from the tool's name. Defaults to the tool's name, like `terraform` for
 `asdf:terraform`.
 
-proto looks the shortname up in the index, clones the plugin into a directory named after it, and
+Proto looks the shortname up in the index, clones the plugin into a directory named after it, and
 matches the tool's line in [`.tool-versions`](#version-files) by it, as well as by the tool's name.
 Use it to name a tool after its executable, which makes that executable the
 [primary](#executables) one. For example, the `awscli` plugin installs the `aws` executable:
@@ -128,7 +128,7 @@ local path. Defaults to the repository that the index lists for the
 [`shortname`](#tool-shortname).
 
 Use it for a plugin that isn't in the index, like one your organization maintains, or for a fork.
-proto clones the plugin only when its directory doesn't exist yet, so changing this setting doesn't
+Proto clones the plugin only when its directory doesn't exist yet, so changing this setting doesn't
 affect a plugin that's already cloned (see
 [troubleshooting](#a-changed-repository-or-plugin-update-is-ignored)).
 
@@ -162,10 +162,10 @@ exes = ["aws"]
 
 ### Execution environment
 
-Whenever a tool from the backend runs through proto, with a
+Whenever a tool from the backend runs through Proto, with a
 [shim](<../(fundamentals)/workflows.mdx#shims>), [`proto run`](../commands/run.mdx),
 [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto:
 
 - Runs the plugin's `bin/exec-env` script, when it has one, and sets the environment variables that
   it exports, like the `GOROOT` that asdf-golang points to the version's `go` directory. The script
@@ -176,7 +176,7 @@ Whenever a tool from the backend runs through proto, with a
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a version of a tool from the backend
 from the following files, checked in this order in each directory:
 
@@ -194,19 +194,19 @@ terraform 1.17.2
 awscli 2.42.4 # Read by asdf:aws, through its shortname
 ```
 
-asdf only reads legacy files when its `legacy_version_file` setting is enabled, but proto always
+asdf only reads legacy files when its `legacy_version_file` setting is enabled, but Proto always
 checks them. To ignore them, along with every other ecosystem file, use a
 [detection strategy](<../(fundamentals)/detection.mdx#detection-strategies>) that only checks
 [`.prototools`](<../(fundamentals)/config.mdx>). asdf's special versions, like `ref:`, `path:`, and
 `system`, aren't supported (see
 [troubleshooting](#detection-fails-on-special-asdf-versions)).
 
-proto only reads these files for an asdf tool it's already using, like one pinned in a
+Proto only reads these files for an asdf tool it's already using, like one pinned in a
 [`.prototools`](<../(fundamentals)/config.mdx>), or run through its shim. So a bare
 [`proto install`](../commands/install.mdx) doesn't install every tool that `.tool-versions` lists,
 and shell activation doesn't activate them, as it only activates tools pinned in a
 [`.prototools`](<../(fundamentals)/config.mdx>) (see
-[detection by command](<../(fundamentals)/detection.mdx#detection-by-command>)). proto also doesn't
+[detection by command](<../(fundamentals)/detection.mdx#detection-by-command>)). Proto also doesn't
 write to these files, so [`proto pin --tool-native`](../commands/pin.mdx) isn't supported for asdf
 tools.
 
@@ -215,25 +215,25 @@ tools.
 ### Versions & aliases
 
 asdf plugins don't use [semantic versions](<../(fundamentals)/version-spec.mdx#semantic-versions>)
-for all of their releases, so proto converts the versions that `bin/list-all` prints:
+for all of their releases, so Proto converts the versions that `bin/list-all` prints:
 
-| asdf version | proto version |
+| asdf version | Proto version |
 | ------------ | ------------- |
 | `1.17.2`     | `1.17.2`      |
 | `v1.17.2`    | `1.17.2`      |
 | `1.20`       | Not listed    |
 | `3.14.0a1`   | Not listed    |
 
-proto lists the entries that it can read as a semantic version, including those with a
+Proto lists the entries that it can read as a semantic version, including those with a
 [revision](<../(fundamentals)/version-spec.mdx#revisions>), like `1.2.3.4`, or a
 [scope](<../(fundamentals)/version-spec.mdx#version-scopes>), like `temurin-21.0.5`, and
 [calendar versions](<../(fundamentals)/version-spec.mdx#calendar-versions>), like `2024-02-26`.
 When choosing a version:
 
-- **Write proto's form** on the command line and in
+- **Write Proto's form** on the command line and in
   [`.prototools`](<../(fundamentals)/config.mdx>), like `1.17.2`. It's also what the scripts
   receive, so a plugin that lists `v1.17.2` is asked to install `1.17.2`.
-- **Other entries can't be installed.** Entries that proto can't read, like `3.14.0a1`, and names
+- **Other entries can't be installed.** Entries that Proto can't read, like `3.14.0a1`, and names
   that aren't versions, like `nightly`, can't be installed, even though the plugin prints them (and
   [`proto versions`](../commands/versions.mdx) still lists names like `nightly`).
 - **Partial versions are requirements.** `1.20` is a
@@ -244,10 +244,10 @@ When choosing a version:
 - **Pin pre-releases in full.** Like any pre-release, a release candidate is only used when pinned
   as a full version, like `1.17.0-rc1`.
 
-Run [`proto versions asdf:<name>`](../commands/versions.mdx) to list every version as proto names
+Run [`proto versions asdf:<name>`](../commands/versions.mdx) to list every version as Proto names
 it.
 
-The backend provides the following aliases, in addition to proto's
+The backend provides the following aliases, in addition to Proto's
 [built-in aliases](<../(fundamentals)/version-spec.mdx#built-in-aliases>):
 
 - `stable` - The version that the plugin's `bin/latest-stable` script prints, or `latest` when the
@@ -266,7 +266,7 @@ $ proto pin asdf:terraform stable --resolve
 
 Loading a tool from the backend, with any command, first gets its asdf plugin:
 
-- **Finding the repository** - proto looks the tool's name, or its
+- **Finding the repository** - Proto looks the tool's name, or its
   [`shortname`](#tool-shortname), up in the [asdf-plugins](https://github.com/asdf-vm/asdf-plugins)
   index, which has a file for each plugin that names its repository. `terraform` is the
   asdf-hashicorp plugin, for example. The [`repository`](#tool-repository) setting skips the lookup.
@@ -274,7 +274,7 @@ Loading a tool from the backend, with any command, first gets its asdf plugin:
   `~/.proto/backends/asdf/<shortname>` (see
   [directory layout](<../(fundamentals)/store.mdx#directory-layout>)), so every version, and every
   project, shares one clone.
-- **Updating** - proto runs `git pull` in the clone when the tool is loaded, at most once every 7
+- **Updating** - Proto runs `git pull` in the clone when the tool is loaded, at most once every 7
   days, which it tracks in the clone's `.last-pull` file.
 
 Uninstalling a tool's versions leaves its clone in place, and
@@ -284,7 +284,7 @@ permissions, so review a plugin before using it, as you would with asdf.
 
 ### Executables
 
-proto locates a version's executables after installing it, and whenever the tool runs:
+Proto locates a version's executables after installing it, and whenever the tool runs:
 
 1. The directories are those that `bin/list-bin-paths` prints, relative to the version's directory,
    or `bin` when the plugin doesn't have that script.
@@ -311,15 +311,15 @@ does too, like `node` from asdf-nodejs, only one of them owns its shim (see
 
 ### asdf scripts
 
-proto runs the following scripts from the plugin's `bin` directory, like asdf does:
+Proto runs the following scripts from the plugin's `bin` directory, like asdf does:
 
-| Script                  | When proto runs it                                                      |
+| Script                  | When Proto runs it                                                      |
 | ----------------------- | ----------------------------------------------------------------------- |
 | `list-all`              | Listing versions. Required.                                             |
 | `latest-stable`         | Resolving the [`stable`](#versions--aliases) alias.                     |
 | `download`              | Installing, before `install`.                                           |
 | `install`               | Installing. Required.                                                   |
-| `uninstall`             | Uninstalling, before proto deletes the version's directory.             |
+| `uninstall`             | Uninstalling, before Proto deletes the version's directory.             |
 | `list-bin-paths`        | Locating [executables](#executables).                                   |
 | `exec-env`              | Running the tool (see [execution environment](#execution-environment)). |
 | `list-legacy-filenames` | Detecting a version (see [version files](#version-files)).              |
@@ -330,7 +330,7 @@ Other scripts, like `exec-path`, the `help.*` scripts, and the `post-plugin-add`
 
 Each script runs with the interpreter in its shebang, or with Bash when it has none. The scripts
 that act on a version run in its directory, and, like with asdf, receive `ASDF_INSTALL_TYPE`
-(always `version`), `ASDF_INSTALL_VERSION` (proto's form of the version), `ASDF_INSTALL_PATH` (its
+(always `version`), `ASDF_INSTALL_VERSION` (Proto's form of the version), `ASDF_INSTALL_PATH` (its
 directory in the store), and `ASDF_DOWNLOAD_PATH` (a temporary directory). `install` also receives
 `ASDF_CONCURRENCY`, the number of CPU cores, unless it's already set in your environment.
 
@@ -371,10 +371,10 @@ Fix the setting, then delete the clone, as described below.
 
 ### A changed repository or plugin update is ignored
 
-proto only clones a plugin when its directory doesn't exist, and pulls from the repository it was
+Proto only clones a plugin when its directory doesn't exist, and pulls from the repository it was
 cloned from at most once every 7 days. So changing [`repository`](#tool-repository) has no effect
 on an existing clone, and a fix to the plugin can take a week to arrive. Delete the clone, which
-proto clones again on the next command, or its `.last-pull` file, to pull on the next command:
+Proto clones again on the next command, or its `.last-pull` file, to pull on the next command:
 
 ```shell
 # Clone the plugin again, from the configured repository
@@ -386,13 +386,13 @@ $ rm ~/.proto/backends/asdf/terraform/.last-pull
 
 ### Installing fails, or seems to hang
 
-proto captures the scripts' output, so nothing is printed while they run, which can take minutes
+Proto captures the scripts' output, so nothing is printed while they run, which can take minutes
 for plugins that compile from source. When a script fails, the error includes its stderr, like
 `Failed to execute script <path>: <stderr>`, which usually names a missing dependency (see
 [prerequisites](#prerequisites)). `Command or script bash does not exist` means that the script's
 interpreter isn't on your `PATH`. To see which script is running, and its output once it finishes,
 set [`PROTO_DEBUG_COMMAND`](../advanced/env-vars.mdx#debugging) and log at the trace level. Don't
-set it to `stream`, as proto can't read a streamed script's output, like the versions that
+set it to `stream`, as Proto can't read a streamed script's output, like the versions that
 `bin/list-all` prints:
 
 ```shell
@@ -403,19 +403,19 @@ $ PROTO_DEBUG_COMMAND=1 proto install asdf:terraform --log trace
 ### Detection fails on special asdf versions
 
 asdf's `ref:` and `path:` versions in a `.tool-versions` fail with
-`Failed to parse a version requirement.`, and `system` fails to resolve, as proto has no such
+`Failed to parse a version requirement.`, and `system` fails to resolve, as Proto has no such
 alias. Replace `ref:` and `path:` with a version. For `system`, remove the line, so that when no
 other version is detected, the shim runs the executable from elsewhere on your `PATH`. Or pin a
-version in a [`.prototools`](<../(fundamentals)/config.mdx>) in the same directory, which proto
+version in a [`.prototools`](<../(fundamentals)/config.mdx>) in the same directory, which Proto
 checks first.
 
 ## Caveats
 
-- **Prefer built-in tools** - For tools that proto has a plugin for, like
+- **Prefer built-in tools** - For tools that Proto has a plugin for, like
   [Node.js](../tools/node.mdx), [Go](../tools/go.mdx), or [Zig](../tools/zig.mdx), use the built-in
   tool instead of its asdf plugin. It downloads prebuilts directly, verifies their checksums, works
   on Windows, and its pins don't require trust.
-- **No checksums or lockfile records** - The plugin's scripts download the files, not proto, so
-  proto doesn't verify [checksums](../advanced/checksums.mdx), and installs aren't recorded in the
+- **No checksums or lockfile records** - The plugin's scripts download the files, not Proto, so
+  Proto doesn't verify [checksums](../advanced/checksums.mdx), and installs aren't recorded in the
   [lockfile](../advanced/lockfile.mdx). Verification is up to the plugin, like asdf-hashicorp,
   which checks HashiCorp's signatures when `gpg` is installed.

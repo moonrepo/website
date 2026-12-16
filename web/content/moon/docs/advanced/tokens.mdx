@@ -5,7 +5,7 @@ icon: Variable
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-Tokens are placeholders in [task](<../(fundamentals)/task.mdx>) settings that moon replaces with real
+Tokens are placeholders in [task](<../(fundamentals)/task.mdx>) settings that Moon replaces with real
 values when it expands a task, after [inheritance](<../(fundamentals)/task-inheritance.mdx>) has been
 merged. They let a single task definition adapt to the project it runs in, like passing a project's
 source files to a command, or naming an artifact after the task that builds it.
@@ -140,7 +140,7 @@ The `@group`, `@files`, `@dirs`, `@globs`, `@root`, and `@envs` functions refere
   (`.`) is used.
 
 A group that contains a [parent traversal](<../(fundamentals)/config.mdx#parent-traversal>) glob,
-like `.../tsconfig.json`, can only be passed along as a glob within `inputs`, as only moon can
+like `.../tsconfig.json`, can only be passed along as a glob within `inputs`, as only Moon can
 expand it. Elsewhere, like in `args`, a token that returns it fails, so use `@files` instead.
 
 <ConfigTabs
@@ -210,7 +210,7 @@ When the field isn't configured, the function is replaced with an empty value in
 | `$arch`          | The architecture of the host machine.                                         | `aarch64`         |
 | `$os`            | The operating system of the host machine.                                     | `macos`           |
 | `$osFamily`      | The operating system family of the host machine.                              | `unix`            |
-| `$workingDir`    | The absolute path of the directory that moon was run from.                    | `/home/user/repo` |
+| `$workingDir`    | The absolute path of the directory that Moon was run from.                    | `/home/user/repo` |
 | `$workspaceRoot` | The absolute path of the [workspace](<../(fundamentals)/workspace.mdx>) root. | `/home/user/repo` |
 
 ### Project
@@ -264,7 +264,7 @@ When the workspace isn't a VCS repository, `$vcsBranch` is the configured
 ## Gotchas & caveats
 
 - **Functions must be the entire value.** Outside of `script`, a function mixed with other content,
-  like `--files=@files(sources)`, isn't expanded. moon logs a warning, and the value is passed through
+  like `--files=@files(sources)`, isn't expanded. Moon logs a warning, and the value is passed through
   as-is.
 - **Functions are scoped.** Using a function in a setting it doesn't support, like `@in` in `env`,
   is an error, naming the token and the task.

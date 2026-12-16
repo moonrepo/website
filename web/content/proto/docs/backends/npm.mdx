@@ -9,10 +9,10 @@ and many of them are CLIs, like Prettier, Biome, or esbuild. The npm backend ins
 with executables as a tool of its own, so each project can pin the version it needs, instead of
 adding it as a dependency or a global package. It's an unstable
 [built-in backend](<../(fundamentals)/(plugin)/backend.mdx#built-in-backends>) with the `npm`
-prefix, so it works without configuring a plugin, but proto prints a warning when installing a tool
+prefix, so it works without configuring a plugin, but Proto prints a warning when installing a tool
 with it.
 
-proto lists a package's versions and dist-tags with `npm view`, and installs each version with
+Proto lists a package's versions and dist-tags with `npm view`, and installs each version with
 `npm install --global`, into a directory of its own in the store (see
 [resolving and installing](<../(fundamentals)/(plugin)/backend.mdx#resolving-and-installing>)).
 The executables in the package's `bin` field become
@@ -40,8 +40,8 @@ The backend runs on the npm tool, so its tools need `npm` configured as well.
   wherever [npm](../tools/npm.mdx#prerequisites) and [Node.js](../tools/node.mdx#prerequisites)
   do, or [Bun](../tools/bun.mdx#prerequisites) with the `bun` setting. A package may support fewer,
   like one that ships a native binary for each platform.
-- **proto's shims on `PATH`** - The backend runs the `npm` (or `bun`) command on your `PATH`, which
-  should be proto's own, so it uses the versions that proto installed. npm has no
+- **Proto's shims on `PATH`** - The backend runs the `npm` (or `bun`) command on your `PATH`, which
+  should be Proto's own, so it uses the versions that Proto installed. npm has no
   [binary](<../(fundamentals)/workflows.mdx#binary-linking>), so put `~/.proto/shims` on `PATH`,
   like [`proto setup`](../commands/setup.mdx) does, and before any other npm installation.
 
@@ -122,14 +122,14 @@ When enabled, for every tool from the backend:
 
 ### Versions & aliases
 
-The plugin provides the following aliases, in addition to proto's
+The plugin provides the following aliases, in addition to Proto's
 [built-in aliases](<../(fundamentals)/version-spec.mdx#built-in-aliases>):
 
 - `<dist-tag>` - The version that any dist-tag of the package points to, like `next` or `beta`.
   Each package publishes its own, so run [`proto versions`](../commands/versions.mdx) with
   `--aliases` to see them.
 
-A `canary` dist-tag is the exception. `canary` is a built-in alias that proto never looks up, so
+A `canary` dist-tag is the exception. `canary` is a built-in alias that Proto never looks up, so
 it's passed to npm as is: it installs the package's `canary` dist-tag, like the one that
 `@moonrepo/cli` publishes, and fails for packages without one.
 
@@ -147,7 +147,7 @@ $ proto versions npm:prettier --aliases
 ### Package names
 
 The part of an identifier after `npm:` is the package's name on the registry, including its scope,
-like `npm:@biomejs/biome`. Where proto needs a simpler name, it derives one from it:
+like `npm:@biomejs/biome`. Where Proto needs a simpler name, it derives one from it:
 
 - **Store** - Each version is installed into a directory named after the backend and the package,
   with the `@` removed, and `/` turned into `_`, like `~/.proto/tools/npm__biomejs_biome/2.6.9`.
@@ -209,7 +209,7 @@ The package's own install scripts, like a `postinstall` that downloads a native 
 to run. npm v12 and newer block install scripts by default, so the backend allows the package's
 with `--allow-scripts`, or with `--trust` for Bun.
 
-The install runs the `npm` command on your `PATH`, normally proto's shim (see
+The install runs the `npm` command on your `PATH`, normally Proto's shim (see
 [prerequisites](#prerequisites)). Unless `PROTO_NODE_VERSION` and `PROTO_NPM_VERSION` are already
 set, the backend sets them to `*` for it, so the shim runs the highest installed versions of Node.js
 and npm, which may not be the ones pinned for the current directory. This only affects the install,
@@ -239,7 +239,7 @@ it:
 //npm.acme.internal/:_authToken=${NPM_TOKEN}
 ```
 
-With the [`bun`](#backend-bun) setting, Bun's commands run from proto's store too, so Bun also reads
+With the [`bun`](#backend-bun) setting, Bun's commands run from Proto's store too, so Bun also reads
 the registry from your user `~/.npmrc`, or from your global `~/.bunfig.toml` (see
 [Bun's configuration](https://bun.com/docs/runtime/bunfig)).
 
@@ -302,7 +302,7 @@ detected, and [`proto install`](../commands/install.mdx) to install every pinned
 
 ## Caveats
 
-- **No checksums or lockfile records** - npm downloads the packages, not proto, so proto doesn't
+- **No checksums or lockfile records** - npm downloads the packages, not Proto, so Proto doesn't
   verify [checksums](../advanced/checksums.mdx), and installs aren't recorded in the
   [lockfile](../advanced/lockfile.mdx).
 - **Dependencies aren't locked** - Each install resolves the package's dependencies again, from the
@@ -312,7 +312,7 @@ detected, and [`proto install`](../commands/install.mdx) to install every pinned
 - **Dependencies' install scripts don't run** - npm only allows the package's own install scripts,
   so with npm v12 and newer, which blocks install scripts that aren't allowed, a dependency's
   `postinstall` doesn't run, and a package that relies on one may fail.
-- **No binaries for JavaScript** - JavaScript and TypeScript executables need proto to run them
+- **No binaries for JavaScript** - JavaScript and TypeScript executables need Proto to run them
   with `node` (or `bun`), so they aren't
   [linked as binaries](<../(fundamentals)/workflows.mdx#binary-linking>) in `~/.proto/bin`. Use
   shims or shell activation to run them.

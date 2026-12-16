@@ -8,10 +8,10 @@ import { TypeLabel } from "@/components/TypeLabel";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
-Projects are the primary organizational unit within a moon [workspace](./workspace.mdx). A project is a
+Projects are the primary organizational unit within a Moon [workspace](./workspace.mdx). A project is a
 directory containing related source code — an application, a library, a tool, or anything in
 between — along with the [tasks](./task.mdx) that operate on it. Every project is a node in the
-[project graph](./project-graph.mdx), and the relationships between projects are what power moon's
+[project graph](./project-graph.mdx), and the relationships between projects are what power Moon's
 dependency ordering, affected detection, and task inheritance.
 
 ## Discovery
@@ -64,7 +64,7 @@ the [root-level project guide](../guides/root-project.mdx) for the caveats that 
 
 Beyond configuration, [toolchain](./toolchain.mdx) and [extension](./extension.mdx) plugins can contribute
 to discovery through their `extend_project_graph` hook, registering additional projects, aliases,
-and input files. This is how a toolchain can teach moon about projects that its own ecosystem
+and input files. This is how a toolchain can teach Moon about projects that its own ecosystem
 already defines, such as a package manager's workspace members.
 
 ### Default project
@@ -96,11 +96,11 @@ and an explicit [target](./target.mdx) is required.
 
 Projects are configured with an optional [`moon.config`](#settings) file at the root of the
 project directory. A project without one is still a project; the file only exists to add
-dependencies, tasks, categorization, and overrides on top of what moon can already detect.
+dependencies, tasks, categorization, and overrides on top of what Moon can already detect.
 
 ## Identifiers
 
-Every project has an ID — the stable, unique handle moon uses to refer to it in configs, in
+Every project has an ID — the stable, unique handle Moon uses to refer to it in configs, in
 the CLI, and in other projects' dependencies. Whenever you see a project mentioned,
 you're seeing its ID.
 
@@ -124,7 +124,7 @@ However, you don't configure aliases directly. They're picked up automatically f
 its alias. Other toolchains do something analogous for their ecosystems.
 
 Aliases exist because most packages already have a canonical name in their ecosystem, and it is
-often more natural to use that name than to invent a separate moon-specific ID. A shared UI library
+often more natural to use that name than to invent a separate Moon-specific ID. A shared UI library
 might be declared with the ID `uiKit` at `packages/ui-kit`, while its
 `package.json` declares `@org/ui-kit`. In that case, both `uiKit` and `@org/ui-kit`
 refer to the same project:
@@ -141,7 +141,7 @@ refer to the same project:
 
 <Callout>
   Aliases also need to be unique. An alias cannot collide with an existing
-  project ID, and two projects can't share the same alias. moon will assign an
+  project ID, and two projects can't share the same alias. Moon will assign an
   aliases to the first receiving project.
 </Callout>
 
@@ -375,7 +375,7 @@ information on how these filters interact with task dependencies.
 
 These four settings are the project's categorization dimensions. Each one answers a different
 question about the project. None of them are strictly required, but filling them in is how you
-get the most out of moon.
+get the most out of Moon.
 
 ### Stacks
 
@@ -457,7 +457,7 @@ values.
   }}
 />
 
-Tags are used throughout moon:
+Tags are used throughout Moon:
 
 - In [targets](./target.mdx), with the tag scope — `#payments:build` runs `build` in every project
   tagged `payments`.
@@ -486,7 +486,7 @@ that tag may only depend on projects that share the tag, or have one of the allo
 
 ### Language
 
-The [`language`](/moon/api/ProjectConfig#language) setting describes _what the code is written in_. moon will try to auto-detect this from config
+The [`language`](/moon/api/ProjectConfig#language) setting describes _what the code is written in_. Moon will try to auto-detect this from config
 files in the project — a `package.json` implies `javascript`, a `Cargo.toml` implies `rust`, and so
 on — but an explicit value in `moon.config` always takes precedence.
 
@@ -503,13 +503,13 @@ language is associated with the applicable toolchains without further configurat
 ## Ownership
 
 As a repository grows, knowing _who_ is responsible for a project becomes as important as knowing
-what it does. moon supports this through human-readable metadata, and code ownership rules that can
+what it does. Moon supports this through human-readable metadata, and code ownership rules that can
 be synced to your VCS provider.
 
 ### Metadata
 
 The [`project`](/moon/api/ProjectConfig#project) setting provides information about the project for humans: what it is, who owns it,
-and where to go for help. It has no effect on how moon runs tasks, but it's displayed by
+and where to go for help. It has no effect on how Moon runs tasks, but it's displayed by
 [`moon project`](../commands/project.mdx), and is available to the [MCP server](../commands/mcp.mdx) and
 anything else consuming the project graph.
 
@@ -537,7 +537,7 @@ Any additional fields are also accepted, and are preserved as custom metadata.
 ### Codeowners
 
 The [`owners`](/moon/api/ProjectConfig#owners) setting defines which users, teams, or groups own the source code within the project,
-by mapping file paths and globs, relative to the project root, to owners. moon aggregates these
+by mapping file paths and globs, relative to the project root, to owners. Moon aggregates these
 rules from every project into a single `CODEOWNERS` file, formatted for your configured
 [VCS provider](./workspace.mdx).
 
@@ -571,7 +571,7 @@ Beyond running tasks, projects can be configured for the tools and platforms the
 
 ### Docker
 
-moon's [Docker integration](../commands/docker.mdx) builds on top of the project graph, and the [`docker`](/moon/api/ProjectConfig#docker)
+Moon's [Docker integration](../commands/docker.mdx) builds on top of the project graph, and the [`docker`](/moon/api/ProjectConfig#docker)
 setting customizes how it treats this project, overriding the workspace-level
 [`docker`](/moon/api/WorkspaceConfig#docker) settings. See the [Docker guide](../guides/docker.mdx)
 for how these settings fit into a `Dockerfile`.

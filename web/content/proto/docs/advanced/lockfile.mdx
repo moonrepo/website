@@ -51,7 +51,7 @@ A few rules apply to the setting:
 
 <Callout type="warning">
   A `.protolock` belongs to the [`.prototools`](<../(fundamentals)/config.mdx>)
-  next to it. When that file doesn't enable `lockfile`, or doesn't exist, proto
+  next to it. When that file doesn't enable `lockfile`, or doesn't exist, Proto
   deletes the `.protolock` the next time you run a command that writes to
   lockfiles: [`proto install`](../commands/install.mdx) (without
   `--immutable-lockfile`), [`proto lock`](../commands/lock.mdx),
@@ -145,7 +145,7 @@ like npm, Kotlin, and Poetry, have a single record without a platform. And some 
 recorded at all, as there's no download to lock: Rust, which is installed with rustup, and tools from
 the built-in `asdf`, `cargo`, and `npm` backends, which are installed by another program.
 
-The file is written by proto, so don't edit it by hand. Change the pins in
+The file is written by Proto, so don't edit it by hand. Change the pins in
 [`.prototools`](<../(fundamentals)/config.mdx>) instead, and let the
 [lockfile-aware commands](#lockfile-aware-commands) update it.
 
@@ -181,15 +181,15 @@ checksum = "sha256:c94e1d07ab52..."
 ```
 
 When a machine downloads a build that hasn't been locked yet, its archive can't be compared to the
-other build's checksum, so proto adds a record for it instead of failing, like it does for
+other build's checksum, so Proto adds a record for it instead of failing, like it does for
 [a new platform](#version-resolution). Commit that change too.
 
 ### Version resolution
 
-Whenever proto resolves a pinned specification, it checks the lockfile that applies to the tool
+Whenever Proto resolves a pinned specification, it checks the lockfile that applies to the tool
 first. That includes [`proto install`](../commands/install.mdx), [`proto run`](../commands/run.mdx),
 and therefore every [shim](<../(fundamentals)/workflows.mdx#shims>), so the version you run matches
-the version you installed. proto looks for a record with the same specification (and backend), and:
+the version you installed. Proto looks for a record with the same specification (and backend), and:
 
 1. **A record for the current platform** - Its version is used, instead of resolving the
    specification against the available versions.
@@ -221,7 +221,7 @@ records new ones. Or record them all at once, without installing anything, with
 
 Every install computes a checksum of the downloaded archive, after verifying it against the
 [checksum or signature](./checksums.mdx) that the tool publishes. When the lockfile has a record for
-the version on the current platform, proto then compares the two, before anything is unpacked or
+the version on the current platform, Proto then compares the two, before anything is unpacked or
 run, and fails the install when they differ:
 
 ```text
@@ -235,7 +235,7 @@ the record with `--update-lockfile`. A record that doesn't match the current ope
 architecture, or libc fails the same way.
 
 This is what makes a lockfile more than a list of versions. For a tool that doesn't publish
-checksums at all, proto records a SHA-256 checksum of its first download, so every later install is
+checksums at all, Proto records a SHA-256 checksum of its first download, so every later install is
 compared against that one. Installing a version in a different way than it was locked, like building
 it from source instead of downloading a prebuilt, skips the comparison, as the files differ.
 
@@ -244,7 +244,7 @@ it from source instead of downloading a prebuilt, skips the comparison, as the f
 Records can outlive the pins they were created for, like when you edit
 [`.prototools`](<../(fundamentals)/config.mdx>) by hand, changing `node = "24"` to `node = "25"`.
 The records for `~24` are now orphaned. After every [`proto install`](../commands/install.mdx) and
-[`proto uninstall`](../commands/uninstall.mdx), proto removes them: a record is pruned, on every
+[`proto uninstall`](../commands/uninstall.mdx), Proto removes them: a record is pruned, on every
 platform, when its tool is pinned in the [`.prototools`](<../(fundamentals)/config.mdx>) that owns the
 lockfile, but its specification no longer matches that pin. Records for ad-hoc installs are never
 pruned, as nothing pins them.
@@ -276,11 +276,11 @@ $ proto lock node
 $ proto lock --platform arm64-macos,x64-linux
 ```
 
-Without `--platform`, proto locks the current platform, plus every platform that already has a
+Without `--platform`, Proto locks the current platform, plus every platform that already has a
 record for the tool, including records that are missing a checksum. That's the quick way to fill in
 the checksums that changing a pin drops, like
 after [`proto outdated --update`](../commands/outdated.mdx), as every platform moves to the new
-version in one go. With `--platform`, proto locks exactly the platforms you list, instead.
+version in one go. With `--platform`, Proto locks exactly the platforms you list, instead.
 
 A platform is written as `<arch>-<os>`, like `x64-linux` or `arm64-macos`, with an optional libc on
 Linux, like `x64-linux-musl`. The operating system can come first too, as in `linux-x64-musl`, and
@@ -317,7 +317,7 @@ it:
 $ proto install --immutable-lockfile
 ```
 
-In this mode, proto never writes to the lockfile, and instead of adding a record, it fails when:
+In this mode, Proto never writes to the lockfile, and instead of adding a record, it fails when:
 
 - A pinned specification has no record, because the lockfile is out of date, or isn't enabled for
   the [`.prototools`](<../(fundamentals)/config.mdx>) that pins it.

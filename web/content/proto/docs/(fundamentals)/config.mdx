@@ -6,12 +6,12 @@ icon: Settings
 import { TypeLabel } from "@/components/TypeLabel";
 import { VersionLabel } from "@/components/VersionLabel";
 
-proto is configured with `.prototools` files, written in [TOML](https://toml.io/en/). A single file
+Proto is configured with `.prototools` files, written in [TOML](https://toml.io/en/). A single file
 can pin the [versions](#versions) of tools, set [environment variables](#env), register
 [plugins](#plugins), pass settings to [tools](#tools) and [backends](#backends), and customize how
-proto itself [behaves](#settings). Since a `.prototools` can live in any directory, configuration
+Proto itself [behaves](#settings). Since a `.prototools` can live in any directory, configuration
 is layered: a repository pins the tools its developers need, a directory within it can refine that,
-and your own [user and global files](#locations) hold personal settings and fallback versions. proto
+and your own [user and global files](#locations) hold personal settings and fallback versions. Proto
 finds every applicable file and merges them into one configuration, where the file closest to the
 current directory wins.
 
@@ -33,11 +33,11 @@ pnpm = "10"
 [env]
 NODE_ENV = "development"
 
-# Settings for proto itself
+# Settings for Proto itself
 [settings]
 auto-install = true
 
-# Plugins for tools that proto doesn't ship with
+# Plugins for tools that Proto doesn't ship with
 [plugins.tools]
 my-tool = "github://my-org/my-tool-plugin@v1.0.0"
 
@@ -54,7 +54,7 @@ no-binstall = true
 dev = "pnpm run dev"
 ```
 
-proto validates each file when it's loaded, and fails with an error that names the file and the
+Proto validates each file when it's loaded, and fails with an error that names the file and the
 problem, like an unknown section or setting, or a version that can't be parsed. Versions are
 strings, so a pin like `node = 24` must be quoted as `node = "24"`. Settings within
 [`[tools.*]`](#tools) and [`[backends.*]`](#backends) are passed through to plugins, which validate
@@ -70,14 +70,14 @@ Alongside `.prototools`, a directory can contain environment-specific files, lik
 
 ## Locations
 
-A `.prototools` can exist in any directory, and proto loads 3 kinds of them:
+A `.prototools` can exist in any directory, and Proto loads 3 kinds of them:
 
 - **Project** - A `.prototools` in a repository, or in any directory within it.
 - **User** - `~/.prototools`, in your home directory.
-- **Global** - `~/.proto/.prototools`, in proto's own directory, the
+- **Global** - `~/.proto/.prototools`, in Proto's own directory, the
   [store](./store.mdx#store-location), which moves with `PROTO_HOME`.
 
-When proto runs, it looks for project files in the current directory and each of its parents, up to
+When Proto runs, it looks for project files in the current directory and each of its parents, up to
 your home directory, where it finds the user file. Then it looks for the global file. When you're
 working outside of your home directory, like in some CI and Docker environments, it looks all the
 way up to the filesystem root instead, and the user file isn't loaded. Which of these files are
@@ -141,7 +141,7 @@ A location only decides which file a command writes to. The `local` and `global`
 #### Closest
 
 `closest` writes to the file that already configures the current directory, instead of creating a
-new one. proto walks upwards from the current directory, and picks the first directory that contains
+new one. Proto walks upwards from the current directory, and picks the first directory that contains
 a `.prototools`. If none do, it uses the current directory, and creates `./.prototools`.
 
 Only project directories are considered: the user and global files are never the closest, so writing
@@ -236,7 +236,7 @@ pin its own (see [version detection](./detection.mdx#5-global-configuration)).
 ## Environment mode
 
 To vary configuration by environment, set the `PROTO_ENV` environment variable. With
-`PROTO_ENV=production`, proto also looks for a `.prototools.production` in every directory it
+`PROTO_ENV=production`, Proto also looks for a `.prototools.production` in every directory it
 traverses, which takes precedence over the `.prototools` in the same directory, and is merged like
 any other file. The global `~/.proto/.prototools` doesn't have environment variants.
 
@@ -292,7 +292,7 @@ To see which files were loaded, and what they merged into, see
 
 ## Pinning versions
 
-Pinning a version writes it to a `.prototools`, where it becomes the version that proto
+Pinning a version writes it to a `.prototools`, where it becomes the version that Proto
 [detects](./detection.mdx) for the tool, in that directory and every directory beneath it. Pin
 versions by hand, or with [`proto pin`](../commands/pin.mdx), which writes to the
 [closest](#closest) file by default:
@@ -339,10 +339,10 @@ With `--tool-native`, [`proto pin`](../commands/pin.mdx) and [`proto unpin`](../
 use the tool's own ecosystem file instead of a `.prototools`, like the `devEngines` field in
 `package.json` for Node.js, when its plugin supports it.
 
-### Pinning proto
+### Pinning Proto
 
-proto is managed like any other tool, so it can be pinned too, with the reserved `proto` key. This
-keeps everyone working in a repository on the same version of proto, and the behavior that comes
+Proto is managed like any other tool, so it can be pinned too, with the reserved `proto` key. This
+keeps everyone working in a repository on the same version of Proto, and the behavior that comes
 with it. The pin only takes effect with [shell activation](./workflows.mdx#shell-activation).
 
 ```toml title=".prototools"
@@ -351,20 +351,20 @@ proto = "0.63.2"
 
 Install the pinned version like any other tool, with [`proto install`](../commands/install.mdx).
 Within the directory, activation then puts `~/.proto/tools/proto/<version>` on `PATH`, ahead of the
-proto you installed, like `~/.proto/bin/proto`. It also sets the `PROTO_VERSION` environment
-variable, which [shims](./workflows.mdx#shims) use to run their tool with the same proto binary.
-Without activation, `proto` and shims keep using the proto you installed. In CI, where shells
+Proto you installed, like `~/.proto/bin/proto`. It also sets the `PROTO_VERSION` environment
+variable, which [shims](./workflows.mdx#shims) use to run their tool with the same Proto binary.
+Without activation, `proto` and shims keep using the Proto you installed. In CI, where shells
 aren't activated, install the same version in your CI setup instead, like with the `proto-version`
 input of [`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain).
 
 A few rules apply to this pin:
 
 - Pin a fully-qualified version, like `0.63.2`, as activation ignores partial versions and
-  requirements for proto.
-- Only project files can pin proto. The pin is ignored in `~/.prototools` and
+  requirements for Proto.
+- Only project files can pin Proto. The pin is ignored in `~/.prototools` and
   `~/.proto/.prototools`; to change the version used everywhere else, run
   [`proto upgrade`](../commands/upgrade.mdx).
-- The pin decides which proto binary runs, so it's a
+- The pin decides which Proto binary runs, so it's a
   [security-sensitive setting](./trust.mdx#security-sensitive-settings), and is only applied once
   the `.prototools` has been [trusted](./trust.mdx).
 
@@ -397,17 +397,17 @@ rust = "stable"
 "cargo:ripgrep" = "14"
 ```
 
-Pins are merged across every loaded file, with the closest file winning for each tool. proto checks
+Pins are merged across every loaded file, with the closest file winning for each tool. Proto checks
 them during [version detection](./detection.mdx#3-local-configuration) whenever a tool runs, and
 [`proto install`](../commands/install.mdx) without arguments installs a version of every pinned
-tool. The `proto` key pins proto itself (see [pinning proto](#pinning-proto)).
+tool. The `proto` key pins Proto itself (see [pinning Proto](#pinning-proto)).
 
 Pins for tools without a built-in plugin, like community tools, for tools from any backend, like
 `"npm:typescript"`, and for `proto` itself, require [trust](#available-settings).
 
 ### `[env]`
 
-A map of environment variables to set when proto executes a tool, through a shim,
+A map of environment variables to set when Proto executes a tool, through a shim,
 [`proto run`](../commands/run.mdx), or [`proto exec`](../commands/exec.mdx). Variables are also
 exported into your shell by [shell activation](./workflows.mdx#shell-activation), which unsets them
 again when you leave the directory. This makes `[env]` a simple way to set per-directory variables.
@@ -456,10 +456,10 @@ Like `[env]` values, values in the dotenv file can reference other variables wit
 
 #### Order of precedence
 
-When proto runs a tool, it builds the tool's environment in the following order, with each step
+When Proto runs a tool, it builds the tool's environment in the following order, with each step
 overriding the ones before it:
 
-1. The environment that proto was started with, like the variables in your shell.
+1. The environment that Proto was started with, like the variables in your shell.
 2. `[env]`, with its [`file`](#loading-env-files) loaded first.
 3. The backend's [`[backends.*.env]`](#backends-env), when the tool is from a backend.
 4. The tool's [`[tools.*.env]`](#tools-env).
@@ -471,7 +471,7 @@ the variable in any step, even when it's inherited.
 
 ### `[settings]`
 
-Settings that customize how proto behaves. Many can also be set with an
+Settings that customize how Proto behaves. Many can also be set with an
 [environment variable](../advanced/env-vars.mdx#settings), listed with each setting, which takes
 precedence over every `.prototools`.
 
@@ -492,7 +492,7 @@ applied from your user and global files.
 
 <TypeLabel type="boolean" />
 
-When enabled, proto cleans up the store once [`proto install`](../commands/install.mdx),
+When enabled, Proto cleans up the store once [`proto install`](../commands/install.mdx),
 [`proto outdated`](../commands/outdated.mdx), [`proto regen`](../commands/regen.mdx), or
 [`proto status`](../commands/status.mdx) has finished, before the command exits. Like
 [`proto clean`](../commands/clean.mdx), but without prompting, it cleans every target: tool
@@ -531,7 +531,7 @@ builtin-backends = ["npm"]
 <TypeLabel type="boolean | string[]" />
 
 Controls which [built-in tools](<./(plugin)/tool.mdx#built-in-tools>) are available: `true` enables
-all of them, `false` disables all of them, and a list of IDs only enables those. proto itself is
+all of them, `false` disables all of them, and a list of IDs only enables those. Proto itself is
 always available. A disabled tool is then located like any other tool, so it needs a
 [configured plugin](#plugins), or an image in a default [registry](#registries). Defaults to `true`.
 
@@ -560,7 +560,7 @@ cache-duration = 604800
 
 <TypeLabel type="boolean" />
 
-When enabled, a tool without a configured or built-in plugin is looked up in proto's registry of
+When enabled, a tool without a configured or built-in plugin is looked up in Proto's registry of
 [community tools](<./(plugin)/tool.mdx#community-tools>), so that it works by ID alone. Disable it
 to only allow plugins that you configure. Defaults to `true`. Also set with `PROTO_COMMUNITY_TOOLS`.
 
@@ -587,7 +587,7 @@ detect-strategy = "prefer-prototools"
 
 <TypeLabel type="boolean" />
 
-When enabled, proto records the resolved version and checksum of each tool pinned in this
+When enabled, Proto records the resolved version and checksum of each tool pinned in this
 `.prototools` in a sibling `.protolock` file, so every machine installs exactly the same versions.
 Only applies to project files, not the user or global files. Defaults to `false`. See
 [lockfiles](../advanced/lockfile.mdx#enabling-lockfiles).
@@ -606,7 +606,7 @@ detected, automatically pin the resolved version to this [location](#writing-to-
 `--pin` passed to [`proto install`](../commands/install.mdx) takes precedence. Not set by default,
 so nothing is pinned. Also set with `PROTO_PIN_LATEST`.
 
-As any config can set it, proto never [trusts](./trust.mdx) the file it pins to because of this
+As any config can set it, Proto never [trusts](./trust.mdx) the file it pins to because of this
 setting, unlike when you choose the file with `--pin`.
 
 ```toml title=".prototools"
@@ -634,9 +634,9 @@ registries = [
 
 <TypeLabel type="boolean" />
 
-When enabled, proto sends anonymous usage data when installing and uninstalling tools, or
-upgrading proto, which helps us prioritize tools, and find broken versions and plugins. This
-includes the tool, its version and plugin, proto's version, and your operating system and
+When enabled, Proto sends anonymous usage data when installing and uninstalling tools, or
+upgrading Proto, which helps us prioritize tools, and find broken versions and plugins. This
+includes the tool, its version and plugin, Proto's version, and your operating system and
 architecture. Data isn't sent when you're offline. See
 [the source](https://github.com/moonrepo/proto/blob/master/crates/cli/src/telemetry.rs) for every
 field sent. Defaults to `true`. Also set with `PROTO_TELEMETRY`, and disabled by `DO_NOT_TRACK`.
@@ -651,7 +651,7 @@ telemetry = false
 <TypeLabel type="Record<string, string>" />
 
 A map of [regular expressions](https://docs.rs/regex/latest/regex/#syntax) to replacement strings,
-used to rewrite URLs before proto requests them, like pointing downloads to an internal mirror.
+used to rewrite URLs before Proto requests them, like pointing downloads to an internal mirror.
 Every entry is applied in order, and replaces every match, with `$1`, `$2`, and so on referencing
 capture groups. Rewrites apply to tool download and checksum URLs (including those from third-party
 plugins), plugin URLs, and archive and script URLs used when
@@ -744,7 +744,7 @@ allow-insecure-urls = true
 
 <TypeLabel type="string[]" />
 
-Proxy URLs to send requests through. proto decides which requests each proxy handles from the
+Proxy URLs to send requests through. Proto decides which requests each proxy handles from the
 proxy's own URL: an `https:` proxy, or an `http:` proxy on port `443`, handles HTTPS requests, and
 any other `http:` proxy handles plain HTTP requests. See [proxies](../advanced/http.mdx#proxies).
 
@@ -793,7 +793,7 @@ A custom `User-Agent` header to send with every request.
 
 ### `[settings.offline]`
 
-Customizes how proto detects whether there's an internet connection, which is useful behind a VPN
+Customizes how Proto detects whether there's an internet connection, which is useful behind a VPN
 or firewall that blocks the default hosts. See
 [customizing detection](../guides/offline-mode.mdx#customizing-detection).
 
@@ -865,11 +865,11 @@ paths = ["~/work"]
 
 ### `[plugins]`
 
-Registers [plugins](<./(plugin)/plugin.mdx>) for tools and backends that proto doesn't ship with, or
+Registers [plugins](<./(plugin)/plugin.mdx>) for tools and backends that Proto doesn't ship with, or
 overrides a built-in one. Tool plugins go in `[plugins.tools]`, and backend plugins in
 `[plugins.backends]`, mapping an ID to a [plugin locator](../../../wasm/docs/plugin-locators.mdx), a
 URL-like string that says where to download the plugin from. The ID is then used everywhere in
-proto, like in version pins and commands.
+Proto, like in version pins and commands.
 
 ```toml title=".prototools"
 my-tool = "1.2.0"
@@ -973,7 +973,7 @@ file = "frontend/.env"
 <TypeLabel type="string" />
 
 A [plugin locator](../../../wasm/docs/plugin-locators.mdx) for the tool, which takes precedence over
-[`[plugins]`](#plugins). It can't be set for `proto` itself, as proto installs and upgrades itself
+[`[plugins]`](#plugins). It can't be set for `proto` itself, as Proto installs and upgrades itself
 with its own plugin.
 
 ```toml title=".prototools"
@@ -1056,7 +1056,7 @@ list them in the same format. Go's plugin expects tags like `go1.25.4`, for exam
 that a plugin sends to its own index aren't sent to a configured one, and neither is anything the
 plugin reads from its index besides versions, like the LTS aliases of Node.js.
 
-The setting only applies to plugins that load versions through proto, which most built-in tools
+The setting only applies to plugins that load versions through Proto, which most built-in tools
 (except Java) and [schema plugins](../advanced/schema-plugin.mdx) do. It changes where versions are listed from,
 not where they're downloaded from, so pair it with
 [`url-rewrites`](#url-rewrites), or the tool's own settings, to download from the mirror too. Like
@@ -1111,7 +1111,7 @@ plugin = "registry://ghcr.io/my-org/my_backend:0.1.0"
 ## Debugging configuration
 
 When a setting doesn't seem to apply, run [`proto debug config`](../commands/debug/config.mdx). It
-prints every `.prototools` that proto found, from lowest to highest precedence, followed by the
+prints every `.prototools` that Proto found, from lowest to highest precedence, followed by the
 final configuration that they merge into.
 
 ```shell
@@ -1125,7 +1125,7 @@ $ proto debug config --json
 $ proto debug config --config-mode upwards
 ```
 
-Each file is printed as proto parsed it, so you see the values proto actually read. A mistake in
+Each file is printed as Proto parsed it, so you see the values Proto actually read. A mistake in
 TOML, or an unknown setting in `[settings]`, fails the command with an error that points to the
 line instead. Unknown keys within `[tools.*]` and `[backends.*]` are kept, as plugins can define
 their own settings, so check those against the printed output. A file whose security-sensitive
@@ -1143,7 +1143,7 @@ As this output is often pasted into issues, credentials are replaced with `<reda
 password of a proxy URL, or an `[env]` variable whose name suggests a secret, like `API_TOKEN`. Pass
 `--reveal` to print them.
 
-For a short list of the files proto found, run [`proto debug env`](../commands/debug/env.mdx),
+For a short list of the files Proto found, run [`proto debug env`](../commands/debug/env.mdx),
 which prints them as config sources. Both commands list every file they find, whichever resolution
 mode is used; the mode only decides which of them are merged. To follow the loading process itself, run any command with
 `--log debug`, which logs the resolution mode and each file as it's loaded. See

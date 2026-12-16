@@ -3,14 +3,14 @@ title: Troubleshooting
 icon: LifeBuoy
 ---
 
-When proto doesn't behave as you expect, the cause is usually one of a few things: proto's
+When Proto doesn't behave as you expect, the cause is usually one of a few things: Proto's
 directories are missing from `PATH` (or are in the wrong order), a
 [`.prototools`](<../(fundamentals)/config.mdx>) wasn't loaded or hasn't been
-[trusted](<../(fundamentals)/trust.mdx>), or proto can't reach the network. This guide covers the
-commands that show you what proto sees, followed by fixes for the most common issues.
+[trusted](<../(fundamentals)/trust.mdx>), or Proto can't reach the network. This guide covers the
+commands that show you what Proto sees, followed by fixes for the most common issues.
 
 Run these from the directory where the problem happens, and in the same context, like the terminal,
-editor, or CI job, as proto's behavior depends on both:
+editor, or CI job, as Proto's behavior depends on both:
 
 ```shell
 # Check your installation and shell for known problems
@@ -22,22 +22,22 @@ $ proto status
 # Show every .prototools that was found, and what they merge into
 $ proto debug config
 
-# Show the store, proto's version, and the PROTO_* variables that are set
+# Show the store, Proto's version, and the PROTO_* variables that are set
 $ proto debug env
 ```
 
 ## Diagnosing your installation
 
 Start with [`proto diagnose`](../commands/diagnose.mdx) (also available as
-[`proto doctor`](../commands/diagnose.mdx)) after installing proto, after editing your shell
+[`proto doctor`](../commands/diagnose.mdx)) after installing Proto, after editing your shell
 profile, and whenever a tool runs the wrong version or can't be found. It checks the current
 shell's `PATH`, the [`.prototools`](<../(fundamentals)/config.mdx>) files and
-[lockfiles](../advanced/lockfile.mdx) that apply in the current directory, and whether a newer proto
+[lockfiles](../advanced/lockfile.mdx) that apply in the current directory, and whether a newer Proto
 is available, and reports each issue with how to resolve it:
 
-- **Errors** break how proto works, like `~/.proto/bin` coming before `~/.proto/shims` on `PATH`,
+- **Errors** break how Proto works, like `~/.proto/bin` coming before `~/.proto/shims` on `PATH`,
   which stops shims from detecting versions.
-- **Warnings** may or may not matter, depending on how you use proto, like a shims directory that's
+- **Warnings** may or may not matter, depending on how you use Proto, like a shims directory that's
   missing from `PATH` because you don't use [shims](<../(fundamentals)/workflows.mdx#shims>), or a
   config that hasn't been [trusted](<../(fundamentals)/trust.mdx>).
 
@@ -51,7 +51,7 @@ as a step in CI.
 
 ## Inspecting configuration
 
-When a version, setting, or plugin doesn't seem to apply, check what proto actually read with
+When a version, setting, or plugin doesn't seem to apply, check what Proto actually read with
 [`proto debug config`](../commands/debug/config.mdx). It prints each
 [`.prototools`](<../(fundamentals)/config.mdx>) that was found, from lowest to highest precedence,
 followed by the configuration they [merge](<../(fundamentals)/config.mdx#merging-strategy>) into,
@@ -90,9 +90,9 @@ version, what it resolves to, whether it's installed, and the file it came from.
 
 ## Inspecting the environment
 
-proto can behave differently in your terminal than in an editor, a script, or a CI job, as each one
+Proto can behave differently in your terminal than in an editor, a script, or a CI job, as each one
 can have its own `PATH`, `PROTO_HOME`, and `PROTO_*` variables. For example, an editor that's
-launched from your desktop may not load your shell profile at all. To see what proto sees in a given
+launched from your desktop may not load your shell profile at all. To see what Proto sees in a given
 context, run [`proto debug env`](../commands/debug/env.mdx) there, like in the editor's integrated
 terminal or as a step in the CI job.
 
@@ -100,34 +100,34 @@ terminal or as a step in the CI job.
 $ proto debug env
 ```
 
-It prints the [store](<../(fundamentals)/store.mdx#store-location>) location, the version of proto
+It prints the [store](<../(fundamentals)/store.mdx#store-location>) location, the version of Proto
 that's running, every [`.prototools`](<../(fundamentals)/config.mdx>) it found, and every `PROTO_*`
 variable that's set. Check that the store is where you expect, and look for variables that change
-proto's behavior, like a leftover `PROTO_NODE_VERSION` (see
+Proto's behavior, like a leftover `PROTO_NODE_VERSION` (see
 [version overrides](../advanced/env-vars.mdx#version-overrides)) or `PROTO_OFFLINE`. Values are
 printed as-is, so remove tokens and other secrets before sharing the output.
 
 To check which executable a tool resolves to, compare what your shell finds on `PATH` with what
-proto would run, using [`proto bin`](../commands/bin.mdx):
+Proto would run, using [`proto bin`](../commands/bin.mdx):
 
 ```shell
 # What the shell runs: a shim, an activated version, or something else entirely
 $ which node
 
-# What proto resolves for the current directory
+# What Proto resolves for the current directory
 $ proto bin node
 ```
 
 ## Logging
 
-proto logs very little by default. Raise the level with the
+Proto logs very little by default. Raise the level with the
 [`--log`](../commands/overview.mdx#logging) option (or `PROTO_LOG`) to see what's happening:
 `debug` reports which files were loaded, where each version was detected, and which plugins were
 used, and `trace` adds every directory checked, every request, and every plugin call. `verbose` also
 includes spans, which show the operation that each message belongs to.
 
 ```shell
-# See which files and versions proto used
+# See which files and versions Proto used
 $ proto install --log debug
 
 # See everything, and keep it in a file
@@ -146,7 +146,7 @@ $ PROTO_LOG=debug node --version
 
 A few [debugging variables](../advanced/env-vars.mdx#debugging) reveal more for specific problems:
 
-- `PROTO_DEBUG_SHIM` - Shims print each step to stderr, like how they located proto, before proto
+- `PROTO_DEBUG_SHIM` - Shims print each step to stderr, like how they located Proto, before Proto
   itself runs. Use it when a shim fails before any log is written.
 - `PROTO_DEBUG_COMMAND` - Include the output of commands that plugins run, like build scripts or
   `git`, in the trace logs. Set it to `stream` to also stream them to the terminal.
@@ -161,7 +161,7 @@ $ PROTO_DEBUG_COMMAND=stream proto install python --build --log trace
 ## Profiling
 
 When a command is slow, pass [`--dump`](../commands/overview.mdx#profiling) (or set `PROTO_DUMP`) to
-record where it spends its time. proto writes a trace profile to a `dump-<timestamp>.json` file in
+record where it spends its time. Proto writes a trace profile to a `dump-<timestamp>.json` file in
 the current directory, which you can open in [Perfetto](https://ui.perfetto.dev) or
 `chrome://tracing`, to see each operation, like loading plugins, resolving versions, and
 downloading, on a timeline.
@@ -171,7 +171,7 @@ $ proto install --dump
 ```
 
 Profiles aren't written by [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx),
-[`proto shell`](../commands/shell.mdx), or shims, as proto hands its process over to the tool. To
+[`proto shell`](../commands/shell.mdx), or shims, as Proto hands its process over to the tool. To
 measure how much time a shim adds, compare it with running the executable directly, and use the
 timestamps in its debug logs to see where the time goes:
 
@@ -195,7 +195,7 @@ with `--log trace --log-file proto.log`. Remove tokens and other secrets first.
 
 ### A tool runs the wrong version
 
-1. Run [`proto status`](../commands/status.mdx) to see which version proto detects, and the file it
+1. Run [`proto status`](../commands/status.mdx) to see which version Proto detects, and the file it
    comes from. A version from an ecosystem file, like `.nvmrc`, can win over a
    [`.prototools`](<../(fundamentals)/config.mdx>) in a parent directory. If you'd rather it didn't,
    change the [`detect-strategy`](<../(fundamentals)/config.mdx#detect-strategy>) (see
@@ -251,8 +251,8 @@ configured, like its proxies and certificates. Most failures come down to one of
 - **Downloads must come from a mirror** - Rewrite URLs with
   [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>), and check with `--log trace` that
   your patterns match. See [URL rewrites](../advanced/http.mdx#url-rewrites).
-- **proto thinks you're offline** - Errors saying that an internet connection is required, while
-  you're online, mean that proto's connectivity check failed, which is common behind a VPN or
+- **Proto thinks you're offline** - Errors saying that an internet connection is required, while
+  you're online, mean that Proto's connectivity check failed, which is common behind a VPN or
   firewall that blocks the default hosts. Add a host you can reach to
   [`custom-hosts`](<../(fundamentals)/config.mdx#custom-hosts>), or set `PROTO_OFFLINE=false` to skip
   the check. See [customizing detection](./offline-mode.mdx#customizing-detection).
@@ -268,7 +268,7 @@ project that sets it replaces the proxies and certificate from your
 
 ### Settings, aliases, or plugins are ignored
 
-Run [`proto debug config`](../commands/debug/config.mdx) to see what proto read (see
+Run [`proto debug config`](../commands/debug/config.mdx) to see what Proto read (see
 [inspecting configuration](#inspecting-configuration)), then check the following, in order:
 
 1. **The config isn't trusted** - Settings like [`[env]`](<../(fundamentals)/config.mdx#env>),
@@ -301,7 +301,7 @@ Run [`proto debug config`](../commands/debug/config.mdx) to see what proto read 
    [shell activation](<../(fundamentals)/workflows.mdx#shell-aliases>), not by shims or
    [`proto run`](../commands/run.mdx).
 
-When you've changed a plugin, but proto still uses the old one, it's because downloaded plugins are
+When you've changed a plugin, but Proto still uses the old one, it's because downloaded plugins are
 cached. Changing the locator downloads the new plugin. A locator with an explicit version, like
 `github://org/repo@v1.2.3`, is never downloaded again, as it can't change, while one that follows the
 latest release only picks up a new release once it's older than

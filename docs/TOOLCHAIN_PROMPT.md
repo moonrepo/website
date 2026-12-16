@@ -6,9 +6,9 @@ See `docs/DOCS_STYLE_GUIDE.md`.
 
 ## Reference
 
-What a toolchain is and how it functions can be found in moon: `/Users/miles/Projects/moon`.
+What a toolchain is and how it functions can be found in Moon: `/Users/miles/Projects/moon`.
 
-The source code for each toolchain can be found at `/Users/miles/Projects/moonrepo/plugins/toolchains`. Refer to the implementation for detailed information on how each toolchain is structured, what configuration settings it supports, how the tiers are defined, and how it integrates with the moon ecosystem.
+The source code for each toolchain can be found at `/Users/miles/Projects/moonrepo/plugins/toolchains`. Refer to the implementation for detailed information on how each toolchain is structured, what configuration settings it supports, how the tiers are defined, and how it integrates with the Moon ecosystem.
 
 Additionally, toolchain tiers are based on what WASM functions are implemented within each toolchain (via extism), and the tier groups are defined here: `/Users/miles/Projects/moon/crates/app/src/commands/toolchain/info.rs`.
 
@@ -103,7 +103,7 @@ title: <TITLE>
 
 <ENABLED WITH THE `version` CONFIG SETTING>
 
-### Installing with proto
+### Installing with Proto
 
 <HOW IT INSTALLS, EITHER WITH PREBUILTS OR FROM SOURCE>
 

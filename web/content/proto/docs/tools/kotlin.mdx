@@ -7,12 +7,12 @@ import { TypeLabel } from "@/components/TypeLabel";
 [Kotlin](https://kotlinlang.org/) is a statically typed language from JetBrains, used on the JVM for
 server-side, Android, and multiplatform development. It's an unstable
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `kotlin` ID, so it
-works without configuring a plugin, but proto prints a warning when installing it.
+works without configuring a plugin, but Proto prints a warning when installing it.
 
-proto installs the portable command-line compiler archive that JetBrains publishes with each
+Proto installs the portable command-line compiler archive that JetBrains publishes with each
 release, so you can compile and run Kotlin code with a pinned version, outside of a Gradle or Maven
 build. The compiler runs on the JVM, so the same archive is used on Linux, macOS, and Windows, but
-it needs a Java runtime, which proto can manage with the [Java](./java.mdx) tool.
+it needs a Java runtime, which Proto can manage with the [Java](./java.mdx) tool.
 
 ## Prerequisites
 
@@ -25,11 +25,11 @@ it needs a Java runtime, which proto can manage with the [Java](./java.mdx) tool
   [JetBrains/kotlin](https://github.com/JetBrains/kotlin) repository, with `git ls-remote`, so
   `git` must be on your `PATH` (see [requirements](../index.mdx#requirements)).
 - **A supported platform** - Kotlin is published as a single archive that runs on the JVM, which
-  proto installs on Linux, macOS, and Windows, whatever the architecture. Other operating systems
+  Proto installs on Linux, macOS, and Windows, whatever the architecture. Other operating systems
   fail with an unsupported platform error.
 
-The plugin doesn't declare Java as a requirement, so proto doesn't check that it's configured, or
-add it to Kotlin's environment. To have proto manage both, declare Java with the
+The plugin doesn't declare Java as a requirement, so Proto doesn't check that it's configured, or
+add it to Kotlin's environment. To have Proto manage both, declare Java with the
 [`requires`](<../(fundamentals)/config.mdx#tools-requires>) setting:
 
 ```toml title=".prototools"
@@ -43,11 +43,11 @@ requires = ["java"]
 [`proto install`](../commands/install.mdx) then installs Java before Kotlin, and fails if Java
 doesn't have a version configured. Whenever Kotlin runs through a shim or
 [`proto run`](../commands/run.mdx), Java is added to its environment too, and `JAVA_HOME` points to
-the proto-managed version, even if your shell sets it to another JDK.
+the Proto-managed version, even if your shell sets it to another JDK.
 
 ## Installation
 
-Kotlin requires Java, so pin both, unless you use a Java installed outside of proto. Install
+Kotlin requires Java, so pin both, unless you use a Java installed outside of Proto. Install
 Kotlin with [`proto install`](../commands/install.mdx), and pin a version with
 [`proto pin`](../commands/pin.mdx), or with the `--pin` option while installing:
 
@@ -72,7 +72,7 @@ kotlin = "2.4.20"
 
 Besides versions and ranges, Kotlin supports the `latest`
 [alias](<../(fundamentals)/version-spec.mdx#built-in-aliases>), but not `canary`. See
-[versions & aliases](#versions--aliases) for how Kotlin's versions map to proto's.
+[versions & aliases](#versions--aliases) for how Kotlin's versions map to Proto's.
 
 Kotlin provides the following executables, which are available as
 [shims](<../(fundamentals)/workflows.mdx#shims>), and through
@@ -139,9 +139,9 @@ git-url = "https://git.example.com/mirrors/kotlin.git"
 
 ### Execution environment
 
-Whenever Kotlin runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+Whenever Kotlin runs through Proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto:
 
 - Sets `KOTLIN_HOME` to the installation directory of the version, like
   `~/.proto/tools/kotlin/2.4.20`, for tools and scripts that look for a Kotlin installation there.
@@ -152,7 +152,7 @@ or [required](#prerequisites) by Kotlin.
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a Kotlin version from the following
 files, checked in this order in each directory:
 
@@ -161,8 +161,8 @@ files, checked in this order in each directory:
 2. `.sdkmanrc` - The `kotlin` entry of an [SDKMAN!](https://sdkman.io/) config. Other entries, and
    comments, are ignored, and an empty `kotlin=` is an error.
 
-Since proto's Java tool reads the `java` entry of `.sdkmanrc` too, a project that already uses
-SDKMAN! works with proto as-is:
+Since Proto's Java tool reads the `java` entry of `.sdkmanrc` too, a project that already uses
+SDKMAN! works with Proto as-is:
 
 ```text title=".sdkmanrc"
 java=21.0.5-tem
@@ -174,9 +174,9 @@ kotlin=2.4.20
 ### Versions & aliases
 
 Kotlin doesn't use [semantic versions](<../(fundamentals)/version-spec.mdx#semantic-versions>) for
-all of its releases, so proto converts them:
+all of its releases, so Proto converts them:
 
-| Kotlin version | proto version                  |
+| Kotlin version | Proto version                  |
 | -------------- | ------------------------------ |
 | `1.1`          | `1.1.0`                        |
 | `1.2-M1`       | `1.2.0-M1`                     |
@@ -185,9 +185,9 @@ all of its releases, so proto converts them:
 
 Only [historical releases](#historical-releases) are converted. Current releases, like `2.4.20`,
 and their previews, like `2.4.20-Beta2` and `2.4.20-RC`, are already semantic versions, so they're
-written the same in proto. When choosing a version:
+written the same in Proto. When choosing a version:
 
-- **Write proto's form** on the command line, in [`.prototools`](<../(fundamentals)/config.mdx>),
+- **Write Proto's form** on the command line, in [`.prototools`](<../(fundamentals)/config.mdx>),
   and in version files, like `1.1.0` or `0.11.91+1`.
 - **Partial versions are requirements.** `1.1` is a
   [requirement](<../(fundamentals)/version-spec.mdx#requirements-and-ranges>) that matches every
@@ -199,13 +199,13 @@ written the same in proto. When choosing a version:
 - **Pre-1.0 builds** keep their build numbers, like `0.6.31`, and the four-part `0.11.91.1` is
   `0.11.91+1`.
 - **Fix releases are pre-releases.** Releases like `1.1.4-3` are fixes that Kotlin published after
-  `1.1.4`, but proto reads the `-3` as a pre-release, so they sort before `1.1.4`, and are only
+  `1.1.4`, but Proto reads the `-3` as a pre-release, so they sort before `1.1.4`, and are only
   used when pinned as a full version.
 - **Pin previews in full.** Like any pre-release, a preview is only used when pinned as a full
   version, like `2.4.20-Beta2`, so `2.4` and `latest` resolve to stable releases. Development
   builds aren't listed.
 
-Run [`proto versions kotlin`](../commands/versions.mdx) to list every version as proto names it.
+Run [`proto versions kotlin`](../commands/versions.mdx) to list every version as Proto names it.
 
 ```shell
 # The original 1.1 release, and the newest 1.1.x release
@@ -224,8 +224,8 @@ instead, and without `kotlinc`, like in `0.6.31`, both use `kotlinc-jvm`.
 
 ### Checksums
 
-JetBrains publishes SHA-256 checksums for Kotlin `1.9.0-RC` and newer, which proto verifies every
-download against. Older releases don't have them, so proto records a checksum of the first
+JetBrains publishes SHA-256 checksums for Kotlin `1.9.0-RC` and newer, which Proto verifies every
+download against. Older releases don't have them, so Proto records a checksum of the first
 download instead (see [tools without checksums](../advanced/checksums.mdx#tools-without-checksums)).
 As the same archive is used on every platform, Kotlin's [lockfile](../advanced/lockfile.mdx#records)
 records don't include a platform, so one record covers every machine.
@@ -259,5 +259,5 @@ kotlin = "1.3.72"
   separate distributions that aren't installed, so `kotlinc-native` isn't available. Use Gradle for
   Kotlin/Native and multiplatform projects, as it manages that toolchain itself.
 - **Independent of your build** - The Kotlin version that a Gradle or Maven build uses comes from
-  the Kotlin plugin in its build files, not from proto. Pinning Kotlin doesn't change those files,
+  the Kotlin plugin in its build files, not from Proto. Pinning Kotlin doesn't change those files,
   and they aren't read for version detection.

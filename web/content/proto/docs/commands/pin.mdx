@@ -5,7 +5,7 @@ title: proto pin
 import { TypeLabel } from "@/components/TypeLabel";
 
 Pins a version of a tool by writing it to a [`.prototools`](<../(fundamentals)/config.mdx>) file,
-where it becomes the version that proto [detects](<../(fundamentals)/detection.mdx>) for the tool,
+where it becomes the version that Proto [detects](<../(fundamentals)/detection.mdx>) for the tool,
 in that file's directory and every directory beneath it. It's how a project declares the versions
 it needs, and how you choose fallback versions for your machine. The command is also available as
 `proto p`. New to pinning? Start with [pin versions](../start/versions.mdx).
@@ -43,7 +43,7 @@ enables a [lockfile](../advanced/lockfile.mdx), its `.protolock` is kept in sync
 Pins for tools without a built-in plugin are
 [security-sensitive](<../(fundamentals)/trust.mdx#security-sensitive-settings>), and pinning one
 [trusts the file](<../(fundamentals)/trust.mdx#automatically-trusted>), unless it already had
-untrusted settings. The reserved `proto` identifier [pins proto
+untrusted settings. The reserved `proto` identifier [pins Proto
 itself](<../(fundamentals)/config.mdx#pinning-proto>), but only from a project file, as the pin is
 ignored in your user and global files.
 
@@ -65,6 +65,6 @@ ignored in your user and global files.
   default), `./.prototools` (`local`), `~/.prototools` (`user`), or `~/.proto/.prototools`
   (`global`).
 - `--tool-native` - Pin the version in the tool's own [ecosystem
-  file](<../(fundamentals)/detection.mdx#4-ecosystem-files>) instead, so tooling outside of proto
+  file](<../(fundamentals)/detection.mdx#4-ecosystem-files>) instead, so tooling outside of Proto
   sees the same version. The `package.json` must already exist in the directory picked by `--to`,
   and `devEngines` doesn't support aliases, so pass `--resolve` to pin one.

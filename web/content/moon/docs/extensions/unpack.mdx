@@ -19,7 +19,7 @@ in the workspace, or a URL that's downloaded first, which makes it handy for:
   passed to `tar`, which works with the bsdtar that ships with macOS and Windows, but not with GNU
   tar, the default on most Linux distributions. Install `unzip` on those machines.
 - **A destination inside the workspace** - The extension runs in a WASM sandbox, and can only
-  access [directories that moon exposes to it](../../../wasm/docs/virtual-paths.mdx), like the
+  access [directories that Moon exposes to it](../../../wasm/docs/virtual-paths.mdx), like the
   workspace root.
 
 The extension doesn't unpack archives itself; it delegates to these commands on the host machine,
@@ -27,7 +27,7 @@ so the applicable command must be available on your `PATH`.
 
 ## Installation
 
-The `unpack` extension is built into moon, so no [`plugin`](/moon/api/ExtensionPluginConfig#plugin)
+The `unpack` extension is built into Moon, so no [`plugin`](/moon/api/ExtensionPluginConfig#plugin)
 locator is required. Register it by adding an `unpack` entry to
 [`.moon/extensions.config`](<../(fundamentals)/extension.mdx>), or by running
 [`moon extension add`](../commands/extension/add.mdx), which writes the entry for you.
@@ -43,7 +43,7 @@ $ moon extension add unpack
   }}
 />
 
-The extension has no settings. Without a `plugin` locator, moon uses the version of the extension
+The extension has no settings. Without a `plugin` locator, Moon uses the version of the extension
 that it was released with. To use a different version, set the
 [locator](../../../wasm/docs/plugin-locators.mdx) explicitly, for example
 `registry://ghcr.io/moonrepo/unpack_extension:2.0.0`.
@@ -68,7 +68,7 @@ $ moon ext unpack -- --src https://example.com/path/to/archive.tar.gz --dest ./o
 
 - `--src`, `-s` <TypeLabel type="string" /> - The path or URL of the archive to unpack. Values that
   start with `http://` or `https://` are treated as URLs. Relative paths are resolved from the
-  current working directory, while absolute paths must be within a directory that moon exposes to
+  current working directory, while absolute paths must be within a directory that Moon exposes to
   the extension. Required.
 - `--dest`, `-d` <TypeLabel type="string" /> - The directory to unpack into, resolved the same way
   as `--src`. Defaults to the current working directory.
@@ -82,7 +82,7 @@ When executed, the extension:
 
 1. Resolves the destination directory, and fails if the destination is an existing file. This
    happens first, so nothing is downloaded when the destination is invalid.
-2. Resolves the source archive. A URL is downloaded into moon's temporary directory
+2. Resolves the source archive. A URL is downloaded into Moon's temporary directory
    (`~/.moon/temp`) first, the same way as the [`download`](./download.mdx) extension, while a
    path must point to an existing file.
 3. Creates the destination directory if it doesn't exist.

@@ -11,7 +11,7 @@ paths provided via function input or context use them.
 ## Prefixes
 
 Virtual paths are implemented by mapping a real path (host machine) to a virtual path (guest
-runtime) using file path prefixes. The following prefixes are supported in moon:
+runtime) using file path prefixes. The following prefixes are supported in Moon:
 
 | Real path                             | Virtual path |
 | ------------------------------------- | ------------ |
@@ -19,9 +19,9 @@ runtime) using file path prefixes. The following prefixes are supported in moon:
 | `~/.moon` (or `MOON_HOME`)            | `/moon`      |
 | `~/.proto` (or `PROTO_HOME`)          | `/proto`     |
 | `~/.proto/temp` (or `PROTO_TEMP_DIR`) | `/temp`      |
-| moon workspace root                   | `/workspace` |
+| Moon workspace root                   | `/workspace` |
 
-And the following prefixes are supported in proto:
+And the following prefixes are supported in Proto:
 
 | Real path                             | Virtual path |
 | ------------------------------------- | ------------ |
@@ -30,7 +30,7 @@ And the following prefixes are supported in proto:
 | `~/.proto/temp` (or `PROTO_TEMP_DIR`) | `/temp`      |
 | Current working directory             | `/cwd`       |
 
-The `/cwd` prefix is only mapped when proto runs outside of the home directory, as the working
+The `/cwd` prefix is only mapped when Proto runs outside of the home directory, as the working
 directory is otherwise already accessible through `/userhome`.
 
 For example, from the context of WASM, you may have a virtual path of `/proto/tools/node/1.2.3`,

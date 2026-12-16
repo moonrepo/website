@@ -13,7 +13,7 @@ the [cache engine](../advanced/cache.mdx) for how the cache is structured.
 - `.moon/cache/states` - The last run state and logs of each task, and project snapshots.
 - `.moon/cache/locks` - Stale file locks left behind by interrupted processes.
 - `.moon/cache/temp` - Temporary files used during runs.
-- `.moon/cache/objects` - Hash fingerprints, as inspected by [`moon hash`](./hash.mdx), and moon's
+- `.moon/cache/objects` - Hash fingerprints, as inspected by [`moon hash`](./hash.mdx), and Moon's
   internal states, like the VCS hooks and version check states.
 
 It also garbage collects the archived task outputs in the local cache (`.moon/cache/manifests` and
@@ -28,12 +28,12 @@ belong to a task that's still archiving. See
 
 Remote storage backends, like a [remote cache](../guides/remote-cache.mdx), are always skipped, as
 they manage their own eviction server-side. If a backend fails to be cleaned, the error is logged and
-moon continues on to the next one, rather than aborting.
+Moon continues on to the next one, rather than aborting.
 
 Passing `--all` lowers the lifetime to a single second, so effectively every item is considered
 stale and removed, regardless of age.
 
-Once cleaning has finished, moon prints how many files were deleted and how many
+Once cleaning has finished, Moon prints how many files were deleted and how many
 bytes were reclaimed.
 
 ```shell

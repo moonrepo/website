@@ -4,10 +4,10 @@ title: VS Code
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-The **moon console** extension brings moon into VS Code. Browse your projects and their tasks, run
+The **Moon console** extension brings Moon into VS Code. Browse your projects and their tasks, run
 them with a click, review the results of the last run, and explore the project, task, and action
-graphs, all without leaving the editor. It also validates moon's configuration files as you type,
-and makes moon's [MCP server](../guides/mcp.mdx) available to AI agents in VS Code.
+graphs, all without leaving the editor. It also validates Moon's configuration files as you type,
+and makes Moon's [MCP server](../guides/mcp.mdx) available to AI agents in VS Code.
 
 ## Installation
 
@@ -24,7 +24,7 @@ $ code --install-extension moonrepo.moon-console
 The extension requires:
 
 - **VS Code 1.103 or later.**
-- **moon** - [Installed](../index.mdx) in the repository, or globally on your `PATH`.
+- **Moon** - [Installed](../index.mdx) in the repository, or globally on your `PATH`.
 - **The [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)**
   by Red Hat, which is installed automatically, and powers
   [configuration validation](#configuration-validation).
@@ -41,7 +41,7 @@ recommended extensions:
 
 ## Views
 
-Click the moon icon in the activity bar to open the moon console, which contains the projects,
+Click the Moon icon in the activity bar to open the Moon console, which contains the projects,
 tags, and last run views. The projects view is also available at the bottom of the Explorer
 sidebar, under "moon".
 
@@ -93,7 +93,7 @@ started from the editor or the command line. It shows the targets that ran and t
 followed by every [action](<../(fundamentals)/action.mdx>) in the run, like setting up toolchains,
 installing dependencies, and running tasks, with each action's status and duration.
 
-The view reads the report that moon writes to `.moon/cache/runReport.json`, and updates whenever
+The view reads the report that Moon writes to `.moon/cache/runReport.json`, and updates whenever
 it changes. [`moon ci`](../commands/ci.mdx) writes a separate report, so CI runs aren't shown.
 
 ## Commands
@@ -114,17 +114,17 @@ on macOS, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on Windows and Linux)
 - **moon: Open settings** - Opens VS Code's settings, filtered to the extension's
   [settings](#settings).
 
-Commands that run moon only appear once the extension has found moon's binary.
+Commands that run Moon only appear once the extension has found Moon's binary.
 
 ## Configuration validation
 
-With the YAML extension installed, moon's YAML configuration files are validated as you type, with
+With the YAML extension installed, Moon's YAML configuration files are validated as you type, with
 autocompletion and descriptions for each setting. Out of the box, the extension validates them with
 generic schemas, which don't know about your workspace's toolchain and extension settings.
 
 For accurate validation, run **moon: Append YAML schemas configuration to settings**. It adds a
 `yaml.schemas` setting to `.vscode/settings.json` that maps each configuration file to the schemas
-moon generates for your workspace in `.moon/cache/schemas`, like the following:
+Moon generates for your workspace in `.moon/cache/schemas`, like the following:
 
 ```json title=".vscode/settings.json"
 {
@@ -140,7 +140,7 @@ moon generates for your workspace in `.moon/cache/schemas`, like the following:
 }
 ```
 
-The schemas are generated when moon runs tasks, or on demand with
+The schemas are generated when Moon runs tasks, or on demand with
 [`moon sync config-schemas`](../commands/sync/config-schemas.mdx). The generated settings only match
 files with the `.yml` extension in a `.moon` directory. For other formats, or a `.config/moon`
 directory, reference the schemas yourself (see
@@ -148,13 +148,13 @@ directory, reference the schemas yourself (see
 
 ## AI agents (MCP)
 
-The extension registers moon's [MCP server](../guides/mcp.mdx) with VS Code, so AI agents in chat,
+The extension registers Moon's [MCP server](../guides/mcp.mdx) with VS Code, so AI agents in chat,
 like GitHub Copilot, can read your projects, tasks, templates, and changed files, sync the
 workspace, and generate code, without any configuration (see the
 [available tools](../guides/mcp.mdx#available-tools)). It starts [`moon mcp`](../commands/mcp.mdx)
 with the workspace folder as the workspace root, using the `moon` binary on your `PATH`.
 
-To use it, start a chat in agent mode, and enable moon's tools with **Configure Tools** in the chat
+To use it, start a chat in agent mode, and enable Moon's tools with **Configure Tools** in the chat
 input. If you'd rather configure the server yourself, see the [MCP guide](../guides/mcp.mdx#vs-code).
 
 ## Settings
@@ -162,7 +162,7 @@ input. If you'd rather configure the server yourself, see the [MCP guide](../gui
 The following settings are available, and can be configured per user, or per repository in
 `.vscode/settings.json`:
 
-- `moon.binPath` <TypeLabel type="string" /> - Path to the moon binary, relative to moon's
+- `moon.binPath` <TypeLabel type="string" /> - Path to the Moon binary, relative to Moon's
   workspace root, or absolute. On Windows, `.exe` is appended automatically. When no binary exists
   at this path, the extension looks for `moon` on your `PATH`. Defaults to
   `node_modules/@moonrepo/cli/moon`.
@@ -173,7 +173,7 @@ The following settings are available, and can be configured per user, or per rep
   [log level](../commands/overview.mdx#logging) passed to every command the extension runs, with
   `--log`. Defaults to `info`.
 - `moon.rootPrefixes` <TypeLabel type="string[]" /> - Directories, relative to the folder opened in
-  VS Code, to look for moon's workspace root in, when moon isn't initialized at the root of the
+  VS Code, to look for Moon's workspace root in, when Moon isn't initialized at the root of the
   folder. The folder itself is always checked last. Defaults to `[]`.
 
 ```json title=".vscode/settings.json"
@@ -185,13 +185,13 @@ The following settings are available, and can be configured per user, or per rep
 
 ## Troubleshooting
 
-- **"Unable to find the workspace root"** - The extension finds moon's workspace from the file in
+- **"Unable to find the workspace root"** - The extension finds Moon's workspace from the file in
   the active editor, so open a file in the repository first. It looks for a `.moon` or
   `.config/moon` directory at the root of the file's VS Code workspace folder, or in each of the
-  [`moon.rootPrefixes`](#settings), so if moon is initialized in a subdirectory, add it there. In a
-  multi-root workspace, the views switch to the moon workspace of the folder you're editing in.
-- **"Unable to find moon's binary"** - Make sure `moon` is on your `PATH`, which is the case when
-  it's installed with proto or an install script, or set [`moon.binPath`](#settings) to its
+  [`moon.rootPrefixes`](#settings), so if Moon is initialized in a subdirectory, add it there. In a
+  multi-root workspace, the views switch to the Moon workspace of the folder you're editing in.
+- **"Unable to find Moon's binary"** - Make sure `moon` is on your `PATH`, which is the case when
+  it's installed with Proto or an install script, or set [`moon.binPath`](#settings) to its
   location. VS Code may need to be restarted to pick up changes to `PATH`.
 - **Projects are out of date** - Changes to existing configuration files refresh the views
   automatically, but adding or removing files doesn't, so use the refresh button in the view's

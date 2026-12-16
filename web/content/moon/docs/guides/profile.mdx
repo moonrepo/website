@@ -10,19 +10,19 @@ Troubleshooting slow commands or unperformant tasks? Profile and diagnose them w
 Before reaching for a profiler, figure out _where_ the time goes, as there are 2 very different
 answers, with different tools:
 
-- **moon itself** - Building the project and task graphs, hashing inputs, calling toolchain plugins,
+- **Moon itself** - Building the project and task graphs, hashing inputs, calling toolchain plugins,
   installing dependencies, or reading from and writing to the cache. Profile these with a
   [trace](#profiling-moon).
-- **The task's own process** - The command a task runs, like a build or a test suite, which moon
+- **The task's own process** - The command a task runs, like a build or a test suite, which Moon
   only spawns and waits on. Profile these with the profiler of the task's language, like the
   [V8 profiler for Node.js](#profiling-nodejs-tasks).
 
-## Profiling moon
+## Profiling Moon
 
 ### Recording a trace
 
 Pass the global `--dump` option (or set the `MOON_DUMP` environment variable to `true`) to any
-command, and moon writes a trace profile of the command to a `dump-<timestamp>.json` file in the
+command, and Moon writes a trace profile of the command to a `dump-<timestamp>.json` file in the
 current working directory.
 
 ```shell
@@ -33,7 +33,7 @@ $ moon run app:build --dump
 $ MOON_DUMP=true moon ci
 ```
 
-The trace is built from the same spans that power moon's [logging](../commands/overview.mdx#logging),
+The trace is built from the same spans that power Moon's [logging](../commands/overview.mdx#logging),
 so it includes the entire run, from loading configuration and building the
 [action graph](<../(fundamentals)/action-graph.mdx>), to running each action and calling plugins. It
 respects the `--log` level, so keep it at the default `info` level or higher (`debug`, `trace`, or
@@ -45,7 +45,7 @@ Traces are written in the Chrome trace event format. Open them in
 [Perfetto](https://ui.perfetto.dev/), or in Chrome by navigating to `chrome://tracing`, to inspect
 the command as a timeline. Each bar is a span, nested under the span that created it, so long bars
 stand out quickly. Select a span to see its duration, the fields recorded with it, and the location
-in moon's source code that created it.
+in Moon's source code that created it.
 
 If you'd rather collect this data continuously, for example from every CI run, export it to an
 observability backend with [OpenTelemetry](./opentelemetry.mdx) instead.

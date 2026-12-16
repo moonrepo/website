@@ -8,9 +8,9 @@ import { TypeLabel } from "@/components/TypeLabel";
 installs, and offline cache. It's a
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `yarn` ID, so it
 works without configuring a plugin. That one ID covers every generation of Yarn: Classic (1.x),
-Berry (2.x to 4.x), and the Rust-based Yarn 6, which proto supports experimentally.
+Berry (2.x to 4.x), and the Rust-based Yarn 6, which Proto supports experimentally.
 
-proto downloads Classic and Berry from the npm registry, and Yarn 6 from GitHub releases (see
+Proto downloads Classic and Berry from the npm registry, and Yarn 6 from GitHub releases (see
 [Yarn generations](#yarn-generations)), and knows how to run each of them, so moving a project from
 Yarn 1 to Yarn 4 is a one-line change to its pin. Before Yarn 6, Yarn provides the `yarn` and
 `yarnpkg` [executables](<../(fundamentals)/(plugin)/tool.mdx#executables>), which are written in
@@ -91,7 +91,7 @@ to download versions before Yarn 6 from. Set it to use a mirror or a private
 registry, with credentials in `.yarnrc.yml` when it requires them (see [private
 registries](#private-registries)). Defaults to `https://registry.npmjs.org`.
 
-proto doesn't use `npmRegistryServer` from `.yarnrc.yml` as the registry, so set this even when
+Proto doesn't use `npmRegistryServer` from `.yarnrc.yml` as the registry, so set this even when
 Yarn itself is already configured for the registry.
 
 ```toml title=".prototools"
@@ -129,7 +129,7 @@ every global package, whichever package manager installed it.
 
 When enabled, Yarn runs with `PREFIX` set to `~/.proto/tools/node/globals`, so Yarn 1 links the
 executables of global packages into `~/.proto/tools/node/globals/bin`, which is then the only place
-proto looks for them (see [global packages](#global-packages)). To run them outside of proto, add
+Proto looks for them (see [global packages](#global-packages)). To run them outside of Proto, add
 `~/.proto/tools/node/globals/bin` to `PATH`.
 
 ```toml title=".prototools"
@@ -141,9 +141,9 @@ shared-globals-dir = true
 
 ### Execution environment
 
-Whenever Yarn runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+Whenever Yarn runs through Proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto:
 
 - Adds the Node.js version detected for the directory to Yarn's environment, so Yarn, and every
   script it runs, uses that `node`. This only happens with shims and
@@ -159,7 +159,7 @@ Whenever Yarn runs through proto, with a [shim](<../(fundamentals)/workflows.mdx
 Only Yarn 1 installs packages globally, with `yarn global add`. Yarn 2 and later don't have global
 packages, so run one-off executables with `yarn dlx` instead.
 
-proto looks for their executables in the following directories, in order, skipping any whose
+Proto looks for their executables in the following directories, in order, skipping any whose
 environment variable isn't set:
 
 1. `$PREFIX/bin`.
@@ -173,7 +173,7 @@ environment variable isn't set:
 When `PREFIX` or `YARN_PREFIX` already points to a `bin` directory, it's used as-is. With
 [`shared-globals-dir`](#shared-globals-dir) enabled, only the last directory is used.
 
-proto adds these directories to `PATH` whenever Yarn runs through proto, and with
+Proto adds these directories to `PATH` whenever Yarn runs through Proto, and with
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>) (see the
 [workflows comparison](<../(fundamentals)/workflows.mdx#comparison>)). With shims alone, add the
 directory that `yarn global bin` prints to your `PATH` yourself. If Yarn 1 links executables
@@ -186,13 +186,13 @@ $ yarn global add serve
 # Print where Yarn 1 links executables
 $ yarn global bin
 
-# Print the directories that proto looks in
+# Print the directories that Proto looks in
 $ proto bin yarn --dir globals --all
 ```
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a Yarn version from the following
 fields of `package.json`, checked in this order, and skips any `package.json` within
 `node_modules`:
@@ -238,7 +238,7 @@ $ proto pin yarn latest --resolve --tool-native
 
 ### Versions & aliases
 
-The plugin provides the following aliases, in addition to proto's
+The plugin provides the following aliases, in addition to Proto's
 [built-in aliases](<../(fundamentals)/version-spec.mdx#built-in-aliases>):
 
 - `berry` - The latest Yarn 4, the newest version of Berry (see
@@ -261,7 +261,7 @@ $ proto versions yarn --aliases
 
 ### Yarn generations
 
-Yarn has been rewritten twice, and each generation is published in a different place. proto picks
+Yarn has been rewritten twice, and each generation is published in a different place. Proto picks
 the right one from the version, and combines the versions of all three into one list, so a
 requirement can match any generation, like `>=1.22` matching Yarn 4.
 
@@ -272,7 +272,7 @@ requirement can match any generation, like `>=1.22` matching Yarn 4.
 | `>=6`    | Yarn 6 (zpm) | The GitHub releases of [`yarnpkg/zpm`](https://github.com/yarnpkg/zpm) | Native binary          |
 
 Classic and Berry are downloaded from [`registry-url`](#registry-url), and authenticate with
-[`.yarnrc.yml`](#private-registries). proto runs them with `node`, and provides both the `yarn` and
+[`.yarnrc.yml`](#private-registries). Proto runs them with `node`, and provides both the `yarn` and
 `yarnpkg` executables.
 
 ### Yarn 6
@@ -288,11 +288,11 @@ earlier generations in a few ways:
   apply. To download them from a mirror, use
   [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>).
 - **Platforms** - Linux on x64, arm64, and x86, macOS on arm64 (Apple silicon) only, and
-  Windows on x64, from `6.0.0-rc.23`. On Linux, proto installs the musl build, which also runs on
+  Windows on x64, from `6.0.0-rc.23`. On Linux, Proto installs the musl build, which also runs on
   glibc distributions.
-- **A native binary** - proto runs Yarn's binary directly, and also links it into `~/.proto/bin`.
+- **A native binary** - Proto runs Yarn's binary directly, and also links it into `~/.proto/bin`.
   Releases include Yarn Switch, a `yarn` launcher that picks a version from `packageManager`, but
-  proto doesn't use it, as it detects the version itself. There's no `yarnpkg` executable.
+  Proto doesn't use it, as it detects the version itself. There's no `yarnpkg` executable.
 - **Still requires Node.js** - A `node` version must be configured, as for every other generation,
   even though Yarn 6 itself doesn't run on Node.js.
 
@@ -306,7 +306,7 @@ $ proto install yarn 6.0.0-rc.23
 
 ### Private registries
 
-When [`registry-url`](#registry-url) requires authentication, proto reads credentials from the
+When [`registry-url`](#registry-url) requires authentication, Proto reads credentials from the
 closest `.yarnrc.yml`, walking up from the current directory, and sends them when listing versions
 and downloading Classic and Berry. Unlike npm and pnpm, `.npmrc` isn't read, even for Yarn 1.
 Credentials are taken from:
@@ -333,11 +333,11 @@ npmRegistries:
 ### `yarnPath`
 
 Yarn's `yarnPath` setting points to a Yarn release that's committed to the repository, like
-`.yarn/releases/yarn-4.9.2.cjs`. proto doesn't read it, but Berry does: the version that proto runs
-hands off to that file, so the committed release is what actually runs, whichever version proto
+`.yarn/releases/yarn-4.9.2.cjs`. Proto doesn't read it, but Berry does: the version that Proto runs
+hands off to that file, so the committed release is what actually runs, whichever version Proto
 detected. Yarn 1 does the same, for `yarnPath` in `.yarnrc.yml`, and `yarn-path` in `.yarnrc`.
 
-To let proto choose the version, remove `yarnPath` and the release file, and pin Yarn in
+To let Proto choose the version, remove `yarnPath` and the release file, and pin Yarn in
 `packageManager` or [`.prototools`](<../(fundamentals)/config.mdx>) instead. To ignore `yarnPath`
 for a single command, set `YARN_IGNORE_PATH=1`.
 
@@ -347,9 +347,9 @@ for a single command, set `YARN_IGNORE_PATH=1`.
 
 A [version field](#version-files) in a closer `package.json` wins over a
 [`.prototools`](<../(fundamentals)/config.mdx>) in a parent directory, and a
-[`yarnPath`](#yarnpath) hands off to a committed release, whichever version proto detects. Run
-[`proto status`](../commands/status.mdx) to see the version proto detects, and the file it comes
-from. If proto detects the right version, but `yarn --version` prints another, check the closest
+[`yarnPath`](#yarnpath) hands off to a committed release, whichever version Proto detects. Run
+[`proto status`](../commands/status.mdx) to see the version Proto detects, and the file it comes
+from. If Proto detects the right version, but `yarn --version` prints another, check the closest
 `.yarnrc.yml` for `yarnPath`. Otherwise, see
 [a tool runs the wrong version](../guides/troubleshooting.mdx#a-tool-runs-the-wrong-version).
 
@@ -372,9 +372,9 @@ match a release candidate: use an exact version, or the `rust` alias (see [Yarn 
 
 ## Caveats
 
-- **Published hashes aren't verified** - proto doesn't verify Yarn's downloads against a published
+- **Published hashes aren't verified** - Proto doesn't verify Yarn's downloads against a published
   hash, like the registry's integrity hashes or the Corepack hash in `packageManager`, so it
   [records a checksum](../advanced/checksums.mdx#tools-without-checksums) from the first download,
   and with a [lockfile](../advanced/lockfile.mdx), later installs must match it.
-- **Yarn 6 is experimental** - proto's support for Yarn 6 is experimental, as Yarn 6 itself is
+- **Yarn 6 is experimental** - Proto's support for Yarn 6 is experimental, as Yarn 6 itself is
   still in release candidates.

@@ -5,14 +5,14 @@ title: Node.js
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The Node.js toolchain integrates [Node.js](https://nodejs.org) into moon. With it enabled, moon:
+The Node.js toolchain integrates [Node.js](https://nodejs.org) into Moon. With it enabled, Moon:
 
-- Downloads and installs a pinned version of Node.js through [proto](../../../../proto/docs/index.mdx),
+- Downloads and installs a pinned version of Node.js through [Proto](../../../../proto/docs/index.mdx),
   so every developer and CI machine runs the same `node`.
 - Runs your tasks, and the package managers that install your dependencies, with that version of
   Node.js.
 - Adds arguments to tasks that run `node`, or turns on the V8 profiler for them.
-- Optionally writes the version to `.nvmrc` or `.node-version`, for tools outside of moon.
+- Optionally writes the version to `.nvmrc` or `.node-version`, for tools outside of Moon.
 - Detects which projects and tasks use Node.js, and prepares them for Docker builds.
 
 Enable it whenever your repository runs code on Node.js, or uses npm, Nub, pnpm, or Yarn.
@@ -25,9 +25,9 @@ specific to Node.js, wherever it's implemented.
 
 Before enabling the Node.js toolchain, make sure you have the following:
 
-- **Node.js** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon
+- **Node.js** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon
   installs Node.js for you. Otherwise, a `node` binary must be available on your `PATH`. See
-  [installing with proto](#installing-with-proto) for the supported platforms.
+  [installing with Proto](#installing-with-proto) for the supported platforms.
 - **JavaScript toolchain** - The [JavaScript toolchain](./index.mdx) installs dependencies, puts
   `node_modules/.bin` on `PATH`, and locates the dependencies root that the Node.js toolchain sets
   up its environment in, so [`moon toolchain add`](../../commands/toolchain/add.mdx) adds it for
@@ -35,7 +35,7 @@ Before enabling the Node.js toolchain, make sure you have the following:
 
 ### Repository structure
 
-The Node.js toolchain supports the following repository layouts. Directories only become moon
+The Node.js toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>).
@@ -84,7 +84,7 @@ Version files like `.nvmrc` typically live at the repository root (see
 
 ## Installation
 
-The Node.js toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+The Node.js toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
 locator is required. Enable it by adding a `node` entry to
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
@@ -118,7 +118,7 @@ lockfile), and that package manager's toolchain.
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Node.js for you
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install Node.js for you
 (see [tool management](#tier-3-tool-management)).
 
 ## Configuration
@@ -137,7 +137,7 @@ The following settings are available under the `node` entry of
   of a Node.js version manager: `.node-version` for `nodenv`, or `.nvmrc` for `nvm`. Not set by
   default. See [syncing a version manager config](#syncing-a-version-manager-config).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  Node.js to download and install through proto. When not defined, the `node` binary on your `PATH`
+  Node.js to download and install through Proto. When not defined, the `node` binary on your `PATH`
   is used.
 
 <ConfigTabs
@@ -267,8 +267,8 @@ in the profiling guide, which also covers
 
 ### Syncing a version manager config
 
-Keeps a version manager's config file in line with the version of Node.js that moon installs, so
-tools outside of moon that read it, like nvm, nodenv, or fnm, use the same version. Enable it with
+Keeps a version manager's config file in line with the version of Node.js that Moon installs, so
+tools outside of Moon that read it, like nvm, nodenv, or fnm, use the same version. Enable it with
 the `syncVersionManagerConfig` setting, and it runs while
 [setting up the environment](#setting-up-the-environment).
 
@@ -285,7 +285,7 @@ the `syncVersionManagerConfig` setting, and it runs while
   }}
 />
 
-With the configuration above, moon writes the version to `.nvmrc` (or `.node-version` for
+With the configuration above, Moon writes the version to `.nvmrc` (or `.node-version` for
 `nodenv`) in each of the JavaScript toolchain's
 [dependencies roots](./index.mdx#locating-dependencies-root):
 
@@ -335,7 +335,7 @@ The Node.js toolchain integrates with the following steps of the
 
 ### Version detection
 
-When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the Node.js
+When running [`moon toolchain add`](../../commands/toolchain/add.mdx), Moon detects the Node.js
 version from the following files, and uses the first match:
 
 1. `.nvmrc` - The first line that isn't empty or a comment (`#` or `//`). A leading `v`, like
@@ -380,7 +380,7 @@ toolchain also adds the JavaScript toolchain.
 ### Extending tasks
 
 - **Commands** - When a task that uses the Node.js toolchain runs a
-  [`command`](/moon/api/TaskConfig#command) of `node` or `nodejs`, moon inserts arguments between the
+  [`command`](/moon/api/TaskConfig#command) of `node` or `nodejs`, Moon inserts arguments between the
   executable and the task's own arguments. They come from `executeArgs` (see
   [execution arguments](#execution-arguments)), and from `profileExecution` when it's enabled (see
   [profiling](#profiling)). Other commands are left untouched.
@@ -392,12 +392,12 @@ extends them when it's enabled, for example by adding `node_modules/.bin` direct
 
 The [JavaScript toolchain](./index.mdx#installing-and-deduping-dependencies) handles this for
 Node.js when `packageManager` is `npm`, `nub`, `pnpm`, or `yarn`. These package managers run on
-Node.js, so moon sets up Node.js before installing, and runs the install command with the configured
+Node.js, so Moon sets up Node.js before installing, and runs the install command with the configured
 version of Node.js on `PATH`.
 
 ### Setting up the environment
 
-Before installing dependencies, moon sets up the Node.js environment in each of the JavaScript
+Before installing dependencies, Moon sets up the Node.js environment in each of the JavaScript
 toolchain's [dependencies roots](./index.mdx#locating-dependencies-root), which writes `.nvmrc` or
 `.node-version` when `syncVersionManagerConfig` is enabled (see
 [syncing a version manager config](#syncing-a-version-manager-config)). Each root uses a single
@@ -406,10 +406,10 @@ toolchain's [dependencies roots](./index.mdx#locating-dependencies-root), which 
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Node.js
-through [proto](../../../../proto/docs/index.mdx), by downloading a prebuilt archive.
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Node.js
+through [Proto](../../../../proto/docs/index.mdx), by downloading a prebuilt archive.
 
 - **Versions** - `version` accepts a full version (`24.12.0`), a partial version or requirement
   (`24`, `^24.12`), or an alias: `latest` (or `node`), `stable` or `lts` for the latest LTS release,
@@ -425,17 +425,17 @@ through [proto](../../../../proto/docs/index.mdx), by downloading a prebuilt arc
   `dist-url-unofficial`, and `index-url` settings under `[tools.node]` in
   [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>).
 - **Executables** - Each release provides `node`, along with the bundled `npm` and `npx`. Installed
-  versions are stored in proto's store (`~/.proto/tools/node/<version>`, or under `$PROTO_HOME`),
-  and shared with proto and other workspaces.
+  versions are stored in Proto's store (`~/.proto/tools/node/<version>`, or under `$PROTO_HOME`),
+  and shared with Proto and other workspaces.
 
 Since the bundled npm sits next to `node`, tasks can run `npm` and `npx` without any extra
 configuration. If the [npm toolchain](./npm.mdx) is enabled without a `version`, it's this bundled
 npm that installs your dependencies. To manage npm separately, configure a `version` for the npm
-toolchain, which proto installs as its own tool. On `PATH`, a toolchain's executables come before
+toolchain, which Proto installs as its own tool. On `PATH`, a toolchain's executables come before
 those of the toolchains it requires, so tasks that use the npm toolchain run its npm, even when the
 task runs `node`. [pnpm](./pnpm.mdx) and [Yarn](./yarn.mdx) aren't
-bundled with Node.js, so they're always managed by their own toolchains. proto's `bundled-npm`
-setting doesn't apply when moon installs Node.js, as moon doesn't run proto's post-install hooks.
+bundled with Node.js, so they're always managed by their own toolchains. Proto's `bundled-npm`
+setting doesn't apply when Moon installs Node.js, as Moon doesn't run Proto's post-install hooks.
 
 ## Caveats
 

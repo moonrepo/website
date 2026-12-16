@@ -9,10 +9,10 @@ builds, batteries-included tooling, and single-binary deployments. It's a
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `go` ID, so it
 works without configuring a plugin.
 
-proto downloads the official prebuilt distributions of Go from `dl.google.com`, so each project can
+Proto downloads the official prebuilt distributions of Go from `dl.google.com`, so each project can
 pin the Go version it's built with, and every developer and CI job uses the same one. It provides
 the `go` and `gofmt` [executables](<../(fundamentals)/(plugin)/tool.mdx#executables>), each with a
-shim and a binary of its own, and `go` is the primary. proto also reads the version that a module
+shim and a binary of its own, and `go` is the primary. Proto also reads the version that a module
 declares in `go.mod` or `go.work`, points `GOROOT` at the version it runs, and puts the executables
 that `go install` creates on `PATH`.
 
@@ -47,7 +47,7 @@ go = "1.26.2"
 
 Besides versions and ranges, Go supports the `latest`
 [alias](<../(fundamentals)/version-spec.mdx#built-in-aliases>), but not `canary`. See
-[versions & aliases](#versions--aliases) for how Go's versions map to proto's.
+[versions & aliases](#versions--aliases) for how Go's versions map to Proto's.
 
 Every download is verified against the `.sha256` file that Go publishes alongside each archive (see
 [SHA checksums](../advanced/checksums.mdx#sha-checksums)).
@@ -56,7 +56,7 @@ Every download is verified against the `.sha256` file that Go publishes alongsid
 
 Pass `--build` to [`proto install`](../commands/install.mdx) to
 [build Go from source](../guides/build-from-source.mdx), instead of downloading a prebuilt. It's
-supported on the same platforms as the prebuilts. proto downloads the source of the release's tag
+supported on the same platforms as the prebuilts. Proto downloads the source of the release's tag
 from GitHub, and runs Go's `make.bash` (`make.bat` on Windows), which compiles the toolchain
 without running Go's test suite.
 
@@ -68,7 +68,7 @@ $ proto install go 1.26.2 --build
 The build needs:
 
 - An existing `go` on `PATH` to bootstrap with, as Go is written in Go, like a prebuilt version
-  installed with proto. It must be recent enough for the version you're building, as described in
+  installed with Proto. It must be recent enough for the version you're building, as described in
   Go's [installing from source](https://go.dev/doc/install/source) guide.
 
 ## Configuration
@@ -115,7 +115,7 @@ As it's about your own shell, set it in your user
 gobin = true
 ```
 
-proto appends to the profile that [`proto setup`](../commands/setup.mdx) chose, and only when the
+Proto appends to the profile that [`proto setup`](../commands/setup.mdx) chose, and only when the
 profile doesn't mention `GOBIN` already, so installing more versions doesn't add the lines again.
 For Bash and Zsh, they look like this:
 
@@ -136,9 +136,9 @@ $ proto install go -- --no-gobin
 
 ### Execution environment
 
-Whenever Go runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+Whenever Go runs through Proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto:
 
 - Sets `GOROOT` to the directory of the version it runs, like `~/.proto/tools/go/1.26.2`. Without
   it, a `GOROOT` inherited from another Go installation, like one exported by goenv or an old shell
@@ -150,7 +150,7 @@ Whenever Go runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#s
 ### Global packages
 
 `go install` writes the executables of the packages it installs to a single directory: `$GOBIN`
-when it's set, or the `bin` directory of your `GOPATH` (`~/go` by default) otherwise. proto looks
+when it's set, or the `bin` directory of your `GOPATH` (`~/go` by default) otherwise. Proto looks
 for their executables in the following directories, in order, skipping any whose environment
 variable isn't set:
 
@@ -162,7 +162,7 @@ These directories are shared by every Go version, so a tool installed with one v
 working after you switch, and they're outside the [store](<../(fundamentals)/store.mdx>), so
 [`proto uninstall go`](../commands/uninstall.mdx) leaves them in place.
 
-proto adds these directories to `PATH` whenever Go runs through proto, and with
+Proto adds these directories to `PATH` whenever Go runs through Proto, and with
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>). With shims alone, add the
 directory that [`proto bin go --dir globals`](../commands/bin.mdx) prints to your `PATH` yourself,
 or enable [`gobin`](#gobin).
@@ -171,20 +171,20 @@ or enable [`gobin`](#gobin).
 # Install a global package
 $ go install golang.org/x/tools/gopls@latest
 
-# Print the directories that proto looks in
+# Print the directories that Proto looks in
 $ proto bin go --dir globals --all
 ```
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a Go version from the following
 files, checked in this order in each directory:
 
 1. `go.mod` - The file that defines a module.
 2. `go.work` - The file that defines a workspace of several modules.
 
-From each file, proto reads the `toolchain` line when it names a version, like
+From each file, Proto reads the `toolchain` line when it names a version, like
 `toolchain go1.26.2`, and the `go` line otherwise, like `go 1.25`. The `toolchain` line wins, as Go
 runs at least that version, and would download it itself otherwise. A line like `toolchain default`
 is ignored, and a file with neither line is skipped.
@@ -197,13 +197,13 @@ go 1.25
 toolchain go1.26.2
 ```
 
-Both lines are minimums, so proto reads them the same way: the file above becomes the requirement
+Both lines are minimums, so Proto reads them the same way: the file above becomes the requirement
 `^1.26.2`, which matches 1.26.2 and every later Go 1 release.
 [Like any requirement](<../(fundamentals)/version-spec.mdx#requirements-and-ranges>), it resolves to
 the highest matching version that's installed, or the newest matching release when none is. To run
 an exact version, pin it in a [`.prototools`](<../(fundamentals)/config.mdx>).
 
-proto only reads these files, so [`proto pin --tool-native`](../commands/pin.mdx) isn't supported
+Proto only reads these files, so [`proto pin --tool-native`](../commands/pin.mdx) isn't supported
 for Go. Update them with Go itself, like `go get go@1.26.2`, or `go get toolchain@go1.26.2`. Like
 other ecosystem files, they don't activate Go on their own, as shell activation only activates
 tools that are pinned in a [`.prototools`](<../(fundamentals)/config.mdx>) (see
@@ -214,9 +214,9 @@ tools that are pinned in a [`.prototools`](<../(fundamentals)/config.mdx>) (see
 ### Versions & aliases
 
 Go doesn't use [semantic versions](<../(fundamentals)/version-spec.mdx#semantic-versions>) for all
-of its releases, so proto converts them:
+of its releases, so Proto converts them:
 
-| Go version   | proto version |
+| Go version   | Proto version |
 | ------------ | ------------- |
 | `go1.26.2`   | `1.26.2`      |
 | `go1.20`     | `1.20.0`      |
@@ -226,7 +226,7 @@ of its releases, so proto converts them:
 Releases before Go 1.21, and pre-releases, leave out trailing zeros, and pre-releases have no `-`
 before their identifier. When choosing a version:
 
-- **Write proto's form** on the command line and in
+- **Write Proto's form** on the command line and in
   [`.prototools`](<../(fundamentals)/config.mdx>), like `1.20.0` or `1.27.0-rc1`. Go's own names,
   like `go1.20` or `1.27rc1`, aren't valid there.
 - **Partial versions are requirements.** `1.20` is a
@@ -237,9 +237,9 @@ before their identifier. When choosing a version:
   as a full version, like `1.27.0-rc1`.
 - **Version files keep Go's form.** `go.mod` and `go.work` are written the way Go expects, with a
   bare version on the `go` line, like `go 1.25`, and a release name on the `toolchain` line, like
-  `toolchain go1.26.2`. proto converts both when it [reads them](#version-files).
+  `toolchain go1.26.2`. Proto converts both when it [reads them](#version-files).
 
-Run [`proto versions go`](../commands/versions.mdx) to list every version as proto names it.
+Run [`proto versions go`](../commands/versions.mdx) to list every version as Proto names it.
 
 ### Toolchain switching
 
@@ -247,10 +247,10 @@ Go can switch versions on its own. When `go.mod` or `go.work` requires a newer G
 running, and `GOTOOLCHAIN` is `auto` (the default), `go` downloads that version into its module
 cache, and runs it instead. See [Go toolchains](https://go.dev/doc/toolchain).
 
-As proto [detects](#version-files) the version from the same lines, the Go it runs usually satisfies
+As Proto [detects](#version-files) the version from the same lines, the Go it runs usually satisfies
 them already. But when a [`.prototools`](<../(fundamentals)/config.mdx>) pins an older Go than
-`go.mod` requires, Go runs a version that proto didn't install. To make Go fail instead, so the
-version stays under proto's control, set `GOTOOLCHAIN` to `local`:
+`go.mod` requires, Go runs a version that Proto didn't install. To make Go fail instead, so the
+version stays under Proto's control, set `GOTOOLCHAIN` to `local`:
 
 ```toml title=".prototools"
 go = "1.26.2"
@@ -266,14 +266,14 @@ A `go.mod` that needs a newer Go then fails with an error from Go, and the fix i
 ### Builds fail with mismatched versions
 
 Errors like `compile: version "go1.25.0" does not match go tool version "go1.26.2"` mean that `go`
-is using the `GOROOT` of another installation. proto sets `GOROOT` when Go runs through it, but not
+is using the `GOROOT` of another installation. Proto sets `GOROOT` when Go runs through it, but not
 when Go runs from a [binary](<../(fundamentals)/workflows.mdx#binary-linking>) in `~/.proto/bin`,
 or by its full path. Remove any `GOROOT` export from your shell profile, as Go finds its own root
 from the location of its executable, and run `go env GOROOT` to check which one is used.
 
 ### A different Go version runs
 
-If `go version` prints a version you didn't install with proto, Go probably switched toolchains
+If `go version` prints a version you didn't install with Proto, Go probably switched toolchains
 (see [toolchain switching](#toolchain-switching)). Otherwise, follow
 [a tool runs the wrong version](../guides/troubleshooting.mdx#a-tool-runs-the-wrong-version).
 

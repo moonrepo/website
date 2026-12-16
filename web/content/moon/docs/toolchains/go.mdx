@@ -5,13 +5,13 @@ title: Go
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The Go toolchain integrates [Go](https://go.dev) into moon. With it enabled, moon:
+The Go toolchain integrates [Go](https://go.dev) into Moon. With it enabled, Moon:
 
 - Infers project relationships from your package imports, so you don't have to declare them.
 - Downloads module dependencies before tasks run, and installs Go binaries like linters and code
   generators.
 - Includes module dependencies, the host platform, and Go's target platform in task hashes.
-- Downloads and installs a pinned version of Go through [proto](../../../proto/docs/index.mdx), so
+- Downloads and installs a pinned version of Go through [Proto](../../../proto/docs/index.mdx), so
   every developer and CI machine runs the same Go.
 - Detects which projects and tasks use Go, for task inheritance and Docker builds.
 
@@ -22,20 +22,20 @@ module per project, or a `go.work` workspace.
 
 Before enabling the Go toolchain, make sure you have the following:
 
-- **Go** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs
+- **Go** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs
   Go for you. Otherwise, a `go` binary must be available on your `PATH`.
 - **`go` on your `PATH` for relationship inference** - Relationships are inferred by running
-  `go list` while the project graph is built, before moon sets up any toolchains. This uses the
-  `go` found on your `PATH` (a system install, or proto's shims), even when moon manages the
+  `go list` while the project graph is built, before Moon sets up any toolchains. This uses the
+  `go` found on your `PATH` (a system install, or Proto's shims), even when Moon manages the
   version. Without one, only relationships declared in `go.mod` are resolved. See
   [inferring relationships from imports](#inferring-relationships-from-imports).
 - **A `go.mod`** - Each project needs a `go.mod`, either its own or one in a parent directory, so
-  moon can resolve its import path. Projects with their own `go.mod` are also detected and aliased
+  Moon can resolve its import path. Projects with their own `go.mod` are also detected and aliased
   automatically (see [repository structure](#repository-structure)).
 
 ### Repository structure
 
-The Go toolchain supports the following repository layouts. Directories only become moon
+The Go toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>).
@@ -113,7 +113,7 @@ See [locating dependencies root](#locating-dependencies-root) for how the root i
 
 ## Installation
 
-The Go toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+The Go toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
 locator is required. Enable it by adding a `go` entry to
 [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../commands/toolchain/add.mdx), which writes the entry for you. It also
@@ -136,7 +136,7 @@ $ moon toolchain add go --yes
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Go for you
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install Go for you
 (see [tool management](#tier-3-tool-management)).
 
 ## Configuration
@@ -168,11 +168,11 @@ The following settings are available under the `go` entry of
 - `tidyOnChange` <TypeLabel type="boolean" /> - Run `go mod tidy` after installing dependencies.
   Only applies to modules with a `go.sum`, outside of Go workspaces, and never in CI. Defaults to
   `false`. See [tidying modules](#tidying-modules).
-- `vendorDir` <TypeLabel type="string" /> - **Deprecated.** Unused, as moon never deletes the
+- `vendorDir` <TypeLabel type="string" /> - **Deprecated.** Unused, as Moon never deletes the
   vendor directory, which is committed source that Go builds from. See
   [vendoring dependencies](#vendoring-dependencies).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version
-  of Go to download and install through proto. When not defined, the `go` binary on your `PATH` is
+  of Go to download and install through Proto. When not defined, the `go` binary on your `PATH` is
   used.
 - `workspaces` <TypeLabel type="boolean" /> - Support Go workspaces by locating `go.work` files,
   and installing their dependencies from the workspace's directory. When enabled, a `go.work` takes
@@ -222,18 +222,18 @@ the settings of the project at that root (see
 
 ### Inferring relationships from imports
 
-moon infers project dependencies from the packages each project imports, so there's no need to
+Moon infers project dependencies from the packages each project imports, so there's no need to
 repeat them in [`dependsOn`](/moon/api/ProjectConfig#dependson). It's enabled by default, and it
 runs while building the [project graph](<../(fundamentals)/project-graph.mdx>).
 
-To match imports to projects, moon resolves an _import path_ for every project: the module path of
+To match imports to projects, Moon resolves an _import path_ for every project: the module path of
 the closest `go.mod` at or above the project's directory (up to the workspace root), joined with
 the project's directory relative to that module. For example, with a root module of
 `example.com/org`, a project at `pkg/utils` resolves to `example.com/org/pkg/utils`. Projects
 without a `go.mod` at or above them have no import path, so imports never resolve to them, and no
 relationships are inferred from their own imports.
 
-moon then runs `go list` once in each module's root, with a pattern for each project in that
+Moon then runs `go list` once in each module's root, with a pattern for each project in that
 module, and assigns every reported package to the project whose directory contains it. The deepest
 project wins, so a parent project never picks up the packages of projects nested beneath it.
 
@@ -254,7 +254,7 @@ longest matching prefix wins, so a module at the root never shadows the projects
 - The `./...` pattern can be customized with `inferRelationshipsPackages`, relative to each
   project.
 - An import that can't be resolved doesn't prevent the others from being inferred. If `go list`
-  fails, moon logs a warning, and infers what it can from the packages that loaded.
+  fails, Moon logs a warning, and infers what it can from the packages that loaded.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -278,7 +278,7 @@ Some relationships are also resolved from `go.mod` directly, without running `go
 
 ### Go workspaces
 
-moon supports [Go workspaces](https://go.dev/ref/mod#workspaces), where a `go.work` file ties
+Moon supports [Go workspaces](https://go.dev/ref/mod#workspaces), where a `go.work` file ties
 several modules together so they share a single dependencies root and install. It's enabled by
 default, and it runs when locating the dependencies root and installing dependencies.
 
@@ -304,7 +304,7 @@ exists. Setting the `GOWORK` environment variable to `off` disables it as well, 
 
 ### Installing binaries
 
-moon can install Go binaries with `go install`, so every
+Moon can install Go binaries with `go install`, so every
 developer and CI machine has the same tools. Enable it with the `bins` setting, and it runs while
 [setting up the environment](#setting-up-the-environment), before installing dependencies.
 
@@ -322,7 +322,7 @@ developer and CI machine has the same tools. Enable it with the `bins` setting, 
 />
 
 Each binary is installed with its own `go install -v` command in the dependencies root, with
-`GOBIN` set to Go's global binaries directory, so binaries land where moon looks for them.
+`GOBIN` set to Go's global binaries directory, so binaries land where Moon looks for them.
 
 - Binaries without a version (or with `@latest`) are skipped when an executable of the same name
   already exists in Go's global binaries directory. The name is the last segment of the package
@@ -334,14 +334,14 @@ Each binary is installed with its own `go install -v` command in the dependencie
   in CI.
 - Arguments from `args` are passed to `go install` before the package path.
 
-Go's global binaries directory is located by proto, and is the first of `$GOBIN`, `$GOPATH/bin`,
-and `~/go/bin` that contains files, falling back to `~/go/bin`. moon adds it to `PATH` for tasks
+Go's global binaries directory is located by Proto, and is the first of `$GOBIN`, `$GOPATH/bin`,
+and `~/go/bin` that contains files, falling back to `~/go/bin`. Moon adds it to `PATH` for tasks
 that use the Go toolchain, whether or not a `version` is configured, so installed binaries can be
 used as task commands (see [extending tasks](#extending-tasks)).
 
 ### Tidying modules
 
-moon can run `go mod tidy` after installing dependencies, to keep `go.mod` and `go.sum` in sync
+Moon can run `go mod tidy` after installing dependencies, to keep `go.mod` and `go.sum` in sync
 with your imports. Enable it with the `tidyOnChange` setting, and it runs after
 [installing dependencies](#installing-and-deduping-dependencies).
 
@@ -361,11 +361,11 @@ settings change. It only applies to modules with a `go.sum`, and is skipped for
 ### Vendoring dependencies
 
 When you vendor dependencies with `go mod vendor`, Go builds from the `vendor` directory instead of
-the module cache, so there's nothing to download. moon detects this with a `vendor/modules.txt` file
+the module cache, so there's nothing to download. Moon detects this with a `vendor/modules.txt` file
 in the dependencies root, and skips installing (and [tidying](#tidying-modules)) dependencies, both
 when running tasks and when pruning Docker images.
 
-The `vendor` directory is committed source, so moon never deletes it, including when running
+The `vendor` directory is committed source, so Moon never deletes it, including when running
 [`moon docker prune`](../commands/docker/prune.mdx). The `vendorDir` setting is deprecated, and has
 no effect.
 
@@ -411,7 +411,7 @@ To skip the download, see [customizing pruning](../guides/docker.mdx#customizing
 
 ### Version detection
 
-When running [`moon toolchain add`](../commands/toolchain/add.mdx), moon detects the Go version
+When running [`moon toolchain add`](../commands/toolchain/add.mdx), Moon detects the Go version
 from the following files, and uses the first match:
 
 1. `go.mod` - The `toolchain` directive, otherwise the `go` directive.
@@ -424,7 +424,7 @@ minimum version, so it's converted to a caret range, for example `go 1.24` becom
 
 ### Extending projects
 
-When building the [project graph](<../(fundamentals)/project-graph.mdx>), moon asks the Go
+When building the [project graph](<../(fundamentals)/project-graph.mdx>), Moon asks the Go
 toolchain to extend each project with information from its `go.mod`:
 
 - **Alias** - When a project has its own `go.mod`, and its `module` path differs from the project
@@ -451,11 +451,11 @@ as `production`:
 ### Extending tasks
 
 When running a task that uses the Go toolchain, whether it's a
-[`command`](/moon/api/TaskConfig#command) or a [`script`](/moon/api/TaskConfig#script), moon:
+[`command`](/moon/api/TaskConfig#command) or a [`script`](/moon/api/TaskConfig#script), Moon:
 
-- Sets `GOTOOLCHAIN=local` when a `version` is configured, so Go always runs the version that moon
+- Sets `GOTOOLCHAIN=local` when a `version` is configured, so Go always runs the version that Moon
   installed, instead of downloading a newer toolchain that a `go.mod` asks for (see
-  [installing with proto](#installing-with-proto)). A `GOTOOLCHAIN` set in your shell takes
+  [installing with Proto](#installing-with-proto)). A `GOTOOLCHAIN` set in your shell takes
   precedence.
 - Prepends Go's global binaries directory to `PATH`, so binaries installed with
   [`bins`](#installing-binaries) can be used as task commands.
@@ -463,7 +463,7 @@ When running a task that uses the Go toolchain, whether it's a
 ### Locating dependencies root
 
 The dependencies root is the directory that Go installs dependencies from, where the `go.mod` (or
-`go.work`) lives. For each project, moon walks up from the project's root looking for each of the
+`go.work`) lives. For each project, Moon walks up from the project's root looking for each of the
 following files in turn, and uses the directory of the first one found:
 
 1. `go.work`, when [Go workspaces](#go-workspaces) are enabled. Its `use` directives are the
@@ -474,13 +474,13 @@ following files in turn, and uses the directory of the first one found:
 
 Each file is searched for in every parent directory before moving on to the next, so a `go.work`
 higher up takes precedence over a module's own `go.mod`. A project that isn't a member of its root,
-like a module that isn't listed in `use`, doesn't have its dependencies installed by moon. The
+like a module that isn't listed in `use`, doesn't have its dependencies installed by Moon. The
 [layout graph](../advanced/layout-graph.mdx) records which root each project belongs to, and can be
 inspected with [`moon layout-graph`](../commands/layout-graph.mdx).
 
 ### Installing and deduping dependencies
 
-Before running a task that uses the Go toolchain, moon installs dependencies in the project's
+Before running a task that uses the Go toolchain, Moon installs dependencies in the project's
 [dependencies root](#locating-dependencies-root):
 
 ```shell
@@ -488,17 +488,17 @@ Before running a task that uses the Go toolchain, moon installs dependencies in 
 $ go mod download
 ```
 
-moon re-installs when the `go.sum` (or `go.work.sum`), the dependencies in `go.mod` files, or the
+Moon re-installs when the `go.sum` (or `go.work.sum`), the dependencies in `go.mod` files, or the
 toolchain's settings change. When a `version` is configured, the command runs with
 `GOTOOLCHAIN=local`. Installing is skipped when dependencies are
 [vendored](#vendoring-dependencies).
 
-After installing locally, moon dedupes dependencies with `go mod tidy`, when `tidyOnChange` is
+After installing locally, Moon dedupes dependencies with `go mod tidy`, when `tidyOnChange` is
 enabled (see [tidying modules](#tidying-modules)).
 
 ### Parsing manifest and lock files
 
-When hashing a task, moon parses the project's `go.mod`, and resolves each `require` entry against
+When hashing a task, Moon parses the project's `go.mod`, and resolves each `require` entry against
 the `go.sum` (or `go.work.sum`) in the [dependencies root](#locating-dependencies-root). The
 resolved checksum is included in the task's hash, so upgrading a dependency only invalidates the
 tasks of projects that require it.
@@ -516,13 +516,13 @@ so they don't change the task's hash. Tasks that set
 
 ### Setting up the environment
 
-Before installing dependencies, moon sets up the Go environment in each
+Before installing dependencies, Moon sets up the Go environment in each
 [dependencies root](#locating-dependencies-root), which installs the binaries configured in `bins`
 with `go install` (see [installing binaries](#installing-binaries)).
 
 ### Hashing task content
 
-When hashing a task that uses the Go toolchain, moon also includes the following in the task's
+When hashing a task that uses the Go toolchain, Moon also includes the following in the task's
 hash:
 
 - The host's operating system, architecture, and libc, as Go builds are platform-specific. This
@@ -535,10 +535,10 @@ hash:
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Go through
-[proto](../../../proto/docs/index.mdx), by downloading a prebuilt archive. Versions that are
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Go through
+[Proto](../../../proto/docs/index.mdx), by downloading a prebuilt archive. Versions that are
 already installed are reused.
 
 - Available versions are loaded from the Git tags of the [golang/go](https://github.com/golang/go)
@@ -552,12 +552,12 @@ already installed are reused.
 - The `go` and `gofmt` executables are made available, with `go` as the primary executable.
 
 Tasks that use the Go toolchain run with the installed Go, with `GOROOT` set to its installation,
-so an inherited `GOROOT` doesn't mix in another Go's standard library. moon
+so an inherited `GOROOT` doesn't mix in another Go's standard library. Moon
 also prepends Go's global binaries directories to `PATH` (see
-[installing with proto](<../(fundamentals)/toolchain.mdx#installing-with-proto>)).
+[installing with Proto](<../(fundamentals)/toolchain.mdx#installing-with-proto>)).
 
 Tasks, installs, and `bins` also run with `GOTOOLCHAIN=local` (unless it's set in your shell), so
-Go never downloads and runs a different toolchain than the one moon installed. As a result, a
+Go never downloads and runs a different toolchain than the one Moon installed. As a result, a
 `go.mod` or `go.work` that requires a newer Go than `version` fails with Go's own error, and
 `version` should be bumped to match.
 
@@ -569,8 +569,8 @@ Go never downloads and runs a different toolchain than the one moon installed. A
   install, and hash its dependencies.
 - **`go.work` members must be child directories.** `use` directives that point outside the
   `go.work` directory (starting with `..`) are ignored, and modules that aren't listed in `use`
-  don't have their dependencies installed by moon.
-- **`version` must satisfy your `go.mod` files.** As moon pins the toolchain with
+  don't have their dependencies installed by Moon.
+- **`version` must satisfy your `go.mod` files.** As Moon pins the toolchain with
   `GOTOOLCHAIN=local`, Go won't download a newer version for a module that requires one. Bump
   `version` when you raise a `go` or `toolchain` directive.
 - **New Go files don't refresh inferred relationships on their own.** The project graph is rebuilt

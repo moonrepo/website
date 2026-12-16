@@ -132,7 +132,7 @@ function ToolCard({
 	name,
 	title,
 }: ToolCardProps) {
-	const wrapperClass = name === 'proto' ? 'theme-proto' : 'theme-moon';
+	const wrapperClass = href === '/proto' ? 'theme-proto' : 'theme-moon';
 
 	return (
 		<div className={cn('min-w-0', wrapperClass)}>
@@ -203,7 +203,7 @@ function Tools() {
 				eyebrowClass="text-moon-700 dark:text-moon-300"
 				href="/moon"
 				logo={<MoonLogo />}
-				name="moon"
+				name="Moon"
 				title="Never run the same task twice"
 			/>
 
@@ -222,7 +222,7 @@ function Tools() {
 					eyebrowClass="text-proto-800 dark:text-proto-300"
 					href="/proto"
 					logo={<ProtoLogo />}
-					name="proto"
+					name="Proto"
 					title="Never switch versions by hand again"
 				/>
 			</div>
@@ -236,7 +236,7 @@ function Packages() {
 			icon: <Puzzle />,
 			title: 'WASM plugins',
 			tag: 'Platform',
-			body: 'Extend moon and proto with plugins written in Rust that compiles to WebAssembly.',
+			body: 'Extend Moon and Proto with plugins written in Rust that compiles to WebAssembly.',
 			href: '/wasm/docs',
 			label: 'Plugin docs',
 		},
@@ -246,13 +246,13 @@ function Packages() {
 			tag: 'Rust crate',
 			body: 'Layered configuration and schemas. Load, merge, and validate config, then generate types from the same structs.',
 			href: '/schematic',
-			label: 'Explore schematic',
+			label: 'Explore Schematic',
 		},
 		{
 			icon: <SquareTerminal />,
 			title: 'Starbase',
 			tag: 'Rust crate',
-			body: 'The framework for command line apps and developer tools that moon and proto are built on.',
+			body: 'The framework for command line apps and developer tools that Moon and Proto are built on.',
 			href: 'https://github.com/moonrepo/starbase',
 			label: 'View on GitHub',
 		},
@@ -310,7 +310,7 @@ function Together() {
 		{
 			label: '1 · Configure',
 			labelClass: accent,
-			title: 'schematic',
+			title: 'Schematic',
 			body: (
 				<>
 					Configure your environment. Pin tools in{' '}
@@ -322,13 +322,13 @@ function Together() {
 		{
 			label: '2 · Install',
 			labelClass: 'text-proto-800 dark:text-proto-300',
-			title: 'proto',
+			title: 'Proto',
 			body: 'Installs every pinned tool, the same way on macOS, Linux, and Windows.',
 		},
 		{
 			label: '3 · Build',
 			labelClass: 'text-moon-700 dark:text-moon-300',
-			title: 'moon',
+			title: 'Moon',
 			body: 'Runs the tasks your change affects, and restores the rest from cache.',
 		},
 		{
@@ -400,7 +400,7 @@ moon ci          # runs what changed`}
 						<Puzzle className={cn('size-6 shrink-0', icon)} />
 						<Text className="flex-1" variant="small">
 							<strong>WASM plugins extend every step:</strong> new tools for
-							proto, and new toolchains and extensions for moon.{' '}
+							Proto, and new toolchains and extensions for Moon.{' '}
 							<a className={cn(textLink, 'shrink-0')} href="/wasm/docs">
 								Documentation
 								<ArrowRight className="size-4" />
@@ -430,12 +430,12 @@ function Principles() {
 				{
 					icon: <Puzzle />,
 					title: 'Extensible with WASM',
-					body: 'Every proto tool and moon toolchain is a WebAssembly plugin. Write your own in any language that compiles to WASM.',
+					body: 'Every Proto tool and Moon toolchain is a WebAssembly plugin. Write your own in any language that compiles to WASM.',
 				},
 				{
 					icon: <Layers />,
 					title: 'Adopt one step at a time',
-					body: 'proto reads the version files you already have, and moon only manages the projects you point it at.',
+					body: 'Proto reads the version files you already have, and Moon only manages the projects you point it at.',
 				},
 				{
 					icon: <Bot />,
@@ -480,10 +480,10 @@ function Languages() {
 						href="/proto/docs/tool#built-in-tools"
 						variant="secondary"
 					>
-						proto tools
+						Proto tools
 					</ButtonLink>
 					<ButtonLink href="/moon/docs/toolchain" variant="secondary">
-						moon toolchains
+						Moon toolchains
 					</ButtonLink>
 				</div>
 			}
@@ -492,7 +492,7 @@ function Languages() {
 				icon: <BrandIcon className="size-12" icon={language.icon} />,
 				label: language.label,
 			}))}
-			subtitle="proto installs Node, Python, Go, Rust, and many more by name, and moon
+			subtitle="Proto installs Node, Python, Go, Rust, and many more by name, and Moon
 				builds on them with toolchains for the most popular languages. Anything
 				else with a command still runs as a task."
 			title="Every language, one ecosystem"
@@ -570,11 +570,11 @@ function Faq() {
 		<FaqBlock
 			questions={[
 				{
-					question: 'Do I need both moon and proto?',
+					question: 'Do I need both Moon and Proto?',
 					answer: (
 						<>
-							No. Each works on its own: proto manages tool versions, and moon
-							runs your tasks. When you use both, moon reads the same{' '}
+							No. Each works on its own: Proto manages tool versions, and Moon
+							runs your tasks. When you use both, Moon reads the same{' '}
 							<code className={code}>.prototools</code>, so versions are pinned
 							in one place.
 						</>
@@ -583,17 +583,17 @@ function Faq() {
 				{
 					question: 'Which one should I start with?',
 					answer:
-						'If you’re juggling language versions across projects, start with proto. If CI is slow, or your repository has many projects, start with moon. You can add the other later.',
+						'If you’re juggling language versions across projects, start with Proto. If CI is slow, or your repository has many projects, start with Moon. You can add the other later.',
 				},
 				{
 					question: 'Is there a paid tier?',
 					answer:
-						'No. Every tool and library is MIT licensed, and every feature is free. You can even host moon’s remote cache yourself.',
+						'No. Every tool and library is MIT licensed, and every feature is free. You can even host Moon’s remote cache yourself.',
 				},
 				{
 					question: 'Do I need to know Rust?',
 					answer:
-						'No. moon and proto are command line tools configured with plain files, and plugins can be written in any language that compiles to WebAssembly. Rust only matters if you use schematic or starbase in your own projects.',
+						'No. Moon and Proto are command line tools configured with plain files, and plugins can be written in any language that compiles to WebAssembly. Rust only matters if you use Schematic or Starbase in your own projects.',
 				},
 			]}
 		/>

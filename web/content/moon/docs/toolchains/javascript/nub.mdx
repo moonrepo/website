@@ -5,9 +5,9 @@ title: Nub
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The Nub toolchain integrates [Nub](https://nubjs.com/) into moon. With it enabled, moon:
+The Nub toolchain integrates [Nub](https://nubjs.com/) into Moon. With it enabled, Moon:
 
-- Downloads and installs a pinned version of Nub through [proto](../../../../proto/docs/index.mdx),
+- Downloads and installs a pinned version of Nub through [Proto](../../../../proto/docs/index.mdx),
   so every developer and CI machine runs the same Nub.
 - Detects which projects and tasks use Nub, from files like `nub.lock` and commands like `nub`.
 - Installs dependencies with `nub install` before running tasks whenever they change, and dedupes
@@ -37,13 +37,13 @@ Before enabling the Nub toolchain, make sure you have the following:
 - **JavaScript toolchain** - The [JavaScript toolchain](./index.mdx), with its `packageManager`
   setting set to `nub`. On its own, the Nub toolchain only installs Nub and detects usage. It doesn't
   install dependencies, read workspace members, or parse `nub.lock`.
-- **Nub** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs
+- **Nub** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs
   Nub for you. Otherwise, a `nub` binary must be available on your `PATH`.
 - **`package.json`** - At the root of your workspace, and in each JavaScript project.
 
 ### Repository structure
 
-The Nub toolchain supports the following repository layouts. Directories only become moon
+The Nub toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>).
@@ -98,7 +98,7 @@ managers (see the [JavaScript toolchain](./index.mdx#repository-structure)). See
 
 ## Installation
 
-The Nub toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+The Nub toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
 locator is required. Enable it by adding a `nub` entry to
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
@@ -134,7 +134,7 @@ otherwise defaults to `nub`.
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Nub for you
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install Nub for you
 (see [tool management](#tier-3-tool-management)).
 
 ## Configuration
@@ -147,7 +147,7 @@ The following settings are available under the `nub` entry of
   [`moon docker prune`](../../commands/docker/prune.mdx). They're not passed to `nub dedupe`.
   Defaults to `[]`.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  Nub to download and install through [proto](../../../../proto/docs/index.mdx). When not defined,
+  Nub to download and install through [Proto](../../../../proto/docs/index.mdx). When not defined,
   the `nub` binary on your `PATH` is used. A fully-qualified version is also synced to `package.json`
   (see [setting up the environment](#setting-up-the-environment)).
 
@@ -193,7 +193,7 @@ When disabling Nub for a project that uses the JavaScript toolchain, disable `ja
 ### Repository ownership
 
 Nub can install dependencies in a repository that another package manager owns, using that package
-manager's lockfile and configuration files, so you can adopt Nub without migrating. moon follows Nub,
+manager's lockfile and configuration files, so you can adopt Nub without migrating. Moon follows Nub,
 and determines the owner of each dependencies root from the first of the following that names a
 package manager:
 
@@ -202,7 +202,7 @@ package manager:
 3. A lockfile in the root, checked in order: `nub.lock`, `pnpm-lock.yaml`, `package-lock.json`,
    `npm-shrinkwrap.json`, `yarn.lock`, and `bun.lock`.
 
-When none of these exist, Nub owns the repository. The owner changes how moon works with Nub:
+When none of these exist, Nub owns the repository. The owner changes how Moon works with Nub:
 
 - **Workspace files** - Workspace members and catalogs are read from `pnpm-workspace.yaml` when
   pnpm owns the repository, and catalogs from `.yarnrc.yml` when Yarn owns it. Otherwise, they're
@@ -221,7 +221,7 @@ When none of these exist, Nub owns the repository. The owner changes how moon wo
 
 The [JavaScript toolchain](./index.mdx#syncing-operations) handles this for Nub when
 `packageManager` is `nub`. When its `syncProjectWorkspaceDependencies` setting is enabled (the
-default), it writes each project's moon dependencies, like
+default), it writes each project's Moon dependencies, like
 [`dependsOn`](/moon/api/ProjectConfig#dependson), to the project's `package.json`, formatted with its
 `dependencyVersionFormat` setting.
 
@@ -273,7 +273,7 @@ The Nub toolchain integrates with the following steps of the
 
 ### Version detection
 
-When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the Nub version
+When running [`moon toolchain add`](../../commands/toolchain/add.mdx), Moon detects the Nub version
 from the following files, and uses the first match:
 
 1. `package.json` - The first valid version found in the following fields, in order:
@@ -291,7 +291,7 @@ The Nub toolchain requires the [Node.js toolchain](./node.mdx), so Node.js is se
 doesn't need Node.js to install, but it runs `package.json` scripts with the `node` on `PATH`, which
 the Node.js toolchain provides. As a task's toolchains include the toolchains they require, tasks
 that use Nub, whether inferred or detected from a `nub` command, also use the Node.js toolchain, so
-they run on the Node.js version that moon manages.
+they run on the Node.js version that Moon manages.
 
 In turn, the [JavaScript toolchain](./index.mdx#requiring-other-toolchains) requires the Nub
 toolchain when `packageManager` is `nub`, so Nub is set up before dependencies are installed.
@@ -316,7 +316,7 @@ packages.
 The [JavaScript toolchain](./index.mdx#locating-dependencies-root) handles this for Nub when
 `packageManager` is `nub`. The dependencies root is the directory where Nub installs
 dependencies, and where the `nub.lock` (or another lockfile that Nub operates on) lives. For each
-project, moon walks up from the project's root and uses the first directory that contains:
+project, Moon walks up from the project's root and uses the first directory that contains:
 
 1. A lockfile that Nub can operate on: `nub.lock`, `package-lock.json`, `npm-shrinkwrap.json`,
    `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`.
@@ -355,9 +355,9 @@ needs to change. It's left out when `installArgs` already has `--frozen-lockfile
 `--no-frozen-lockfile`.
 
 The Nub toolchain's `installArgs` are appended to `nub install`. For example, with `installArgs` set
-to `["--prefer-offline"]`, moon runs `nub install --prefer-offline`.
+to `["--prefer-offline"]`, Moon runs `nub install --prefer-offline`.
 
-After installing locally, moon dedupes dependencies with `nub dedupe`, unless Yarn
+After installing locally, Moon dedupes dependencies with `nub dedupe`, unless Yarn
 [owns the repository](#repository-ownership).
 
 Production installs for [`moon docker prune`](../../commands/docker/prune.mdx) are covered in
@@ -404,10 +404,10 @@ tools in your repository can't handle a `nub` value.
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Nub through
-[proto](../../../../proto/docs/index.mdx), by downloading a prebuilt archive. Versions that are
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Nub through
+[Proto](../../../../proto/docs/index.mdx), by downloading a prebuilt archive. Versions that are
 already installed are reused.
 
 - Versions are loaded from the `@nubjs/nub` package on the npm registry, so fully-qualified versions
@@ -418,20 +418,20 @@ already installed are reused.
 - Installing is supported on Linux, macOS, and Windows, on x64 and arm64 machines.
 - The `nub`, `nubr` (Nub v0.9.3 and later), and `nubx` executables are made available, with `nub`
   as the primary executable.
-- Nub is installed into proto's store (for example `~/.proto/tools/nub/0.11.2`), and is shared with
+- Nub is installed into Proto's store (for example `~/.proto/tools/nub/0.11.2`), and is shared with
   [`proto install nub`](../../../../proto/docs/commands/install.mdx).
 
-For tasks that use the Nub toolchain, moon also adds Nub's global binaries directories to `PATH`, so
+For tasks that use the Nub toolchain, Moon also adds Nub's global binaries directories to `PATH`, so
 packages installed globally with Nub are available to tasks. Nub v0.9 and later link them into its
 `globalBinDir` setting (`NPM_CONFIG_GLOBAL_BIN_DIR`), or otherwise `~/.local/bin` (or
 `$XDG_BIN_HOME`).
 
 ```shell
-# Print the path to the Nub binary managed by moon
+# Print the path to the Nub binary managed by Moon
 $ moon bin nub
 ```
 
-See the [proto Nub page](../../../../proto/docs/tools/nub.mdx) for more information.
+See the [Proto Nub page](../../../../proto/docs/tools/nub.mdx) for more information.
 
 ## Caveats
 

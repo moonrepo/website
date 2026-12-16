@@ -6,18 +6,18 @@ icon: Layers
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The **workspace** is the root of a moon-managed repository, and the boundary of everything moon
-does. It's where moon discovers [projects](./project.mdx), builds the
+The **workspace** is the root of a Moon-managed repository, and the boundary of everything Moon
+does. It's where Moon discovers [projects](./project.mdx), builds the
 [project graph](./project-graph.mdx) and [task graph](./task-graph.mdx), runs [tasks](./task.mdx),
 and stores its cache. A workspace is marked by a `.moon` directory, typically at the root of your
 repository, and configured by [`.moon/workspace.config`](#configuration).
 
 Most repositories have a single workspace that spans the whole repository, but a workspace can also
-live in a subdirectory, like when moon only manages part of a larger repository.
+live in a subdirectory, like when Moon only manages part of a larger repository.
 
 ## Key characteristics
 
-- **Rooted by a directory** - The directory that contains `.moon` is the workspace root, and moon
+- **Rooted by a directory** - The directory that contains `.moon` is the workspace root, and Moon
   finds it from anywhere inside, so commands work the same from any project.
 - **Configuration driven** - `.moon/workspace.config` is the only required file. Toolchains,
   extensions, and inherited tasks each have their own optional file.
@@ -28,7 +28,7 @@ live in a subdirectory, like when moon only manages part of a larger repository.
 
 ## Workspace root
 
-When you run a command, moon looks for a `.moon` directory in the current working directory, then in
+When you run a command, Moon looks for a `.moon` directory in the current working directory, then in
 each parent directory, until it finds one. That directory becomes the workspace root, and
 workspace-relative paths in configuration are resolved from it.
 
@@ -36,7 +36,7 @@ workspace-relative paths in configuration are resolved from it.
   `.config`. When both exist, `.config/moon` is used.
 - The `MOON_WORKSPACE_ROOT` environment variable skips the search and uses the given directory,
   which must contain a `.moon` or `.config/moon` directory.
-- Your home directory is never a workspace, as `~/.moon` is where moon stores its own global data,
+- Your home directory is never a workspace, as `~/.moon` is where Moon stores its own global data,
   like downloaded plugins.
 
 When no workspace is found, commands fail with an error like "Unable to determine workspace root".
@@ -53,7 +53,7 @@ $ MOON_WORKSPACE_ROOT=/path/to/repo moon projects
 
 ### Directory layout
 
-The `.moon` directory holds configuration, and the files moon generates:
+The `.moon` directory holds configuration, and the files Moon generates:
 
 - `workspace.config` - Configures the workspace, as described on this page. Required.
 - [`toolchains.config`](./toolchain.mdx) - Enables and configures [toolchains](./toolchain.mdx).
@@ -74,7 +74,7 @@ The `cache` and `docker` directories are specific to each machine, and `moon ini
 
 ### Version control integration
 
-moon integrates with Git, the only supported [`vcs.client`](/moon/api/VcsConfig#client), and uses it
+Moon integrates with Git, the only supported [`vcs.client`](/moon/api/VcsConfig#client), and uses it
 for:
 
 - **Changed files** - Files changed in your working tree, or between two revisions, determine which
@@ -85,7 +85,7 @@ for:
 
 Revisions are compared against [`vcs.defaultBranch`](/moon/api/VcsConfig#defaultbranch) (`master`
 unless configured, but [`moon init`](../commands/init.mdx) detects it), using the merge base with
-your current branch. moon also checks the same branch on each of the
+your current branch. Moon also checks the same branch on each of the
 [`vcs.remoteCandidates`](/moon/api/VcsConfig#remotecandidates) (`origin` and `upstream`), and uses
 the most recent divergence point, so a stale local branch or a fork doesn't inflate the list of
 changed files. See [comparing revisions](../guides/ci.mdx#comparing-revisions) for how CI picks its
@@ -159,7 +159,7 @@ crosses one:
 
 ### Code ownership
 
-moon can generate a `CODEOWNERS` file from the [`owners`](./project.mdx#codeowners) of every
+Moon can generate a `CODEOWNERS` file from the [`owners`](./project.mdx#codeowners) of every
 project, so ownership lives next to the code it describes. The workspace's
 [`codeowners`](/moon/api/WorkspaceConfig#codeowners) setting adds rules of its own, and controls how
 the file is generated:
@@ -215,13 +215,13 @@ See the [code generation guide](../guides/codegen.mdx) for how templates are wri
 
 ### Content hashing
 
-Before running a task, moon hashes everything that can affect its result, like its
+Before running a task, Moon hashes everything that can affect its result, like its
 [inputs](./task.mdx#inputs), command, arguments, environment variables, and toolchain versions. When
-the hash matches a previous run, moon restores the cached outputs instead of running the task. The
+the hash matches a previous run, Moon restores the cached outputs instead of running the task. The
 [`hasher`](/moon/api/WorkspaceConfig#hasher) setting tunes how this works:
 
 - [`walkStrategy`](/moon/api/HasherConfig#walkstrategy) <TypeLabel type="enum" /> - How a project's files are collected. With
-  `vcs` (the default), moon asks Git for the project's tracked, modified, and untracked files, which
+  `vcs` (the default), Moon asks Git for the project's tracked, modified, and untracked files, which
   skips ignored files and is faster than walking the file system. With `glob`, or when Git is
   unavailable, the file system is walked instead. The `glob` strategy also skips files that are ignored
   by the root `.gitignore` (even when they're tracked), but not by nested ones. Explicit file inputs,
@@ -267,12 +267,12 @@ how processes behave:
   dependencies before tasks run, for all toolchains or a list of toolchain IDs. See
   [installing dependencies](./toolchain.mdx#installing-and-deduping-dependencies).
 - [`killProcessThreshold`](/moon/api/PipelineConfig#killprocessthreshold) <TypeLabel type="number" /> - How long, in
-  milliseconds, to wait for running tasks to exit after moon receives a signal (like pressing
+  milliseconds, to wait for running tasks to exit after Moon receives a signal (like pressing
   Ctrl+C), before killing them. Defaults to `2000`, and `0` lets them run to completion.
 - [`logRunningCommand`](/moon/api/PipelineConfig#logrunningcommand) <TypeLabel type="boolean" /> - Log each task's command and
   arguments when it runs.
-- [`inheritColorsForPipedTasks`](/moon/api/PipelineConfig#inheritcolorsforpipedtasks) <TypeLabel type="boolean" /> - Pass moon's
-  color settings to tasks, so tools keep their colored output even though moon pipes it. Enabled by
+- [`inheritColorsForPipedTasks`](/moon/api/PipelineConfig#inheritcolorsforpipedtasks) <TypeLabel type="boolean" /> - Pass Moon's
+  color settings to tasks, so tools keep their colored output even though Moon pipes it. Enabled by
   default.
 
 <ConfigTabs
@@ -290,7 +290,7 @@ how processes behave:
 
 ### Caching
 
-Hash fingerprints, task outputs, and state are cached in `.moon/cache`. After each run, moon removes
+Hash fingerprints, task outputs, and state are cached in `.moon/cache`. After each run, Moon removes
 stale locks and temporary files older than
 [`pipeline.cacheLifetime`](/moon/api/PipelineConfig#cachelifetime) (`7 days` by default), unless
 [`pipeline.autoCleanCache`](/moon/api/PipelineConfig#autocleancache) is disabled. When the
@@ -328,7 +328,7 @@ See the [cache guide](../advanced/cache.mdx) for more.
 
 A local cache only helps the machine that created it. With remote caching, task outputs are shared
 between every developer and CI machine, so a task that already ran anywhere doesn't need to run
-again. moon supports any service that implements the Bazel Remote Execution API, like
+again. Moon supports any service that implements the Bazel Remote Execution API, like
 [bazel-remote](https://github.com/buchgr/bazel-remote), over gRPC (the default) or HTTP.
 
 Remote caching is enabled by configuring a [`remote.host`](/moon/api/RemoteConfig#host):
@@ -384,7 +384,7 @@ system setup, and the [webhooks guide](../guides/webhooks.mdx) for the events an
 
 ## Configuration
 
-The workspace is configured in `.moon/workspace.config`, which must exist for moon to run. Every
+The workspace is configured in `.moon/workspace.config`, which must exist for Moon to run. Every
 setting is optional, but most workspaces configure at least [`projects`](#project-discovery) and
 [`vcs`](#version-control-integration).
 
@@ -405,14 +405,14 @@ Settings not covered above:
   background process that takes heavy work, like uploading task outputs and sending webhooks, off
   the critical path, and rebuilds the graphs when configuration changes. Defaults to `true`, and can
   be disabled with `MOON_DAEMON=false`. See the [daemon guide](../guides/daemon.mdx).
-- [`docker`](/moon/api/WorkspaceConfig#docker) - Defaults for moon's Docker integration, like the
+- [`docker`](/moon/api/WorkspaceConfig#docker) - Defaults for Moon's Docker integration, like the
   base image of [generated `Dockerfile`s](../guides/docker.mdx#configuring-generation), and what's
   [scaffolded](../guides/docker.mdx#customizing-the-scaffold) and
   [pruned](../guides/docker.mdx#customizing-pruning).
 - [`experiments`](/moon/api/WorkspaceConfig#experiments) - Opt in to, or out of, features that are
   still being developed. There are currently no experiments available.
 - [`telemetry`](/moon/api/WorkspaceConfig#telemetry) <TypeLabel type="boolean" /> - Collect
-  anonymous usage information, and check for new moon versions. Defaults to `true`, and can be
+  anonymous usage information, and check for new Moon versions. Defaults to `true`, and can be
   disabled with `MOON_TELEMETRY=false`.
 
 ### Sharing configuration
@@ -435,9 +435,9 @@ the extending file take precedence over the files it extends. The
 
 ### Version constraint
 
-Running a different moon version than the rest of your team can lead to confusing differences in
+Running a different Moon version than the rest of your team can lead to confusing differences in
 behavior. The [`versionConstraint`](/moon/api/WorkspaceConfig#versionconstraint) setting requires
-the moon binary to match a version range, and moon fails with an error like "Invalid moon version,
+the Moon binary to match a version range, and Moon fails with an error like "Invalid Moon version,
 unable to proceed" when it doesn't.
 
 <ConfigTabs

@@ -5,7 +5,7 @@ icon: StepForward
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-The action pipeline is the engine that executes moon's work. Every command that runs tasks, like
+The action pipeline is the engine that executes Moon's work. Every command that runs tasks, like
 [`moon run`](../commands/run.mdx), [`moon check`](../commands/check.mdx),
 [`moon ci`](../commands/ci.mdx), and [`moon exec`](../commands/exec.mdx), first builds an
 [action graph](<../(fundamentals)/action-graph.mdx>) of everything that needs to happen, and then
@@ -105,7 +105,7 @@ still bails.
 Some failures abort the pipeline in both modes, as continuing would only produce errors that hide
 the root cause:
 
-- **Provisioning failures** - When setting up proto, a toolchain, or a toolchain's environment, or
+- **Provisioning failures** - When setting up Proto, a toolchain, or a toolchain's environment, or
   installing dependencies fails, every task that relies on it would run in a broken environment.
 - **Tasks that fail before running** - When a task errors before its command could be spawned, like
   when it can't be prepared, the task never ran, so its result can't be trusted by anything else.
@@ -130,7 +130,7 @@ while the failures that follow are typically fallout from running in an already 
 
 ## Signals
 
-When moon receives `SIGINT` (Ctrl+C), `SIGTERM`, or `SIGHUP` (the terminal was closed), the
+When Moon receives `SIGINT` (Ctrl+C), `SIGTERM`, or `SIGHUP` (the terminal was closed), the
 pipeline is stopped:
 
 - Running processes receive the same signal, so tasks can shut down gracefully, and are force
@@ -150,12 +150,12 @@ Once the pipeline has finished, the command exits with:
 - `1` when any other action failed, excluding tasks that are allowed to fail.
 - `128` plus the signal number when stopped by a signal: `130` for `SIGINT`, `143` for `SIGTERM`,
   and `129` for `SIGHUP`. This takes precedence over a task's exit code.
-- `141` when the command reading moon's output exits early (a broken pipe), like with
+- `141` when the command reading Moon's output exits early (a broken pipe), like with
   `moon run ... | head`.
 
 When no tasks match the requested targets, nothing is executed, and the command exits with `1`,
 unless only affected tasks were requested (with `--affected`, or [`moon ci`](../commands/ci.mdx)),
-where no affected tasks isn't an error. In both cases, moon lists the tasks that were skipped because
+where no affected tasks isn't an error. In both cases, Moon lists the tasks that were skipped because
 of [`options.runInCI`](/moon/api/TaskOptionsConfig#runinci) (see
 [configuring tasks to run](../guides/ci.mdx#configuring-tasks-to-run)).
 

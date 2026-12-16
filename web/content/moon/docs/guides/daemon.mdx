@@ -69,17 +69,17 @@ and CI. To verify whether the daemon was skipped, and why, run the command with 
 
 ### Lifecycle
 
-When a command needs the daemon and none is running, moon spawns a new `moon daemon server` process
+When a command needs the daemon and none is running, Moon spawns a new `moon daemon server` process
 that detaches from the terminal, and keeps running after the command completes. Subsequent commands
 connect to it instead of starting their own. Concurrent commands coordinate through lock files, so
 only one daemon is ever spawned per workspace.
 
 The daemon is purely an optimization. If it can't be started within 10 seconds, or can't be
-reached, moon logs a warning and carries on without it, doing all of the work in its own process.
+reached, Moon logs a warning and carries on without it, doing all of the work in its own process.
 The command itself doesn't fail.
 
-When connecting, moon compares the daemon's moon version (and internal protocol version) against
-its own. On a mismatch, like after upgrading moon, the old daemon is stopped and a new one is
+When connecting, Moon compares the daemon's Moon version (and internal protocol version) against
+its own. On a mismatch, like after upgrading Moon, the old daemon is stopped and a new one is
 started automatically. [`moon upgrade`](../commands/upgrade.mdx) also stops the running daemon for
 you.
 
@@ -102,7 +102,7 @@ All of the daemon's files live in `.moon/cache/daemon` (or `.config/moon/cache/d
 
 - `moond.sock` - The Unix socket. On Windows, the named pipe is `\\.\pipe\moon-daemon-<hash>`
   instead, where the hash is derived from the daemon directory.
-- `daemon.json` - An informational record of the running daemon's process ID, moon version,
+- `daemon.json` - An informational record of the running daemon's process ID, Moon version,
   endpoint, and start time.
 - `daemon.lock` - An advisory lock that the daemon holds for its entire lifetime, which is how it
   takes exclusive ownership of the workspace. The operating system releases the lock when the
@@ -130,7 +130,7 @@ While a pipeline is running, the following work is handed off to the daemon:
   [`notifier.webhookAcknowledge`](/moon/api/NotifierConfig#webhookacknowledge) is enabled.
 
 If a request to the daemon fails (for example, the daemon went away mid-run), or the daemon can't be
-sure that its version of a task is up to date, moon falls back to doing the work in its own process,
+sure that its version of a task is up to date, Moon falls back to doing the work in its own process,
 instead of failing the task.
 
 <Callout>
@@ -152,7 +152,7 @@ branch switch. The following directories are always ignored:
 Changes to the following files trigger a reload:
 
 - [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) - Reloads the
-  [proto](/proto/docs) environment.
+  [Proto](/proto/docs) environment.
 - [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>) - Reloads workspace settings. The
   graphs are rebuilt when [`projects`](/moon/api/WorkspaceConfig#projects) or
   [`defaultProject`](/moon/api/WorkspaceConfig#defaultproject) change.
@@ -166,7 +166,7 @@ Changes to the following files trigger a reload:
 - Directories matching the configured [`projects`](/moon/api/WorkspaceConfig#projects) being created
   or removed - Rebuilds the graphs.
 
-Rebuilding the graphs refreshes moon's workspace graph cache (in `.moon/cache/objects`), so the next
+Rebuilding the graphs refreshes Moon's workspace graph cache (in `.moon/cache/objects`), so the next
 command can load the graphs from that cache, instead of building them from scratch. Rebuilds happen
 asynchronously, and a newer change cancels a rebuild that's still in progress, so the daemon stays
 responsive to commands throughout.
@@ -210,7 +210,7 @@ daemon must be running), or open the files directly in an editor.
 $ moon daemon logs
 ```
 
-To also log the gRPC communication between moon and the daemon, set the `MOON_DEBUG_DAEMON`
+To also log the gRPC communication between Moon and the daemon, set the `MOON_DEBUG_DAEMON`
 environment variable to `true`.
 
 ## Troubleshooting

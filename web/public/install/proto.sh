@@ -20,7 +20,7 @@ req_archive() {
 	linux_pkg="${3:-$1}"
 
 	if ! check_cmd "$1"; then
-		echo "$1 is required for unpacking archives and using proto!"
+		echo "$1 is required for unpacking archives and using Proto!"
 
 		if is_macos; then
 			echo "Install with \`brew install $macos_pkg\`"
@@ -59,7 +59,7 @@ else
 	"Linux aarch64") target="proto_cli-aarch64-unknown-linux" ;;
 	"Linux x86_64") target="proto_cli-x86_64-unknown-linux" ;;
 	*)
-		echo "Unsupported system or architecture \"$arch\". Unable to install proto!"
+		echo "Unsupported system or architecture \"$arch\". Unable to install Proto!"
 		exit 1
 	 ;;
 	esac
@@ -139,7 +139,7 @@ if [[ -n "$github_token" ]]; then
 			--header "Accept: application/octet-stream"
 		)
 	else
-		echo "Unable to resolve the proto release through the GitHub API, downloading without authentication"
+		echo "Unable to resolve the Proto release through the GitHub API, downloading without authentication"
 	fi
 fi
 

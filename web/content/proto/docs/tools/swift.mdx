@@ -7,17 +7,17 @@ import { TypeLabel } from "@/components/TypeLabel";
 [Swift](https://www.swift.org/) is a compiled, general-purpose programming language, used for apps on
 Apple platforms, servers, and command-line tools. It's an unstable
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `swift` ID, so it
-works without configuring a plugin, but proto prints a warning when installing it.
+works without configuring a plugin, but Proto prints a warning when installing it.
 
-proto installs Swift from the prebuilt toolchains that Swift.org publishes, so you can pin a version
+Proto installs Swift from the prebuilt toolchains that Swift.org publishes, so you can pin a version
 per project without swiftly or Xcode. On Linux, Swift.org builds a toolchain for each distribution,
-so proto detects yours and downloads the matching build (see
+so Proto detects yours and downloads the matching build (see
 [Linux distributions](#linux-distributions)). On macOS, it downloads the universal `.pkg` installer,
 which runs on both Apple silicon and Intel.
 
 Each toolchain provides the `swift`, `swiftc`, and `sourcekit-lsp`
 [executables](<../(fundamentals)/(plugin)/tool.mdx#executables>), which are the primary executable,
-the compiler, and the language server, and proto creates
+the compiler, and the language server, and Proto creates
 [shims](<../(fundamentals)/workflows.mdx#shims>) for them. The toolchain's other executables, like
 `lldb`, are available through [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>)
 and [`proto exec`](../commands/exec.mdx).
@@ -30,7 +30,7 @@ and [`proto exec`](../commands/exec.mdx).
 - **A supported platform** - Swift is published for Linux on x64 and arm64, with glibc, and for
   macOS on Apple silicon and Intel. Linux distributions that use musl, like Alpine, aren't
   supported. Other platforms, including Windows, fail with an unsupported platform error.
-- **System packages on Linux** - proto doesn't install the system packages that Swift needs, like
+- **System packages on Linux** - Proto doesn't install the system packages that Swift needs, like
   `libcurl` and `libxml2`, so install the packages that Swift.org lists for your distribution in its
   [tarball instructions](https://www.swift.org/install/linux/tarball/).
 - **Xcode on macOS** - Xcode is optional, but Swift.org notes that Swift Package Manager may be
@@ -61,14 +61,14 @@ swift = "6.1.2"
 
 Besides versions and ranges, Swift supports the `latest`
 [alias](<../(fundamentals)/version-spec.mdx#built-in-aliases>), but not `canary`. See
-[versions & aliases](#versions--aliases) for how Swift's versions map to proto's. Versions are
+[versions & aliases](#versions--aliases) for how Swift's versions map to Proto's. Versions are
 listed from the release tags of the [swiftlang/swift](https://github.com/swiftlang/swift)
 repository, which can be pointed at a mirror with
 [`versions-source`](<../(fundamentals)/config.mdx#tools-versions-source>).
 
 Downloads are verified against Swift.org's
 [GPG signatures](../advanced/checksums.mdx#gpg-signatures) on Linux. macOS packages aren't
-verified against a signature, so proto
+verified against a signature, so Proto
 [records a checksum](../advanced/checksums.mdx#tools-without-checksums) from the first download,
 and with a [lockfile](../advanced/lockfile.mdx), later installs must match it.
 
@@ -129,11 +129,11 @@ rather than in a project's.
 Swift Package Manager can build a package's executables and install them into `~/.swiftpm/bin`, with
 `swift package experimental-install`.
 
-proto looks for their executables in the following directory:
+Proto looks for their executables in the following directory:
 
 1. `~/.swiftpm/bin`.
 
-proto adds this directory to `PATH` whenever Swift runs through proto, and with
+Proto adds this directory to `PATH` whenever Swift runs through Proto, and with
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>). With shims alone, add
 `~/.swiftpm/bin` to your `PATH` yourself.
 
@@ -141,13 +141,13 @@ proto adds this directory to `PATH` whenever Swift runs through proto, and with
 # Build the current package's executables, and install them into ~/.swiftpm/bin
 $ swift package experimental-install
 
-# Print the directories that proto looks in
+# Print the directories that Proto looks in
 $ proto bin swift --dir globals --all
 ```
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a Swift version from the following
 files, checked in this order in each directory:
 
@@ -178,9 +178,9 @@ dependency's `Package.swift` never decides which version you run.
 ### Versions & aliases
 
 Swift doesn't use [semantic versions](<../(fundamentals)/version-spec.mdx#semantic-versions>) for
-all of its releases, so proto converts them:
+all of its releases, so Proto converts them:
 
-| Swift version | proto version |
+| Swift version | Proto version |
 | ------------- | ------------- |
 | `5.10`        | `5.10.0`      |
 | `6.0`         | `6.0.0`       |
@@ -191,7 +191,7 @@ Before Swift 6.4, Swift.org named the first release of each minor version withou
 like `6.0`. Patch releases, like `6.0.3`, and every release since Swift 6.4, like `6.4.0`, are
 already semantic versions. When choosing a version:
 
-- **Write proto's form**, like `6.0.0`, on the command line, in
+- **Write Proto's form**, like `6.0.0`, on the command line, in
   [`.prototools`](<../(fundamentals)/config.mdx>), and in `.swift-version`, which is read the same
   way.
 - **Partial versions are requirements.** `6.0` is a
@@ -199,15 +199,15 @@ already semantic versions. When choosing a version:
   6.0 release, so it resolves to the newest one, like `6.0.3`, not to the original `6.0`. Write
   `6.0.0` for that release.
 - **`Package.swift` keeps SwiftPM's form.** Its `// swift-tools-version:` comment, like `5.9`, is
-  read as a minimum, `>=5.9`, when proto [reads it](#version-files).
+  read as a minimum, `>=5.9`, when Proto [reads it](#version-files).
 
-Run [`proto versions swift`](../commands/versions.mdx) to list every version as proto names it.
+Run [`proto versions swift`](../commands/versions.mdx) to list every version as Proto names it.
 
 ### Linux distributions
 
 Swift.org builds each Linux toolchain for a specific distribution, against that distribution's
 system libraries, and a build for another distribution can fail with missing or mismatched
-libraries. So proto reads your distribution from `/etc/os-release`, and downloads its build:
+libraries. So Proto reads your distribution from `/etc/os-release`, and downloads its build:
 
 | Value               | Distribution                                            | Swift releases   |
 | ------------------- | ------------------------------------------------------- | ---------------- |
@@ -228,7 +228,7 @@ On arm64, Amazon Linux 2 and Ubuntu 20.04 builds start at 5.6.0. A few things to
 
 - **Older releases are used as a fallback** - Swift.org only builds each version for the
   distribution releases that are current at the time. When yours has no build of the version you're
-  installing, like Swift 6.1 on Ubuntu 26.04, proto uses the build for the newest older release of
+  installing, like Swift 6.1 on Ubuntu 26.04, Proto uses the build for the newest older release of
   the same distribution (Ubuntu 24.04 in that example), with a warning. When none has a build, like
   Swift 6.2 on Ubuntu 20.04, the install fails.
 - **Undetected distributions use Ubuntu 24.04** - Any other distribution or release, like Linux
@@ -237,22 +237,22 @@ On arm64, Amazon Linux 2 and Ubuntu 20.04 builds start at 5.6.0. A few things to
 - **Each build is locked separately** - Builds other than `ubuntu-24.04` are recorded as a
   [variant](../advanced/lockfile.mdx#variants) in the lockfile, so machines on different
   distributions can share one. When you lock Linux from another platform, with
-  [`proto lock --platform`](../commands/lock.mdx), proto can't detect a distribution, so it uses
+  [`proto lock --platform`](../commands/lock.mdx), Proto can't detect a distribution, so it uses
   `ubuntu-24.04`, or [`linux-platform`](#linux-platform) when it's configured.
 
 ### Xcode toolchains
 
-On macOS, proto unpacks the contents of the `.pkg` installer into the
+On macOS, Proto unpacks the contents of the `.pkg` installer into the
 [store](<../(fundamentals)/store.mdx>), instead of running it, so no administrator password is
 required. As a result, the toolchain isn't registered with Xcode: it's not listed in Xcode's
 toolchains menu, and Xcode, `xcodebuild`, and `xcrun` keep using Xcode's own Swift. Commands that run
-`swift` through proto's shims or activation, like `swift build` and `swift test`, use proto's.
+`swift` through Proto's shims or activation, like `swift build` and `swift test`, use Proto's.
 
 ## Troubleshooting
 
 ### Swift fails with missing libraries on Linux
 
-proto doesn't install the system packages that Swift needs, so a fresh machine or container often
+Proto doesn't install the system packages that Swift needs, so a fresh machine or container often
 lacks some of them. Install the dependencies that Swift.org lists for your distribution in its
 [tarball instructions](https://www.swift.org/install/linux/tarball/). If your distribution wasn't
 detected, and the `ubuntu-24.04` fallback was installed, set
@@ -261,7 +261,7 @@ detected, and the `ubuntu-24.04` fallback was installed, set
 
 ### `swift` runs Xcode's version on macOS
 
-macOS provides its own `swift` in `/usr/bin`. When proto doesn't detect a Swift version for the
+macOS provides its own `swift` in `/usr/bin`. When Proto doesn't detect a Swift version for the
 current directory, it falls back to that executable, so pin a version in
 [`.prototools`](<../(fundamentals)/config.mdx>) or `.swift-version`. Otherwise, check that
 `~/.proto/shims` comes before `/usr/bin` in your `PATH`, and compare the result of `which swift`

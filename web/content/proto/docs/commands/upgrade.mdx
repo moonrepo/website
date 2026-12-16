@@ -2,8 +2,8 @@
 title: proto upgrade
 ---
 
-Upgrade proto itself, the `proto` and `proto-shim` executables in `~/.proto/bin`, to the latest
-release, or to an exact version you pass. proto checks for a newer release in the background, and
+Upgrade Proto itself, the `proto` and `proto-shim` executables in `~/.proto/bin`, to the latest
+release, or to an exact version you pass. Proto checks for a newer release in the background, and
 when one is out, its notice points you to this command (see [upgrading](../index.mdx#upgrading)).
 Passing a version is also how you downgrade. The command is also available as `proto up`.
 
@@ -18,49 +18,49 @@ $ proto upgrade 0.62.0
 # Check whether a newer release is available, without upgrading
 $ proto upgrade --check
 
-# Upgrade without asking, even if another proto process is running
+# Upgrade without asking, even if another Proto process is running
 $ proto upgrade --yes
 ```
 
-Without a version, proto only upgrades when the latest release is newer than the version you're
+Without a version, Proto only upgrades when the latest release is newer than the version you're
 running, and never downgrades on its own. With a version, it installs exactly that version, which
 must be fully-qualified, not a range or an alias, without looking up the latest release. Either way,
-proto needs to download the release, so it fails when you're
+Proto needs to download the release, so it fails when you're
 [offline](../guides/offline-mode.mdx). Set `PROTO_GITHUB_TOKEN` if you're hitting the GitHub API's
 rate limit when looking up the latest release (see
 [GitHub authentication](../advanced/http.mdx#github-authentication)).
 
-Before replacing anything, proto checks that the new version runs on your machine, with
+Before replacing anything, Proto checks that the new version runs on your machine, with
 `proto --version`, and keeps the current executables when it doesn't, like a build that requires a
 newer glibc. Both executables are then copied next to the current ones, and only moved into place
-once both are ready, so a failure, like a full disk, never leaves you with a broken proto.
+once both are ready, so a failure, like a full disk, never leaves you with a broken Proto.
 
-If another proto process is running, proto asks whether to continue, as replacing its executables
+If another Proto process is running, Proto asks whether to continue, as replacing its executables
 may interrupt it. The prompt is skipped with the global `--yes` option (see
 [prompts](./overview.mdx#prompts)) or in CI. Upgrading never changes your
 [`.prototools`](<../(fundamentals)/config.mdx>) files or [lockfiles](../advanced/lockfile.mdx).
 
-The command only upgrades a proto that runs from `~/.proto/bin` (or `$PROTO_HOME/bin`). If you
-installed proto another way, like with Homebrew, Cargo, or Nix, it fails, and you should upgrade it
+The command only upgrades a Proto that runs from `~/.proto/bin` (or `$PROTO_HOME/bin`). If you
+installed Proto another way, like with Homebrew, Cargo, or Nix, it fails, and you should upgrade it
 with that package manager instead.
 
-This command upgrades the proto you installed, not a version of proto that a repository
-[pins](<../(fundamentals)/config.mdx#pinning-proto>). Within a directory that pins proto, the
+This command upgrades the Proto you installed, not a version of Proto that a repository
+[pins](<../(fundamentals)/config.mdx#pinning-proto>). Within a directory that pins Proto, the
 command compares the latest release against the pin, and the directory keeps using its pinned
 version after an upgrade, so run `proto upgrade` outside of those directories. To move a repository
-to a new version of proto, update its pin with [`proto pin proto 0.65.0`](./pin.mdx), then run
+to a new version of Proto, update its pin with [`proto pin proto 0.65.0`](./pin.mdx), then run
 [`proto install`](./install.mdx).
 
 Pass the global [`--json`](./overview.mdx#output-formats) option for machine-readable output, where
 `available` is whether running the command would install a different version. The command exits with
 `0` either way, so scripts should read `available` rather than the exit code. JSON output never
 upgrades, even without `--check`. That includes the `ndjson` reporter, which is the default when an
-AI agent runs proto (see [AI agents and bots](../guides/reporting.mdx#ai-agents-and-bots)), so pass
+AI agent runs Proto (see [AI agents and bots](../guides/reporting.mdx#ai-agents-and-bots)), so pass
 `--reporter text` to upgrade from an agent.
 
 ## Arguments
 
-- `[TARGET]` - The exact version of proto to upgrade or downgrade to. Defaults to
+- `[TARGET]` - The exact version of Proto to upgrade or downgrade to. Defaults to
   the latest release, in which case nothing is installed unless it's newer than the version you're
   running.
 

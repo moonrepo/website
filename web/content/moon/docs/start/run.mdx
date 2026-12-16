@@ -10,7 +10,7 @@ passing one or more [targets](<../(fundamentals)/target.mdx>):
 $ moon run client:build
 ```
 
-moon doesn't just run that one command. It first builds an
+Moon doesn't just run that one command. It first builds an
 [action graph](<../(fundamentals)/action-graph.mdx>) of everything the task needs, then runs it in
 dependency order, in parallel where possible:
 
@@ -21,8 +21,8 @@ dependency order, in parallel where possible:
 3. **Run the task** - Hash the task's inputs, and either restore its previous result from the cache,
    or run its command and cache the result.
 
-Each task's output is prefixed with its target, so it's clear which task printed what, and moon
-prints a summary once everything has finished. If a task fails, moon stops the remaining tasks and
+Each task's output is prefixed with its target, so it's clear which task printed what, and Moon
+prints a summary once everything has finished. If a task fails, Moon stops the remaining tasks and
 exits with a non-zero code.
 
 ## The cache in action
@@ -34,9 +34,9 @@ $ moon run client:build
 ```
 
 This time, both tasks finish almost instantly and are reported as cached. None of their inputs
-changed, so instead of running them, moon replayed their terminal output, and kept their outputs
+changed, so instead of running them, Moon replayed their terminal output, and kept their outputs
 (`packages/utils/lib` and `apps/client/dist`) from the last run. Had those outputs been deleted,
-moon would have restored them from the cache. Now, try changing some files:
+Moon would have restored them from the cache. Now, try changing some files:
 
 - **Edit a file in `packages/utils/src`** - Both tasks run again. The file is an input of
   `utils:build`, and since a task's hash includes the hashes of its dependencies, `client:build`
@@ -134,7 +134,7 @@ failure:
 $ moon ci
 ```
 
-The [CI guide](../guides/ci.mdx) covers setting up moon in popular CI providers, choosing which tasks
+The [CI guide](../guides/ci.mdx) covers setting up Moon in popular CI providers, choosing which tasks
 run in CI, and splitting work across parallel jobs.
 
 ## Next steps

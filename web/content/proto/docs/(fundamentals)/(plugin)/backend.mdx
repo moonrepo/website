@@ -9,7 +9,7 @@ A **backend** is a [plugin](./plugin.mdx) that installs tools from an existing e
 from a single vendor's releases. Rather than needing a dedicated plugin for every CLI published to
 npm or crates.io, or for every tool that already has an asdf plugin, one backend knows how to list,
 install, and run _any_ package in its ecosystem. Prefix a tool's identifier with the backend, like
-`npm:prettier` or `cargo:ripgrep`, and proto manages it like any other [tool](./tool.mdx): pinned in
+`npm:prettier` or `cargo:ripgrep`, and Proto manages it like any other [tool](./tool.mdx): pinned in
 [`.prototools`](../config.mdx), [detected](../detection.mdx) per directory, and available through
 [shims](../workflows.mdx#shims).
 
@@ -28,14 +28,14 @@ Backends cover the long tail.
 - **Ecosystem versions** - Available versions come from the ecosystem itself, like the npm registry,
   crates.io, or an asdf plugin's scripts, along with any aliases it defines, like npm's dist-tags.
 - **Native installs** - The ecosystem's own tooling installs the tool, like `npm install` or
-  `cargo install`, into proto's [store](../store.mdx). proto doesn't download the files itself, so
+  `cargo install`, into Proto's [store](../store.mdx). Proto doesn't download the files itself, so
   it doesn't verify [checksums](../../advanced/checksums.mdx), and backend installs aren't recorded
   in the [lockfile](../../advanced/lockfile.mdx).
 - **Required tools** - A backend may run on other tools, which must have a version configured
   before installing: the npm backend runs on `node` and `npm`, and the cargo backend on `rust`.
 - **Platform limits** - A backend only works where its ecosystem does. The asdf backend runs Bash
   scripts, so it's unavailable on Windows.
-- **Unstable** - The built-in backends are marked as unstable, and proto prints a warning when
+- **Unstable** - The built-in backends are marked as unstable, and Proto prints a warning when
   installing a tool with one.
 
 ## Using a backend
@@ -92,10 +92,10 @@ $ proto exec npm:prettier@3.6.2 -- prettier --version
 
 ## Built-in backends
 
-proto ships with plugins for the following backends, developed in the
+Proto ships with plugins for the following backends, developed in the
 [moonrepo/plugins](https://github.com/moonrepo/plugins) repository, so using one only requires its
-prefix. Like [built-in tools](./tool.mdx#built-in-tools), each proto release pins a version of every
-built-in plugin, and upgrading proto with [`proto upgrade`](../../commands/upgrade.mdx) is how you
+prefix. Like [built-in tools](./tool.mdx#built-in-tools), each Proto release pins a version of every
+built-in plugin, and upgrading Proto with [`proto upgrade`](../../commands/upgrade.mdx) is how you
 get newer versions of them. Refer to each backend's page for its settings.
 
 | Backend                           | Identifier      | Installs                                                                                        | Requires                                                                        |
@@ -133,10 +133,10 @@ registry, so it needs a configured plugin, or an image in a
 Any other backend can be used through a plugin of its own, published by its authors, or one you
 create yourself. Backends must be WASM plugins, so see the
 [backend API](../../../../wasm/docs/backend.mdx) to create one. Unlike tools, backends aren't listed
-in proto's community or third-party registries, so
+in Proto's community or third-party registries, so
 [`proto plugin search`](../../commands/plugin/search.mdx) won't find them. Instead, register the
 plugin under an ID of your choosing, with a [locator](../../../../wasm/docs/plugin-locators.mdx)
-that tells proto where to download it from. The ID then works as a prefix:
+that tells Proto where to download it from. The ID then works as a prefix:
 
 ```shell
 # Register a backend, then install a tool with it
@@ -175,13 +175,13 @@ preferring a tool's `registry` over the backend's.
 
 ## How backends work
 
-proto splits an identifier at its `:`, of which there can only be one. The part before it is the
+Proto splits an identifier at its `:`, of which there can only be one. The part before it is the
 backend's identifier, and the part after it is the tool's, so `npm:@biomejs/biome` is the
 `@biomejs/biome` tool of the `npm` backend. An identifier without a colon is a regular tool.
 
 ### Loading the plugin
 
-proto finds a backend's plugin like any other plugin, using the backend's identifier, like `npm`
+Proto finds a backend's plugin like any other plugin, using the backend's identifier, like `npm`
 (see [resolution order](./plugin.mdx#resolution-order)). Unlike tools, backends aren't looked up in
 the community registry. The plugin is downloaded and cached once, and then loaded for each tool:
 
@@ -195,7 +195,7 @@ plugin's repository into `~/.proto/backends/asdf/<shortname>`, named after the p
 
 ### Resolving and installing
 
-Each backend lists the available versions from its ecosystem, and proto resolves your
+Each backend lists the available versions from its ecosystem, and Proto resolves your
 [version specification](../version-spec.mdx) against them, like it does for any tool. When the
 ecosystem doesn't name a latest version, the highest one that isn't a pre-release is used as
 `latest`.
@@ -222,7 +222,7 @@ Once installed, the backend locates the tool's executables. Shims and
 `cargo:ripgrep` provides `rg`, and `npm:npm-check-updates` provides `ncu` and `npm-check-updates`.
 Each shim remembers the backend tool it belongs to, so running `prettier` runs `npm:prettier` with
 the version detected for the current directory. When a backend tool runs through a shim or
-[`proto run`](../../commands/run.mdx), proto also adds the tools it requires, like `node`, to the
+[`proto run`](../../commands/run.mdx), Proto also adds the tools it requires, like `node`, to the
 environment, using their detected versions. If a package needs a
 tool that its backend doesn't know about, add it with the
 [`requires`](../config.mdx#tools-requires) setting <VersionLabel version="0.64.0" />. For example,

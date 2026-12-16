@@ -4,10 +4,10 @@ title: Overview
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-Every moon command accepts a set of _global options_, which control how moon itself behaves, like
+Every Moon command accepts a set of _global options_, which control how Moon itself behaves, like
 how much it logs, whether it reads from the cache, and where it exports telemetry. They can be
 passed before or after the command, and each one can also be set with an environment variable,
-which is handy for configuring moon once in CI instead of on every command.
+which is handy for configuring Moon once in CI instead of on every command.
 
 ```shell
 # Both are equivalent
@@ -21,7 +21,7 @@ $ MOON_LOG=debug moon run app:build
 ## Global options
 
 - `--cache` <TypeLabel type="off | read | read-write | write" /> - The mode for [cache operations](#caching). Defaults to `read-write`. Can also be set via the `MOON_CACHE` environment variable.
-- `--color` <TypeLabel type="boolean | 0 | 1 | 2 | 3" /> - Force [colored output](#colors), for moon and the tasks it runs. Can also be set via the `MOON_COLOR` environment variable.
+- `--color` <TypeLabel type="boolean | 0 | 1 | 2 | 3" /> - Force [colored output](#colors), for Moon and the tasks it runs. Can also be set via the `MOON_COLOR` environment variable.
 - `-c`, `--concurrency` <TypeLabel type="number" /> - The maximum number of [actions](<../(fundamentals)/action.mdx>) to run at once. Defaults to the number of CPU cores. Can also be set via the `MOON_CONCURRENCY` environment variable.
 - `--dump` - Dump a [trace profile](#profiling) to the current working directory. Can also be set via the `MOON_DUMP` environment variable.
 - `--help`, `-h` - Display the help menu for the current command.
@@ -30,15 +30,15 @@ $ MOON_LOG=debug moon run app:build
 - `--otel` - Export [traces and metrics](#opentelemetry) over OTLP. Can also be set via the `MOON_OTEL` environment variable.
 - `--otel-logs` - Export log events as OTLP logs. Can also be set via the `MOON_OTEL_LOGS` environment variable.
 - `--otel-service-name` <TypeLabel type="string" /> - The service name to report to OTLP. Can also be set via the `MOON_OTEL_SERVICE_NAME` environment variable.
-- `-q`, `--quiet` - Hide moon's own console output, like the checkpoints and statistics printed while running tasks. Can also be set via the `MOON_QUIET` environment variable.
+- `-q`, `--quiet` - Hide Moon's own console output, like the checkpoints and statistics printed while running tasks. Can also be set via the `MOON_QUIET` environment variable.
 - `--theme` <TypeLabel type="dark | light" /> - The terminal [theme](#themes) to print with. Defaults to `dark`. Can also be set via the `MOON_THEME` environment variable.
 - `--version`, `-V` - Display the version of the CLI.
 
 ## Caching
 
-moon's [cache](../advanced/cache.mdx) is what makes repeat runs fast, but when you're debugging a
+Moon's [cache](../advanced/cache.mdx) is what makes repeat runs fast, but when you're debugging a
 broken task, a cached result can get in the way of seeing what actually happens. The `--cache`
-option (or `MOON_CACHE`) controls how moon interacts with the cache, using one of the following
+option (or `MOON_CACHE`) controls how Moon interacts with the cache, using one of the following
 modes:
 
 - `off` - Don't read from or write to the cache. Every task runs fresh, including dependency installs.
@@ -53,12 +53,12 @@ modes:
 $ moon run app:build --cache off
 ```
 
-The `off` and `write` modes also disable [proto's](/proto/docs) cache, so toolchain versions are
+The `off` and `write` modes also disable [Proto's](/proto/docs) cache, so toolchain versions are
 resolved fresh as well.
 
 ## Colors
 
-moon inherits color support from your terminal by default, and respects the `NO_COLOR` environment
+Moon inherits color support from your terminal by default, and respects the `NO_COLOR` environment
 variable to disable colors entirely. When colors aren't detected correctly, like in some CI
 providers, pass `--color` (preferred), or set the `MOON_COLOR` or `FORCE_COLOR` environment
 variables, to force them on.
@@ -84,7 +84,7 @@ their colors too.
 
 ### Themes
 
-moon assumes a dark terminal theme by default, and picks its colors accordingly. If you use a light
+Moon assumes a dark terminal theme by default, and picks its colors accordingly. If you use a light
 theme, those colors can be hard to read, so switch to the light theme with `--theme light` (or
 `MOON_THEME=light`).
 
@@ -94,8 +94,8 @@ $ moon run app:build --theme light
 
 ### Piped tasks
 
-Tasks are child processes whose output moon captures through a pipe, and since a pipe isn't a TTY,
-most tools disable their own colors. Instead of adding a `--color` flag to every task, moon passes
+Tasks are child processes whose output Moon captures through a pipe, and since a pipe isn't a TTY,
+most tools disable their own colors. Instead of adding a `--color` flag to every task, Moon passes
 your terminal's color support to tasks through the `FORCE_COLOR` and `CLICOLOR_FORCE` environment
 variables (see [terminal and color variables](../advanced/env-vars.mdx#terminal--color)). This is
 controlled by the
@@ -121,7 +121,7 @@ limit, as they never complete, or need to run alongside the task waiting on them
 
 ## Logging
 
-By default, moon logs as little as possible, so that the output of the tasks being ran isn't
+By default, Moon logs as little as possible, so that the output of the tasks being ran isn't
 buried, while still printing warnings and errors. How much is logged is controlled with the `--log`
 option (or `MOON_LOG`), using one of the following levels, from least to most verbose:
 
@@ -152,7 +152,7 @@ $ moon run app:build --log debug --log-file debug.log
 ## Debugging
 
 Most debugging can be done by passing [`--log debug`](#logging) and sifting through the logs. For
-specific parts of moon, the following environment variables reveal more information:
+specific parts of Moon, the following environment variables reveal more information:
 
 - `MOON_DEBUG_PROCESS_ENV` - Reveal every environment variable passed to child processes. By
   default, only `MOON_` and `PROTO_` variables are shown, to avoid leaking sensitive values.
@@ -163,13 +163,13 @@ specific parts of moon, the following environment variables reveal more informat
 - `MOON_DEBUG_WASM` - Log more information about [WASM plugins](../../../wasm/docs/index.mdx), like
   [toolchains](<../(fundamentals)/toolchain.mdx>) and
   [extensions](<../(fundamentals)/extension.mdx>), and dump their memory and core profiles.
-- `MOON_DEBUG_DAEMON` - Include logs from the gRPC layer that moon uses to communicate with the
+- `MOON_DEBUG_DAEMON` - Include logs from the gRPC layer that Moon uses to communicate with the
   [daemon](../guides/daemon.mdx).
 - `MOON_DEBUG_MCP` - Include logs from the protocol layer of the [MCP server](../guides/mcp.mdx).
 
 ## Profiling
 
-When the `--dump` option (or `MOON_DUMP`) is passed, moon writes a trace profile of the command to
+When the `--dump` option (or `MOON_DUMP`) is passed, Moon writes a trace profile of the command to
 a `dump-<timestamp>.json` file in the current working directory, which is the quickest way to find
 out where a slow command spends its time. Refer to the
 [profiling guide](../guides/profile.mdx#profiling-moon) for how to record and analyze a trace.
@@ -180,12 +180,12 @@ $ moon run app:build --dump
 
 ## OpenTelemetry
 
-When the `--otel` option (or `MOON_OTEL`) is passed, moon exports
+When the `--otel` option (or `MOON_OTEL`) is passed, Moon exports
 [OpenTelemetry](https://opentelemetry.io/) traces and metrics over OTLP, to an observability backend
 like Grafana, Honeycomb, or Datadog, while `--otel-logs` (or `MOON_OTEL_LOGS`) exports logs.
 Where the data is sent is configured with the standard `OTEL_EXPORTER_OTLP_*` environment variables.
 Refer to the [OpenTelemetry guide](../guides/opentelemetry.mdx) for configuring the exporter, and
-for the traces and metrics that moon records.
+for the traces and metrics that Moon records.
 
 ```shell
 $ export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4318"

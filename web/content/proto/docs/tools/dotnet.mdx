@@ -7,12 +7,12 @@ import { TypeLabel } from "@/components/TypeLabel";
 [.NET](https://dotnet.microsoft.com/) is Microsoft's free, open-source, and cross-platform developer
 platform, for building apps with C#, F#, and Visual Basic.
 It's an unstable [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the
-`dotnet` ID, so it works without configuring a plugin, but proto prints a warning when installing
+`dotnet` ID, so it works without configuring a plugin, but Proto prints a warning when installing
 it.
 
-proto installs .NET SDKs from the archives that Microsoft publishes for each release. An SDK is
+Proto installs .NET SDKs from the archives that Microsoft publishes for each release. An SDK is
 self-contained: it includes the `dotnet` command, the runtimes it ships with, and its templates, so
-each project can pin the SDK it builds with, and every developer and CI job uses the same one. proto
+each project can pin the SDK it builds with, and every developer and CI job uses the same one. Proto
 also reads the SDK that a repository declares in `global.json`, and points `DOTNET_ROOT` at the
 version it runs.
 
@@ -81,7 +81,7 @@ $ proto run dotnet 8.0.404 -- --version
 versions, download URLs, and checksums are loaded from. Defaults to
 `https://builds.dotnet.microsoft.com/dotnet/release-metadata`.
 
-proto requests `releases-index.json`, and `<channel>/releases.json` for each channel, like
+Proto requests `releases-index.json`, and `<channel>/releases.json` for each channel, like
 `8.0/releases.json`, from this URL. Point it at a mirror for networks that can't reach Microsoft's
 servers. As the metadata also lists each archive's URL, a mirror can rewrite those URLs to point at
 itself, or you can use [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>).
@@ -109,7 +109,7 @@ dist-url = "https://mirror.example.com/dotnet/{version}/dotnet-sdk-{version}-{ri
 ```
 
 The checksums in the release metadata describe Microsoft's archives, so archives downloaded from a
-`dist-url` aren't verified against them. proto records a checksum of the first download instead
+`dist-url` aren't verified against them. Proto records a checksum of the first download instead
 (see [checksums](#checksums)). Prefer [`url-rewrites`](<../(fundamentals)/config.mdx#url-rewrites>)
 when your mirror serves the same archives, as they're then still verified.
 
@@ -117,9 +117,9 @@ when your mirror serves the same archives, as they're then still verified.
 
 ### Execution environment
 
-Whenever .NET runs through proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
+Whenever .NET runs through Proto, with a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
-[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), proto:
+[shell activation](<../(fundamentals)/workflows.mdx#shell-activation>), Proto:
 
 - Sets `DOTNET_ROOT` to the directory of the version it runs, like
   `~/.proto/tools/dotnet/10.0.100`. `dotnet` itself doesn't need it, but MSBuild, the SDK resolvers,
@@ -129,8 +129,8 @@ Whenever .NET runs through proto, with a [shim](<../(fundamentals)/workflows.mdx
 ### Global tools
 
 `dotnet tool install --global` installs tools into `$DOTNET_CLI_HOME/.dotnet/tools` when
-`DOTNET_CLI_HOME` is set, and `~/.dotnet/tools` otherwise. proto adds these directories to `PATH`
-whenever .NET runs through proto, and with
+`DOTNET_CLI_HOME` is set, and `~/.dotnet/tools` otherwise. Proto adds these directories to `PATH`
+whenever .NET runs through Proto, and with
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>). They're outside the
 [store](<../(fundamentals)/store.mdx>), and shared by every SDK version.
 
@@ -146,11 +146,11 @@ and run with `dotnet tool run`, work through the shim anywhere.
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a .NET version from the `sdk` of a
 [`global.json`](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json), the file that
 the `dotnet` command itself reads to select an SDK. Its `version` must be a full SDK version, and
-proto reads its `rollForward` policy, case-insensitively, the same way `dotnet` does:
+Proto reads its `rollForward` policy, case-insensitively, the same way `dotnet` does:
 
 ```json title="global.json"
 {
@@ -170,7 +170,7 @@ proto reads its `rollForward` policy, case-insensitively, the same way `dotnet` 
 | `major`, `latestMajor`             | `>=8.0.404`, any newer SDK             |
 
 Comments in the file are allowed. A file whose `version` isn't a full SDK version, like `8.0`, or
-whose `rollForward` isn't one of the above, is ignored by `dotnet`, and pins nothing for proto
+whose `rollForward` isn't one of the above, is ignored by `dotnet`, and pins nothing for Proto
 either. `allowPrerelease` isn't read.
 
 To write a version to `global.json` instead of [`.prototools`](<../(fundamentals)/config.mdx>), pass
@@ -204,7 +204,7 @@ full version, or through the `preview` alias.
 The hundreds digit of an SDK's patch version is its feature band, like the `4` in `8.0.404`. Bands
 are parallel product lines, not a sequence: `8.0.404` and `8.0.125` are both current, and neither
 replaces the other. A requirement for a channel, like `8.0`, resolves to the newest SDK of the
-highest band, which may not be the band your repository uses, so proto warns about it.
+highest band, which may not be the band your repository uses, so Proto warns about it.
 
 - `8.0` - The newest SDK of the highest 8.0 band.
 - `8.0.404` - Exactly this SDK.
@@ -218,14 +218,14 @@ dotnet = ">=8.0.400 && <8.0.500"
 
 ### Checksums
 
-Microsoft publishes a SHA-512 checksum for each archive in the release metadata, which proto
+Microsoft publishes a SHA-512 checksum for each archive in the release metadata, which Proto
 verifies every download against. When the metadata lists none, like a mirror that's missing them,
-or when using [`dist-url`](#dist-url), proto warns, and records a checksum of the first download
+or when using [`dist-url`](#dist-url), Proto warns, and records a checksum of the first download
 instead (see [tools without checksums](../advanced/checksums.mdx#tools-without-checksums)).
 
 ## Caveats
 
-- **SDKs only** - proto installs SDKs, which include the runtimes they ship with. Standalone
+- **SDKs only** - Proto installs SDKs, which include the runtimes they ship with. Standalone
   runtimes can't be installed on their own.
 - **No binary** - As `dotnet` isn't linked in `~/.proto/bin`, keep `~/.proto/shims` on your `PATH`,
   or use [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>).

@@ -7,9 +7,9 @@ import { TypeLabel } from "@/components/TypeLabel";
 [Zig](https://ziglang.org/) is a systems programming language and toolchain, which also works as a
 drop-in C and C++ compiler, with `zig cc` and `zig c++`. It's an unstable
 [built-in tool](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) with the `zig` ID, so it
-works without configuring a plugin, but proto prints a warning when installing it.
+works without configuring a plugin, but Proto prints a warning when installing it.
 
-proto installs Zig from the official prebuilt archives listed in Zig's release index, and verifies
+Proto installs Zig from the official prebuilt archives listed in Zig's release index, and verifies
 each download against the [SHA-256 checksum](../advanced/checksums.mdx#sha-checksums) in that
 index. Each archive includes Zig's standard library and C toolchain, so no other tool or system
 compiler is required. Every project can then pin the exact Zig it builds with, which matters more
@@ -19,7 +19,7 @@ server, [ZLS](./zls.mdx), is a separate tool (see [pairing with ZLS](#pairing-wi
 ## Prerequisites
 
 - **A supported platform** - Zig is published for Linux, macOS, and Windows on most architectures,
-  and for FreeBSD, NetBSD, and OpenBSD, though older releases cover fewer platforms. proto can't
+  and for FreeBSD, NetBSD, and OpenBSD, though older releases cover fewer platforms. Proto can't
   build Zig from source. Other platforms fail with an unsupported platform error.
 
 ## Installation
@@ -87,7 +87,7 @@ and a configured `git-url` or `index-url` there drops the `master` alias.
 
 ### Version files
 
-Besides [`.prototools`](<../(fundamentals)/config.mdx>), proto
+Besides [`.prototools`](<../(fundamentals)/config.mdx>), Proto
 [detects](<../(fundamentals)/detection.mdx#4-ecosystem-files>) a Zig version from the following
 files, checked in this order in each directory:
 
@@ -123,7 +123,7 @@ version runs.
 
 ### Versions & aliases
 
-The plugin provides the following aliases, in addition to proto's
+The plugin provides the following aliases, in addition to Proto's
 [built-in aliases](<../(fundamentals)/version-spec.mdx#built-in-aliases>):
 
 - `master` - The latest [development build](#development-builds) of Zig's `master` branch, which
@@ -143,7 +143,7 @@ $ proto versions zig --aliases
 
 Zig's index lists the newest build of its `master` branch alongside the stable releases. The
 `master` alias resolves to that build's exact version, like `0.16.0-dev.1234+abcdef012`, and
-installs it like any other version. proto's `canary` spec installs the same build, under the
+installs it like any other version. Proto's `canary` spec installs the same build, under the
 `canary` version instead.
 
 ```shell
@@ -188,7 +188,7 @@ ZLS development builds aren't supported, so there's no ZLS to pair with a `maste
 
 The release doesn't publish an archive for your operating system and architecture, which is
 common for older releases. Install a newer one. When the error says Zig doesn't provide an archive
-for your platform at all, Zig can't be installed with proto there.
+for your platform at all, Zig can't be installed with Proto there.
 
 ### A development version isn't found
 

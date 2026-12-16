@@ -62,10 +62,10 @@ targets = ["wasm32-wasip1"]
 Our Rust plugins are powered by Extism, so add its PDK and ours as dependencies.
 
 ```shell
-# For moon
+# For Moon
 $ cargo add extism-pdk moon_pdk moon_pdk_api
 
-# For proto
+# For Proto
 $ cargo add extism-pdk proto_pdk proto_pdk_api
 ```
 
@@ -102,7 +102,7 @@ fail the build, the host will just never call the function.
 
 ## Handling errors
 
-When a plugin function returns an error, it's propagated to moon or proto, which typically fail the
+When a plugin function returns an error, it's propagated to Moon or Proto, which typically fail the
 current operation and display the error message to the user. Errors from the PDKs (and anything else that returns an
 `anyhow::Result`) can be propagated with the `?` operator.
 
@@ -139,7 +139,7 @@ $ cargo build --target wasm32-wasip1
 ```
 
 To try it out, reference the file with a [`file://` locator](./plugin-locators.mdx#files). File
-plugins aren't cached, so rebuilding is all that's needed to pick up changes. In moon, configure it
+plugins aren't cached, so rebuilding is all that's needed to pick up changes. In Moon, configure it
 in the relevant config file, for example `.moon/extensions.config`, and run it with
 [`moon ext`](../../moon/docs/commands/ext.mdx).
 
@@ -153,7 +153,7 @@ in the relevant config file, for example `.moon/extensions.config`, and run it w
   }}
 />
 
-In proto, configure it in the `[plugins.tools]` (or `[plugins.backends]`) section of
+In Proto, configure it in the `[plugins.tools]` (or `[plugins.backends]`) section of
 [`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>).
 
 ```toml title=".prototools"

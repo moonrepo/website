@@ -5,12 +5,12 @@ icon: LayersPlus
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-The [workspace](<../(fundamentals)/workspace.mdx>) is the root of a moon-managed repository. It's
-where shared configuration lives, and the boundary for everything moon does: discovering projects,
+The [workspace](<../(fundamentals)/workspace.mdx>) is the root of a Moon-managed repository. It's
+where shared configuration lives, and the boundary for everything Moon does: discovering projects,
 running tasks, and caching their results. A workspace is marked by a `.moon` directory, so the first
 step is to create one.
 
-## Initializing moon
+## Initializing Moon
 
 From the root of your repository, run [`moon init`](../commands/init.mdx), and confirm the
 destination when prompted:
@@ -19,10 +19,10 @@ destination when prompted:
 $ moon init
 ```
 
-This scaffolds the minimum moon needs to run:
+This scaffolds the minimum Moon needs to run:
 
 - **Creates `.moon/workspace.yml`** - The [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>)
-  file, written in YAML. moon also supports
+  file, written in YAML. Moon also supports
   [other formats](<../(fundamentals)/config.mdx#supported-formats>), like JSON, TOML, HCL, and Pkl,
   if you'd rather convert it.
 - **Detects your Git settings** - The current branch is written as the default branch, and the
@@ -31,11 +31,11 @@ This scaffolds the minimum moon needs to run:
 - **Updates `.gitignore`** - Appends `.moon/cache` and `.moon/docker`, which hold files generated
   on each machine that shouldn't be committed.
 
-If moon has already been initialized, it asks before overwriting the existing configuration. Pass
+If Moon has already been initialized, it asks before overwriting the existing configuration. Pass
 `--yes` to skip the prompts, or `--force` to overwrite without asking.
 
 <Callout>
-  The workspace doesn't have to be the repository root. To have moon manage only
+  The workspace doesn't have to be the repository root. To have Moon manage only
   part of a larger repository, initialize it in a subdirectory instead, like
   `moon init ./frontend`.
 </Callout>
@@ -56,10 +56,10 @@ like the following (without the comments that describe each setting):
   }}
 />
 
-- [`projects`](/moon/api/WorkspaceConfig#projects) - Where moon looks for projects. It starts with a
+- [`projects`](/moon/api/WorkspaceConfig#projects) - Where Moon looks for projects. It starts with a
   `packages/*` glob as an example, which you'll replace in the [next step](./projects.mdx).
 - [`vcs.defaultBranch`](/moon/api/VcsConfig#defaultbranch) - The branch your changes are compared
-  against, to determine which files have changed. moon writes the branch you were on when running
+  against, to determine which files have changed. Moon writes the branch you were on when running
   `moon init`, so if that was a feature branch, change it to your default branch, like `main`.
 - [`vcs.provider`](/moon/api/VcsConfig#provider) - Where your repository is hosted, which
   determines the format of generated files like [code owners](../guides/codeowners.mdx).
@@ -84,7 +84,7 @@ $ git commit -m "Initialize moon"
 Coming from [Nx](https://nx.dev) or [Turborepo](https://turborepo.com)? After running `moon init`,
 the [`migrate-nx`](../extensions/migrate-nx.mdx) and
 [`migrate-turborepo`](../extensions/migrate-turborepo.mdx) extensions convert your existing
-configuration into moon projects and tasks, which gives you a working starting point instead of
+configuration into Moon projects and tasks, which gives you a working starting point instead of
 rewriting everything by hand.
 
 ```shell
@@ -103,7 +103,7 @@ steps to understand what it produced.
 <Cards>
   <Card
     title="Add projects"
-    description="Tell moon where your projects live, and how they depend on each other."
+    description="Tell Moon where your projects live, and how they depend on each other."
     href="./projects.mdx"
   />
 </Cards>

@@ -5,8 +5,8 @@ title: .NET
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The .NET toolchain integrates [.NET](https://dotnet.microsoft.com) into moon, for C#, F#, and
-Visual Basic projects. With it enabled, moon:
+The .NET toolchain integrates [.NET](https://dotnet.microsoft.com) into Moon, for C#, F#, and
+Visual Basic projects. With it enabled, Moon:
 
 - Detects .NET projects (from project files, solutions, and MSBuild configuration files) and tasks
   that run `dotnet`.
@@ -16,7 +16,7 @@ Visual Basic projects. With it enabled, moon:
   files exist.
 - Includes NuGet lock files (or the evaluated package references) and MSBuild configuration files in
   task hashes.
-- Downloads and installs a pinned .NET SDK through [proto](../../../proto/docs/index.mdx), and
+- Downloads and installs a pinned .NET SDK through [Proto](../../../proto/docs/index.mdx), and
   points tasks at it with `DOTNET_ROOT`.
 
 Enable it whenever your repository contains SDK-style .NET projects, whether that's a single app, a
@@ -27,11 +27,11 @@ solution with dozens of projects, or a polyglot monorepo where .NET is one ecosy
 Before enabling the .NET toolchain, make sure you have the following:
 
 - **The .NET SDK 8 or later** - When [`version`](/moon/api/ToolchainPluginConfig#version) is
-  configured, moon installs the SDK for you. Otherwise, an SDK must already be installed. Projects
+  configured, Moon installs the SDK for you. Otherwise, an SDK must already be installed. Projects
   are evaluated with `dotnet msbuild -getProperty`, which requires SDK 8, but projects can still
   target older frameworks.
 - **An SDK while the project graph is built** - Dependencies and tasks are inferred while the
-  project graph is built, before moon sets up any toolchains. moon evaluates with the SDK of the
+  project graph is built, before Moon sets up any toolchains. Moon evaluates with the SDK of the
   configured `version` when it's already installed, and otherwise with the first SDK it finds (see
   [extending tasks](#extending-tasks)). Without one, nothing is inferred (see [caveats](#caveats)).
 - **A project file per project** - Projects are evaluated when their root directory contains a
@@ -39,7 +39,7 @@ Before enabling the .NET toolchain, make sure you have the following:
 
 ### Repository structure
 
-The .NET toolchain supports the following repository layouts. Directories only become moon
+The .NET toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>).
@@ -57,7 +57,7 @@ The repository is a single .NET application or library, configured as a
 └── Program.cs
 ```
 
-In this layout, the project and the dependencies root are the same directory, so moon restores
+In this layout, the project and the dependencies root are the same directory, so Moon restores
 there before the project's tasks run.
 
 #### A solution with many projects
@@ -83,7 +83,7 @@ configuration. This is the layout the toolchain is designed around.
 ```
 
 In this layout, the solution's directory is the dependencies root of every project beneath it, so a
-single `dotnet restore App.slnx` covers all of them. The solution itself doesn't need to be a moon
+single `dotnet restore App.slnx` covers all of them. The solution itself doesn't need to be a Moon
 project.
 
 #### Projects without a solution
@@ -102,14 +102,14 @@ Each project owns its project file, and projects reference each other with `Proj
         └── Utils.csproj
 ```
 
-In this layout, every project is its own dependencies root, and moon restores each one separately,
+In this layout, every project is its own dependencies root, and Moon restores each one separately,
 only for the projects whose tasks are running.
 
 See [locating dependencies root](#locating-dependencies-root) for how the root is found.
 
 ## Installation
 
-The .NET toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+The .NET toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
 locator is required. Enable it by adding a `dotnet` entry to
 [`.moon/toolchains.config`](<../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../commands/toolchain/add.mdx), which writes the entry for you.
@@ -131,7 +131,7 @@ $ moon toolchain add dotnet --yes
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install the SDK for
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install the SDK for
 you (see [tool management](#tier-3-tool-management)).
 
 ## Configuration
@@ -154,7 +154,7 @@ The following settings are available under the `dotnet` entry of
   `["App.slnx"]` to pick a solution when the root has several. Defaults to `[]`. See
   [installing dependencies](#installing-and-deduping-dependencies).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  the .NET SDK to download and install through proto. When not defined, an SDK
+  the .NET SDK to download and install through Proto. When not defined, an SDK
   that's already installed is used.
 
 <ConfigTabs
@@ -196,7 +196,7 @@ The project graph always uses the workspace settings, so overriding `inferDepend
 
 ### MSBuild evaluation
 
-Project files are MSBuild code, so instead of parsing their XML, moon asks MSBuild to evaluate each
+Project files are MSBuild code, so instead of parsing their XML, Moon asks MSBuild to evaluate each
 project the way the SDK does. Imports from `Directory.Build.props` and `Directory.Build.targets`,
 properties like `$(SolutionDir)`, conditional references, and Central Package Management all
 resolve as they do in a real build. It runs while building the
@@ -205,9 +205,9 @@ resolve as they do in a real build. It runs while building the
 
 - Every project with a project file in its root is evaluated in a single, parallel MSBuild
   invocation, run from the deepest directory that contains them all, so the `global.json` that
-  governs your projects also governs evaluation. If a project fails to evaluate, moon logs a
+  governs your projects also governs evaluation. If a project fails to evaluate, Moon logs a
   warning and continues without it.
-- Results are cached, and reused when [hashing tasks](#hashing-task-content). moon rebuilds the
+- Results are cached, and reused when [hashing tasks](#hashing-task-content). Moon rebuilds the
   project graph when a project file changes, or a `Directory.Build.*`, `Directory.Packages.props`,
   `global.json`, or `nuget.config` file in or above a project's root changes.
 
@@ -231,7 +231,7 @@ so set them in your MSBuild files, or in a task's arguments, as well (see [cavea
 
 ### Inferring dependencies from project references
 
-moon infers project dependencies from the `ProjectReference` items of each project, so there's no
+Moon infers project dependencies from the `ProjectReference` items of each project, so there's no
 need to repeat them in [`dependsOn`](/moon/api/ProjectConfig#dependson). It's enabled by default,
 and it runs while building the [project graph](<../(fundamentals)/project-graph.mdx>).
 
@@ -246,18 +246,18 @@ and it runs while building the [project graph](<../(fundamentals)/project-graph.
 Each reference that points to another project's project file becomes a `production` dependency, so
 `Server` depends on `Utils` in the example above. As references come from the evaluation, those
 added by `Directory.Build.targets`, or enabled by a condition, are included. References to project
-files outside of the moon workspace are skipped.
+files outside of the Moon workspace are skipped.
 
 Disable it with the `inferDependencies` setting to declare dependencies yourself.
 
 ### Inferring tasks
 
-moon infers the common .NET tasks from each project's evaluated properties, so a project with only a
+Moon infers the common .NET tasks from each project's evaluated properties, so a project with only a
 project file is ready to build, test, and run. It's enabled by default, and it runs while building
 the [project graph](<../(fundamentals)/project-graph.mdx>).
 
 - **`build`** - Every project. Runs `dotnet build --no-dependencies -c <Configuration>`, and depends
-  on the `build` task of its dependencies (`^:build`), so moon builds and caches each project
+  on the `build` task of its dependencies (`^:build`), so Moon builds and caches each project
   individually, instead of MSBuild rebuilding the whole graph. Its outputs are the evaluated
   `BaseOutputPath` (usually `bin`), and its inputs exclude that directory and the intermediate
   `obj` directory. It doesn't pass `--no-restore`, so it restores incrementally itself.
@@ -353,7 +353,7 @@ The .NET toolchain integrates with the following steps of the
 
 ### Version detection
 
-When running [`moon toolchain add`](../commands/toolchain/add.mdx), moon detects the SDK version
+When running [`moon toolchain add`](../commands/toolchain/add.mdx), Moon detects the SDK version
 from the following files, and uses the first match:
 
 1. `global.json` - The `sdk.version`, converted to a requirement that follows its `rollForward`
@@ -365,7 +365,7 @@ from the following files, and uses the first match:
 
 ### Extending projects
 
-When building the [project graph](<../(fundamentals)/project-graph.mdx>), moon asks the .NET
+When building the [project graph](<../(fundamentals)/project-graph.mdx>), Moon asks the .NET
 toolchain to extend each project with information from its [MSBuild evaluation](#msbuild-evaluation):
 
 - **Alias** - The evaluated `AssemblyName` (which defaults to the project file's name) becomes a
@@ -382,27 +382,27 @@ toolchain to extend each project with information from its [MSBuild evaluation](
 ### Extending tasks
 
 - **Commands** - When a task that uses the .NET toolchain runs a
-  [`command`](/moon/api/TaskConfig#command), moon sets `DOTNET_ROOT` to an SDK installation, and
+  [`command`](/moon/api/TaskConfig#command), Moon sets `DOTNET_ROOT` to an SDK installation, and
   prepends it to `PATH`, so the task, MSBuild, and the SDK resolvers use the same SDK that
   evaluated the project graph.
 
 The SDK is the first of the following that exists:
 
-1. The SDK installed by proto for the configured `version`.
+1. The SDK installed by Proto for the configured `version`.
 2. The `DOTNET_ROOT` environment variable, when it's set.
-3. Other SDKs installed by proto, newest first.
+3. Other SDKs installed by Proto, newest first.
 4. `~/.dotnet`, when it contains the `dotnet` executable.
 
 The last 2 are skipped (with a warning) when none of their SDKs satisfy the `global.json` that
 governs the project, and another candidate, or a `dotnet` on your `PATH`, can take their place.
 When nothing is found, tasks use the `dotnet` on your `PATH`.
 
-moon doesn't set any other `DOTNET_*` variables. Configure variables like `DOTNET_NOLOGO` in the
+Moon doesn't set any other `DOTNET_*` variables. Configure variables like `DOTNET_NOLOGO` in the
 task's [`env`](/moon/api/TaskConfig#env).
 
 ### Locating dependencies root
 
-The dependencies root is the directory where `dotnet restore` runs. For each project, moon walks up
+The dependencies root is the directory where `dotnet restore` runs. For each project, Moon walks up
 from the project's root (up to the workspace root) looking for each of the following in turn, and
 uses the directory of the first one found:
 
@@ -418,7 +418,7 @@ belongs to it, as a single restore at the root covers the whole tree. Run
 
 ### Installing and deduping dependencies
 
-Before running a task that uses the .NET toolchain, moon installs dependencies in the project's
+Before running a task that uses the .NET toolchain, Moon installs dependencies in the project's
 [dependencies root](#locating-dependencies-root):
 
 ```shell
@@ -437,7 +437,7 @@ $ dotnet restore App.slnx --locked-mode
   `RestorePackagesWithLockFile` MSBuild property.
 - Any `restoreArgs` are appended to the command.
 
-moon re-installs when files directly in the dependencies root (like the solution, project file,
+Moon re-installs when files directly in the dependencies root (like the solution, project file,
 `Directory.*` files, `global.json`, `nuget.config`, and lock file) change, or the toolchain's
 settings change. Changes to project files nested beneath a solution aren't tracked, which is why
 the inferred `build` task restores incrementally itself. NuGet has no dedupe command, so nothing is
@@ -445,10 +445,10 @@ deduped.
 
 ### Setting up the environment
 
-Before installing dependencies, moon restores
+Before installing dependencies, Moon restores
 [local tools](https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use) in each
 [dependencies root](#locating-dependencies-root), when a tool manifest exists. Like the
-`dotnet` command, moon looks for `.config/dotnet-tools.json`, then `dotnet-tools.json`, in the
+`dotnet` command, Moon looks for `.config/dotnet-tools.json`, then `dotnet-tools.json`, in the
 dependencies root and each parent directory, up to the workspace root.
 
 ```shell
@@ -461,7 +461,7 @@ with `dotnet <tool>`, like `dotnet ef`. Global tools aren't managed.
 
 ### Hashing task content
 
-When hashing a task that uses the .NET toolchain, moon also includes the following in the task's
+When hashing a task that uses the .NET toolchain, Moon also includes the following in the task's
 hash:
 
 - The contents of `Directory.Build.props`, `Directory.Build.targets`, `Directory.Build.rsp`,
@@ -478,11 +478,11 @@ to `[]`.
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
 When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, or inherited from the
-`dotnet` entry of [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>), moon installs
-the .NET SDK through proto's [.NET tool](../../../proto/docs/tools/dotnet.mdx), which this
+`dotnet` entry of [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>), Moon installs
+the .NET SDK through Proto's [.NET tool](../../../proto/docs/tools/dotnet.mdx), which this
 toolchain embeds. Versions that are already installed are reused.
 
 - **Versions** - Versions are SDK versions, like `10.0.100`, not runtime versions. Exact versions,
@@ -495,15 +495,15 @@ toolchain embeds. Versions that are already installed are reused.
   arm64), and Windows (x64, arm64, and x86).
 - **Executables** - `dotnet`, from the root of the installation. Global tools in `~/.dotnet/tools`
   are also added to `PATH` for tasks.
-- **Store** - The SDK is installed into proto's store under the `dotnet` tool identifier (for
-  example `~/.proto/tools/dotnet/10.0.100`), which is shared with proto, so a version previously
+- **Store** - The SDK is installed into Proto's store under the `dotnet` tool identifier (for
+  example `~/.proto/tools/dotnet/10.0.100`), which is shared with Proto, so a version previously
   installed with [`proto install dotnet`](../../../proto/docs/commands/install.mdx) is reused as-is.
 
 To download SDKs from a mirror, configure `metadata-url` or `dist-url` in the `[tools.dotnet]` table
 of [`.prototools`](<../../../proto/docs/(fundamentals)/config.mdx>) (see
 [configuration](../../../proto/docs/tools/dotnet.mdx#configuration)).
 
-moon installs the configured `version`, not the SDK pinned in `global.json`, which is only read
+Moon installs the configured `version`, not the SDK pinned in `global.json`, which is only read
 when [detecting a version](#version-detection). However, the `dotnet` command still enforces that
 pin when tasks run, so keep `version` within the range that `global.json` allows, or tasks fail with
 the SDK's own "compatible SDK not found" error.
@@ -511,16 +511,16 @@ the SDK's own "compatible SDK not found" error.
 ## Caveats
 
 - **Inference needs an installed SDK.** When `version` is configured, but its SDK isn't installed
-  yet, the project graph is built before moon installs it, so moon logs a
+  yet, the project graph is built before Moon installs it, so Moon logs a
   warning, and projects have no inferred dependencies or tasks until the graph is built with the
   SDK installed. Without a `version`, a `global.json` pin that no installed SDK satisfies fails the
   project graph build.
-- **One project per directory.** moon derives a project from a directory, so a directory with
-  several project files is a single moon project. Each file is evaluated, and named in the inferred
+- **One project per directory.** Moon derives a project from a directory, so a directory with
+  several project files is a single Moon project. Each file is evaluated, and named in the inferred
   commands, but each task ID is only inferred from the first file (alphabetically), with a warning.
   Give each project file its own directory.
 - **`msbuildProperties` describe the build you run.** Since inferred `build` tasks pass
-  `--no-dependencies`, moon is the only thing ordering builds, so a property that your real build
+  `--no-dependencies`, Moon is the only thing ordering builds, so a property that your real build
   doesn't set can drop a dependency the build needs. A `PackageReference` that depends on one of
   these properties is hashed, but isn't restored.
 - **The default Docker image needs a concrete version.** A range like `>=8.0.404 && <8.0.500`,

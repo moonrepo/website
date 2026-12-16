@@ -124,7 +124,7 @@ struct NavConfig {
 			subtitle={
 				<>
 					Derive <code className={code}>Config</code> on a struct or enum and
-					let schematic handle the layering, merging, and more.
+					let Schematic handle the layering, merging, and more.
 				</>
 			}
 			title="Codify settings"
@@ -292,11 +292,11 @@ function Formats() {
 						<span>
 							Powers{' '}
 							<a className={link} href="/moon">
-								moon
+								Moon
 							</a>{' '}
 							and{' '}
 							<a className={link} href="/proto">
-								proto
+								Proto
 							</a>
 						</span>
 					</div>

@@ -3,20 +3,20 @@ title: Environment variables
 icon: GlobeCode
 ---
 
-proto interacts with environment variables in two directions:
+Proto interacts with environment variables in two directions:
 
-- **[Variables proto sets](#variables-proto-sets)** - Added to the environment of the tools it runs,
+- **[Variables Proto sets](#variables-proto-sets)** - Added to the environment of the tools it runs,
   so they, and every process they spawn, use the same versions, and to your shell by
   [activation](<../(fundamentals)/workflows.mdx#shell-activation>).
-- **[Variables proto reads](#variables-proto-reads)** - Read from your shell to configure proto
+- **[Variables Proto reads](#variables-proto-reads)** - Read from your shell to configure Proto
   itself, like its [global options](#global-options), [settings](#settings), and the
   [version of a tool](#version-overrides) to run.
 
-## Variables proto sets
+## Variables Proto sets
 
 ### Within tool processes
 
-When proto runs a tool, through a [shim](<../(fundamentals)/workflows.mdx#shims>),
+When Proto runs a tool, through a [shim](<../(fundamentals)/workflows.mdx#shims>),
 [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx), or
 [`proto shell`](../commands/shell.mdx), it adds the following to the tool's environment. Child
 processes inherit them, so a script that a tool runs, or a tool that spawns another, keeps using the
@@ -26,9 +26,9 @@ same versions, even when it changes into a directory that pins another version.
 | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PATH`                 | Prepended with the executable directories of the tool, and of every installed tool it [requires](<../(fundamentals)/config.mdx#tools-requires>), and the directories where executables of their globally installed packages live. For [`proto exec`](../commands/exec.mdx) and [`proto shell`](../commands/shell.mdx), with the directories of every tool given. |
 | `PROTO_<TOOL>_VERSION` | The resolved version of the tool, and of every tool it requires. Running `npm` sets `PROTO_NPM_VERSION` and `PROTO_NODE_VERSION`, so `node` processes that npm spawns run the same Node.js version. See [version overrides](#version-overrides).                                                                                                                 |
-| `PROTO_VERSION`        | The version of proto that ran the tool, so shims called by the tool run with the same proto.                                                                                                                                                                                                                                                                     |
+| `PROTO_VERSION`        | The version of Proto that ran the tool, so shims called by the tool run with the same Proto.                                                                                                                                                                                                                                                                     |
 | Configured variables   | The variables of [`[env]`](<../(fundamentals)/config.mdx#env>), [`[tools.*.env]`](<../(fundamentals)/config.mdx#tools-env>), and [`[backends.*.env]`](<../(fundamentals)/config.mdx#backends-env>), and any that the tool's plugin adds. See [order of precedence](<../(fundamentals)/config.mdx#order-of-precedence>).                                          |
-| `NO_COLOR`             | Set to `1`, with `FORCE_COLOR` removed, when proto prints JSON or NDJSON output, which is the default when an AI agent runs proto. See [reporting](../guides/reporting.mdx).                                                                                                                                                                                     |
+| `NO_COLOR`             | Set to `1`, with `FORCE_COLOR` removed, when Proto prints JSON or NDJSON output, which is the default when an AI agent runs Proto. See [reporting](../guides/reporting.mdx).                                                                                                                                                                                     |
 
 ### Within shims
 
@@ -52,13 +52,13 @@ shell session, and removes them again when you leave the directory, or
 | `PATH`                                 | Prepended with the executable and globals directories of each activated tool, followed by `~/.proto/shims` and `~/.proto/bin`, unless `--no-shim` or `--no-bin` is passed.       |
 | Configured variables                   | The variables of [`[env]`](<../(fundamentals)/config.mdx#env>) and [`[tools.*.env]`](<../(fundamentals)/config.mdx#tools-env>), and any that the plugins of activated tools add. |
 | `PROTO_HOME`                           | The [store](<../(fundamentals)/store.mdx>) directory, when it isn't set already.                                                                                                 |
-| `PROTO_VERSION`, `PROTO_PROTO_VERSION` | The [pinned proto version](<../(fundamentals)/config.mdx#pinning-proto>), when there is one, so `proto` and every shim run that version. Otherwise, `PROTO_VERSION` is unset.    |
+| `PROTO_VERSION`, `PROTO_PROTO_VERSION` | The [pinned Proto version](<../(fundamentals)/config.mdx#pinning-proto>), when there is one, so `proto` and every shim run that version. Otherwise, `PROTO_VERSION` is unset.    |
 | `_PROTO_ACTIVATED_*`                   | Bookkeeping of what the hook applied, so that the next run can undo it. Don't set or edit these.                                                                                 |
 
 Activation doesn't set `PROTO_<TOOL>_VERSION` for other tools, as tools resolve straight to their
 installed executables instead.
 
-## Variables proto reads
+## Variables Proto reads
 
 Boolean variables that mirror a command line flag, like `PROTO_YES` for `--yes`, only accept `true`
 or `false`, and any other value is an error. Every other boolean variable is enabled by `1`, `true`,
@@ -148,8 +148,8 @@ included:
 | `npm:@biomejs/biome` | `PROTO_BIOMEJSBIOME_VERSION` |
 | `proto`              | `PROTO_PROTO_VERSION`        |
 
-proto also [sets these variables](#within-tool-processes) for the tools it runs, so a value you see
-inside a tool's process may come from proto, not from you.
+Proto also [sets these variables](#within-tool-processes) for the tools it runs, so a value you see
+inside a tool's process may come from Proto, not from you.
 
 ### Store and paths
 
@@ -169,7 +169,7 @@ directories. See [moving the store](<../(fundamentals)/store.mdx#moving-the-stor
 | Variable              | Description                                                                                                                                                                                                                                                                                           |
 | :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PROTO_TRUSTED_PATHS` | Directories whose configs are [trusted automatically](<../(fundamentals)/trust.mdx#trust-settings>), separated by `:` (or `;` on Windows). Relative paths are ignored with a warning, so use absolute paths.                                                                                          |
-| `CI`                  | When set to any value other than `false`, proto is running in CI, and every config is trusted. Variables of CI providers, like `JENKINS_URL`, don't trust configs, so set `CI=true` on providers that don't set it. In CI, prompts are also skipped. See [trust in CI](../guides/ci.mdx#trust-in-ci). |
+| `CI`                  | When set to any value other than `false`, Proto is running in CI, and every config is trusted. Variables of CI providers, like `JENKINS_URL`, don't trust configs, so set `CI=true` on providers that don't set it. In CI, prompts are also skipped. See [trust in CI](../guides/ci.mdx#trust-in-ci). |
 
 Neither variable has an effect when it was set by shell activation, from a config's
 [`[env]`](<../(fundamentals)/config.mdx#env>), so a config can't use them to trust itself.
@@ -188,7 +188,7 @@ Neither variable has an effect when it was set by shell activation, from a confi
 
 ### Offline
 
-When proto is [offline](../guides/offline-mode.mdx), it uses cached versions and plugins, and skips
+When Proto is [offline](../guides/offline-mode.mdx), it uses cached versions and plugins, and skips
 requests it doesn't need. These variables control how it decides. Settings in
 [`[settings.offline]`](<../(fundamentals)/config.mdx#settingsoffline>) are applied through these
 variables too, so a variable that's already set takes precedence over them.
@@ -201,15 +201,15 @@ variables too, so a variable that's already set takes precedence over them.
 | `PROTO_OFFLINE_TIMEOUT`        | [`timeout`](<../(fundamentals)/config.mdx#timeout>)                               | How long to wait for each check, in milliseconds. Defaults to `750`, which is also used for an invalid value.         |
 | `PROTO_OFFLINE_IP_VERSION`     |                                                                                   | Only check the default DNS servers over IPv4 (`4`) or IPv6 (`6`), instead of both.                                    |
 
-When an AI agent runs proto in a sandbox that reports its network policy, like one with networking
-disabled, proto follows that policy instead of running checks, unless `PROTO_OFFLINE` is set.
+When an AI agent runs Proto in a sandbox that reports its network policy, like one with networking
+disabled, Proto follows that policy instead of running checks, unless `PROTO_OFFLINE` is set.
 
 ### Installation
 
 | Variable                         | Description                                                                                                                                                                                             |
 | :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PROTO_NO_MODIFY_PROFILE`        | Don't add proto to your shell profile, when running [`proto setup`](../commands/setup.mdx) or the install scripts. Only accepts `true` or `false`.                                                      |
-| `PROTO_NO_MODIFY_PATH`           | Don't add proto to the `Path` of your user account, on Windows. Only accepts `true` or `false`.                                                                                                         |
+| `PROTO_NO_MODIFY_PROFILE`        | Don't add Proto to your shell profile, when running [`proto setup`](../commands/setup.mdx) or the install scripts. Only accepts `true` or `false`.                                                      |
+| `PROTO_NO_MODIFY_PATH`           | Don't add Proto to the `Path` of your user account, on Windows. Only accepts `true` or `false`.                                                                                                         |
 | `PROTO_SHELL_PROFILE`            | The shell profile for [`proto setup`](../commands/setup.mdx) to update, instead of the default for your shell. When there are no prompts, it's only used if the file exists.                            |
 | `PROTO_DEBUG`                    | When `true`, the install scripts print diagnostic information, to help with failed installs.                                                                                                            |
 | `PROTO_NO_CLEAN`                 | Mark the versions that are installed while it's set, so that [`proto clean`](../commands/clean.mdx) never removes them as stale. See [cleaning](<../(fundamentals)/store.mdx#cleaning>).                |
@@ -219,16 +219,16 @@ disabled, proto follows that policy instead of running checks, unless `PROTO_OFF
 ### Debugging
 
 The log level, log file, and profile are set with the [global options](#global-options), like
-`PROTO_LOG=trace`. These variables reveal more, or change what proto does in the background.
+`PROTO_LOG=trace`. These variables reveal more, or change what Proto does in the background.
 
 | Variable                  | Description                                                                                                                                                                                            |
 | :------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PROTO_DEBUG_SHIM`        | When set to any value, shims print each step to stderr, like how they located proto, before running the tool.                                                                                          |
+| `PROTO_DEBUG_SHIM`        | When set to any value, shims print each step to stderr, like how they located Proto, before running the tool.                                                                                          |
 | `PROTO_DEBUG_COMMAND`     | When set to any value, the output of commands that plugins run is included in the trace logs. When set to `all` or `stream`, it's also streamed to the terminal as the commands run.                   |
 | `PROTO_DEBUG_WASM`        | Include the internal logs of the WASM runtime that plugins run in, not only the logs of the plugins themselves.                                                                                        |
 | `WARPGATE_DEBUG_CALL`     | Log the full input and output of plugin function calls at the trace level, instead of truncating large values.                                                                                         |
 | `PROTO_CACHE`             | When set to `off`, `false`, `no`, or `0`, ignore cached lists of available versions, and load them again. When offline, the cache is always used. See [response caching](./http.mdx#response-caching). |
-| `PROTO_VERSION_CHECK`     | When set to `false` or `0`, disable the check for a newer version of proto, which otherwise runs in the background at most every 12 hours.                                                             |
+| `PROTO_VERSION_CHECK`     | When set to `false` or `0`, disable the check for a newer version of Proto, which otherwise runs in the background at most every 12 hours.                                                             |
 | `NO_TTY`                  | Print progress as plain lines, instead of animated progress bars, like in a terminal that can't render them.                                                                                           |
 | `NO_COLOR`, `FORCE_COLOR` | Disable or force colored output, following the [`NO_COLOR`](https://no-color.org) and [`FORCE_COLOR`](https://force-color.org) conventions.                                                            |
 

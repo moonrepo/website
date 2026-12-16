@@ -4,10 +4,10 @@ title: proto diagnose
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-Check your proto installation, and the environment of the shell you run it from, for problems that
-make proto behave in surprising ways: a tool that runs the wrong version, a tool that can't be
+Check your Proto installation, and the environment of the shell you run it from, for problems that
+make Proto behave in surprising ways: a tool that runs the wrong version, a tool that can't be
 found, or settings in a [`.prototools`](<../(fundamentals)/config.mdx>) that seem to be ignored. Run
-it after installing proto or editing your shell profile, and whenever something doesn't work as
+it after installing Proto or editing your shell profile, and whenever something doesn't work as
 expected. The command is also available as `proto doctor`.
 
 ```shell
@@ -35,14 +35,14 @@ It checks:
   `dangerously-allow-all` [trust setting](<../(fundamentals)/trust.mdx#trust-settings>), trusted
   `paths` that include your home directory, and trust settings in a project config, where they're
   ignored.
-- **proto itself** - Whether a newer proto release is out, which is fetched from GitHub, so the
+- **Proto itself** - Whether a newer Proto release is out, which is fetched from GitHub, so the
   command needs a network connection.
 
-Each issue comes with how to resolve it. Errors break how proto works and must be fixed, while
-warnings may or may not matter, depending on how you use proto. The command exits with a non-zero
+Each issue comes with how to resolve it. Errors break how Proto works and must be fixed, while
+warnings may or may not matter, depending on how you use Proto. The command exits with a non-zero
 code when it reports an error, so it can gate a script or CI step.
 
-proto also prints the shell it detected, and the profile to edit. When it suggests running
+Proto also prints the shell it detected, and the profile to edit. When it suggests running
 [`proto setup`](./setup.mdx), keep in mind that it only updates your profile when neither directory
 is on `PATH`, so fix a wrong order, or a single missing directory, in your profile by hand.
 

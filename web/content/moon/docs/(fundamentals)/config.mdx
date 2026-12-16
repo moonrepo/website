@@ -5,11 +5,11 @@ icon: Settings
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-Configuration is the backbone of moon, and is used to define the structure and behavior of your workspace. This includes defining projects, tasks, toolchains, and more. Configuration files are typically located in the `.moon` directory at the root of your workspace, within a project with `moon.config`, but can also be located in other places depending on the specific configuration type.
+Configuration is the backbone of Moon, and is used to define the structure and behavior of your workspace. This includes defining projects, tasks, toolchains, and more. Configuration files are typically located in the `.moon` directory at the root of your workspace, within a project with `moon.config`, but can also be located in other places depending on the specific configuration type.
 
 ## Supported formats
 
-In moon, you can define configuration files in a variety of formats. We currently support the
+In Moon, you can define configuration files in a variety of formats. We currently support the
 following:
 
 - JSON (`.json`)
@@ -29,7 +29,7 @@ Formats can be mixed, as each file's format is detected from its extension. For 
 `.moon/workspace.toml` can [extend](../guides/sharing-config.mdx) a shared `workspace.yml`.
 
 However, each configuration file should only exist in a single format. For a project's
-[`moon.config`](./project.mdx), moon checks for each extension in the order of `yml`, `yaml`,
+[`moon.config`](./project.mdx), Moon checks for each extension in the order of `yml`, `yaml`,
 `jsonc`, `json`, `pkl`, `hcl`, and `toml`, and only loads the first file that exists. For example, if
 a project contains both a `moon.yml` and a `moon.toml`, the `moon.toml` is ignored.
 
@@ -56,7 +56,7 @@ The JSON schemas are automatically created when running a task. If they do not e
 - `template.config` - `template.json`
 
 <Callout type="error">
-  In older versions of moon, the schema files were located at
+  In older versions of Moon, the schema files were located at
   `https://moonrepo.dev/schemas`. These URLs are now deprecated, as they do not
   support dynamic settings. Please update your `$schema` references to point to
   the local schema files in `.moon/cache/schemas`.
@@ -108,7 +108,7 @@ Alternatively, you can also define paths relative from the workspace root by pre
 
 ## Glob patterns
 
-Globs in moon are [Rust-based globs](https://github.com/olson-sean-k/wax), _not_ JavaScript-based.
+Globs in Moon are [Rust-based globs](https://github.com/olson-sean-k/wax), _not_ JavaScript-based.
 This may result in different or unexpected results. The following guidelines must be met when using
 globs:
 
@@ -178,15 +178,15 @@ functions that return globs as-is, like `@globs` and `@group` (see
 ## Pkl type checking
 
 JSON schemas don't apply to
-[Pkl](https://pkl-lang.org/) configs, so moon also generates a Pkl module for
+[Pkl](https://pkl-lang.org/) configs, so Moon also generates a Pkl module for
 every configuration file, which types its settings. A config that `amends` its
 module is type checked by Pkl itself, which reports unknown settings and invalid
 values when the config is evaluated, and editors with Pkl support provide
 completion and documentation for each setting.
 
-The modules are generated to `.moon/cache/schemas/pkl` when moon runs, if they don't exist yet,
+The modules are generated to `.moon/cache/schemas/pkl` when Moon runs, if they don't exist yet,
 and only when the `pkl` binary is available on `PATH`. To regenerate them, like after upgrading
-moon to a version with new settings, run
+Moon to a version with new settings, run
 [`moon sync config-schemas --force`](../commands/sync/config-schemas.mdx).
 
 | Config                    | Module                     | Keyword   |

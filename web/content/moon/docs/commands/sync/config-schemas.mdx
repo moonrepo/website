@@ -2,7 +2,7 @@
 title: moon sync config-schemas
 ---
 
-Part of [`moon sync`](../sync.mdx), this command manually generates JSON schemas for all of moon's
+Part of [`moon sync`](../sync.mdx), this command manually generates JSON schemas for all of Moon's
 configuration file types, and writes them to the `.moon/cache/schemas` directory. These schemas
 can then be referenced from a config file's `$schema` property (or through an editor extension) to
 enable validation and autocompletion. Refer to the [configuration guide](<../../(fundamentals)/config.mdx>) for more
@@ -23,11 +23,11 @@ is also generated for every configuration file into `.moon/cache/schemas/pkl`, l
 `WorkspaceConfig.pkl` and `ProjectConfig.pkl`. A `.pkl` config that amends (or extends) its module
 is type checked by Pkl itself.
 
-By default, JSON schemas are only regenerated when they don't already exist, or when the moon
+By default, JSON schemas are only regenerated when they don't already exist, or when the Moon
 version has changed since the last generation (tracked through a cache fingerprint), while Pkl
 modules are only generated when the `pkl` directory doesn't exist. This same generation logic also
 runs automatically the first time a task is run, so this command mostly exists for forcing a
-refresh, like regenerating the Pkl modules after upgrading moon.
+refresh, like regenerating the Pkl modules after upgrading Moon.
 
 ```shell
 $ moon sync config-schemas

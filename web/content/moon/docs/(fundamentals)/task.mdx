@@ -8,7 +8,7 @@ import { TypeLabel } from "@/components/TypeLabel";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
-Tasks are the fundamental building blocks of moon's execution system. They define discrete units of work that can be executed within projects, such as building, testing, linting, or running development servers. Tasks form the backbone of moon's automation capabilities, providing incremental builds, smart hashing, local/[remote caching](../guides/remote-cache.mdx), and parallel execution.
+Tasks are the fundamental building blocks of Moon's execution system. They define discrete units of work that can be executed within projects, such as building, testing, linting, or running development servers. Tasks form the backbone of Moon's automation capabilities, providing incremental builds, smart hashing, local/[remote caching](../guides/remote-cache.mdx), and parallel execution.
 
 ## Configuration
 
@@ -126,9 +126,9 @@ Tasks that never complete, like servers and watchers, are known as persistent ta
 tasks are typically problematic when it comes to dependency graphs, because if they run in the
 middle of the graph, subsequent tasks will never run because the persistent task never completes!
 
-However in moon, this is a non-issue. Persistent tasks start as soon
+However in Moon, this is a non-issue. Persistent tasks start as soon
 as they're reached in the [action graph](./action-graph.mdx#persistent-tasks), like any other task,
-but moon never waits for them to complete. This is perfect for a few reasons:
+but Moon never waits for them to complete. This is perfect for a few reasons:
 
 - Dependencies of persistent tasks are guaranteed to have ran and completed before they start.
 - Persistent tasks run in parallel, and don't take up a slot in the pipeline's concurrency limit,
@@ -279,7 +279,7 @@ If you need to use a complex command or advanced syntax, use one of these altern
 
 ## Script
 
-Script is the opposite of [`command`](#command), in that it supports complex commands and advanced shell syntax, but does not support argument parsing or merging. The script is passed directly to the shell for execution, and is not parsed or transformed by moon in any way.
+Script is the opposite of [`command`](#command), in that it supports complex commands and advanced shell syntax, but does not support argument parsing or merging. The script is passed directly to the shell for execution, and is not parsed or transformed by Moon in any way.
 
 <ConfigTabs
   file="moon"
@@ -588,7 +588,7 @@ If you'd prefer to customize this, you can also provide a single file path or li
 
 ### Precedence
 
-In the context of moon, there are 3 tiers of environment variables: system, task, and dotenv. Each tier has a different level of precedence, which determines which variable value is used when there are conflicts. The tiers are evaluated in the following order, from lowest precedence to highest:
+In the context of Moon, there are 3 tiers of environment variables: system, task, and dotenv. Each tier has a different level of precedence, which determines which variable value is used when there are conflicts. The tiers are evaluated in the following order, from lowest precedence to highest:
 
 - Task `.env` files
   - via `options.envFile`
@@ -702,7 +702,7 @@ Inputs can be defined with the [`inputs`](/moon/api/TaskConfig#inputs) setting, 
 
 ### Files
 
-Files are simply that, project-relative or workspace-relative files on the file system (within the moon workspace). They can be defined with literal strings, the `file://` URI protocol, or the [`file`](/moon/api/FileInput#file) property when using the object format.
+Files are simply that, project-relative or workspace-relative files on the file system (within the Moon workspace). They can be defined with literal strings, the `file://` URI protocol, or the [`file`](/moon/api/FileInput#file) property when using the object format.
 
 <Tabs items={['String', 'Object']}>
 <Tab>
@@ -864,7 +864,7 @@ When using the URI or object formats, the following parameters are supported:
 
 ### Globs
 
-Globs are simply that, project-relative or workspace-relative [glob patterns](./config.mdx#glob-patterns) that will walk and match files on the file system (within the moon workspace). They can be defined with literal strings, the `glob://` URI protocol, or the [`glob`](/moon/api/GlobInput#glob) property when using the object format.
+Globs are simply that, project-relative or workspace-relative [glob patterns](./config.mdx#glob-patterns) that will walk and match files on the file system (within the Moon workspace). They can be defined with literal strings, the `glob://` URI protocol, or the [`glob`](/moon/api/GlobInput#glob) property when using the object format.
 
 Globs also support [parent traversal](./config.mdx#parent-traversal) with a `...` segment, like `.../tsconfig.base.json`, which matches the file in the project root, or in any parent directory up to the workspace root.
 
@@ -1127,7 +1127,7 @@ With that said, not _all_ outputs that a task produces need to be defined as out
 
 ### Files
 
-Files are simply that, project-relative or workspace-relative files on the file system (within the moon workspace). They can be defined with literal strings, the `file://` URI protocol, or the [`file`](/moon/api/FileOutput#file) property when using the object format.
+Files are simply that, project-relative or workspace-relative files on the file system (within the Moon workspace). They can be defined with literal strings, the `file://` URI protocol, or the [`file`](/moon/api/FileOutput#file) property when using the object format.
 
 For directories, prefer using globs instead: `out/**/*` instead of `out`.
 
@@ -1204,7 +1204,7 @@ When using the URI or object formats, the following parameters are supported:
 
 ### Globs
 
-Globs are simply that, project-relative or workspace-relative [glob patterns](./config.mdx#glob-patterns) that will walk and match files on the file system (within the moon workspace). They can be defined with literal strings, the `glob://` URI protocol, or the [`glob`](/moon/api/GlobOutput#glob) property when using the object format.
+Globs are simply that, project-relative or workspace-relative [glob patterns](./config.mdx#glob-patterns) that will walk and match files on the file system (within the Moon workspace). They can be defined with literal strings, the `glob://` URI protocol, or the [`glob`](/moon/api/GlobOutput#glob) property when using the object format.
 
 <Callout type="warning">
   The same glob caveats that apply to [`inputs`](#inputs) also apply to outputs.
@@ -1503,7 +1503,7 @@ The option accepts the following values:
 />
 
 When there are no files to pass, like when running without `--affected`, or when none of the
-changed files match the task's inputs, moon passes `.` instead, so the tool processes the whole
+changed files match the task's inputs, Moon passes `.` instead, so the tool processes the whole
 project rather than nothing. As an argument, `.` is only added when the task's arguments don't
 already include it.
 
@@ -1560,7 +1560,7 @@ For more control, the option also accepts an object with the following settings:
 ### Cache controls
 
 Every task is cached by default. When a task's [hash](../advanced/cache.mdx#hashing) matches a
-previous successful run, moon restores its outputs and console output from the cache, instead of
+previous successful run, Moon restores its outputs and console output from the cache, instead of
 running the command again (see [hydrating](../advanced/cache.mdx#hydrating)). The
 [`options.cache`](/moon/api/TaskOptionsConfig#cache) option controls where results are cached, using
 one of the following values:
@@ -1692,10 +1692,10 @@ acquires its lock.
 
 The lock `type` determines how many tasks can hold it, and where it applies:
 
-- `"mutex"` - Only 1 task at a time, within the current moon process.
-- `"semaphore"` - Up to `permits` tasks at a time (defaults to `8`), within the current moon
+- `"mutex"` - Only 1 task at a time, within the current Moon process.
+- `"semaphore"` - Up to `permits` tasks at a time (defaults to `8`), within the current Moon
   process. Useful for limiting how many tasks hit a rate-limited service at once.
-- `"file"` - Only 1 task at a time, across every moon process running in the workspace, like 2
+- `"file"` - Only 1 task at a time, across every Moon process running in the workspace, like 2
   terminals running tests in parallel.
 
 <ConfigTabs
@@ -1873,7 +1873,7 @@ uses `low`, so long-running processes don't delay other work.
 
 Tasks run from their project's root by default. For tools that must run from the repository root,
 enable [`options.runFromWorkspaceRoot`](/moon/api/TaskOptionsConfig#runfromworkspaceroot) to run
-from the workspace root instead. File paths that moon expands from [tokens](../advanced/tokens.mdx),
+from the workspace root instead. File paths that Moon expands from [tokens](../advanced/tokens.mdx),
 like `@group(sources)`, are then relative to the workspace root as well.
 
 <ConfigTabs

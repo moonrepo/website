@@ -6,13 +6,13 @@ icon: Bot
 import { TypeLabel } from "@/components/TypeLabel";
 
 The [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) is a standard way for AI agents
-and editors to call tools and read data from other programs. proto ships an MCP server,
+and editors to call tools and read data from other programs. Proto ships an MCP server,
 [`proto mcp`](../commands/mcp.mdx), that lets an agent manage your toolchain: install and uninstall
 versions of a [tool](<../(fundamentals)/(plugin)/tool.mdx>), look up the versions it can install,
 and read the configuration and environment of your project, all as structured JSON instead of
 terminal output.
 
-Agents that run shell commands can also use the proto CLI directly, which prints NDJSON when it
+Agents that run shell commands can also use the Proto CLI directly, which prints NDJSON when it
 detects an agent (see [AI agents and bots](./reporting.mdx#ai-agents-and-bots)). Reach for the MCP
 server when your client works better with tools than with shell commands, or when you'd rather give
 an agent a small set of well-defined actions than a whole shell.
@@ -37,11 +37,11 @@ when it's done.
 - **Agents can't install arbitrary tools** - As an agent may act on untrusted input, like
   instructions in a file it has read, [`install_tool`](#install_tool) only installs
   [built-in tools](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>), and tools that a trusted
-  config already configures, never proto itself.
+  config already configures, never Proto itself.
 - **Credentials stay out** - Credentials in your configuration, like proxy passwords and `[env]`
   variables whose names suggest a secret, are replaced with `<redacted>` in what the server returns.
 - **Errors go back to the agent** - When a tool call fails, like when a version doesn't exist, or an
-  argument is invalid, the agent receives proto's error message as the result, so it can correct the
+  argument is invalid, the agent receives Proto's error message as the result, so it can correct the
   call and try again.
 
 Each tool declares whether it's read-only, like [`get_config`](#get_config), or destructive, like
@@ -56,7 +56,7 @@ Then restart or reload the client, and check that it lists the server's tools.
 
 The client has to find `proto` on its `PATH`. Editors launched from a desktop shortcut, instead of a
 terminal, often don't inherit the `PATH` from your shell profile. If the server fails to start, use
-the absolute path to proto as the command instead, like `/Users/me/.proto/bin/proto`. JSON files
+the absolute path to Proto as the command instead, like `/Users/me/.proto/bin/proto`. JSON files
 don't expand `~`, so write out the full path.
 
 Most clients also accept an `env` object for each server, to pass variables that the server
@@ -134,7 +134,7 @@ global [`.prototools`](<../(fundamentals)/config.mdx>).
 The `tool` input of every tool is a tool's
 [identifier](<../(fundamentals)/(plugin)/tool.mdx#tool-identifiers>), like `node`, or a
 [backend-prefixed](<../(fundamentals)/(plugin)/tool.mdx#backend-prefixed>) one, like
-`npm:typescript`. Run [`proto mcp --info`](../commands/mcp.mdx) to list the tools of your proto
+`npm:typescript`. Run [`proto mcp --info`](../commands/mcp.mdx) to list the tools of your Proto
 version.
 
 ### `get_config`
@@ -154,7 +154,7 @@ followed like they are for the command, including
 Only [built-in tools](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) can be installed, and
 tools that are already pinned, or have a plugin, in a trusted config. Anything else, like a backend
 package or a [community tool](<../(fundamentals)/(plugin)/tool.mdx#community-tools>) that isn't
-configured, and proto itself, is refused, with a message that tells the agent to ask you to install
+configured, and Proto itself, is refused, with a message that tells the agent to ask you to install
 it.
 
 - `tool` <TypeLabel type="string" /> - The tool to install. Required.
@@ -213,13 +213,13 @@ clients show when you pick one.
 | URI              | Name     | Title           | Contents                                                                                                                                                                                                                                                                                                                                                                                               |
 | :--------------- | :------- | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `proto://config` | `config` | Configuration   | The working directory, the [resolution mode](<../(fundamentals)/config.mdx#resolution-modes>), the [`.prototools`](<../(fundamentals)/config.mdx>) files that were loaded, and the configuration they merge into, with credentials redacted. Like [`proto debug config`](../commands/debug/config.mdx).                                                                                                |
-| `proto://env`    | `env`    | Environment     | The working directory, the store directory, the [environment mode](<../(fundamentals)/config.mdx#environment-mode>), the `.env` files that [`[env]`](<../(fundamentals)/config.mdx#env>) loads, the names of the variables that proto sets (in `envVars`, without their values), the version of proto, and the operating system and architecture. Like [`proto debug env`](../commands/debug/env.mdx). |
+| `proto://env`    | `env`    | Environment     | The working directory, the store directory, the [environment mode](<../(fundamentals)/config.mdx#environment-mode>), the `.env` files that [`[env]`](<../(fundamentals)/config.mdx#env>) loads, the names of the variables that Proto sets (in `envVars`, without their values), the version of Proto, and the operating system and architecture. Like [`proto debug env`](../commands/debug/env.mdx). |
 | `proto://tools`  | `tools`  | Installed tools | Every tool installed in the [store](<../(fundamentals)/store.mdx>), keyed by its directory name, which is its identifier (except for backend tools, like `npm__typescript`), with its directory and installed versions.                                                                                                                                                                                |
 
 ## Troubleshooting
 
 Start by checking what the server provides, without connecting a client.
-[`proto mcp --info`](../commands/mcp.mdx) prints its tools and resources, along with the proto
+[`proto mcp --info`](../commands/mcp.mdx) prints its tools and resources, along with the Proto
 version and MCP protocol versions it supports.
 
 ```shell
@@ -237,7 +237,7 @@ $ proto mcp --info
 - **A tool can't be installed** - [`install_tool`](#install_tool) refuses tools that aren't built in
   or configured by a trusted config. Pin the tool in a [`.prototools`](<../(fundamentals)/config.mdx>)
   and trust it, or install it yourself with [`proto install`](../commands/install.mdx).
-- **A tool call fails** - The agent receives the error, but the details are in proto's logs. The
+- **A tool call fails** - The agent receives the error, but the details are in Proto's logs. The
   server writes them to stderr, which your client may hide, so write them to a file instead, by
   adding the [logging options](./troubleshooting.mdx#logging) to the server's arguments. Use an
   absolute path, as a relative one is resolved from the server's directory.
@@ -254,4 +254,4 @@ $ proto mcp --info
 ```
 
 Installing a tool and listing its versions need a network connection, unless the versions are
-already cached. See [offline mode](./offline-mode.mdx) for how proto behaves without one.
+already cached. See [offline mode](./offline-mode.mdx) for how Proto behaves without one.

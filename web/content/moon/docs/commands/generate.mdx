@@ -10,7 +10,7 @@ loaded from every [location](../guides/codegen.mdx#configuring-template-location
 [`codegen.templates`](/moon/api/CodegenConfig#templates) setting in [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>), which can be file paths or
 globs on the local file system, Git repositories, npm packages, or archive URLs.
 
-When run, moon will:
+When run, Moon will:
 
 1. Prompt you to select which template to generate from, if an `id` argument isn't provided.
 2. Gather values for every variable defined in the template's [`template.config`](../guides/codegen.mdx), either from
@@ -22,11 +22,11 @@ When run, moon will:
 5. Write the rendered files (and copy any binary assets) to the destination, unless `--dry-run`
    was passed.
 
-If a destination file already exists, moon
+If a destination file already exists, Moon
 [handles it based on the file type](../guides/codegen.mdx#handling-existing-files): JSON and YAML
 files prompt you to keep, merge into, or replace the existing file, while all other files prompt
 you to confirm an overwrite. Pass `--force` to skip these prompts and always replace existing
-files. Once generation completes, moon prints a list of every file that was created, merged,
+files. Once generation completes, Moon prints a list of every file that was created, merged,
 replaced, or skipped.
 
 Variable values can also be supplied non-interactively by appending arguments after `--`. These
@@ -40,7 +40,7 @@ from the template's [variable configuration](../guides/codegen.mdx#passing-varia
 - `object` variables, and variables marked `internal`, cannot be set from the command line.
 
 Any variable not supplied on the command line falls back to an interactive prompt, unless
-`--defaults` is passed (or moon isn't running in a terminal), in which case the template's
+`--defaults` is passed (or Moon isn't running in a terminal), in which case the template's
 configured default value is used instead.
 
 ```shell

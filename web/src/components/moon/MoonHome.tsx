@@ -258,7 +258,7 @@ function Hero() {
 		<HeroBlock
 			art={<MoonHeroArt />}
 			content={
-				<Figure caption="To the moon">
+				<Figure caption="Supports JSON, YAML, TOML, HCL, and Pkl">
 					<HeroDemo />
 				</Figure>
 			}
@@ -283,7 +283,7 @@ function Hero() {
 					Adopt
 				</ButtonLink>
 			}
-			subtitle="moon is a build system for monorepos in any language. It installs your
+			subtitle="Moon is a build system for monorepos in any language. It installs your
 					tools, runs only what changed, and shares its cache with your team and
 					CI."
 			title="Never run the same task twice"
@@ -314,7 +314,7 @@ function Positioning() {
 					body: "Quick to start. Then every project copies the same scripts, CI re-runs everything on every push, and nobody's sure which tool version built what.",
 				},
 				{
-					title: 'Simply perfect: moon',
+					title: 'Simply perfect: Moon',
 					body: 'A real dependency graph, caching, and pinned toolchains, configured in a few lines next to the code they describe. Adopt it one project at a time.',
 				},
 				{
@@ -364,7 +364,7 @@ function Caching() {
 			}
 			linkHref="/moon/docs/advanced/cache"
 			linkLabel="How caching works"
-			subtitle="moon hashes every input to a task, including files, environment variables, dependencies, and tool versions. When nothing changed, it restores the outputs instead of running the task. When something did, it tells you exactly why the task is running."
+			subtitle="Moon hashes every input to a task, including files, environment variables, dependencies, and tool versions. When nothing changed, it restores the outputs instead of running the task. When something did, it tells you exactly why the task is running."
 			title="Skip everything that didn't change"
 		/>
 	);
@@ -376,11 +376,11 @@ function Toolchain() {
 			bullets={[
 				'Pin versions for the whole workspace, or override them per project',
 				<>
-					Already pinned in <code className={code}>.prototools</code>? moon
+					Already pinned in <code className={code}>.prototools</code>? Moon
 					reads those too
 				</>,
 				<>
-					No version set? moon uses the tools already on your{' '}
+					No version set? Moon uses the tools already on your{' '}
 					<code className={code}>PATH</code>
 				</>,
 			]}
@@ -411,11 +411,11 @@ rust:
 			reversed
 			subtitle={
 				<>
-					Declare your languages and package managers once. moon downloads the
+					Declare your languages and package managers once. Moon downloads the
 					exact versions, installs dependencies when a lockfile changes, and
 					runs every task with them, on laptops and in CI alike. It's powered by{' '}
 					<a className={link} href="/proto">
-						proto
+						Proto
 					</a>
 					, our multi-language version manager.
 				</>
@@ -459,7 +459,7 @@ tasks:
 			}
 			linkHref="/moon/docs/task-inheritance"
 			linkLabel="How task inheritance works"
-			subtitle="Define shared tasks at the root of your repository, and moon applies them to every project that matches by toolchain, language, stack, layer, tags, or files. Any project can extend, override, or opt-out of what it inherits."
+			subtitle="Define shared tasks at the root of your repository, and Moon applies them to every project that matches by toolchain, language, stack, layer, tags, or files. Any project can extend, override, or opt-out of what it inherits."
 			title="Write tasks once, every project gets it"
 		/>
 	);
@@ -527,7 +527,7 @@ steps:
 				</Figure>
 			}
 			linkHref="/moon/docs/guides/ci"
-			linkLabel="Run moon in CI"
+			linkLabel="Run Moon in CI"
 			subtitle={
 				<>
 					<code className={code}>moon ci</code> works out what changed in a pull
@@ -559,7 +559,7 @@ function Agents() {
 			]}
 			eyebrow="AI agents"
 			figure={
-				<Figure caption="Teach your agent moon" className="w-full">
+				<Figure caption="Teach your agent Moon" className="w-full">
 					<div className={cn(codeBox, 'overflow-x-auto p-4')}>
 						<Prompt>npx skills add moonrepo/moon --skill debug-task</Prompt>
 						<div className="whitespace-nowrap text-graphite-700 dark:text-paper-50">
@@ -581,8 +581,8 @@ function Agents() {
 			linkHref="/moon/docs/guides/mcp"
 			linkLabel="Connect an agent"
 			reversed
-			subtitle="Coding agents guess less when the build system tells them what's going on. moon ships an MCP server, agent skills, and its query commands print JSON."
-			title="Your agents can ask moon why"
+			subtitle="Coding agents guess less when the build system tells them what's going on. Moon ships an MCP server, agent skills, and its query commands print JSON."
+			title="Your agents can ask Moon why"
 		/>
 	);
 }
@@ -597,7 +597,7 @@ function Toolbox() {
 		{
 			icon: <UserRoundCog className="fill-current" />,
 			title: 'Code owners',
-			body: 'Declare owners per project, and moon keeps CODEOWNERS in sync.',
+			body: 'Declare owners per project, and Moon keeps CODEOWNERS in sync.',
 		},
 		{
 			icon: <GitCommitHorizontal />,
@@ -671,7 +671,7 @@ function InstallTabs() {
 			label: 'Windows',
 			command: 'irm https://moonrepo.dev/install/moon.ps1 | iex',
 		},
-		{ value: 'proto', label: 'proto', command: 'proto install moon' },
+		{ value: 'proto', label: 'Proto', command: 'proto install moon' },
 		{
 			value: 'npm',
 			label: 'npm',
@@ -705,12 +705,12 @@ function InstallTabs() {
 function Adopt() {
 	return (
 		<StepsBlock
-			subtitle="moon works alongside your package manager's workspaces and your existing
+			subtitle="Moon works alongside your package manager's workspaces and your existing
 				scripts. Bring one project over, or let a migration extension do most of
 				the work."
 			title="Start with one project. Keep everything else."
 		>
-			<Step number={1} title="Install moon">
+			<Step number={1} title="Install Moon">
 				<InstallTabs />
 			</Step>
 
@@ -732,7 +732,7 @@ function Adopt() {
 					<a className={link} href="/moon/docs/extensions/migrate-turborepo">
 						Turborepo
 					</a>{' '}
-					configuration into moon's.
+					configuration into Moon's.
 				</Text>
 			</Step>
 
@@ -760,9 +760,9 @@ function OpenSource() {
 					Set up a remote cache
 				</ButtonLink>
 			}
-			subtitle="moon is MIT licensed, with no paid tier, and nothing to sign up for.
+			subtitle="Moon is MIT licensed, with no paid tier, and nothing to sign up for.
 					Host the remote cache yourself with any Bazel-compatible server, or
-					point moon at the one you already run."
+					point Moon at the one you already run."
 			title="Open source. Free to use."
 		/>
 	);
@@ -771,16 +771,16 @@ function OpenSource() {
 function Faq() {
 	const questions = [
 		{
-			question: 'Is moon only for JavaScript?',
+			question: 'Is Moon only for JavaScript?',
 			answer:
 				'No. Node.js, Bun, Deno, TypeScript, Go, and Rust have built-in toolchains, Python and Ruby are in preview, and anything with a command can run as a system task.',
 		},
 		{
-			question: 'Does moon have to manage my tools?',
+			question: 'Does Moon have to manage my tools?',
 			answer: (
 				<>
 					No. The toolchain is opt-in for each language. Without a pinned
-					version, moon uses whatever is already on your{' '}
+					version, Moon uses whatever is already on your{' '}
 					<code className={code}>PATH</code>.
 				</>
 			),
@@ -788,12 +788,12 @@ function Faq() {
 		{
 			question: 'Do we have to migrate everything at once?',
 			answer:
-				'No. moon only manages the projects you point it at, so you can start with one and grow from there.',
+				'No. Moon only manages the projects you point it at, so you can start with one and grow from there.',
 		},
 		{
 			question: 'Is there a paid tier?',
 			answer:
-				'No. moon is MIT licensed, and you can host the remote cache yourself. All core moon features are built-in and available for free.',
+				'No. Moon is MIT licensed, and you can host the remote cache yourself. All core Moon features are built-in and available for free.',
 		},
 		{
 			question: 'Which platforms are supported?',

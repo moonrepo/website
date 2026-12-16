@@ -6,9 +6,9 @@ See `docs/DOCS_STYLE_GUIDE.md`.
 
 ## Reference
 
-What an extension is and how it functions can be found in moon: `/Users/miles/Projects/moon`.
+What an extension is and how it functions can be found in Moon: `/Users/miles/Projects/moon`.
 
-The source code for real world extensions can be found at `/Users/miles/Projects/moonrepo/plugins/extensions`. Refer to the implementation for detailed information on how each extension is structured, what configuration settings it supports, and how it integrates with the moon ecosystem.
+The source code for real world extensions can be found at `/Users/miles/Projects/moonrepo/plugins/extensions`. Refer to the implementation for detailed information on how each extension is structured, what configuration settings it supports, and how it integrates with the Moon ecosystem.
 
 ## Structure
 

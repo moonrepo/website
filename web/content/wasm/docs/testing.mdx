@@ -4,7 +4,7 @@ icon: FlaskConical
 ---
 
 Plugins are tested with regular Rust tests, which load your built `.wasm` file into a sandboxed
-moon or proto environment, and call its functions just like moon and proto would. We provide a
+Moon or Proto environment, and call its functions just like Moon and Proto would. We provide a
 test utilities crate for each: `moon_pdk_test_utils` and `proto_pdk_test_utils`.
 
 ## Setup
@@ -13,10 +13,10 @@ Add the test utilities for your plugin's host, and an async runtime like
 [tokio](https://crates.io/crates/tokio), as dev dependencies.
 
 ```shell
-# For moon
+# For Moon
 $ cargo add --dev moon_pdk_test_utils
 
-# For proto
+# For Proto
 $ cargo add --dev proto_pdk_test_utils
 
 # For both
@@ -55,8 +55,8 @@ directory (or a directory containing one).
   removed, even after rebuilding in debug mode.
 </Callout>
 
-Each test creates a sandbox, a temporary directory that acts as the workspace (in moon) or the
-working directory (in proto), with its own home directory, and `.moon` and `.proto` directories.
+Each test creates a sandbox, a temporary directory that acts as the workspace (in Moon) or the
+working directory (in Proto), with its own home directory, and `.moon` and `.proto` directories.
 These are mapped to the usual [virtual paths](./virtual-paths.mdx), and the
 [host functions](./host-funcs.mdx) run for real, so commands are executed and requests are sent
 over the network.
@@ -85,7 +85,7 @@ async fn errors_if_no_args() {
 }
 ```
 
-## moon
+## Moon
 
 To create a sandbox, use `create_empty_moon_sandbox`, or `create_moon_sandbox` to start from a
 fixture. Fixtures are directories located at `tests/__fixtures__/<name>`, which are copied into the
@@ -137,11 +137,11 @@ assert_eq!(plugin.metadata.vendor_dir_name.unwrap(), "deps");
 ```
 
 If a toolchain also implements the [tool](./tool.mdx) functions, the wrapper's `tool` field
-contains a [proto wrapper](#proto) for testing them.
+contains a [Proto wrapper](#proto) for testing them.
 
 ### Mocking host functions
 
-The sandbox has no real workspace, so moon's functions for loading projects, tasks, and
+The sandbox has no real workspace, so Moon's functions for loading projects, tasks, and
 configuration (like `load_project`) are mocked, and return an empty object by default. To return
 your own data, mock them on the sandbox's `host_funcs` field _before_ creating the plugin.
 
@@ -164,13 +164,13 @@ sandbox
 let plugin = sandbox.create_toolchain("example").await;
 ```
 
-## proto
+## Proto
 
 To create a sandbox, use `create_empty_proto_sandbox`, or `create_proto_sandbox` to start from a
-fixture. Fixtures work the same as [in moon](#moon).
+fixture. Fixtures work the same as [in Moon](#moon).
 
 Then create the plugin with `create_plugin`, passing the [plugin ID](./plugin-id.mdx). This
-returns a wrapper with a method for each plugin function, and the underlying proto tool in its
+returns a wrapper with a method for each plugin function, and the underlying Proto tool in its
 `tool` field.
 
 ```rust title="tests/metadata_test.rs"
@@ -208,7 +208,7 @@ let plugin = sandbox
 
 ### Generated tests
 
-proto tools share a lot of behavior, so the test utilities provide macros that generate common
+Proto tools share a lot of behavior, so the test utilities provide macros that generate common
 tests. Most of these download and install real tools, so they require network access, and can be
 slow.
 

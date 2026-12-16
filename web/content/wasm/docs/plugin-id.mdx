@@ -4,8 +4,8 @@ icon: IdCard
 ---
 
 The plugin identifier (or ID) is the key the plugin was configured with, for example `node` in
-`.moon/toolchains.config` for moon, or `rust` in
-[`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) for proto.
+`.moon/toolchains.config` for Moon, or `rust` in
+[`.prototools`](<../../proto/docs/(fundamentals)/config.mdx>) for Proto.
 
 The ID is chosen by whoever configures the plugin, not by the plugin itself, so the same WASM file
 can be loaded under different IDs. Avoid hardcoding an ID in your plugin, and read it at runtime
@@ -35,5 +35,5 @@ let id = get_plugin_id()?;
 host_log!(stdout, "Installing <id>{}</id>", id);
 ```
 
-In moon, the ID can also be passed to the functions that load configuration by ID, like
+In Moon, the ID can also be passed to the functions that load configuration by ID, like
 `load_toolchain_config` and `load_extension_config`.

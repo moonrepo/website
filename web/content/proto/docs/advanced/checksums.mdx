@@ -5,21 +5,21 @@ icon: FingerprintPattern
 
 import { VersionLabel } from "@/components/VersionLabel";
 
-proto downloads tools from the internet, and runs them on your machine, so it verifies every
+Proto downloads tools from the internet, and runs them on your machine, so it verifies every
 download before installing it. Most tools publish a checksum for each release, a hash of the archive
 that proves the download is complete and unmodified, and some sign their releases, which also proves
-who published them. proto checks the download against whichever one the tool provides, and when it
+who published them. Proto checks the download against whichever one the tool provides, and when it
 doesn't match, the install fails, and nothing is unpacked.
 
 Verification happens automatically. There's nothing to configure, and no external program, like
-`shasum` or `gpg`, needs to be installed, as proto verifies checksums and signatures itself. What
-proto verifies against is up to each tool's [plugin](<../(fundamentals)/(plugin)/plugin.mdx>).
+`shasum` or `gpg`, needs to be installed, as Proto verifies checksums and signatures itself. What
+Proto verifies against is up to each tool's [plugin](<../(fundamentals)/(plugin)/plugin.mdx>).
 
 ## How verification works
 
-When installing a prebuilt archive, a tool's plugin tells proto where to download it from, and how
+When installing a prebuilt archive, a tool's plugin tells Proto where to download it from, and how
 to verify it, in one of two ways: the URL of a checksum or signature file, like `SHASUMS256.txt`, or
-the expected checksum itself. Signatures also come with the public key to verify them with. proto
+the expected checksum itself. Signatures also come with the public key to verify them with. Proto
 then:
 
 1. Downloads the archive, and the checksum file, into a temporary directory. Both URLs are
@@ -29,7 +29,7 @@ then:
    contents, by the length of the hashes in it. A file it can't identify fails the install with an
    unknown algorithm error.
 3. Verifies the archive with that algorithm, as described in the sections below. A plugin can also
-   verify it with logic of its own, which proto uses instead.
+   verify it with logic of its own, which Proto uses instead.
 4. Records the verified checksum, in the tool's manifest in the [store](<../(fundamentals)/store.mdx>),
    and in the [lockfile](./lockfile.mdx#checksum-verification), when one is enabled.
 
@@ -47,15 +47,15 @@ serving a different file (see [HTTP requests](./http.mdx)) before suspecting the
 If you're writing a plugin, return a checksum URL, or a checksum, from the
 [`download_prebuilt`](../../../wasm/docs/tool.mdx#download_prebuilt) function of a WASM plugin, or
 with the `checksum_url` and `checksum_public_key` settings of a
-[schema plugin](./schema-plugin.mdx#checksums). To verify downloads in a way proto doesn't
+[schema plugin](./schema-plugin.mdx#checksums). To verify downloads in a way Proto doesn't
 support, implement [`verify_checksum`](../../../wasm/docs/tool.mdx#verify_checksum).
 
 ### Tools without checksums
 
 Not every tool publishes checksums, and not every install downloads an archive. In those cases,
-proto has nothing from the publisher to verify against:
+Proto has nothing from the publisher to verify against:
 
-- **No checksum published** - proto computes a SHA-256 checksum of the download, and records it. The
+- **No checksum published** - Proto computes a SHA-256 checksum of the download, and records it. The
   first download becomes the reference: with a [lockfile](./lockfile.mdx), every later install of
   that version, on any machine with the same platform, must match it.
 - **Native installs** - Tools that install themselves, like Rust with rustup, are verified by their
@@ -73,7 +73,7 @@ upstream without installing anything, run [`proto lock --force`](../commands/loc
 ## SHA checksums
 
 SHA-256 and SHA-512 checksums are the most common, like the `SHASUMS256.txt` file that Node.js
-publishes for each release, or the `.sha256` files of Go, uv, and moon. proto hashes the archive, and
+publishes for each release, or the `.sha256` files of Go, uv, and Moon. Proto hashes the archive, and
 looks for a matching hash in the checksum file, which can contain one or many lines in any of the
 following formats:
 
@@ -105,7 +105,7 @@ checksum published next to the archive can't. If someone could replace the archi
 replace its checksum as well, but not forge its signature.
 
 To verify a minisign signature, the plugin provides the URL of the signature file, with a `.minisig`
-or `.minisign` extension, and the publisher's public key, as a base64 string. proto then verifies
+or `.minisign` extension, and the publisher's public key, as a base64 string. Proto then verifies
 the archive's signature with that key, and fails the install when it isn't valid. The recorded
 checksum is the public key, written as `minisign:<key>`.
 
@@ -113,7 +113,7 @@ checksum is the public key, written as `minisign:<key>`.
 
 Some tools sign their releases with GPG (OpenPGP) instead, like Swift on Linux. The plugin provides
 the URL of a detached signature, with an `.asc` or `.sig` extension, and the publisher's public
-keys. proto verifies them without `gpg` installed, and supports:
+keys. Proto verifies them without `gpg` installed, and supports:
 
 - **Signatures** in ASCII-armored or binary form, including files that contain multiple
   signatures.

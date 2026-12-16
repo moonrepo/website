@@ -226,7 +226,7 @@ constructor. Requests can't include a body. Like [downloads](#downloading-files)
 custom `headers`, with `${VAR}` environment variable expansion.
 
 <Callout>
-  Outside of Docker, proto caches `GET` responses on disk according to their
+  Outside of Docker, Proto caches `GET` responses on disk according to their
   HTTP cache headers, for up to 7 days, so repeated requests for the same URL
   may not reach the network.
 </Callout>
@@ -299,10 +299,10 @@ with `WarpgateTracingOptions` instead. Each event is tagged with the
 
 When a plugin isn't behaving as expected, the following can help:
 
-- Run moon or proto with `--log trace` to see host function calls, along with their inputs and
+- Run Moon or Proto with `--log trace` to see host function calls, along with their inputs and
   timings.
 - Set the `MOON_DEBUG_WASM` or `PROTO_DEBUG_WASM` environment variable to also include Extism's own
-  runtime logs. In moon, this also prints the plugin's own stdout and stderr, and writes memory and
+  runtime logs. In Moon, this also prints the plugin's own stdout and stderr, and writes memory and
   core dumps (`wasm-plugin.mem` and `wasm-plugin.core`) when a plugin crashes.
 - Set the `WARPGATE_DEBUG_COMMAND` environment variable to include the stdout and stderr of
   [executed commands](#executing-commands) in the trace logs. Set it to `stream` to also stream

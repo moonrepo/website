@@ -63,7 +63,7 @@ if (!(";${Path};".ToLower() -like "*;${InstallDir};*".ToLower())) {
   $Env:Path = "${InstallDir};${Env:Path}"
 }
 
-Write-Output "Successfully installed moon to ${BinPath}"
+Write-Output "Successfully installed Moon to ${BinPath}"
 Write-Output "Run 'moon --help' to get started!"
 Write-Output ""
 Write-Output "Need help? Join our Discord https://discord.gg/qCh9MEynv2"

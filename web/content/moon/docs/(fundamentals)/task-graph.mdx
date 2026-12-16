@@ -17,10 +17,10 @@ exist — which is why a change to project configuration can reshape the task gr
 
 ## Relationship to the action graph
 
-The task graph is not what moon executes. It records how tasks relate to one another, but it says
+The task graph is not what Moon executes. It records how tasks relate to one another, but it says
 nothing about installing toolchains, syncing projects, or the order those have to happen in.
 
-When a command runs tasks, moon builds an [action graph](./action-graph.mdx) from the task graph,
+When a command runs tasks, Moon builds an [action graph](./action-graph.mdx) from the task graph,
 expanding each task into the full set of work required to run it. One task node in the task graph
 typically becomes several nodes in the action graph.
 
@@ -28,7 +28,7 @@ typically becomes several nodes in the action graph.
 
 Unlike the [project graph](./project-graph.mdx#graph-partitions), the task graph is not partitioned — it is
 a single acyclic graph, and a cycle anywhere in it is an error. Two tasks that depend on each
-other, directly or through a chain, cannot be ordered, so moon reports the cycle instead of
+other, directly or through a chain, cannot be ordered, so Moon reports the cycle instead of
 guessing.
 
 The error names the tasks involved in the cycle, which is usually enough to find the offending

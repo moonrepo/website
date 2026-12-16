@@ -1,6 +1,6 @@
 ---
-title: 'moon v3.0 - Official "Ganymede" release! Performance, optimizations, and stabilization'
-description: 'We''re excited to announce the release of moon v3.0, codenamed "Ganymede", after Jupiter''s largest moon, which is also the largest moon in our solar system! Where v2 rebuilt moon around WASM plugins, v3 is about making everything we''ve built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they''re no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We''ve also reworked how far moon traverses the graph, added a layout graph of your toolchains'' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release.'
+title: 'Moon v3.0 - Official "Ganymede" release! Performance, optimizations, and stabilization'
+description: 'We''re excited to announce the release of Moon v3.0, codenamed "Ganymede", after Jupiter''s largest moon, which is also the largest moon in our solar system! Where v2 rebuilt Moon around WASM plugins, v3 is about making everything we''ve built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they''re no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We''ve also reworked how far Moon traverses the graph, added a layout graph of your toolchains'' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release.'
 date: 2027-01-01
 icon: Moon
 tags:
@@ -23,14 +23,14 @@ unlisted: true
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-We're excited to announce the release of moon v3.0, codenamed "Ganymede", after Jupiter's largest
-moon, which is also the largest moon in our solar system! Where v2 rebuilt moon around WASM plugins,
+We're excited to announce the release of Moon v3.0, codenamed "Ganymede", after Jupiter's largest
+moon, which is also the largest moon in our solar system! Where v2 rebuilt Moon around WASM plugins,
 v3 is about making everything we've built since then faster, more correct, and stable.
 
 Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all
 behind experiments or unstable settings. In v3, they're no longer optional: the experiments have
 been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now
-stable, joined by a new .NET toolchain. We've also reworked how far moon traverses the graph, added
+stable, joined by a new .NET toolchain. We've also reworked how far Moon traverses the graph, added
 a layout graph of your toolchains' dependencies roots, made tasks affected by their manifests and
 lockfiles, and replaced the `mutex` task option with file, mutex, and semaphore locks. On top of all
 that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x
@@ -43,7 +43,7 @@ the [official release](https://github.com/moonrepo/moon/releases/tag/v3.0.0).
 
 ## Resolved experiments
 
-Over the last few releases, we've rebuilt moon's hottest code paths and its local cache, reworked
+Over the last few releases, we've rebuilt Moon's hottest code paths and its local cache, reworked
 how task output is displayed, and shipped these changes behind
 [experiments](/moon/api/WorkspaceConfig#experiments), most of which were enabled by default in v2.5.
 They've since proven themselves, so in v3, the following experiments have been resolved. Their
@@ -59,10 +59,10 @@ no longer exists.
 - `explicitTaskOutputStyle` (added in v2.6) - A task's
   [`outputStyle`](<../moon/docs/(fundamentals)/task.mdx#output-style>) option is now always applied,
   including to primary targets, which previously ignored it and always displayed their output.
-- `nativeFileHashing` (added in v2.3) - Files are now always hashed natively within moon's task
+- `nativeFileHashing` (added in v2.3) - Files are now always hashed natively within Moon's task
   pool, and hashing files through the VCS has been removed.
 
-Since configuration is strictly validated, moon will fail to load a workspace that still configures
+Since configuration is strictly validated, Moon will fail to load a workspace that still configures
 a resolved experiment, so be sure to remove it.
 
 <ConfigTabs
@@ -94,7 +94,7 @@ allowed.
 
 ### Content-addressable local cache
 
-Since v1.30, moon's remote cache has stored task outputs in a content-addressable storage (CAS)
+Since v1.30, Moon's remote cache has stored task outputs in a content-addressable storage (CAS)
 format, while the local cache archived them as `.tar.gz` tarballs. In v2.3, we introduced a local
 CAS layer behind the `casOutputsCache` experiment, which stores outputs in the same format as the
 remote cache, and over the following releases, we moved archiving and hydration into the
@@ -166,7 +166,7 @@ output.
 
 ## Graph depth, reworked
 
-In v2, the `--upstream` and `--downstream` options controlled "how deep" moon traversed the graph,
+In v2, the `--upstream` and `--downstream` options controlled "how deep" Moon traversed the graph,
 but each of them controlled 2 unrelated things at once: how far the _affected_ state spread across
 project and task relationships, and which dependency and dependent tasks were _inserted into the
 action graph and ran_. With a single value driving both, there was no way to express one without
@@ -241,7 +241,7 @@ $ moon ci :deploy --no-dependencies
 
 ### Everywhere else
 
-The same depth values are now used across moon. The
+The same depth values are now used across Moon. The
 [`moon query projects`](../moon/docs/commands/query/projects.mdx) and
 [`moon query tasks`](../moon/docs/commands/query/tasks.mdx) commands support `--dependencies` and
 `--dependents` for including related projects and tasks in the output,
@@ -278,12 +278,12 @@ deprecation period.
 ## Layout graph
 
 Toolchains like JavaScript, Python, and Rust install dependencies in a _dependencies root_: a
-package manager's workspace, a Cargo workspace, or a standalone package. In v2, every part of moon
+package manager's workspace, a Cargo workspace, or a standalone package. In v2, every part of Moon
 that needed to know which root a project belonged to (setting up environments, installing
 dependencies, hashing tasks, and pruning Docker images) located it on its own, with slightly
 different rules, once for every project that asked.
 
-In v3, moon builds a [layout graph](../moon/docs/advanced/layout-graph.mdx) instead: where each
+In v3, Moon builds a [layout graph](../moon/docs/advanced/layout-graph.mdx) instead: where each
 project lives for each of its toolchains, its role in that root (a member, a workspace root, or a
 package root), and the version and settings that apply. It's built while building the action graph,
 for the toolchains of the tasks being ran, with every root located concurrently, and everything else
@@ -320,7 +320,7 @@ $ moon layout-graph --info
 
 [`moon docker prune`](../moon/docs/commands/docker/prune.mdx) also uses the layout graph, for the
 projects that were focused while scaffolding, so its plugins receive the same root and settings as
-the rest of moon.
+the rest of Moon.
 
 ## Affected by manifests and lockfiles
 
@@ -463,7 +463,7 @@ of third-party toolchains are left as-is.
 There's also a new built-in toolchain for .NET, [`dotnet`](../moon/docs/toolchains/dotnet.mdx), that
 supports all 3 tiers. It detects SDK-style C#, F#, and Visual Basic projects (`*.csproj`,
 `*.fsproj`, and `*.vbproj`) and solutions, installs dependencies with `dotnet restore`, and installs
-the .NET SDK with proto. Major thanks to [@Wtiben](https://github.com/Wtiben) for the contribution!
+the .NET SDK with Proto. Major thanks to [@Wtiben](https://github.com/Wtiben) for the contribution!
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -479,11 +479,11 @@ the workspace, in a single batched invocation, so `Directory.Build.targets` impo
 properties, conditional references, and Central Package Management resolve the same way the SDK
 resolves them. From that evaluation, it:
 
-- Infers project dependencies from `ProjectReference`s, so moon knows the build order without any
+- Infers project dependencies from `ProjectReference`s, so Moon knows the build order without any
   [`dependsOn`](/moon/api/ProjectConfig#dependson).
 - Infers `build`, `test`, `run`, and `publish` tasks, based on each project's type (like `test` for
   test projects, and `run` for executables). Inferred `build` tasks depend on the `build` tasks of
-  the project's dependencies, and pass `--no-dependencies`, so moon orders and caches each build,
+  the project's dependencies, and pass `--no-dependencies`, so Moon orders and caches each build,
   instead of MSBuild. Use the `inferTasks` setting to disable them, or to infer only some of them.
 - Aliases each project by its `AssemblyName`.
 
@@ -526,7 +526,7 @@ pub fn define_requirements(
 }
 ```
 
-Requirements are now applied throughout moon:
+Requirements are now applied throughout Moon:
 
 - A required toolchain's environment is setup, and its dependencies are installed, in the same root
   as the toolchain that requires it. As a result, the
@@ -578,7 +578,7 @@ before those of the toolchains it requires. Previously, the order followed the t
 like `[node, npm]`, so a task that ran `npm` would find the npm that Node.js bundles, instead of the
 configured version, and with Corepack enabled, `yarn` and `pnpm` resolved to its shims.
 
-Detecting a task's toolchains from its command has also improved. proto's versioned executables,
+Detecting a task's toolchains from its command has also improved. Proto's versioned executables,
 like `node-20` or `python-3.12`, are now detected, and relative paths, like `./bin/rspec`, are
 matched by their file name.
 
@@ -625,22 +625,22 @@ toolchain plugin, here's what changed:
   `SyncProjectInput`, have been removed. Use the PDK's `load_toolchain_config` function for the
   workspace's configuration instead.
 - The PDK's `MoonContext::get_absolute_path` method now resolves relative paths from the workspace
-  root, instead of the directory that moon was run from.
+  root, instead of the directory that Moon was run from.
 
 ## Task locks
 
 Since v1.24, the `mutex` task option has prevented tasks that use the same "virtual resource", like
 a database, from running at the same time. However, it only ever allowed 1 task at a time, and only
-within the current moon process. In v3, it has been replaced by a new
+within the current Moon process. In v3, it has been replaced by a new
 [`lock`](<../moon/docs/(fundamentals)/task.mdx#locks>) option, which supports 3 types of locks, each
 identified by a `name`.
 
-- `mutex` - An in-memory lock that allows 1 task at a time, within the current moon process. This
+- `mutex` - An in-memory lock that allows 1 task at a time, within the current Moon process. This
   is the previous `mutex` behavior.
-- `file` - A file system lock that allows 1 task at a time, across all moon processes running in the
-  workspace, like when moon is ran in multiple terminals at once.
+- `file` - A file system lock that allows 1 task at a time, across all Moon processes running in the
+  workspace, like when Moon is ran in multiple terminals at once.
 - `semaphore` - An in-memory lock that allows up to `permits` tasks at a time (defaults to 8),
-  within the current moon process. This is useful for resources that can handle some concurrency,
+  within the current Moon process. This is useful for resources that can handle some concurrency,
   like a pool of browsers for end-to-end tests.
 
 <ConfigTabs
@@ -801,7 +801,7 @@ rebuilt, 1 in 8 commands took over a second, and the slowest took 1.9s. While bu
 asks its toolchains whether they apply to it, and looking up a loaded plugin took an exclusive lock,
 so the projects being built in parallel had to take turns. On a busy machine, one slow handoff would
 stall everything queued behind it. These lookups now take a shared lock, and the slowest command
-went from 1.9s to 331ms. We then fixed the same problem in proto v0.63.1, where calling a plugin
+went from 1.9s to 331ms. We then fixed the same problem in Proto v0.63.1, where calling a plugin
 function with a cached result also took an exclusive lock. Under CPU contention, the slowest builds
 in our 1,000 project benchmark went from 500ms to 310ms, and builds that took over twice the median
 went from 11 to 1 (across 400 builds). On top of that:
@@ -819,7 +819,7 @@ projects. Projects now only store the paths of the
 [`.moon/tasks/*.config`](<../moon/docs/(fundamentals)/task-inheritance.mdx>) configs they inherited
 from, instead of a copy of each config, data that's only needed while building the graphs is no
 longer cached, and task options are omitted when they're the default value. The cache is also
-written atomically, so if moon is interrupted while saving it, the next run rebuilds the graphs,
+written atomically, so if Moon is interrupted while saving it, the next run rebuilds the graphs,
 instead of loading an outdated one.
 
 ## Other changes
@@ -839,12 +839,12 @@ of changes, but here's a few more worth calling out:
   relationship between 2 projects. Previously, when a project depended on another more than once
   (like by its ID and an alias) with different scopes, only one of those relationships was checked,
   so a layer or tag violation could go unreported, and will now fail.
-- moon now uses proto v0.65, which only applies the
+- Moon now uses Proto v0.65, which only applies the
   [security-sensitive settings](<../proto/docs/(fundamentals)/trust.mdx#security-sensitive-settings>)
   of a local [`.prototools`](<../proto/docs/(fundamentals)/config.mdx>), like
   [`[env]`](<../proto/docs/(fundamentals)/config.mdx#env>),
   [`[plugins]`](<../proto/docs/(fundamentals)/config.mdx#plugins>), and
   [`[tools.*]`](<../proto/docs/(fundamentals)/config.mdx#tools>), once the config has been
-  [trusted](<../proto/docs/(fundamentals)/trust.mdx>). As moon already runs your workspace's tasks,
+  [trusted](<../proto/docs/(fundamentals)/trust.mdx>). As Moon already runs your workspace's tasks,
   configs within the workspace are always trusted, while other local configs, like one in a parent
   directory, must be trusted with [`proto trust`](../proto/docs/commands/trust.mdx).

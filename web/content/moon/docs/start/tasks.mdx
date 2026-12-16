@@ -6,7 +6,7 @@ icon: CirclePlus
 import { ConfigTabs } from "@/components/ConfigTabs";
 
 A [task](<../(fundamentals)/task.mdx>) is a command that runs in the context of a project, like
-building, testing, or linting it. Tasks are the heart of moon: once they're defined, moon can run
+building, testing, or linting it. Tasks are the heart of Moon: once they're defined, Moon can run
 them in the right order, in parallel, and skip them entirely when nothing has changed.
 
 Tasks are defined per project in [`moon.config`](<../(fundamentals)/project.mdx>), or shared by many
@@ -52,7 +52,7 @@ written inline, like `vite build --mode production`, or listed separately with t
 
 ### Inputs
 
-Before running a task, moon hashes its inputs, and when the hash matches a previous run, it skips
+Before running a task, Moon hashes its inputs, and when the hash matches a previous run, it skips
 the task and replays the previous result. By default, every file in the project is an input, so a
 change to any file, even a `README.md`, causes the task to run again.
 
@@ -83,7 +83,7 @@ environment variables, and files from other projects (see [inputs](<../(fundamen
 ### Outputs
 
 [`outputs`](/moon/api/TaskConfig#outputs) are the files a task creates, like build artifacts. When
-outputs are defined, moon stores them in its cache after the task runs, and on a cache hit,
+outputs are defined, Moon stores them in its cache after the task runs, and on a cache hit,
 restores them instead of running the task. Without outputs, a cache hit can only replay the task's terminal output.
 
 <ConfigTabs
@@ -180,7 +180,7 @@ cached. Configure these with the `server` [preset](<../(fundamentals)/task.mdx#p
 />
 
 The preset disables caching, streams the task's output, and skips the task in CI. It also marks the
-task as [persistent](<../(fundamentals)/task.mdx#persistent>), so moon starts it once its
+task as [persistent](<../(fundamentals)/task.mdx#persistent>), so Moon starts it once its
 dependencies have completed, but never waits for it to finish, which lets you run a frontend and
 backend server side by side.
 

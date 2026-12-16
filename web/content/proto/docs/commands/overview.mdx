@@ -4,10 +4,10 @@ title: Overview
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-Every proto command accepts a set of _global options_, which control how proto itself behaves: how
+Every Proto command accepts a set of _global options_, which control how Proto itself behaves: how
 much it logs, how it prints its output, and whether it prompts. They can be passed before or after
 the command, and each one can also be set with an [environment
-variable](../advanced/env-vars.mdx#global-options), which is handy for configuring proto once in CI.
+variable](../advanced/env-vars.mdx#global-options), which is handy for configuring Proto once in CI.
 
 ```shell
 # Both are equivalent
@@ -43,13 +43,13 @@ $ PROTO_LOG=debug proto install node
   with `PROTO_REPORTER`.
 - `-t`, `--theme` <TypeLabel type="dark | light" /> - The terminal [theme](#themes) to print with.
   Defaults to `dark`. Also set with `PROTO_THEME`.
-- `-V`, `--version` - Display the version of proto.
+- `-V`, `--version` - Display the version of Proto.
 - `-y`, `--yes` - Skip every [prompt](#prompts), and use its default answer. Also set with
   `PROTO_YES`.
 
 ## Logging
 
-proto logs very little by default, so you mostly see warnings and errors. When something doesn't
+Proto logs very little by default, so you mostly see warnings and errors. When something doesn't
 behave as expected, pass `--log debug` (or set `PROTO_LOG=debug`) to see which files were loaded,
 which versions were detected, and more. The levels, from least to most verbose, are `off`, `error`,
 `warn`, `info` (default), `debug`, `trace`, and `verbose` (which also logs spans).
@@ -72,13 +72,13 @@ $ proto install node --log debug --log-file debug.log
 
 ## Output formats
 
-Choose how proto prints its output with the `--reporter` option (or `PROTO_REPORTER`):
+Choose how Proto prints its output with the `--reporter` option (or `PROTO_REPORTER`):
 
 - `text` _(default)_ - Human-readable output, with tables, colors, and progress bars.
 - `json` - A single JSON document, for commands that produce data. `--json` is a shorthand.
 - `ndjson` - One JSON object per line, streamed as the command runs.
 
-When proto is run by an AI agent, it defaults to `ndjson`. Pass `--reporter text` to get the
+When Proto is run by an AI agent, it defaults to `ndjson`. Pass `--reporter text` to get the
 human-readable output back. See the [reporting guide](../guides/reporting.mdx) for how to consume
 the JSON formats.
 
@@ -89,7 +89,7 @@ $ proto status --json | jq 'keys'
 
 ## Colors
 
-proto inherits color support from your terminal. Set [`NO_COLOR`](https://no-color.org) to disable
+Proto inherits color support from your terminal. Set [`NO_COLOR`](https://no-color.org) to disable
 colors, or [`FORCE_COLOR`](https://force-color.org) to force them on. The JSON formats never include
 colors.
 
@@ -99,7 +99,7 @@ $ NO_COLOR=1 proto status
 
 ### Themes
 
-proto picks its colors for a dark terminal theme by default. If you use a light theme, switch with
+Proto picks its colors for a dark terminal theme by default. If you use a light theme, switch with
 `--theme light` (or `PROTO_THEME=light`).
 
 ```shell
@@ -114,7 +114,7 @@ Some commands ask before doing something you might not expect:
   tool versions.
 - [`proto outdated --update`](./outdated.mdx) confirms before writing the new versions.
 - [`proto setup`](./setup.mdx) asks which shell and profile to configure.
-- [`proto upgrade`](./upgrade.mdx) confirms when another proto process is running.
+- [`proto upgrade`](./upgrade.mdx) confirms when another Proto process is running.
 - [`proto install`](./install.mdx) asks whether to install missing system packages when
   [building from source](../guides/build-from-source.mdx).
 
@@ -127,7 +127,7 @@ $ proto clean --yes
 
 ## Profiling
 
-To find out where a slow command spends its time, pass `--dump` (or set `PROTO_DUMP`). proto writes
+To find out where a slow command spends its time, pass `--dump` (or set `PROTO_DUMP`). Proto writes
 a trace profile to a `dump-<timestamp>.json` file in the current directory, which you can open in
 [Perfetto](https://ui.perfetto.dev) or `chrome://tracing`. See
 [profiling](../guides/troubleshooting.mdx#profiling) for more tips.

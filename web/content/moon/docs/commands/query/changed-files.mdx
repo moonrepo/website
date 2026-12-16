@@ -7,7 +7,7 @@ import { TypeLabel } from "@/components/TypeLabel";
 Query the list of files that have changed according to your
 [VCS](<../../(fundamentals)/workspace.mdx#version-control-integration>) (Git), and print the result as JSON, like every
 other [`moon query`](../query.mdx) subcommand. This is the
-same logic that powers affected detection throughout moon ([`moon ci`](../ci.mdx), [`moon check --affected`](../check.mdx),
+same logic that powers affected detection throughout Moon ([`moon ci`](../ci.mdx), [`moon check --affected`](../check.mdx),
 [`moon query affected`](./affected.mdx), and so on), exposed as a standalone command so it can be
 inspected or reused independently.
 
@@ -30,7 +30,7 @@ Changed files are gathered using the following logic:
 
 When running outside of CI, `--local` behavior and skipping `--default-branch` comparisons are
 enabled automatically; the opposite is true when running inside CI. If the repository is a
-[shallow clone](../../guides/ci.mdx#integrating-with-a-provider) and no explicit `--base` was given, moon can't reliably diff revisions and instead returns an
+[shallow clone](../../guides/ci.mdx#integrating-with-a-provider) and no explicit `--base` was given, Moon can't reliably diff revisions and instead returns an
 empty file list with `shallow: true` in the output (a warning is also logged).
 
 ```shell
@@ -58,7 +58,7 @@ produce a reliable comparison.
   this option when it isn't empty.
 - `--default-branch` <TypeLabel type="boolean" /> - When on the default branch, compare against the
   previous revision (`HEAD~1`) instead of diffing 2 branches. Passing the flag alone enables it.
-  Defaults to whether moon detects it's running in CI.
+  Defaults to whether Moon detects it's running in CI.
 - `--head` <TypeLabel type="string" /> - Current branch, commit, or revision to compare with.
   Defaults to `HEAD`. Can also be set via the `MOON_HEAD` environment variable, which takes precedence over this option when it isn't empty.
 - `--local` - Gather files from your local working tree (`git status`) instead of the remote.

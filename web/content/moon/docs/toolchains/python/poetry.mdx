@@ -6,9 +6,9 @@ import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
 The Poetry toolchain integrates
-[Poetry](https://python-poetry.org) into moon. With it enabled, moon:
+[Poetry](https://python-poetry.org) into Moon. With it enabled, Moon:
 
-- Downloads, installs, and pins Poetry through [proto](../../../../proto/docs/index.mdx), so every developer and CI job
+- Downloads, installs, and pins Poetry through [Proto](../../../../proto/docs/index.mdx), so every developer and CI job
   runs the same version.
 - Runs `poetry install` before your tasks run, with your own arguments, and only when dependencies have changed.
 - Includes the checksums of locked dependencies from `poetry.lock` in task hashes, so upgrading a dependency only
@@ -29,18 +29,18 @@ Before enabling the Poetry toolchain, make sure you have the following:
 
 - **Python toolchain** - The Poetry toolchain requires the [Python toolchain](./index.mdx), with `packageManager` set
   to `poetry`. See [requiring other toolchains](#requiring-other-toolchains).
-- **Poetry** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Poetry for you.
+- **Poetry** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Poetry for you.
   Otherwise, a `poetry` binary must be available on your `PATH`.
 - **The `venv` module** - Virtual environments are created with `python -m venv`. Some Linux distributions ship this
   module separately from their system Python (for example, the `python3-venv` package on Debian and Ubuntu). A Python
-  installed by moon already includes it.
+  installed by Moon already includes it.
 - **Poetry 1 or 2** - Both are supported, though [`moon docker setup`](../../commands/docker/setup.mdx) needs Poetry
-  1.8 or later (see [Docker integration](#docker-integration)). moon assumes Poetry 2, unless the configured `version`
+  1.8 or later (see [Docker integration](#docker-integration)). Moon assumes Poetry 2, unless the configured `version`
   is a Poetry 1 version, as Poetry 1 has no `poetry sync` command.
 
 ### Repository structure
 
-The Poetry toolchain supports the following repository layouts. Directories only become moon
+The Poetry toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../../(fundamentals)/project.mdx>) when they're matched by the [`projects`](/moon/api/WorkspaceConfig#projects)
 setting in [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>).
 
@@ -80,7 +80,7 @@ Each project owns its `pyproject.toml` and `poetry.lock`, and gets its own virtu
         └── pyproject.toml
 ```
 
-In this layout, each project is its own dependencies root. moon only installs dependencies for projects whose tasks are
+In this layout, each project is its own dependencies root. Moon only installs dependencies for projects whose tasks are
 running, and each project can pin a different Poetry version through [project overrides](#project-overrides) (or a
 different Python version through an override of `python`). Poetry has no workspaces, so give every project its own
 `poetry.lock`, as nested projects don't share a lockfile in a parent directory (see [caveats](#caveats)).
@@ -89,7 +89,7 @@ See [locating dependencies root](#locating-dependencies-root) for how the root i
 
 ## Installation
 
-The Poetry toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required.
+The Poetry toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required.
 Enable it by adding a `poetry` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
 
@@ -124,7 +124,7 @@ which defaults to `poetry` when the Python toolchain is added for the Poetry too
 />
 
 Refer to the [Python toolchain](./index.mdx) for its settings. Configure a
-[`version`](/moon/api/ToolchainPluginConfig#version) to have moon install Poetry for you (see
+[`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install Poetry for you (see
 [tool management](#tier-3-tool-management)).
 
 ## Configuration
@@ -140,7 +140,7 @@ The following settings are available under the `poetry` entry of
 - `venvArgs` <TypeLabel type="string[]" /> - Arguments appended to the `python -m venv` command that creates the
   virtual environment. Defaults to `[]`. See [setting up the environment](#setting-up-the-environment).
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of Poetry to download
-  and install through proto. When not defined, the `poetry` binary on your `PATH` is used.
+  and install through Proto. When not defined, the `poetry` binary on your `PATH` is used.
 
 <ConfigTabs
   file=".moon/toolchains"
@@ -227,12 +227,12 @@ The Poetry toolchain integrates with the following steps of the
 
 ### Version detection
 
-When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the Poetry version from the following
+When running [`moon toolchain add`](../../commands/toolchain/add.mdx), Moon detects the Poetry version from the following
 files, and uses the first match:
 
 1. `.poetry-version` - The version it contains.
 2. `pyproject.toml` - The `requires-poetry` field of the `[tool.poetry]` table. PEP 440 specifiers are converted to
-   moon's version syntax, so `==2.1.3` becomes `=2.1.3`, and `~=2.1` allows any 2.x release from 2.1.
+   Moon's version syntax, so `==2.1.3` becomes `=2.1.3`, and `~=2.1` allows any 2.x release from 2.1.
 
 ## Tier 2: Ecosystem integration
 
@@ -244,7 +244,7 @@ In turn, the [Python toolchain](./index.mdx#requiring-other-toolchains) requires
 `packageManager` is `poetry`, so Python projects and tasks are associated with Poetry too, and Poetry is installed before
 the virtual environment is created.
 
-Before a task in a Poetry project runs, moon:
+Before a task in a Poetry project runs, Moon:
 
 1. Installs Python, if a version is configured for `python`.
 2. Installs Poetry, if a version is configured for `poetry`.
@@ -277,7 +277,7 @@ Here, `api` depends on the `utils` project, while `requests` is treated as an ex
 
 ### Extending tasks
 
-The [Python toolchain](./index.mdx#extending-tasks) handles this for Poetry. For every command that moon runs with the
+The [Python toolchain](./index.mdx#extending-tasks) handles this for Poetry. For every command that Moon runs with the
 Python toolchain, including tasks that run `poetry` and the install command, the virtual environment is activated: its
 `bin` directory (`Scripts` on Windows) is prepended to `PATH`, and `VIRTUAL_ENV` is set. That's why tools like `pytest`
 run without activating the environment, and why Poetry installs into it, even with a custom `venvName`. Tasks can also
@@ -287,7 +287,7 @@ run them through `poetry run`, which uses the same environment.
 
 The [Python toolchain](./index.mdx#locating-dependencies-root) handles this for Poetry when `packageManager` is
 `poetry`. The dependencies root is the directory with your `poetry.lock`, where the virtual environment is created and
-dependencies are installed. For each project, moon walks up from the project's root and uses the first directory that
+dependencies are installed. For each project, Moon walks up from the project's root and uses the first directory that
 contains:
 
 1. A `poetry.lock`.
@@ -309,7 +309,7 @@ $ poetry install
 $ poetry install --with test
 ```
 
-moon re-installs when the `poetry.lock` (or any other lockfile in the dependencies root), the dependencies in
+Moon re-installs when the `poetry.lock` (or any other lockfile in the dependencies root), the dependencies in
 `pyproject.toml` files, the settings of the `python` and `poetry` toolchains, or `poetry.toml` change.
 
 ### Parsing manifest and lock files
@@ -332,27 +332,27 @@ The [Python toolchain](./index.mdx#setting-up-the-environment) handles this for 
 $ python -m venv .venv
 ```
 
-The directory name is the Python toolchain's `venvName` (`.venv` by default). `python` is the Python installed by moon
-when a version is configured, or the one on `PATH`. Poetry then installs into this environment, as moon sets
+The directory name is the Python toolchain's `venvName` (`.venv` by default). `python` is the Python installed by Moon
+when a version is configured, or the one on `PATH`. Poetry then installs into this environment, as Moon sets
 `VIRTUAL_ENV` to it (see [extending tasks](#extending-tasks)), instead of creating its own in Poetry's cache directory.
 
 If the directory already exists, it's left as-is, unless it was created with a Python that doesn't match the Python
-toolchain's `version`, in which case it's recreated. To recreate it whenever moon re-runs environment setup, add
+toolchain's `version`, in which case it's recreated. To recreate it whenever Moon re-runs environment setup, add
 `--clear` to `venvArgs`. Either way, dependencies are installed into the new environment right after.
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs Poetry through
-[proto](../../../../proto/docs/index.mdx), with Poetry's official installer.
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs Poetry through
+[Proto](../../../../proto/docs/index.mdx), with Poetry's official installer.
 
 - Fully-qualified (`2.1.3`) and partial (`2.1`) versions, and the `latest` alias, are resolved against the Git tags of
   the [Poetry repository](https://github.com/python-poetry/poetry).
-- Poetry doesn't publish prebuilt binaries, so moon downloads the installer script from `install.python-poetry.org`, and
+- Poetry doesn't publish prebuilt binaries, so Moon downloads the installer script from `install.python-poetry.org`, and
   runs it with Python, with `POETRY_HOME` set to the installation directory and `POETRY_VERSION` set to the version.
   This is why Python is set up first.
-- Poetry is installed into proto's store (for example, `~/.proto/tools/poetry/2.1.3`), which is shared with proto.
+- Poetry is installed into Proto's store (for example, `~/.proto/tools/poetry/2.1.3`), which is shared with Proto.
 - The installation provides the `poetry` executable, in its `bin` directory.
 
 ## Caveats
@@ -362,5 +362,5 @@ When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon 
   the workspace root), resolves to that directory, and won't have dependencies installed for it, even though its tasks
   use the parent's `.venv`. Give each project its own `poetry.lock`.
 - **Versioned local packages.** A requirement with a version specifier, and no `path` in Poetry's tables, is treated as
-  an external package. Declare relationships that moon can't infer with
+  an external package. Declare relationships that Moon can't infer with
   [`dependsOn`](/moon/api/ProjectConfig#dependson).

@@ -4,7 +4,7 @@ title: v3.0
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-To ease the migration process from moon v2 to v3, we've compiled a list of all breaking changes and
+To ease the migration process from Moon v2 to v3, we've compiled a list of all breaking changes and
 important changes that you should be aware of. Please read through these carefully before upgrading
 your workspace.
 
@@ -31,7 +31,7 @@ in the sections below:
 - [Execution plans](#execution-plans).
 - Third-party toolchain plugins, which must be rebuilt against the new [plugin API](#plugin-api).
 
-Removed settings fail validation, so moon will point out any that were missed.
+Removed settings fail validation, so Moon will point out any that were missed.
 
 ## CLI
 
@@ -164,7 +164,7 @@ from `.moon/workspace.config` by `moon migrate v3`, as unknown settings fail val
 
 ### Configuration: `moon.*`
 
-- Only a single `moon.*` file is loaded per project. moon checks for each extension in the order of
+- Only a single `moon.*` file is loaded per project. Moon checks for each extension in the order of
   `yml`, `yaml`, `jsonc`, `json`, `pkl`, `hcl`, and `toml`, and loads the first that exists, instead
   of merging every project config file in the project. If a project has more than one, merge them
   into a single file by hand.
@@ -210,8 +210,8 @@ overrode an inherited value, the inherited value now applies, so review those ta
 
 - Replaced the `mutex` task option with a [`lock`](<../../(fundamentals)/task.mdx#locks>) option,
   that accepts an object with a `type` and `name`. A `mutex` lock allows 1 task at a time within
-  the moon process (the previous behavior), a `semaphore` lock allows up to `permits` tasks at a
-  time, and a `file` lock allows 1 task at a time across every moon process in the workspace.
+  the Moon process (the previous behavior), a `semaphore` lock allows up to `permits` tasks at a
+  time, and a `file` lock allows 1 task at a time across every Moon process in the workspace.
 
 `moon migrate v3` replaces `mutex` with an equivalent `mutex` lock, except in Pkl files. An empty
 `mutex` is removed with a warning, as a lock requires a name.
@@ -259,7 +259,7 @@ when only a manifest or lockfile changed.
 ### Process containment
 
 Tasks (and their checks) now run in a process group (Unix) or job object (Windows) of their own,
-so terminating a task, when the pipeline aborts, moon receives a signal, or the task times out, also
+so terminating a task, when the pipeline aborts, Moon receives a signal, or the task times out, also
 terminates the processes that it started. Interactive tasks aren't contained on Unix, as they read
 from the terminal.
 
@@ -399,13 +399,13 @@ project (see [layout graph](../../advanced/layout-graph.mdx)).
   anything.
 - **[Ruby](../../toolchains/ruby.mdx)** - `frozen` is now applied with `BUNDLE_FROZEN` on the
   install command, instead of being persisted in `.bundle/config`. Checkouts that were set up by
-  moon v2 stay frozen until you run `bundle config unset --local frozen`. `bundlePath` is now only
+  Moon v2 stay frozen until you run `bundle config unset --local frozen`. `bundlePath` is now only
   read from `.moon/toolchains.config`.
 
 ### Plugin API
 
 The [toolchain plugin API](../../../../wasm/docs/toolchain.mdx) has changed, and third-party
-toolchains built against moon v2 must be updated and rebuilt.
+toolchains built against Moon v2 must be updated and rebuilt.
 
 - `define_requirements` now returns `requires` as a list of `ToolchainRequirement`s, each with an
   `id`, and a `setup_toolchain`, `setup_environment`, and `install_dependencies` phase (`before` or
@@ -420,14 +420,14 @@ toolchains built against moon v2 must be updated and rebuilt.
   `inheritable_dependencies` field of `ParseManifestOutput`.
 - An operation that's returned with an `error` now fails the action, instead of being discarded.
 
-### proto
+### Proto
 
-- moon now uses proto v0.65, which only applies the security-sensitive settings of a local
+- Moon now uses Proto v0.65, which only applies the security-sensitive settings of a local
   [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>), like `[env]`, `[plugins]`,
-  and `[tools.*]`, once it's trusted. As moon already runs the workspace's tasks, `.prototools`
+  and `[tools.*]`, once it's trusted. As Moon already runs the workspace's tasks, `.prototools`
   files within the workspace are always trusted, while other local files, like one in a parent
   directory, must be trusted with [`proto trust`](../../../../proto/docs/commands/trust.mdx) (see
-  [installing with proto](<../../(fundamentals)/toolchain.mdx#installing-with-proto>)).
+  [installing with Proto](<../../(fundamentals)/toolchain.mdx#installing-with-proto>)).
 
 ## Cache
 

@@ -5,7 +5,7 @@ icon: Activity
 
 import { TypeLabel } from "@/components/TypeLabel";
 
-moon can export [OpenTelemetry](https://opentelemetry.io/) (OTEL) traces, metrics, and logs over
+Moon can export [OpenTelemetry](https://opentelemetry.io/) (OTEL) traces, metrics, and logs over
 [OTLP](https://opentelemetry.io/docs/specs/otlp/), to any observability backend that accepts it,
 like Grafana, Honeycomb, or Datadog. A [run report](<../(fundamentals)/action.mdx#reports>) or a
 [trace profile](./profile.mdx#profiling-moon) describes a single run, while exported telemetry
@@ -27,11 +27,11 @@ Exporting is opt-in, and controlled with the following
 - `--otel-service-name` <TypeLabel type="string" /> (`MOON_OTEL_SERVICE_NAME`) - The service name
   to report. When not provided, falls back to the standard `OTEL_SERVICE_NAME` environment
   variable, then `service.name` in `OTEL_RESOURCE_ATTRIBUTES`, and finally to `unknown_service:`
-  followed by the executable name. Set it, so that moon's telemetry is easy to find.
+  followed by the executable name. Set it, so that Moon's telemetry is easy to find.
 
 Where the data is sent is configured with the standard `OTEL_EXPORTER_OTLP_*` environment
 variables, as described in [configuring the exporter](#configuring-the-exporter). When none are
-set, moon sends to a collector on `localhost`, which makes it easy to try out with a local backend,
+set, Moon sends to a collector on `localhost`, which makes it easy to try out with a local backend,
 like Grafana's all-in-one OpenTelemetry image.
 
 ```shell
@@ -42,14 +42,14 @@ $ docker run --rm -p 3000:3000 -p 4317:4317 -p 4318:4318 grafana/otel-lgtm
 $ moon --otel --otel-service-name moon run app:build
 ```
 
-Telemetry is batched while a command runs, and flushed before moon exits, so short commands are
+Telemetry is batched while a command runs, and flushed before Moon exits, so short commands are
 exported in full.
 
 ## Exporting from CI
 
 CI is where telemetry pays off the most, as every run is recorded in the same place, on similar
 machines. Set the options as environment variables at the job (or workflow) level, so that every
-moon command in the job exports, without passing flags to each one. Keep credentials, like an API
+Moon command in the job exports, without passing flags to each one. Keep credentials, like an API
 key, in your CI provider's secrets.
 
 ```yaml title=".github/workflows/ci.yml"
@@ -70,11 +70,11 @@ jobs:
 
 Resource attributes, set with `OTEL_RESOURCE_ATTRIBUTES`, are attached to every signal, so use them
 to tell CI runs apart from local ones, or one repository from another. Refer to the
-[continuous integration guide](./ci.mdx) for setting up moon in CI itself.
+[continuous integration guide](./ci.mdx) for setting up Moon in CI itself.
 
 ## Configuring the exporter
 
-moon reads the standard OpenTelemetry environment variables, so if you've configured OTLP exporting
+Moon reads the standard OpenTelemetry environment variables, so if you've configured OTLP exporting
 for another tool, the same variables work here. Most come in a generic variant that applies to all
 signals, like `OTEL_EXPORTER_OTLP_ENDPOINT`, and a per-signal variant for traces, metrics, and logs,
 like `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, which takes precedence over the generic one.
@@ -87,7 +87,7 @@ like `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, which takes precedence over the gener
   `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` - The URL of an individual signal. These are used as-is, so
   over HTTP, they must include the path.
 
-When no endpoint is set, moon sends to `http://localhost:4318` over HTTP, or
+When no endpoint is set, Moon sends to `http://localhost:4318` over HTTP, or
 `http://localhost:4317` over gRPC. When an endpoint starts with `https://`, TLS is enabled, and the
 collector's certificate is verified against your operating system's certificate store.
 
@@ -121,7 +121,7 @@ $ moon --otel run app:build
 - `OTEL_RESOURCE_ATTRIBUTES` - Comma separated `key=value` attributes attached to every signal.
 
 <Callout type="warning">
-  moon doesn't support compressing exports, so setting
+  Moon doesn't support compressing exports, so setting
   `OTEL_EXPORTER_OTLP_COMPRESSION` (or a per-signal variant) to `gzip` or `zstd`
   fails the command before it runs, with a "Failed to initialize OTLP exporter"
   error.
@@ -137,18 +137,18 @@ time on?" with a flame graph, instead of a hunch.
 
 Which spans are recorded depends on the [`--log`](../commands/overview.mdx#logging) level:
 
-- moon's spans are recorded at the `info` level, so the default level (or any level above it)
+- Moon's spans are recorded at the `info` level, so the default level (or any level above it)
   records all of them, while `warn`, `error`, and `off` exclude them from the trace.
 - Log events that happen within a span are attached to it as span events, so `debug` and `trace`
   produce more detailed (and larger) traces.
-- `verbose` also records the spans of moon's dependencies, which is rarely worth the noise.
+- `verbose` also records the spans of Moon's dependencies, which is rarely worth the noise.
 
-moon doesn't pass the trace context to the processes it runs, so a task's span covers the whole
+Moon doesn't pass the trace context to the processes it runs, so a task's span covers the whole
 process, and any telemetry a task exports on its own is reported as a separate trace.
 
 ## Metrics
 
-Alongside traces, moon records metrics for every task, action, and operation that runs in the
+Alongside traces, Moon records metrics for every task, action, and operation that runs in the
 [action pipeline](<../(fundamentals)/action.mdx>), so they're only recorded by commands that run
 it, like [`moon run`](../commands/run.mdx), [`moon ci`](../commands/ci.mdx),
 [`moon check`](../commands/check.mdx), and [`moon exec`](../commands/exec.mdx).

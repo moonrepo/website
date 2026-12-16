@@ -8,13 +8,13 @@ import { TypeLabel } from "@/components/TypeLabel";
 
 Looking to gather metrics for your pipelines? Gain insight into run durations, cache hit rates, and
 failures? Maybe you want to post a Slack or Discord message when a build breaks? Webhooks make all
-of this possible, by streaming every event in moon's action pipeline to an HTTP endpoint you own.
+of this possible, by streaming every event in Moon's action pipeline to an HTTP endpoint you own.
 
 ## Enabling webhooks
 
 Configure the [`notifier.webhookUrl`](/moon/api/NotifierConfig#webhookurl) setting in
 [`.moon/workspace.config`](<../(fundamentals)/workspace.mdx>) with the URL that should receive
-events. moon will then `POST` a JSON payload to it for every event emitted by the
+events. Moon will then `POST` a JSON payload to it for every event emitted by the
 [action pipeline](<../(fundamentals)/action.mdx>).
 
 <ConfigTabs
@@ -45,7 +45,7 @@ Webhooks are sent by any command that runs the action pipeline, like [`moon run`
 [`moon exec`](../commands/exec.mdx).
 
 For security and privacy reasons, webhooks are only sent from remote environments, never from a
-developer's interactive terminal. moon considers the environment remote when it's running in CI, in
+developer's interactive terminal. Moon considers the environment remote when it's running in CI, in
 an SSH session, in a cloud development environment (like GitHub Codespaces or a VS Code Dev
 Container), or without a terminal attached (stdin or stdout isn't a TTY). Elsewhere, the setting is
 ignored.
@@ -53,14 +53,14 @@ ignored.
 ## Delivery
 
 Every request is sent with `Content-Type: application/json` and `Accept: application/json`
-headers. How moon sends them depends on the
+headers. How Moon sends them depends on the
 [`notifier.webhookAcknowledge`](/moon/api/NotifierConfig#webhookacknowledge) setting.
 
 ### Endpoint verification
 
 The first event of a run ([`pipeline.started`](#pipelinestarted)) is always sent before the
-pipeline starts, and moon waits for its response. If the request fails, or the endpoint responds
-with a non-2xx status, moon logs a warning and disables webhooks for the rest of the run. This
+pipeline starts, and Moon waits for its response. If the request fails, or the endpoint responds
+with a non-2xx status, Moon logs a warning and disables webhooks for the rest of the run. This
 protects the pipeline from a misconfigured or unreachable endpoint.
 
 ### Background delivery
@@ -70,7 +70,7 @@ tasks. Requests are sent concurrently, so they may arrive out of order; use each
 `createdAt` timestamp, or the event types themselves, to reconstruct the timeline.
 
 When the [daemon](./daemon.mdx) is running, requests are handed off to it and sent from there.
-Otherwise, moon sends them itself, and waits for all in-flight requests to finish after the
+Otherwise, Moon sends them itself, and waits for all in-flight requests to finish after the
 [`pipeline.completed`](#pipelinecompleted) event, before the command exits.
 
 ### Acknowledged delivery
@@ -88,7 +88,7 @@ Enable [`notifier.webhookAcknowledge`](/moon/api/NotifierConfig#webhookacknowled
   }}
 />
 
-With this enabled, moon bypasses the daemon, sends each request from its own process, one at a
+With this enabled, Moon bypasses the daemon, sends each request from its own process, one at a
 time, and waits for the response before the pipeline continues. Events arrive in the order they
 were emitted, at the cost of the pipeline waiting on your endpoint for each one. A failed request
 after the first isn't retried, and doesn't fail the run.
@@ -131,7 +131,7 @@ Every webhook is posted with the following request body, known as a payload:
 }
 ```
 
-Since `uuid` is unique per pipeline run, it can't correlate events across multiple moon commands.
+Since `uuid` is unique per pipeline run, it can't correlate events across multiple Moon commands.
 That's what `trace` is for. For example, when a CI workflow runs [`moon ci`](../commands/ci.mdx)
 across several parallel jobs, set `MOON_TRACE_ID` to the workflow's run ID in each job, and group
 all of their webhooks by it.
@@ -143,7 +143,7 @@ $ MOON_TRACE_ID=$GITHUB_RUN_ID moon ci
 
 ### Pipeline environment
 
-When moon detects a CI provider, the `environment` field contains information about the current
+When Moon detects a CI provider, the `environment` field contains information about the current
 pipeline. Unlike the rest of the payload, these fields are in snake case.
 
 - `base_branch` <TypeLabel type="string | null" /> - For a pull/merge request, the target (base)

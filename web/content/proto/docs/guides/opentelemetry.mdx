@@ -3,7 +3,7 @@ title: OpenTelemetry
 icon: Activity
 ---
 
-proto can export [OpenTelemetry](https://opentelemetry.io/) traces, metrics, and logs over OTLP, to
+Proto can export [OpenTelemetry](https://opentelemetry.io/) traces, metrics, and logs over OTLP, to
 a collector or any observability backend that accepts OTLP, like Jaeger, Grafana, Honeycomb, or
 Datadog. Locally, [`--dump`](./troubleshooting.mdx#profiling) is the quickest way to see where a
 single command spends its time. OpenTelemetry pays off across many machines, like a fleet of CI
@@ -12,7 +12,7 @@ plugins are being downloaded again and again.
 
 Nothing is exported unless you enable it. This is unrelated to the
 [`telemetry`](<../(fundamentals)/config.mdx#telemetry>) setting, which sends anonymous usage data to
-the proto team, and is configured separately.
+the Proto team, and is configured separately.
 
 ## Enabling exports
 
@@ -30,11 +30,11 @@ $ proto install --otel
 # Export traces, metrics, and logs
 $ proto install --otel --otel-logs
 
-# Export from every proto command in the current environment
+# Export from every Proto command in the current environment
 $ export PROTO_OTEL=true
 ```
 
-A flag only applies to the command it's passed to, while the variable applies to every proto
+A flag only applies to the command it's passed to, while the variable applies to every Proto
 command that inherits it, which makes it the better fit for CI. The variables only accept `true` or
 `false`. Avoid setting them in your shell profile, as
 [shell activation](<../(fundamentals)/workflows.mdx#shell-activation>) runs
@@ -49,7 +49,7 @@ env:
   OTEL_RESOURCE_ATTRIBUTES: cicd.pipeline.name=${{ github.workflow }},cicd.pipeline.run.id=${{ github.run_id }}
 ```
 
-proto exports everything as the command exits.
+Proto exports everything as the command exits.
 
 <Callout type="warning">
   [`proto run`](../commands/run.mdx), [`proto exec`](../commands/exec.mdx),
@@ -64,7 +64,7 @@ proto exports everything as the command exits.
 
 Where and how data is sent is configured with the standard
 [OTLP exporter variables](https://opentelemetry.io/docs/specs/otel/protocol/exporter/), so the same
-configuration works for proto and the rest of your tooling. There's no
+configuration works for Proto and the rest of your tooling. There's no
 [`.prototools`](<../(fundamentals)/config.mdx>) setting for it, and
 [`[settings.http]`](<../(fundamentals)/config.mdx#settingshttp>), like its proxies and certificates,
 doesn't apply to exports.
@@ -83,23 +83,23 @@ The endpoint, protocol, headers, and timeout can also be set for a single signal
 `OTEL_EXPORTER_OTLP_TRACES_*`, `OTEL_EXPORTER_OTLP_METRICS_*`, and `OTEL_EXPORTER_OTLP_LOGS_*`
 variables, like `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, which take precedence over the general ones.
 
-Apart from the service name, proto doesn't add any resource attributes of its own, so add the ones
+Apart from the service name, Proto doesn't add any resource attributes of its own, so add the ones
 you'll filter by, like the CI job or repository, with `OTEL_RESOURCE_ATTRIBUTES`. Set a service name
-too, so proto's telemetry doesn't show up as `unknown_service:proto`:
+too, so Proto's telemetry doesn't show up as `unknown_service:proto`:
 
 ```shell
 $ export OTEL_SERVICE_NAME="proto"
 $ export OTEL_RESOURCE_ATTRIBUTES="deployment.environment.name=ci,vcs.repository.name=app"
 ```
 
-A collector that can't be reached never fails a command: the data is dropped, proto prints an error
+A collector that can't be reached never fails a command: the data is dropped, Proto prints an error
 like `Failed to shut down OTLP metrics exporter` as it exits, and exiting can take a few seconds
 longer. An invalid configuration, like a malformed endpoint URL, does fail every command, so try it
 out before rolling it out to CI.
 
 ### Transports
 
-proto supports two OTLP transports, chosen with `OTEL_EXPORTER_OTLP_PROTOCOL`:
+Proto supports two OTLP transports, chosen with `OTEL_EXPORTER_OTLP_PROTOCOL`:
 
 - `http/protobuf` _(default)_ - Protobuf payloads sent over HTTP, to port `4318` by default. The
   signal's path, like `/v1/traces`, is appended to `OTEL_EXPORTER_OTLP_ENDPOINT`, while a
@@ -134,7 +134,7 @@ plugins (`load_tool`), detecting and resolving versions (`detect_version`,
 with the plugin function in its `func` attribute). Traces are the way to find out why a particular
 command was slow, like a plugin that's downloaded on every run.
 
-Spans are named after proto's internal functions, so they can change between releases. Build
+Spans are named after Proto's internal functions, so they can change between releases. Build
 dashboards and alerts on [metrics](#metrics) instead.
 
 A few behaviors to keep in mind:
@@ -143,7 +143,7 @@ A few behaviors to keep in mind:
   [log level](./troubleshooting.mdx#logging), or a more verbose one, but not at `warn`, `error`, or
   `off`. [`proto bin`](../commands/bin.mdx) logs at `warn` by default, so pass `--log info` to
   trace it.
-- **Each process is its own trace** - proto doesn't continue a trace from its parent process, so a
+- **Each process is its own trace** - Proto doesn't continue a trace from its parent process, so a
   `proto install` run by a CI job, or another tool, starts a new trace instead of nesting under the
   caller's.
 
@@ -187,13 +187,13 @@ For example, as installed versions are skipped, `proto.tool.install.attempts` sh
 jobs install tools from scratch. When it grows with every job, the store usually isn't being
 [cached between runs](./ci.mdx#caching-the-store).
 
-Metrics are exported as proto exits, and aren't affected by the log level. Every command reports
+Metrics are exported as Proto exits, and aren't affected by the log level. Every command reports
 its own values, starting from zero, so if your backend expects deltas, like Datadog, set
 `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta`.
 
 ## Logs
 
-With `--otel-logs`, proto exports its log messages as OTLP logs, with their level and fields. These
+With `--otel-logs`, Proto exports its log messages as OTLP logs, with their level and fields. These
 are the same messages that are printed to stderr, so they follow the
 [`--log`](./troubleshooting.mdx#logging) level: at the default `info` level, there are only a few,
 so pass `--log debug` to export the details you'd use to debug a command.

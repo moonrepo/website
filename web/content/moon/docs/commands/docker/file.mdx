@@ -9,7 +9,7 @@ Generates a multi-stage, production-oriented `Dockerfile` for a project, pre-wir
 stages, and the [Docker guide](../../guides/docker.mdx#generating-a-dockerfile) walks through an
 example of the output:
 
-- `base` - Installs moon into the chosen base image, which requires Bash and `curl`.
+- `base` - Installs Moon into the chosen base image, which requires Bash and `curl`.
 - `skeleton` - Copies in the repository and runs [`moon docker scaffold`](./scaffold.mdx) for the
   project.
 - `build` - Copies the scaffolded skeletons, installs toolchains and dependencies with
@@ -23,9 +23,9 @@ Each value is resolved from its command line option first, then from the project
 [configuring generation](../../guides/docker.mdx#configuring-generation)). When no image is
 configured, the image of the first of the project's toolchains that provides one (via its
 `defineDockerMetadata` hook) is used, and otherwise `scratch`. Toolchains that the project disables
-are skipped. Unless `--defaults` is passed, moon prompts for the image, and for which of the
+are skipped. Unless `--defaults` is passed, Moon prompts for the image, and for which of the
 project's tasks to use for the build and start steps (an option to select "none" is always
-available). Without a TTY, like in CI, moon doesn't prompt, and uses the same defaults as
+available). Without a TTY, like in CI, Moon doesn't prompt, and uses the same defaults as
 `--defaults`.
 
 The command writes the file to the project's root, defaulting to a file named `Dockerfile`, or a
@@ -65,7 +65,7 @@ $ moon docker file app ./docker/Dockerfile --image node:20-slim
   project's or workspace's [`docker.file.runPrune`](/moon/api/DockerFileConfig#runprune) setting, which defaults to `true`.
 - `--no-setup` - Do not run [`moon docker setup`](./setup.mdx) in the `build` stage. Overrides the
   project's or workspace's [`docker.file.runSetup`](/moon/api/DockerFileConfig#runsetup) setting, which defaults to `true`.
-- `--no-toolchain` - Do not install moon's toolchain into the image, and instead rely on system
+- `--no-toolchain` - Do not install Moon's toolchain into the image, and instead rely on system
   binaries that already exist in the base image, by setting `MOON_TOOLCHAIN_FORCE_GLOBALS` in the
   `base` stage. This is implied when the image name contains `alpine`. See
   [using system binaries](../../guides/docker.mdx#using-system-binaries).
@@ -74,6 +74,6 @@ $ moon docker file app ./docker/Dockerfile --image node:20-slim
   workspace's [`docker.file.startTask`](/moon/api/DockerFileConfig#starttask) setting, or prompts for a task (or none) interactively.
   When no start task is used, the `start` stage is omitted from the file.
 - `--template` <TypeLabel type="string" /> - Path to a
-  [custom Tera template](../../guides/docker.mdx#custom-templates), relative from the workspace root, used to render the `Dockerfile` instead of moon's
+  [custom Tera template](../../guides/docker.mdx#custom-templates), relative from the workspace root, used to render the `Dockerfile` instead of Moon's
   built-in template. Falls back to the project's or workspace's [`docker.file.template`](/moon/api/DockerFileConfig#template) setting.
   Errors if the resolved path does not exist.

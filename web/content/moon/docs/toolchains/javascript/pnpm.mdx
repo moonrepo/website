@@ -5,9 +5,9 @@ title: pnpm
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The pnpm toolchain integrates [pnpm](https://pnpm.io) into moon. With it enabled, moon:
+The pnpm toolchain integrates [pnpm](https://pnpm.io) into Moon. With it enabled, Moon:
 
-- Downloads and installs a pinned version of pnpm through [proto](../../../../proto/docs/index.mdx),
+- Downloads and installs a pinned version of pnpm through [Proto](../../../../proto/docs/index.mdx),
   so every developer machine and CI run uses the same pnpm.
 - Installs dependencies with `pnpm install` whenever they change, and dedupes them afterwards.
 - Includes the versions locked in `pnpm-lock.yaml` in task hashes, resolving pnpm catalogs along the
@@ -33,7 +33,7 @@ Before enabling the pnpm toolchain, make sure you have the following:
 - **JavaScript toolchain** - The [JavaScript toolchain](./index.mdx), with its `packageManager`
   setting set to `pnpm`. On its own, the pnpm toolchain only installs pnpm and detects usage. It
   doesn't install dependencies, read `pnpm-workspace.yaml`, or parse `pnpm-lock.yaml`.
-- **pnpm** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs
+- **pnpm** - When [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs
   pnpm for you. Otherwise, a `pnpm` binary must be available on your `PATH`, for example from a
   global install or Corepack.
 - **`package.json`** - At the root of your package or workspace. Workspaces also need a
@@ -43,7 +43,7 @@ Before enabling the pnpm toolchain, make sure you have the following:
 
 ### Repository structure
 
-The pnpm toolchain supports the following repository layouts. Directories only become moon
+The pnpm toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../../(fundamentals)/project.mdx>) when they're matched by the
 [`projects`](/moon/api/WorkspaceConfig#projects) setting in
 [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>).
@@ -95,7 +95,7 @@ See [locating dependencies root](#locating-dependencies-root) for how the root i
 
 ## Installation
 
-The pnpm toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
+The pnpm toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin)
 locator is required. Enable it by adding a `pnpm` entry to
 [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
@@ -127,7 +127,7 @@ it, and the Node.js toolchain, which runs it. When they aren't configured yet,
   }}
 />
 
-Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have moon install pnpm for you
+Configure a [`version`](/moon/api/ToolchainPluginConfig#version) to have Moon install pnpm for you
 (see [tool management](#tier-3-tool-management)).
 
 When the JavaScript toolchain is added, its `packageManager` is detected from the `packageManager`
@@ -146,7 +146,7 @@ The following settings are available under the `pnpm` entry of
   settings that change the `node_modules` layout, like `nodeLinker` and `shamefullyHoist`, belong in
   `pnpm-workspace.yaml` instead. Defaults to `[]`.
 - [`version`](/moon/api/ToolchainPluginConfig#version) <TypeLabel type="string" /> - The version of
-  pnpm to download and install through [proto](../../../../proto/docs/index.mdx). When not
+  pnpm to download and install through [Proto](../../../../proto/docs/index.mdx). When not
   defined, the `pnpm` binary on your `PATH` is used. The version also determines
   [version-gated behavior](#caveats).
 
@@ -189,7 +189,7 @@ Projects can override these settings with the `pnpm` entry of the
 
 The [JavaScript toolchain](./index.mdx#syncing-operations) handles this for pnpm when
 `packageManager` is `pnpm`. When its `syncProjectWorkspaceDependencies` setting is enabled (the
-default), it writes each project's moon dependencies, like
+default), it writes each project's Moon dependencies, like
 [`dependsOn`](/moon/api/ProjectConfig#dependson), to the project's `package.json`, formatted with its
 `dependencyVersionFormat` setting.
 
@@ -249,7 +249,7 @@ The pnpm toolchain integrates with the following steps of the
 
 ### Version detection
 
-When running [`moon toolchain add`](../../commands/toolchain/add.mdx), moon detects the pnpm version
+When running [`moon toolchain add`](../../commands/toolchain/add.mdx), Moon detects the pnpm version
 from the following files, and uses the first match:
 
 1. `package.json` - The first valid version from the following fields, in order:
@@ -307,7 +307,7 @@ by default, so use the `workspace:` protocol for local packages.
 
 The [JavaScript toolchain](./index.mdx#locating-dependencies-root) handles this for pnpm when
 `packageManager` is `pnpm`. The dependencies root is the directory where pnpm installs dependencies,
-and where the `pnpm-lock.yaml` lives. For each project, moon walks up from the project's root and
+and where the `pnpm-lock.yaml` lives. For each project, Moon walks up from the project's root and
 uses the first directory that contains:
 
 1. A `pnpm-lock.yaml`.
@@ -336,7 +336,7 @@ catalogs:
     react: ^18.3.0
 ```
 
-When `pnpm-workspace.yaml` doesn't exist, or doesn't define `packages` (or any catalogs), moon falls
+When `pnpm-workspace.yaml` doesn't exist, or doesn't define `packages` (or any catalogs), Moon falls
 back to the `workspaces`, `catalog`, and `catalogs` fields in the root `package.json`.
 
 Each root and its projects are recorded in the [layout graph](../../advanced/layout-graph.mdx),
@@ -356,13 +356,13 @@ $ pnpm install
 $ pnpm dedupe
 ```
 
-`pnpm install` runs both locally and in CI. moon doesn't pass `--frozen-lockfile`, as pnpm already
+`pnpm install` runs both locally and in CI. Moon doesn't pass `--frozen-lockfile`, as pnpm already
 enables it in CI environments when a lockfile exists.
 
 The pnpm toolchain's `installArgs` are appended to `pnpm install`, but not to `pnpm dedupe`, which
 only runs when the JavaScript toolchain's `dedupeOnLockfileChange` setting is enabled (the default).
 
-For pnpm versions below 7.26, which don't have `pnpm dedupe`, moon runs
+For pnpm versions below 7.26, which don't have `pnpm dedupe`, Moon runs
 `npx --quiet --package pnpm-deduplicate -- pnpm-deduplicate` instead (see [caveats](#caveats)).
 
 ### Parsing manifest and lock files
@@ -390,7 +390,7 @@ version) in the task's hash.
 The [JavaScript toolchain](./index.mdx#setting-up-the-environment) handles this for pnpm when
 `packageManager` is `pnpm`. It writes the pnpm `version` to the `packageManager` field of the
 `package.json` in the dependencies root. This keeps tools that read the
-field, like Corepack and pnpm itself, aligned with the version moon installs.
+field, like Corepack and pnpm itself, aligned with the version Moon installs.
 
 When `devEngines.packageManager` has an entry named `pnpm`, which pnpm v11 and later prefer, its
 `version` is updated instead, and the `packageManager` field is only updated when it already exists,
@@ -413,10 +413,10 @@ default), and when `version` is fully-qualified, like `10.24.0`. Partial version
 
 ## Tier 3: Tool management
 
-### Installing with proto
+### Installing with Proto
 
-When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, moon installs pnpm
-through [proto](../../../../proto/docs/index.mdx), by downloading it from the npm registry.
+When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured, Moon installs pnpm
+through [Proto](../../../../proto/docs/index.mdx), by downloading it from the npm registry.
 
 - Available versions are loaded from the `pnpm` package on the npm registry, and its dist-tags, like
   `latest`, can be used as version aliases.
@@ -433,11 +433,11 @@ through [proto](../../../../proto/docs/index.mdx), by downloading it from the np
   [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>). Credentials for the registry
   are read from `.npmrc` files in the workspace and your home directory.
 
-For tasks that use the pnpm toolchain, moon also prepends pnpm's global binaries directories
+For tasks that use the pnpm toolchain, Moon also prepends pnpm's global binaries directories
 (`$PNPM_HOME`, or `$PNPM_HOME/bin` for pnpm v11 and later, and pnpm's default location for your
 operating system) to `PATH`, so packages installed with `pnpm add --global` are available to tasks.
 
-See the [proto pnpm page](../../../../proto/docs/tools/pnpm.mdx) for more information.
+See the [Proto pnpm page](../../../../proto/docs/tools/pnpm.mdx) for more information.
 
 ## Caveats
 
@@ -446,4 +446,4 @@ See the [proto pnpm page](../../../../proto/docs/tools/pnpm.mdx) for more inform
   JavaScript toolchain to manage the field yourself.
 - **Dedupe detection uses the minimum of a version range.** When `version` is a partial version or
   requirement, like `7` or `^7.0.0`, it's compared by its lowest version, so `pnpm-deduplicate` is
-  used even if a newer 7.x is installed. Without a `version`, moon assumes `pnpm dedupe` exists.
+  used even if a newer 7.x is installed. Without a `version`, Moon assumes `pnpm dedupe` exists.

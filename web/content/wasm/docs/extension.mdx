@@ -3,9 +3,9 @@ title: Extensions
 icon: Plug
 ---
 
-[Extensions](<../../moon/docs/(fundamentals)/extension.mdx>) are moon plugins that add functionality
+[Extensions](<../../moon/docs/(fundamentals)/extension.mdx>) are Moon plugins that add functionality
 that doesn't belong to a toolchain or a task. They can be run on demand as a one-off utility with
-[`moon ext`](../../moon/docs/commands/ext.mdx), or hook into moon's own processes to extend the
+[`moon ext`](../../moon/docs/commands/ext.mdx), or hook into Moon's own processes to extend the
 project graph, rewrite commands before they run, and participate in syncing.
 
 This page is a reference for every function an extension can implement. If you haven't built a
@@ -24,7 +24,7 @@ use moon_pdk::*;
 ### Lifecycle
 
 An extension is a set of exported functions. Only [`register_extension`](#register_extension) is
-required, as moon checks whether each of the other functions exists before calling it. The
+required, as Moon checks whether each of the other functions exists before calling it. The
 following table lists when each function is called.
 
 | Function                                              | Called when                                                                  |
@@ -40,7 +40,7 @@ following table lists when each function is called.
 | [`sync_project`](#sync_project)                       | Syncing a project, before its tasks run                                      |
 | [`sync_workspace`](#sync_workspace)                   | Syncing the workspace, before the pipeline runs                              |
 
-Whenever moon reaches one of these hooks, it loads every extension configured in
+Whenever Moon reaches one of these hooks, it loads every extension configured in
 [`.moon/extensions.config`](<../../moon/docs/(fundamentals)/extension.mdx#configuration>) (downloading
 it if it's not cached) to check whether it implements the function. The function is then called
 for every extension that implements it, concurrently.
@@ -51,7 +51,7 @@ Most inputs include a
 [`MoonContext`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.MoonContext.html) in the
 `context` field, with [virtual paths](./virtual-paths.mdx) to the current working directory
 (`working_dir`) and the workspace root (`workspace_root`). Its `get_absolute_path` method resolves
-a relative path from the workspace root, so the result doesn't depend on where moon was run from.
+a relative path from the workspace root, so the result doesn't depend on where Moon was run from.
 
 ### Shared with toolchains
 
@@ -72,7 +72,7 @@ as-is. There are 2 ways to read them, and both return the type's default value w
 has no settings:
 
 - [`get_extension_config`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.get_extension_config.html) -
-  Loads the configuration from any function, as moon provides it when the extension is loaded.
+  Loads the configuration from any function, as Moon provides it when the extension is loaded.
 - [`parse_extension_config`](https://docs.rs/moon_pdk/latest/moon_pdk/fn.parse_extension_config.html) -
   Parses the `extension_config` field that's part of every `extend_*` and `sync_*` function's
   input.
@@ -105,7 +105,7 @@ let config = get_extension_config::<ExampleExtensionConfig>()?;
 | [`RegisterExtensionInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.RegisterExtensionInput.html) | [`RegisterExtensionOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.RegisterExtensionOutput.html) | Yes      | Yes      |
 
 Registers the extension and returns metadata about it. This is the only required function, and is
-called whenever moon loads the extension. The metadata is displayed to users, for example by
+called whenever Moon loads the extension. The metadata is displayed to users, for example by
 [`moon extension info`](../../moon/docs/commands/extension/info.mdx).
 
 - The input contains the `id` the extension was configured with.
@@ -132,10 +132,10 @@ pub fn register_extension(
 
 Describes the shape of the extension's configuration as a schema, so that users can discover the
 available settings with [`moon extension info`](../../moon/docs/commands/extension/info.mdx).
-moon doesn't validate settings against this schema, so validate them in the plugin instead (see
+Moon doesn't validate settings against this schema, so validate them in the plugin instead (see
 [configuration](#configuration)).
 
-Schemas are built with the [schematic](https://crates.io/crates/schematic) crate, so derive
+Schemas are built with the [Schematic](https://crates.io/crates/schematic) crate, so derive
 [`Schematic`](https://docs.rs/schematic/latest/schematic/trait.Schematic.html) on the
 configuration struct. Doc comments are used as setting descriptions.
 
@@ -161,7 +161,7 @@ pub fn define_extension_config() -> FnResult<Json<DefineExtensionConfigOutput>> 
 }
 ```
 
-schematic is a heavy library, so only enable the features you need, and use the same version that
+Schematic is a heavy library, so only enable the features you need, and use the same version that
 `moon_pdk_api` depends on:
 
 ```toml title="Cargo.toml"
@@ -294,7 +294,7 @@ $ moon ext example -- --out ./reports
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`ExtendProjectGraphInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ExtendProjectGraphInput.html) | [`ExtendProjectGraphOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ExtendProjectGraphOutput.html) | No       | Yes      |
 
-Extends projects in the project graph while it's being built, with information that moon doesn't
+Extends projects in the project graph while it's being built, with information that Moon doesn't
 extract natively, typically from a manifest file. This function receives every project discovered
 through [`.moon/workspace.config`](<../../moon/docs/(fundamentals)/workspace.mdx>), and can return
 the following for each of them.
@@ -389,7 +389,7 @@ project.tasks.insert(
 | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`ExtendCommandInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ExtendCommandInput.html) | [`ExtendCommandOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ExtendCommandOutput.html) | No       | Yes      |
 
-Modifies a command before moon executes it. This applies to every command moon runs, including
+Modifies a command before Moon executes it. This applies to every command Moon runs, including
 tasks (before [`extend_task_command`](#extend_task_command) or
 [`extend_task_script`](#extend_task_script)), and commands that toolchains run, like installing
 dependencies.
@@ -421,7 +421,7 @@ pub fn extend_command(
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`ExtendTaskCommandInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ExtendTaskCommandInput.html) | [`ExtendTaskCommandOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/type.ExtendTaskCommandOutput.html) | No       | Yes      |
 
-Modifies the command of a [task](<../../moon/docs/(fundamentals)/task.mdx>) before moon executes
+Modifies the command of a [task](<../../moon/docs/(fundamentals)/task.mdx>) before Moon executes
 it, which makes it possible to wrap tasks in another program without editing every task
 definition. This is called for tasks that run a command, and is called after
 [`extend_command`](#extend_command).
@@ -454,7 +454,7 @@ pub fn extend_task_command(
 | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | [`ExtendTaskScriptInput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ExtendTaskScriptInput.html) | [`ExtendTaskScriptOutput`](https://docs.rs/moon_pdk_api/latest/moon_pdk_api/struct.ExtendTaskScriptOutput.html) | No       | Yes      |
 
-Modifies the script of a [task](<../../moon/docs/(fundamentals)/task.mdx>) before moon executes it.
+Modifies the script of a [task](<../../moon/docs/(fundamentals)/task.mdx>) before Moon executes it.
 This is called for tasks that run a script instead of a command, and is called after
 [`extend_command`](#extend_command). Scripts don't have arguments, so the output can't modify
 them, but it can replace the script entirely.

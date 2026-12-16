@@ -11,10 +11,10 @@ published with it to [crates.io](https://crates.io), Rust's package registry, li
 with Cargo, so each project can pin the versions it uses, instead of everyone installing them
 globally with `cargo install`. It's an unstable
 [built-in backend](<../(fundamentals)/(plugin)/backend.mdx#built-in-backends>) with the `cargo`
-prefix, so it works without configuring a plugin, but proto prints a warning when installing a tool
+prefix, so it works without configuring a plugin, but Proto prints a warning when installing a tool
 with it.
 
-proto lists a crate's versions from the crates.io API, skipping yanked versions, and installs a
+Proto lists a crate's versions from the crates.io API, skipping yanked versions, and installs a
 version with [cargo-binstall](https://github.com/cargo-bins/cargo-binstall) when it's available,
 which downloads a prebuilt binary when there is one, or with `cargo install`, which builds the crate
 from source (see
@@ -167,7 +167,7 @@ locked = true
 
 ```toml title=".prototools"
 [tools."cargo:cargo-nextest"]
-# Leave out the self-update feature, as proto manages the version
+# Leave out the self-update feature, as Proto manages the version
 no-default-features = true
 features = ["default-no-update"]
 ```
@@ -213,7 +213,7 @@ $ proto run cargo:wasm-bindgen-cli --exe wasm-bindgen -- --version
 ```
 
 Crates named `cargo-<name>`, like `cargo-nextest`, are Cargo subcommands. Cargo runs `cargo <name>`
-by looking for a `cargo-<name>` executable on `PATH`, so `cargo nextest` finds proto's shim, which
+by looking for a `cargo-<name>` executable on `PATH`, so `cargo nextest` finds Proto's shim, which
 runs the version pinned for the current directory. If the subcommand is also in `~/.cargo/bin`,
 like from an earlier `cargo install`, Cargo may run that one instead, so remove it with
 `cargo uninstall`.
@@ -225,13 +225,13 @@ $ cargo nextest run
 
 ### Prebuilt binaries
 
-When cargo-binstall is available, proto installs with `cargo binstall` instead of `cargo install`,
+When cargo-binstall is available, Proto installs with `cargo binstall` instead of `cargo install`,
 unless [`no-binstall`](#backend-no-binstall) is enabled, or a tool sets [`bin`](#tool-bin),
 [`features`](#tool-features), or [`no-default-features`](#tool-no-default-features), which only
 apply when building from source.
 
 cargo-binstall looks for a prebuilt in the crate's own releases first, then from the
-cargo-quickinstall project, and builds from source with `cargo install` when neither has one. proto
+cargo-quickinstall project, and builds from source with `cargo install` when neither has one. Proto
 runs it with `--no-confirm`, so it doesn't prompt, and `--disable-telemetry`, so installs aren't
 reported to cargo-quickinstall's statistics server. cargo-binstall reads its other options from
 environment variables, like `BINSTALL_DISABLE_STRATEGIES`:
@@ -243,7 +243,7 @@ $ BINSTALL_DISABLE_STRATEGIES=quick-install proto install cargo:ripgrep
 
 ### Which toolchain builds crates
 
-proto only checks that `rust` has a version configured. The crate is built by the `cargo` on your
+Proto only checks that `rust` has a version configured. The crate is built by the `cargo` on your
 `PATH`, typically rustup's proxy, which chooses a toolchain with
 [rustup's own rules](https://rust-lang.github.io/rustup/overrides.html). Cargo runs in the version's
 directory in the store, so a project's `rust-toolchain.toml` doesn't apply, and rustup typically
@@ -256,7 +256,7 @@ through `cargo`. To choose one, set `RUSTUP_TOOLCHAIN`:
 $ RUSTUP_TOOLCHAIN=1.91.0 proto install cargo:cargo-nextest
 ```
 
-Compiling can take minutes, and proto doesn't show Cargo's output while it runs. To watch it, set
+Compiling can take minutes, and Proto doesn't show Cargo's output while it runs. To watch it, set
 [`PROTO_DEBUG_COMMAND`](../advanced/env-vars.mdx#debugging) to `stream`. Each build starts from
 scratch, unless `CARGO_TARGET_DIR` is set, in which case Cargo builds in that directory and reuses
 its artifacts, like for caching builds in CI.
@@ -284,7 +284,7 @@ $ proto install cargo:ripgrep
 ### `cargo` isn't found
 
 `Command or script cargo does not exist` means that `cargo` isn't on the `PATH` of the shell that
-runs proto. Open a new shell after rustup's installer runs, or add `~/.cargo/bin` (or
+runs Proto. Open a new shell after rustup's installer runs, or add `~/.cargo/bin` (or
 `$CARGO_HOME/bin`) to `PATH` yourself (see [Rust's prerequisites](../tools/rust.mdx#prerequisites)).
 
 ### rustup can't choose a toolchain
@@ -301,7 +301,7 @@ project's toolchain file doesn't apply (see
 `no binaries specified nor inferred` from cargo-binstall, means the crate is a library. Use the
 crate that publishes the CLI instead, like `cargo:wasm-bindgen-cli` (see
 [crates and executables](#crates-and-executables)). cargo-binstall prints its errors to stdout,
-which proto doesn't show, so when it fails with only `Failed to install cargo:<crate>.`, stream its
+which Proto doesn't show, so when it fails with only `Failed to install cargo:<crate>.`, stream its
 output with [`PROTO_DEBUG_COMMAND`](../advanced/env-vars.mdx#debugging) to see why.
 
 ### A crate or version isn't found
@@ -314,7 +314,7 @@ listed, so they can't be installed either.
 
 ### A crate fails to build
 
-proto prints `Failed to install cargo:<crate>.` followed by Cargo's error. Common causes are a
+Proto prints `Failed to install cargo:<crate>.` followed by Cargo's error. Common causes are a
 toolchain older than the crate's minimum Rust version (see
 [which toolchain builds crates](#which-toolchain-builds-crates)), newer dependency versions that no
 longer build (enable [`locked`](#backend-locked)), or a system library or C compiler that the crate
@@ -322,8 +322,8 @@ needs. Install cargo-binstall to download a prebuilt instead, when the crate has
 
 ### A changed setting has no effect
 
-Settings are only read when a version is installed, and proto skips versions that are already
-installed. Reinstall with `--force`, which proto passes to Cargo too:
+Settings are only read when a version is installed, and Proto skips versions that are already
+installed. Reinstall with `--force`, which Proto passes to Cargo too:
 
 ```shell
 # Reinstall the detected version with the current settings
@@ -348,10 +348,10 @@ in `[backends.cargo]`, and `bin`, `features`, and `no-default-features` in a too
 - **Arguments after `--` aren't passed to Cargo** - [`proto install`](../commands/install.mdx)
   ignores them for Cargo tools, so use the [tool settings](#tool-settings) instead.
 - **Downloads are managed by Cargo** - Cargo and cargo-binstall download crates themselves, so
-  proto's [HTTP settings](../advanced/http.mdx), like proxies and URL rewrites, only apply to
+  Proto's [HTTP settings](../advanced/http.mdx), like proxies and URL rewrites, only apply to
   listing versions. Configure [Cargo](https://doc.rust-lang.org/cargo/reference/config.html)
   instead.
-- **No checksums or lockfile records** - Cargo downloads the crates, not proto, so proto doesn't
+- **No checksums or lockfile records** - Cargo downloads the crates, not Proto, so Proto doesn't
   verify [checksums](../advanced/checksums.mdx), and installs aren't recorded in the
   [lockfile](../advanced/lockfile.mdx). Cargo still verifies the crates it downloads against the
   registry's checksums.

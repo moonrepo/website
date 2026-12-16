@@ -3,7 +3,7 @@ export const SITE_NAME = 'Titon';
 export const SITE_URL = 'https://moonrepo.dev';
 
 export const SITE_DESCRIPTION =
-	'Productivity tooling for developers and monorepos, from the build system moon, to the toolchain manager proto.';
+	'Productivity tooling for developers and monorepos, from the build system Moon, to the toolchain manager Proto.';
 
 const TWITTER_HANDLE = '@tothemoonrepo';
 

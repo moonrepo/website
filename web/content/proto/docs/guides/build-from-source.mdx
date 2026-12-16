@@ -4,7 +4,7 @@ icon: Hammer
 ---
 
 Most tools are installed by downloading a prebuilt archive, which is fast, and verified against a
-[checksum](../advanced/checksums.mdx). Some tools can also be built from source instead: proto
+[checksum](../advanced/checksums.mdx). Some tools can also be built from source instead: Proto
 downloads the tool's source code, installs the system packages that the build needs, and compiles
 the tool on your machine. Build from source when there's no prebuilt for your platform, when you
 need a build that's compiled against your system's own libraries, or when your organization
@@ -12,7 +12,7 @@ requires tools to be built from source.
 
 <Callout type="warning">
   Building from source is unstable, and builds take a lot longer than downloads,
-  especially for large tools like Node.js and Deno. Report issues with proto to
+  especially for large tools like Node.js and Deno. Report issues with Proto to
   [moonrepo/proto](https://github.com/moonrepo/proto/issues), and issues with a
   tool's build to
   [moonrepo/plugins](https://github.com/moonrepo/plugins/issues).
@@ -26,10 +26,10 @@ default, so a build only happens when you ask for it.
 | Tool                                               | Platforms                                   | Needs                                                                                                                                                                        |
 | :------------------------------------------------- | :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Deno](../tools/deno.mdx#building-from-source)     | Linux and macOS (x64, arm64), Windows (x64) | Rust (`cargo`), and Git 2.19.2 or later. On Windows, Git's `core.symlinks` set to `true`.                                                                                    |
-| [Go](../tools/go.mdx#building-from-source)         | Linux, macOS, Windows, FreeBSD              | An existing `go` on `PATH` to bootstrap the build, like a prebuilt installed with proto.                                                                                     |
-| [moon](../tools/moon.mdx#building-from-source)     | Linux and macOS (x64, arm64), Windows (x64) | Rust (`cargo`), and `protoc` for v2.2 and later.                                                                                                                             |
+| [Go](../tools/go.mdx#building-from-source)         | Linux, macOS, Windows, FreeBSD              | An existing `go` on `PATH` to bootstrap the build, like a prebuilt installed with Proto.                                                                                     |
+| [Moon](../tools/moon.mdx#building-from-source)     | Linux and macOS (x64, arm64), Windows (x64) | Rust (`cargo`), and `protoc` for v2.2 and later.                                                                                                                             |
 | [Node.js](../tools/node.mdx#building-from-source)  | Linux, macOS, Windows                       | Python 3 (`python3`), `make`, and a C++ compiler. On Windows, the [Visual Studio prerequisites](https://github.com/nodejs/node/blob/main/BUILDING.md#windows-prerequisites). |
-| proto                                              | Linux and macOS (x64, arm64), Windows (x64) | Rust (`cargo`).                                                                                                                                                              |
+| Proto                                              | Linux and macOS (x64, arm64), Windows (x64) | Rust (`cargo`).                                                                                                                                                              |
 | [Python](../tools/python.mdx#building-from-source) | Every platform except Windows               | Git, to clone pyenv's [`python-build`](https://github.com/pyenv/pyenv/tree/master/plugins/python-build), which runs the build.                                               |
 | [Ruby](../tools/ruby.mdx#building-from-source)     | Every platform except Windows               | Git, to clone rbenv's [`ruby-build`](https://github.com/rbenv/ruby-build), which runs the build.                                                                             |
 
@@ -57,7 +57,7 @@ $ proto install node 24.11.0 --build
 $ proto install --build
 ```
 
-proto then works through the build in steps, printing each one as it goes:
+Proto then works through the build in steps, printing each one as it goes:
 
 1. **System dependencies** - Installs the packages that the build needs, after asking you (see
    [installing system packages](#installing-system-packages)).
@@ -86,7 +86,7 @@ Once it's built, the version works like any other installed version. A few thing
 ## System dependencies
 
 Most builds need system packages, like a C compiler, or the headers of a library like OpenSSL. Each
-tool lists the packages it needs for each package manager, and before building, proto checks which
+tool lists the packages it needs for each package manager, and before building, Proto checks which
 of them are installed, and offers to install the rest with your system's package manager.
 
 You control this with [`[settings.build]`](<../(fundamentals)/config.mdx#settingsbuild>). As these
@@ -107,7 +107,7 @@ linux = "dnf"
 
 ### Installing system packages
 
-When packages are missing, proto lists them, and asks whether to install them:
+When packages are missing, Proto lists them, and asks whether to install them:
 
 - **No, and stop building** - Cancel the install.
 - **No, but try building anyways** - Continue without them, like when you've installed them another
@@ -117,7 +117,7 @@ When packages are missing, proto lists them, and asks whether to install them:
   like apt need when you aren't root. Only offered when either is on `PATH`, and not for Homebrew or
   on Windows.
 
-proto first updates the package manager's index, like `apt update`, then installs every missing
+Proto first updates the package manager's index, like `apt update`, then installs every missing
 package with a single command, like `apt install --install-recommends <packages>`. After the prompt,
 these commands run in your terminal, so you can confirm them, and enter your password for `sudo`.
 
@@ -132,7 +132,7 @@ or with `--quiet`, there's no prompt at all. Missing packages are then only inst
 the same default, and otherwise the build continues without them.
 
 To never install system packages, disable
-[`install-system-packages`](<../(fundamentals)/config.mdx#install-system-packages>). proto then
+[`install-system-packages`](<../(fundamentals)/config.mdx#install-system-packages>). Proto then
 skips straight to checking requirements. This suits Docker images where you install the build's
 dependencies yourself, and machines without root access.
 
@@ -143,7 +143,7 @@ install-system-packages = false
 
 ### Package managers
 
-proto detects your system's package manager:
+Proto detects your system's package manager:
 
 - **Linux** - From the distribution in `/etc/os-release`: `apt` on Debian, Ubuntu, Linux Mint,
   Pop!\_OS, elementary OS, Kali, and deepin, `dnf` on Fedora, `yum` on CentOS and RHEL, `pacman` on
@@ -154,7 +154,7 @@ proto detects your system's package manager:
 - **Windows** - `choco`, or else `scoop`, when on `PATH`.
 - **BSD** - `pkg`, or else `pkgin`, when on `PATH`.
 
-When none is detected, proto warns, and no system packages are installed. Choose one for your
+When none is detected, Proto warns, and no system packages are installed. Choose one for your
 operating system with
 [`system-package-manager`](<../(fundamentals)/config.mdx#system-package-manager>), which also
 overrides a detected one:
@@ -192,10 +192,10 @@ $ PROTO_BUILD_EXCLUDE_PACKAGES=rustc proto install ruby --build
 
 ## Build logs
 
-A build can fail for reasons that proto can't check upfront, like a missing library or an outdated
-compiler. When a build fails, proto writes a log to `proto-<tool>-install.log` in the current
+A build can fail for reasons that Proto can't check upfront, like a missing library or an outdated
+compiler. When a build fails, Proto writes a log to `proto-<tool>-install.log` in the current
 directory, like `proto-python-install.log`. It's a Markdown file with every step of the install: the
-calls proto made to the tool's plugin, with their inputs and outputs, and every command it ran, with
+calls Proto made to the tool's plugin, with their inputs and outputs, and every command it ran, with
 its working directory, exit code, and output. Attach it when you report an issue.
 
 Commands that print to your terminal as they run aren't captured in the log, so when you build a

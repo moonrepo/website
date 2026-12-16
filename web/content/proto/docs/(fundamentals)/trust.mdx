@@ -11,14 +11,14 @@ That's useful in a file you wrote, and risky in one you didn't. Without a safegu
 repository and changing into it with [shell activation](./workflows.mdx#shell-activation) enabled
 would let its [`.prototools`](./config.mdx) run code on your machine before you'd even read it.
 
-So proto ignores the [security-sensitive settings](#security-sensitive-settings) of a local
+So Proto ignores the [security-sensitive settings](#security-sensitive-settings) of a local
 [`.prototools`](./config.mdx) until you explicitly trust its file or directory with
 [`proto trust`](../commands/trust.mdx), much like `direnv allow`. Safe settings, like version pins
-for built-in tools, are still applied, so most repositories work out of the box, and proto warns you
-about whatever it skipped. Your own configs, in your home directory and proto's store, are always
+for built-in tools, are still applied, so most repositories work out of the box, and Proto warns you
+about whatever it skipped. Your own configs, in your home directory and Proto's store, are always
 trusted.
 
-If proto warns that it skipped settings, read the config, then run
+If Proto warns that it skipped settings, read the config, then run
 [`proto trust`](../commands/trust.mdx) in its directory.
 
 ## Trusting configurations
@@ -43,12 +43,12 @@ every config in the repository is trusted, including ones added later. Trust a f
 only want to vouch for that one file, like a repository's root config, but not the configs in each of
 its packages.
 
-Once trusted, proto prints the [security-sensitive settings](#security-sensitive-settings) it will
+Once trusted, Proto prints the [security-sensitive settings](#security-sensitive-settings) it will
 now apply, for the trusted file
 or each config in the trusted directory, followed by a summary of the configs and their sensitive
 settings. Check that it's what you expected.
 
-proto never prompts you to trust a config, so outside of the
+Proto never prompts you to trust a config, so outside of the
 [automatic cases](#automatically-trusted), trusting is always an explicit
 [`proto trust`](../commands/trust.mdx). A few paths are handled specially:
 
@@ -79,12 +79,12 @@ $ proto clean trust
 [`proto untrust`](../commands/untrust.mdx) removes the record for exactly that path. Untrusting a
 file doesn't untrust a directory that contains it, and vice versa. When a config is still trusted
 through a parent directory, `PROTO_TRUSTED_PATHS`, the [trust settings](#trust-settings), or CI,
-proto says so, including which [`proto untrust`](../commands/untrust.mdx) to run for a parent
+Proto says so, including which [`proto untrust`](../commands/untrust.mdx) to run for a parent
 directory.
 
 ## Security-sensitive settings
 
-proto splits every local config into safe and security-sensitive settings. The split is an
+Proto splits every local config into safe and security-sensitive settings. The split is an
 allowlist: a few settings are known to be safe, and everything else is sensitive, including settings
 added in future releases.
 
@@ -98,12 +98,12 @@ These settings are **safe**, and are applied from any config:
 Everything else **requires trust**:
 
 - **[`[env]`](./config.mdx#env)** - Environment variables, and `.env` files loaded with `file`, are
-  exported to your shell by activation, and passed to every tool proto runs. A variable like
+  exported to your shell by activation, and passed to every tool Proto runs. A variable like
   `NODE_OPTIONS` or `BASH_ENV` is enough to make a tool execute a script.
 - **[`[shell]`](./config.mdx#shell)** - [Shell aliases](./workflows.mdx#shell-aliases) are defined
   in your shell by activation, so a config could redefine a command you type every day, like `git`.
 - **[`[plugins]`](./config.mdx#plugins)** - Plugins are downloaded from any URL or file, and
-  executed by proto.
+  executed by Proto.
 - **[`[tools.*]`](./config.mdx#tools)** - Everything except `aliases`: a tool's `plugin`, its `env`,
   the tools it [`requires`](./config.mdx#tools-requires), where it loads its
   [`versions-source`](./config.mdx#tools-versions-source) from, and the settings passed to its
@@ -117,9 +117,9 @@ Everything else **requires trust**:
   [building from source](../guides/build-from-source.mdx).
 - **Other version pins** - A pin isn't just data: loading a tool downloads and executes its plugin,
   and resolving a version can run more, all of which happens during activation. So a pin requires
-  trust when its plugin isn't built into proto, or runs third-party code:
-  - `proto` itself, as [pinning proto](./config.mdx#pinning-proto) decides which proto binary runs.
-    Otherwise, an untrusted pin could switch to an older proto that doesn't check trust at all.
+  trust when its plugin isn't built into Proto, or runs third-party code:
+  - `proto` itself, as [pinning Proto](./config.mdx#pinning-proto) decides which Proto binary runs.
+    Otherwise, an untrusted pin could switch to an older Proto that doesn't check trust at all.
   - Tools from any [backend](<./(plugin)/backend.mdx>), even a built-in one, as the config chooses
     the package. The [npm](../backends/npm.mdx) and [cargo](../backends/cargo.mdx) backends run the
     package's install or build scripts, and the [asdf](../backends/asdf.mdx) backend clones and runs
@@ -151,12 +151,12 @@ lockfile = true # Safe
 auto-install = true # Requires trust
 ```
 
-proto refers to sensitive settings by their path, like `env`, `plugins.tools`, `tools.node`, or
+Proto refers to sensitive settings by their path, like `env`, `plugins.tools`, `tools.node`, or
 `settings.auto-install`, both when you trust a config and in the warnings for untrusted ones.
 
 ## Untrusted configurations
 
-When a config with security-sensitive settings isn't trusted, proto removes those settings from it
+When a config with security-sensitive settings isn't trusted, Proto removes those settings from it
 before merging it with other configs, and applies the rest. Nothing else is affected: other configs,
 like a trusted parent directory, or your [user and global configs](./config.mdx#locations), still
 apply as usual. In practice:
@@ -166,7 +166,7 @@ apply as usual. In practice:
   [`proto install`](../commands/install.mdx) doesn't install them.
 - Plugins it configures aren't loaded:
   - A built-in tool falls back to its built-in plugin. <VersionLabel version="0.64.0" /> The tool
-    still works, so proto warns that the override wasn't used, with the plugin, the config it's in,
+    still works, so Proto warns that the override wasn't used, with the plugin, the config it's in,
     and the [`proto trust`](../commands/trust.mdx) command to run.
   - Any other tool isn't looked up in the community registry instead, as that could load a different
     plugin than the one configured.
@@ -180,7 +180,7 @@ config is [automatically trusted](#automatically-trusted).
 
 ### Warnings
 
-proto tells you when it ignored settings, without getting in the way of your tools:
+Proto tells you when it ignored settings, without getting in the way of your tools:
 
 - Most commands log a warning for each untrusted config, listing the settings that were ignored and
   the [`proto trust`](../commands/trust.mdx) command to run.
@@ -205,12 +205,12 @@ proto tells you when it ignored settings, without getting in the way of your too
 
 Some configs are trusted without running [`proto trust`](../commands/trust.mdx):
 
-- **Configs you own** - The [`.prototools`](./config.mdx) in your home directory (the user config) and in proto's
+- **Configs you own** - The [`.prototools`](./config.mdx) in your home directory (the user config) and in Proto's
   home directory (the global config, `~/.proto/.prototools`), and their environment configs, are
   always trusted. See [locations](./config.mdx#locations).
-- **Settings you add with proto** - When a proto command adds the first security-sensitive setting
+- **Settings you add with Proto** - When a Proto command adds the first security-sensitive setting
   to a config, like [`proto plugin add`](../commands/plugin/add.mdx) registering a plugin, or
-  [`proto pin`](../commands/pin.mdx) pinning a community tool, proto trusts that file, as you added
+  [`proto pin`](../commands/pin.mdx) pinning a community tool, Proto trusts that file, as you added
   the setting yourself, and warns that it did. Only that file is trusted, not its directory, and
   only when you chose the file, with [`proto pin`](../commands/pin.mdx),
   [`proto plugin add`](../commands/plugin/add.mdx), or
@@ -226,7 +226,7 @@ Some configs are trusted without running [`proto trust`](../commands/trust.mdx):
   [trust settings](#trust-settings) of your user or global config, or in the `PROTO_TRUSTED_PATHS`
   environment variable, is trusted.
 
-Neither `CI` nor `PROTO_TRUSTED_PATHS` counts when it was set by proto's shell activation, from a
+Neither `CI` nor `PROTO_TRUSTED_PATHS` counts when it was set by Proto's shell activation, from a
 config's [`[env]`](./config.mdx#env). Otherwise, a trusted config could trust every directory you
 change into after it.
 
@@ -264,7 +264,7 @@ dangerously-allow-all = true
 ```
 
 Trust settings only apply from configs you own, and are ignored in every other config, even a
-trusted one, as a cloned repository would otherwise trust itself. proto warns when a project config
+trusted one, as a cloned repository would otherwise trust itself. Proto warns when a project config
 sets them. Since the user config is only loaded when you're
 [within your home directory](./config.mdx#locations), use the global config for directories outside
 of it, like a dev container's `/workspaces`.
@@ -287,20 +287,20 @@ repositories, or a dev container whose workspace is the code it builds. Avoid br
 
 ## How trust works
 
-When proto loads configuration, it [traverses upwards](./config.mdx#locations) from the current
+When Proto loads configuration, it [traverses upwards](./config.mdx#locations) from the current
 directory and checks each local [`.prototools`](./config.mdx) (and
 [`.prototools.<env>`](./config.mdx#environment-mode)) on its own. A config without
 [security-sensitive settings](#security-sensitive-settings) doesn't need trust. Otherwise, it's
 trusted if any of the following apply, checked in order:
 
-1. proto is running in CI.
+1. Proto is running in CI.
 2. The `dangerously-allow-all` [trust setting](#trust-settings) is enabled.
 3. The config is within a directory listed in `PROTO_TRUSTED_PATHS`, or the `paths` trust setting.
 4. The config file itself was trusted.
 5. The config's directory, or any of its parent directories, was trusted.
 
 The first 3 are covered in [automatically trusted](#automatically-trusted). The check runs in every
-proto process that loads configuration: every command, every [shim](./workflows.mdx#shims) (which
+Proto process that loads configuration: every command, every [shim](./workflows.mdx#shims) (which
 runs [`proto run`](../commands/run.mdx)), and every run of the shell activation hook. Trust isn't
 cached between commands, so trusting or untrusting takes effect on the next one.
 

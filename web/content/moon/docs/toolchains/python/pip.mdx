@@ -5,8 +5,8 @@ title: pip
 import { ConfigTabs } from "@/components/ConfigTabs";
 import { TypeLabel } from "@/components/TypeLabel";
 
-The pip toolchain integrates [pip](https://pip.pypa.io), the package installer that ships with Python, into moon. With it
-enabled, moon:
+The pip toolchain integrates [pip](https://pip.pypa.io), the package installer that ships with Python, into Moon. With it
+enabled, Moon:
 
 - Creates a virtual environment with `python -m venv`, which also bootstraps pip, so there's nothing to install beyond
   Python.
@@ -19,7 +19,7 @@ enabled, moon:
 
 Enable it whenever your repository manages Python dependencies with pip, typically when your projects contain a
 `requirements.txt` file. For a lockfile-driven workflow, look at the [uv toolchain](./uv.mdx) or the
-[Poetry toolchain](./poetry.mdx) instead. Of the three, only uv supports workspaces in moon.
+[Poetry toolchain](./poetry.mdx) instead. Of the three, only uv supports workspaces in Moon.
 
 pip support is shared with the [Python toolchain](./index.mdx), which creates the virtual environment, runs
 `python -m pip install`, and reads `pyproject.toml` and requirements files when its `packageManager` setting is `pip`.
@@ -31,21 +31,21 @@ Before enabling the pip toolchain, make sure you have the following:
 
 - **Python toolchain** - The pip toolchain requires the [Python toolchain](./index.mdx), with `packageManager` set to
   `pip`. See [requiring other toolchains](#requiring-other-toolchains).
-- **pip** - pip ships with Python, and `python -m venv` bootstraps it into each virtual environment, so moon never
-  installs pip itself. When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured for `python`, moon
-  installs Python for you. Otherwise, a `python` binary must be available on your `PATH`. moon runs `python` itself, not
+- **pip** - pip ships with Python, and `python -m venv` bootstraps it into each virtual environment, so Moon never
+  installs pip itself. When a [`version`](/moon/api/ToolchainPluginConfig#version) is configured for `python`, Moon
+  installs Python for you. Otherwise, a `python` binary must be available on your `PATH`. Moon runs `python` itself, not
   `python3`, so systems that only provide `python3` (common on macOS and Debian-based Linux) need a `python` alias, or a
-  moon-managed Python.
+  Moon-managed Python.
 - **The `venv` module** - Virtual environments are created with `python -m venv`. Some Linux distributions ship this
   module separately from their system Python (for example, the `python3-venv` package on Debian and Ubuntu). A Python
-  installed by moon already includes it.
-- **Something to install** - moon installs from a `requirements.txt` (or `requirements.in`) in the dependencies root,
+  installed by Moon already includes it.
+- **Something to install** - Moon installs from a `requirements.txt` (or `requirements.in`) in the dependencies root,
   or otherwise from its `pyproject.toml` (see
   [installing and deduping dependencies](#installing-and-deduping-dependencies)).
 
 ### Repository structure
 
-The pip toolchain supports the following repository layouts. Directories only become moon
+The pip toolchain supports the following repository layouts. Directories only become Moon
 [projects](<../../(fundamentals)/project.mdx>) when they're matched by the [`projects`](/moon/api/WorkspaceConfig#projects)
 setting in [`.moon/workspace.config`](<../../(fundamentals)/workspace.mdx>).
 
@@ -68,12 +68,12 @@ optionally with a `constraints.txt` that caps the versions of transitive depende
 In this layout, the workspace root is the dependencies root, and holds `requirements.txt` and the virtual environment.
 
 If you compile pinned requirements with a tool like [pip-tools](https://pip-tools.readthedocs.io), list your direct
-dependencies in `requirements.in` and commit the compiled `requirements.txt`. moon installs from `requirements.txt`, and
-only falls back to `requirements.in` when no `requirements.txt` exists. With this layout, moon can also hash the pinned
+dependencies in `requirements.in` and commit the compiled `requirements.txt`. Moon installs from `requirements.txt`, and
+only falls back to `requirements.in` when no `requirements.txt` exists. With this layout, Moon can also hash the pinned
 versions of your dependencies (see [parsing manifest and lock files](#parsing-manifest-and-lock-files)).
 
 A project can instead declare its dependencies in the `[project]` table of `pyproject.toml`, with no requirements files.
-moon then installs the project from it, like uv does (see
+Moon then installs the project from it, like uv does (see
 [installing and deduping dependencies](#installing-and-deduping-dependencies)).
 
 #### Multiple projects
@@ -94,7 +94,7 @@ Each project owns its requirements files, and gets its own virtual environment a
         └── requirements.txt
 ```
 
-In this layout, each project is its own dependencies root. moon only installs dependencies for projects whose tasks are
+In this layout, each project is its own dependencies root. Moon only installs dependencies for projects whose tasks are
 running, and each project can pin a different Python version through an override of `python`. pip has no workspaces,
 so give every project its own `requirements.txt`, as nested projects don't share one in a parent directory (see
 [caveats](#caveats)).
@@ -103,7 +103,7 @@ See [locating dependencies root](#locating-dependencies-root) for how the root i
 
 ## Installation
 
-The pip toolchain is built into moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required.
+The pip toolchain is built into Moon, so no [`plugin`](/moon/api/ToolchainPluginConfig#plugin) locator is required.
 Enable it by adding a `pip` entry to [`.moon/toolchains.config`](<../../(fundamentals)/toolchain.mdx>), or by running
 [`moon toolchain add`](../../commands/toolchain/add.mdx), which writes the entry for you.
 
@@ -252,7 +252,7 @@ The pip toolchain requires the [Python toolchain](./index.mdx), so Python is set
 In turn, the [Python toolchain](./index.mdx#requiring-other-toolchains) requires the pip toolchain when
 `packageManager` is `pip`, so Python projects and tasks are associated with pip too.
 
-Before a task in a pip project runs, moon:
+Before a task in a pip project runs, Moon:
 
 1. Installs Python, if a version is configured for `python`.
 2. Creates the virtual environment (see [setting up the environment](#setting-up-the-environment)).
@@ -266,7 +266,7 @@ dependencies that are only listed in a `requirements.txt` or `requirements.in` d
 
 ### Extending tasks
 
-The [Python toolchain](./index.mdx#extending-tasks) handles this for pip. For every command that moon runs with the
+The [Python toolchain](./index.mdx#extending-tasks) handles this for pip. For every command that Moon runs with the
 Python toolchain, including tasks that run `pip` and the install command, the virtual environment is activated: its
 `bin` directory (`Scripts` on Windows) is prepended to `PATH`, and `VIRTUAL_ENV` is set. That's why `python -m pip`
 installs into the environment, `pip` resolves to the environment's pip, and tools like `pytest` run without activating
@@ -276,13 +276,13 @@ it.
 
 The [Python toolchain](./index.mdx#locating-dependencies-root) handles this for pip when `packageManager` is `pip`.
 pip has no lockfile of its own, so the dependencies root is the directory with your requirements files, where the
-virtual environment is created and dependencies are installed. For each project, moon walks up from the project's root
+virtual environment is created and dependencies are installed. For each project, Moon walks up from the project's root
 and uses the first directory that contains:
 
 1. A `requirements.txt` or `pylock.toml`.
 2. Otherwise, a `pyproject.toml` or `requirements.in`. This is only checked when no directory matched the first step.
 
-If neither is found, moon doesn't create an environment or install anything for the project. As pip has no workspace
+If neither is found, Moon doesn't create an environment or install anything for the project. As pip has no workspace
 members, a project that resolves to a parent directory is skipped (see [caveats](#caveats)).
 
 ### Installing and deduping dependencies
@@ -311,7 +311,7 @@ What's installed depends on the files that exist in the dependencies root, in th
 A `constraints.txt` is always passed with `-c constraints.txt` when it exists. `pylock.toml` is never passed to pip, as
 pip's support for it is experimental, but [`uv-pip`](./uv.mdx#uv-pip-mode) installs from it.
 
-moon re-installs when any of the lockfiles (`requirements.txt`, `pylock.toml`, `constraints.txt`, or `Pipfile.lock`),
+Moon re-installs when any of the lockfiles (`requirements.txt`, `pylock.toml`, `constraints.txt`, or `Pipfile.lock`),
 the dependencies in `pyproject.toml` and `requirements.in` files, the settings of the `python` and `pip` toolchains, or
 `pip.conf` and `pip.ini` in the dependencies root change.
 
@@ -342,7 +342,7 @@ The directory name is the Python toolchain's `venvName` (`.venv` by default). `v
 environment, and that pip installs your dependencies.
 
 If the directory already exists, it's left as-is, unless it was created with a Python that doesn't match the Python
-toolchain's `version`, in which case it's recreated. To recreate it whenever moon re-runs environment setup, add
+toolchain's `version`, in which case it's recreated. To recreate it whenever Moon re-runs environment setup, add
 `--clear` to `venvArgs`. Either way, dependencies are installed into the new environment right after.
 
 ## Caveats
