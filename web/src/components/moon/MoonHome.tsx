@@ -87,7 +87,7 @@ function RunOutput({
 	const strong = 'font-bold text-graphite-700 dark:text-paper-50';
 
 	return (
-		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
+		<div className={cn(codeBox, 'overflow-x-auto p-4')}>
 			<Prompt>{command}</Prompt>
 			{rows.map((row, i) => (
 				<div
@@ -150,7 +150,7 @@ function AffectedOutput() {
 	];
 
 	return (
-		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
+		<div className={cn(codeBox, 'overflow-x-auto p-4')}>
 			<Prompt>moon ci</Prompt>
 			<div className="font-bold text-graphite-700 dark:text-paper-50">
 				Tracking affected tasks
@@ -188,7 +188,7 @@ const tab = cn(
 
 function HeroDemo() {
 	return (
-		<Tabs.Root defaultValue="run">
+		<Tabs.Root defaultValue="configure">
 			<Tabs.List className={tabList}>
 				<Tabs.Tab className={tab} value="configure">
 					Configure
@@ -560,7 +560,7 @@ function Agents() {
 			eyebrow="AI agents"
 			figure={
 				<Figure caption="Teach your agent moon" className="w-full">
-					<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
+					<div className={cn(codeBox, 'overflow-x-auto p-4')}>
 						<Prompt>npx skills add moonrepo/moon --skill debug-task</Prompt>
 						<div className="whitespace-nowrap text-graphite-700 dark:text-paper-50">
 							<span className="text-moon dark:text-moon-400">
@@ -570,7 +570,7 @@ function Agents() {
 						</div>
 					</div>
 
-					<div className={cn(codeBox, 'overflow-x-auto px-6 py-4 mt-4')}>
+					<div className={cn(codeBox, 'overflow-x-auto p-4 mt-4')}>
 						<Prompt>moon query tasks --affected</Prompt>
 						<div className="whitespace-nowrap text-graphite-700 dark:text-paper-50">
 							{`{ ... }`}

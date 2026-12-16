@@ -7,7 +7,7 @@ export const dashed = 'border-dashed border-olive';
 export const panel =
 	'bg-[color-mix(in_oklab,var(--color-paper-100)_95%,black)] dark:bg-[color-mix(in_oklab,var(--color-graphite-800)_95%,black)]';
 export const codeBox =
-	'rounded-md border border-paper-300 bg-paper-50 font-mono text-code dark:border-graphite-950 dark:bg-graphite-950';
+	'rounded-md border border-paper-300 bg-paper-50/90 font-mono text-code dark:border-graphite-950/90 dark:bg-graphite-950/90';
 
 /* Type roles, built on the `fontSize` scale in `tailwind.config.ts`. */
 export const heroTitle = 'text-display-1 md:text-display-hero';

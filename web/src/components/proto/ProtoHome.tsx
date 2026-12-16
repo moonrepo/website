@@ -63,7 +63,7 @@ function Terminal({
 	className?: string;
 }) {
 	return (
-		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4', className)}>
+		<div className={cn(codeBox, 'overflow-x-auto p-4', className)}>
 			{children}
 		</div>
 	);
@@ -261,7 +261,7 @@ function DetectionTable() {
 	];
 
 	return (
-		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
+		<div className={cn(codeBox, 'overflow-x-auto p-4')}>
 			<table className="w-full whitespace-nowrap text-left">
 				<thead className={dim}>
 					<tr>
@@ -404,7 +404,7 @@ function WorkflowDiff() {
 	];
 
 	return (
-		<div className={cn(codeBox, 'overflow-x-auto px-6 py-4')}>
+		<div className={cn(codeBox, 'overflow-x-auto p-4')}>
 			<div className={cn('mb-3', dim)}># .github/workflows/ci.yml</div>
 			{lines.map((line, i) => (
 				<div

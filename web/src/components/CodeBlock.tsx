@@ -9,9 +9,10 @@ export type CodeBlockProps = Omit<
 	'highlighter' | 'options'
 >;
 
-export function CodeBlock(props: CodeBlockProps) {
+export function CodeBlock({ code, ...props }: CodeBlockProps) {
 	return (
 		<DynamicCodeBlock
+			code={code.trimEnd()}
 			highlighter={getHighlighter}
 			options={{ themes: { dark: 'github-dark', light: 'github-light' } }}
 			{...props}
