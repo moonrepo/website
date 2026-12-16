@@ -90,6 +90,10 @@ Persistent tasks, like a server that an end-to-end test [waits on](<../(fundamen
 must explicitly enable `runInCI` to run in CI. Even then, `moon ci` only runs them when another task
 depends on them, or when they're explicitly passed as a target.
 
+If a command finds no tasks to run, it lists the tasks that were skipped because of `runInCI`, so you
+can tell a misconfigured task from a mistyped target. To run them anyway, pass `--ignore-ci-checks` to
+[`moon exec`](../commands/exec.mdx).
+
 ## Integrating with a provider
 
 The following examples can be referenced for setting up moon and its CI workflow in popular
@@ -211,6 +215,10 @@ These revisions are resolved from the first of the following that's set:
 When finding the merge base, moon also considers the base on each remote in
 [`vcs.remoteCandidates`](/moon/api/VcsConfig#remotecandidates), like `origin/master`, so a missing or
 stale local branch doesn't skew the comparison.
+
+When an explicit head is behind the base, like when redeploying the target branch over a feature
+branch, their merge base is the head itself, which would result in no changes. In this case, moon
+diffs the 2 revisions directly instead.
 
 ```shell
 # Compare against an explicit base and head

@@ -74,6 +74,10 @@ before dispatch:
 Higher priority groups are dispatched first. Priority never overrides dependency order — it only
 decides which of the currently _runnable_ nodes gets picked up next.
 
+As a node can't run until its dependencies have, they inherit its priority when it's higher than
+their own, and so do their dependencies. For example, when a `high` priority task depends on a `low`
+priority task, both are grouped under `high`.
+
 ### Persistent tasks
 
 [Persistent tasks](./task.mdx#persistent) never complete, so waiting on them in the middle of a

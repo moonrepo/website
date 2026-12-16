@@ -182,7 +182,8 @@ from `.moon/workspace.config` by `moon migrate v3`, as unknown settings fail val
 
 - Replaced the `allowFailure` and `expectFailure` task options with a single
   [`onFailure`](/moon/api/TaskOptionsConfig#onfailure) option, that accepts `allow` or `expect`. A
-  task's `onFailure` overrides an inherited value, instead of conflicting with it.
+  task's `onFailure` overrides an inherited value, instead of conflicting with it. `allow` can also be
+  [limited to certain exit codes](<../../(fundamentals)/task.mdx#on-failure>).
 
 `moon migrate v3` replaces these options in both `taskOptions` and each task's `options`, except in
 Pkl files. `allowFailure: true` becomes `onFailure: allow`, and `expectFailure: true` becomes

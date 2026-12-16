@@ -26,9 +26,16 @@ action runs, and what happens when something goes wrong.
 
 The pipeline sorts the graph topologically, groups the actions by their
 [priority](<../(fundamentals)/action-graph.mdx#priority>), and then repeatedly dispatches the next
-action whose dependencies have all completed, starting with the highest priority group. For
-`critical` and `high` priority tasks, moon also looks ahead, and dispatches their dependencies
-first, so that high priority work becomes runnable sooner.
+action whose dependencies have all completed, starting with the highest priority group.
+
+When every [concurrency](#concurrency) slot is in use, the next action is only chosen once a slot is
+free. It goes to the ready action with the highest priority at that time, even if lower priority
+actions have been ready for longer. An action that's already running is never stopped for one with a
+higher priority.
+
+A task's dependencies inherit its priority when it's higher than their own, so that they don't hold
+it back. For example, a `low` priority task that a `high` priority task depends on runs with a `high`
+priority.
 
 An action is dispatched once its dependencies have _completed_, not necessarily passed. What
 happens next depends on the [failure mode](#failures): a task whose dependency failed or was skipped
@@ -88,8 +95,10 @@ single broken task doesn't hide the results of every other task.
 $ moon exec :test --on-failure continue
 ```
 
-A task with `options.onFailure` set to `allow` never bails the pipeline, as it's permitted to fail
-(see [failures](<../(fundamentals)/action.mdx#failures>)).
+A task with [`options.onFailure`](/moon/api/TaskOptionsConfig#onfailure) set to `allow` never bails
+the pipeline, as it's permitted to fail (see [failures](<../(fundamentals)/action.mdx#failures>)).
+When it's [limited to certain exit codes](<../(fundamentals)/task.mdx#on-failure>), any other failure
+still bails.
 
 ### Hard failures
 
@@ -105,11 +114,10 @@ the root cause:
 
 When the pipeline aborts, it:
 
-1. Stops dispatching new actions. Actions that were waiting for a free slot are marked as
-   `Aborted`, and the rest never start.
+1. Stops dispatching new actions, so those that haven't started yet never run.
 2. Terminates the running processes, and force kills those still running after
    [`pipeline.killProcessThreshold`](/moon/api/PipelineConfig#killprocessthreshold) (2 seconds by
-   default). The actions that were terminated are marked as `Aborted` too, as they didn't fail on
+   default). The actions that were terminated are marked as `Aborted`, as they didn't fail on
    their own. Each task (and its checks) runs in a process group (Unix) or job object (Windows) of
    its own, so the processes that a task started, like a dev server spawned by a script, are
    terminated with it. Interactive tasks read from the terminal, so they aren't contained on Unix.
@@ -147,7 +155,9 @@ Once the pipeline has finished, the command exits with:
 
 When no tasks match the requested targets, nothing is executed, and the command exits with `1`,
 unless only affected tasks were requested (with `--affected`, or [`moon ci`](../commands/ci.mdx)),
-where no affected tasks isn't an error.
+where no affected tasks isn't an error. In both cases, moon lists the tasks that were skipped because
+of [`options.runInCI`](/moon/api/TaskOptionsConfig#runinci) (see
+[configuring tasks to run](../guides/ci.mdx#configuring-tasks-to-run)).
 
 ## Configuration
 

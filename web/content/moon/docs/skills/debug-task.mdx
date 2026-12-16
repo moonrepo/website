@@ -129,11 +129,12 @@ the task's inputs are gathered and hashed. This breaks down as follows:
 1. First, we gather changed files from the local checkout with
    `git status --porcelain --untracked-files --ignore-submodules -z`, so that uncommitted changes in
    the project are reflected in the hash.
-2. Secondly, for tasks with input globs, we gather all files from the project directory with
+2. Secondly, for tasks with input globs, we gather all files from the directories that the globs
+   cover (typically the project's) with
    `git ls-files --full-name --cached --modified --others --exclude-standard -z <path>`. This
-   command can also be ran locally to verify the output. Projects at the workspace root, and the
-   `glob` [`hasher.walkStrategy`](/moon/api/HasherConfig#walkstrategy), walk the file system
-   instead.
+   command can also be ran locally to verify the output. With the `glob`
+   [`hasher.walkStrategy`](/moon/api/HasherConfig#walkstrategy), we walk the file system instead, and
+   log each file that isn't hashed because it's ignored by the root `.gitignore`.
 3. Lastly, the contents of all matching input files are hashed natively by moon (not through Git),
    so no command is logged for this step.
 

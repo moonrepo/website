@@ -27,7 +27,7 @@ Options to control task inheritance, execution, and more.
 | [`mergeOutputs`](#mergeoutputs) | [`MergeStrategy`](./MergeStrategy.mdx) | The strategy to use when merging `outputs` with an inherited task. |
 | [`mergeTags`](#mergetags) | [`MergeStrategy`](./MergeStrategy.mdx) | The strategy to use when merging `tags` with an inherited task. |
 | [`mergeToolchains`](#mergetoolchains) | [`MergeStrategy`](./MergeStrategy.mdx) | The strategy to use when merging `toolchains` with an inherited task. |
-| [`onFailure`](#onfailure) | [`TaskOptionOnFailure`](./TaskOptionOnFailure.mdx) | How a failure of the task affects the action pipeline. When `allow`, the task can fail without failing the pipeline. When `expect`, the task must fail, and fails the pipeline if it passes, which is useful for checks that are known to be broken, and should be re-enabled once fixed. An expected failure is never cached. |
+| [`onFailure`](#onfailure) | [`TaskOptionOnFailureEntry`](./TaskOptionOnFailureEntry.mdx) | How a failure of the task affects the action pipeline. When `allow`, the task can fail without failing the pipeline, optionally only when it fails with one of the configured `exitCodes`. When `expect`, the task must fail, and fails the pipeline if it passes, which is useful for checks that are known to be broken, and should be re-enabled once fixed. An expected failure is never cached. |
 | [`os`](#os) | `TaskOperatingSystem \| TaskOperatingSystem[]` | The operating system in which to only run this task on. |
 | [`outputStyle`](#outputstyle) | [`TaskOutputStyle`](./TaskOutputStyle.mdx) | The style in which task output will be printed to the console. |
 | [`persistent`](#persistent) | `boolean` | Marks the task as persistent (continuously running). This is ideal for watchers, servers, or never-ending processes. |
@@ -261,15 +261,15 @@ The strategy to use when merging `toolchains` with an inherited task.
 > **Optional** · **Nullable** · **Since** (3.0.0)
 
 How a failure of the task affects the action pipeline. When `allow`,
-the task can fail without failing the pipeline. When `expect`, the
+the task can fail without failing the pipeline, optionally only when
+it fails with one of the configured `exitCodes`. When `expect`, the
 task must fail, and fails the pipeline if it passes, which is useful
 for checks that are known to be broken, and should be re-enabled once
 fixed. An expected failure is never cached.
 
 | Attribute | Value |
 | --- | --- |
-| Type | [`TaskOptionOnFailure`](./TaskOptionOnFailure.mdx) |
-| Values | `"allow"`, `"expect"` |
+| Type | [`TaskOptionOnFailureEntry`](./TaskOptionOnFailureEntry.mdx) |
 
 ### `os`
 
@@ -427,7 +427,7 @@ The shell to run the task in when on a Windows machine.
 - [`TaskOptionEnvFile`](./TaskOptionEnvFile.mdx)
 - [`TaskOptionEnvOverride`](./TaskOptionEnvOverride.mdx)
 - [`TaskOptionLock`](./TaskOptionLock.mdx)
-- [`TaskOptionOnFailure`](./TaskOptionOnFailure.mdx)
+- [`TaskOptionOnFailureEntry`](./TaskOptionOnFailureEntry.mdx)
 - [`TaskOptionRunInCI`](./TaskOptionRunInCI.mdx)
 - [`TaskOutputStyle`](./TaskOutputStyle.mdx)
 - [`TaskPriority`](./TaskPriority.mdx)

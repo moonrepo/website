@@ -129,8 +129,9 @@ While a pipeline is running, the following work is handed off to the daemon:
 - **Webhooks** - [Webhook](./webhooks.mdx) requests are sent by the daemon, unless
   [`notifier.webhookAcknowledge`](/moon/api/NotifierConfig#webhookacknowledge) is enabled.
 
-If a request to the daemon fails (for example, the daemon went away mid-run), moon falls back to
-doing the work in its own process, instead of failing the task.
+If a request to the daemon fails (for example, the daemon went away mid-run), or the daemon can't be
+sure that its version of a task is up to date, moon falls back to doing the work in its own process,
+instead of failing the task.
 
 <Callout>
   Because this work happens in the background, failures while archiving or

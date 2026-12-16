@@ -1474,7 +1474,8 @@ Linters, formatters, and similar tools can be much faster when they only process
 changed. The [`options.affectedFiles`](/moon/api/TaskOptionsConfig#affectedfiles) option passes a
 task's affected files to its command, when running with `--affected` (or with
 [`moon ci`](../commands/ci.mdx), which always tracks affected state). A task's affected files are
-the changed files that match its [inputs](#inputs), and are located within its project.
+the changed files that match its [inputs](#inputs), and are located within its project. Deleted files
+still mark the task as affected, but aren't passed, as most commands fail when a file doesn't exist.
 
 The option accepts the following values:
 
@@ -1501,7 +1502,7 @@ The option accepts the following values:
   }}
 />
 
-When there are no affected files, like when running without `--affected`, or when none of the
+When there are no files to pass, like when running without `--affected`, or when none of the
 changed files match the task's inputs, moon passes `.` instead, so the tool processes the whole
 project rather than nothing. As an argument, `.` is only added when the task's arguments don't
 already include it.
@@ -1527,7 +1528,8 @@ For more control, the option also accepts an object with the following settings:
   inputs, or inputs from [other projects](#other-projects). Defaults to `false`.
 - [`passInputsWhenNoMatch`](/moon/api/TaskOptionAffectedFilesConfig#passinputswhennomatch)
   <TypeLabel type="boolean" /> - When there are no affected files, pass the
-  task's input files instead. Defaults to `false`.
+  task's input files instead. Files that only match a glob aren't passed when
+  they're ignored by the root `.gitignore`. Defaults to `false`.
 - [`passDotWhenNoResults`](/moon/api/TaskOptionAffectedFilesConfig#passdotwhennoresults)
   <TypeLabel type="boolean" /> - When there are no files left to pass, after
   matching and filtering, pass `.` as described above. When disabled, no
@@ -1752,10 +1754,40 @@ the task, using one of the following values:
   }}
 />
 
+On its own, `"allow"` allows _any_ failure, including the ones you didn't expect. To only allow
+certain failures, like a test runner that exits with its own code when there's nothing to test, use
+an object with the following settings instead:
+
+- [`type`](/moon/api/TaskOptionOnFailureConfig#type) <TypeLabel type="allow | expect" /> - What a
+  failure means for the task, using the values above. Required.
+- [`exitCodes`](/moon/api/TaskOptionOnFailureConfig#exitcodes) <TypeLabel type="number[]" /> - The
+  exit codes (1-255) that the task may fail with. Only supported when the type is `allow`.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    tasks: {
+      test: {
+        command: "pytest",
+        options: {
+          onFailure: { type: "allow", exitCodes: [5] },
+        },
+      },
+    },
+  }}
+  comments={{
+    exitCodes: "pytest exits with 5 when no tests were collected",
+  }}
+/>
+
+Any other failure, including a [timeout](#pipeline-behavior), fails the pipeline as normal. When the
+task is [retried](#pipeline-behavior), only the exit code of the last attempt is checked.
+
 A few rules keep these results trustworthy:
 
 - A task that allows failure can't be depended on by other tasks, as its result can't be relied
-  on, except as a `cleanup` [dependency](#dependency-types).
+  on, except as a `cleanup` [dependency](#dependency-types). This includes tasks that only allow
+  certain exit codes.
 - An expected failure must be a normal failure. Exit codes `126` (not executable) and `127` (command
   not found), and processes killed by a signal, aren't the failure that was expected, so they still
   fail the task.
@@ -1832,11 +1864,11 @@ removing a timeout inherited from [`.moon/tasks/*.config`](./task-inheritance.md
 
 When more tasks are ready to run than the pipeline has free slots,
 [`options.priority`](/moon/api/TaskOptionsConfig#priority) decides which start first: `critical`,
-`high`, `normal` (the default), or `low`. Priority never overrides dependency order, and only picks
-between tasks that are ready, though for `critical` and `high` tasks, moon also dispatches their
-dependencies first, so they become ready sooner (see
-[dispatching](../advanced/action-pipeline.mdx#dispatching)). The `server` [preset](#presets) uses
-`low`, so long-running processes don't delay other work.
+`high`, `normal` (the default), or `low`. Each free slot goes to the ready task with the highest
+priority, even if other tasks have been ready for longer. Priority never overrides dependency order,
+so a task's dependencies inherit its priority when it's higher than their own, and don't hold it back
+(see [dispatching](../advanced/action-pipeline.mdx#dispatching)). The `server` [preset](#presets)
+uses `low`, so long-running processes don't delay other work.
 
 Tasks run from their project's root by default. For tools that must run from the repository root,
 enable [`options.runFromWorkspaceRoot`](/moon/api/TaskOptionsConfig#runfromworkspaceroot) to run
@@ -1934,7 +1966,7 @@ Tasks support various options that can be configured to control their behavior, 
 | [`mergeOutputs`](/moon/api/TaskOptionsConfig#mergeoutputs)                 | `MergeStrategy`                                | The strategy to use when merging `outputs` with an inherited task.                                                                                                                                                                                                |
 | [`mergeTags`](/moon/api/TaskOptionsConfig#mergetags)                       | `MergeStrategy`                                | The strategy to use when merging `tags` with an inherited task.                                                                                                                                                                                                   |
 | [`mergeToolchains`](/moon/api/TaskOptionsConfig#mergetoolchains)           | `MergeStrategy`                                | The strategy to use when merging `toolchains` with an inherited task.                                                                                                                                                                                             |
-| [`onFailure`](/moon/api/TaskOptionsConfig#onfailure)                       | `TaskOptionOnFailure`                          | How a failure of the task affects the action pipeline. When `allow`, the task can fail without failing the pipeline. When `expect`, the task must fail, and fails the pipeline if it passes. An expected failure is never cached.                                 |
+| [`onFailure`](/moon/api/TaskOptionsConfig#onfailure)                       | `TaskOptionOnFailureEntry`                     | How a failure of the task affects the action pipeline. When `allow`, the task can fail without failing the pipeline, optionally only with certain `exitCodes`. When `expect`, the task must fail, and fails the pipeline if it passes, and is never cached.       |
 | [`os`](/moon/api/TaskOptionsConfig#os)                                     | `TaskOperatingSystem \| TaskOperatingSystem[]` | The operating system(s) to only run the task on. On other systems, the task does nothing.                                                                                                                                                                         |
 | [`outputStyle`](/moon/api/TaskOptionsConfig#outputstyle)                   | `TaskOutputStyle`                              | The style in which task output will be printed to the console.                                                                                                                                                                                                    |
 | [`persistent`](/moon/api/TaskOptionsConfig#persistent)                     | `boolean`                                      | Marks the task as persistent (continuously running). This is ideal for watchers, servers, or never-ending processes.                                                                                                                                              |
