@@ -18,6 +18,8 @@ export interface SeoOptions {
 	/** absolute or root-relative image URL, for social cards */
 	image?: string;
 	type?: 'website' | 'article';
+	/** keep the page out of search engines, and the sitemap, see `vite.config.ts` */
+	noindex?: boolean;
 	/** extra `article:*` or other OG meta, like `{ 'article:published_time': '...' }` */
 	properties?: Record<string, string | undefined>;
 }
@@ -29,6 +31,7 @@ export function seo({
 	path,
 	image,
 	type = 'website',
+	noindex = false,
 	properties = {},
 }: SeoOptions) {
 	const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
@@ -52,6 +55,10 @@ export function seo({
 		{ name: 'twitter:title', content: title ?? SITE_NAME },
 		{ name: 'twitter:description', content: text },
 	];
+
+	if (noindex) {
+		meta.push({ name: 'robots', content: 'noindex, nofollow' });
+	}
 
 	if (imageUrl) {
 		meta.push(

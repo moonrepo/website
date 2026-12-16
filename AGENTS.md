@@ -12,7 +12,7 @@ Guidance for agents writing and editing documentation in this repository (the mo
 - `web/content/schematic/docs` - schematic documentation.
 - `web/content/moon/api` (and `proto/api`) - configuration API reference, one page per config type (struct or enum). Link to these pages; don't edit them while writing docs.
 - Content paths map to URLs, with `(group)` folders and `index` files removed. For example, `web/content/moon/docs/(fundamentals)/task.mdx` is served at `/moon/docs/task`.
-- `web/content/blog` - blog posts.
+- `web/content/blog` - blog posts. Set `unlisted: true` in the frontmatter of a post that isn't published yet, so it's only reachable by its URL.
 - `meta.json` - controls sidebar order and titles for each folder. Add new pages to the `pages` list.
 - `docs/` - prompts and the style guide ([`DOCS_STYLE_GUIDE.md`](docs/DOCS_STYLE_GUIDE.md), [`COMMAND_PROMPT.md`](docs/COMMAND_PROMPT.md), [`NEW_PAGE_PROMPT.md`](docs/NEW_PAGE_PROMPT.md)). Read the style guide before writing.
 

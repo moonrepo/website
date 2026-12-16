@@ -12,10 +12,11 @@ import {
 	BlogTags,
 } from '@/components/blog';
 import { BlogLayout } from '@/components/blog/layout';
+import { Callout } from '@/components/Callout';
 import { PageActions } from '@/components/PageActions';
 import browserCollections from '@/generated/browser';
-import { type BlogPost, findPost } from '@/lib/blog';
-import { loadBlogPosts } from '@/lib/blogPosts';
+import { type BlogPost, findPost, getListedPosts } from '@/lib/blog';
+import { loadAllBlogPosts } from '@/lib/blogPosts';
 import { seo } from '@/lib/meta';
 import { blogSource } from '@/lib/source';
 import { getMdxComponents } from '@/mdxComponents';
@@ -41,6 +42,7 @@ export const Route = createFileRoute('/blog/$')({
 			path: post.url,
 			image: post.image,
 			type: 'article',
+			noindex: post.unlisted,
 			properties: {
 				'article:published_time':
 					post.date && new Date(post.date).toISOString(),
@@ -55,7 +57,7 @@ const serverLoader = createServerFn({
 	.validator((slugs: string[]) => slugs)
 	.handler(async ({ data: slugs }) => {
 		const page = blogSource.getPage(slugs);
-		const posts = await loadBlogPosts();
+		const posts = await loadAllBlogPosts();
 		const found = page && findPost(posts, page.url);
 
 		if (!page || !found) {
@@ -65,7 +67,7 @@ const serverLoader = createServerFn({
 		return {
 			...found,
 			path: page.path,
-			posts,
+			posts: getListedPosts(posts),
 		};
 	});
 
@@ -80,6 +82,12 @@ const clientLoader = browserCollections.blog.createClientLoader({
 	component({ toc, default: MDX }, { newer, older, post }: PostProps) {
 		return (
 			<BlogPage toc={toc}>
+				{post.unlisted && (
+					<Callout title="Unlisted post" type="warning">
+						This post isn't published yet. Only people with the link can see it,
+						and search engines won't index it.
+					</Callout>
+				)}
 				<BlogHeader>
 					<BlogAuthors authors={post.authors} />
 					<BlogTags tags={post.tags} />
