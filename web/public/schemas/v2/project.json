@@ -186,12 +186,21 @@
     "DependencyScope": {
       "description": "The relationship scope of a dependency.",
       "type": "string",
-      "enum": ["build", "development", "peer", "production", "root"]
+      "enum": [
+        "build",
+        "development",
+        "peer",
+        "production",
+        "root"
+      ]
     },
     "DependencySource": {
       "description": "The source where the dependency comes from. Either explicitly defined in configuration, or implicitly derived from source files.",
       "type": "string",
-      "enum": ["explicit", "implicit"]
+      "enum": [
+        "explicit",
+        "implicit"
+      ]
     },
     "DockerFileConfig": {
       "description": "Configures Dockerfile generation. When configured at the workspace-level, applies to all projects, but can be overridden at the project-level.",
@@ -340,7 +349,14 @@
     "FileGroupInputFormat": {
       "description": "Available formats to resolve the file group into.",
       "type": "string",
-      "enum": ["static", "dirs", "envs", "files", "globs", "root"]
+      "enum": [
+        "static",
+        "dirs",
+        "envs",
+        "files",
+        "globs",
+        "root"
+      ]
     },
     "FileInput": {
       "description": "A file path input.",
@@ -583,7 +599,12 @@
     "MergeStrategy": {
       "description": "The strategy in which to merge two configuration values.",
       "type": "string",
-      "enum": ["append", "prepend", "preserve", "replace"]
+      "enum": [
+        "append",
+        "prepend",
+        "preserve",
+        "replace"
+      ]
     },
     "Output": {
       "anyOf": [
@@ -673,17 +694,25 @@
           "markdownDescription": "A list of file paths and glob patterns. The owner of these is the project-level `defaultOwner`."
         },
         {
-          "description": "A map of file paths and glob patterns to owners.",
+          "description": "A map of file paths and glob patterns to owners. Passing null will mark the path as having no owners.",
           "type": "object",
           "additionalProperties": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "propertyNames": {
             "type": "string"
-          }
+          },
+          "markdownDescription": "A map of file paths and glob patterns to owners. Passing `null` will mark the path as having no owners."
         }
       ]
     },
@@ -884,7 +913,14 @@
         }
       },
       "additionalProperties": {
-        "type": ["boolean", "object", "array", "number", "string", "integer"]
+        "type": [
+          "boolean",
+          "object",
+          "array",
+          "number",
+          "string",
+          "integer"
+        ]
       }
     },
     "ProjectToolchainEntry": {
@@ -1148,7 +1184,11 @@
             },
             {
               "type": "string",
-              "enum": ["exit-code", "stderr", "stdout"]
+              "enum": [
+                "exit-code",
+                "stderr",
+                "stdout"
+              ]
             }
           ]
         },
@@ -1446,7 +1486,11 @@
     "TaskDependencyCacheStrategy": {
       "description": "Controls how a task dependency invalidates the current task's cache entry. When omitted, the effective strategy is Hash if the dependency declares outputs, or Ignored otherwise. @since 2.3.0",
       "type": "string",
-      "enum": ["hash", "ignored", "outputs"],
+      "enum": [
+        "hash",
+        "ignored",
+        "outputs"
+      ],
       "markdownDescription": "Controls how a task dependency invalidates the current task's cache entry. When omitted, the effective strategy is `Hash` if the dependency declares outputs, or `Ignored` otherwise. @since 2.3.0"
     },
     "TaskDependencyConfig": {
@@ -1527,13 +1571,22 @@
     "TaskDependencyType": {
       "description": "The task-to-task relationship of the dependency.",
       "type": "string",
-      "enum": ["cleanup", "required", "wait", "optional"],
+      "enum": [
+        "cleanup",
+        "required",
+        "wait",
+        "optional"
+      ],
       "markdownDescription": "The task-to-task relationship of the dependency."
     },
     "TaskOperatingSystem": {
       "description": "The operating system in which to only run this task on.",
       "type": "string",
-      "enum": ["linux", "macos", "windows"]
+      "enum": [
+        "linux",
+        "macos",
+        "windows"
+      ]
     },
     "TaskOptionAffectedFilesConfig": {
       "description": "Expanded information about affected files handling.",
@@ -1569,7 +1622,10 @@
             },
             {
               "type": "string",
-              "enum": ["args", "env"]
+              "enum": [
+                "args",
+                "env"
+              ]
             }
           ]
         },
@@ -1611,7 +1667,10 @@
             },
             {
               "type": "string",
-              "enum": ["args", "env"]
+              "enum": [
+                "args",
+                "env"
+              ]
             }
           ]
         },
@@ -1688,7 +1747,10 @@
                 },
                 {
                   "type": "string",
-                  "enum": ["local", "remote"]
+                  "enum": [
+                    "local",
+                    "remote"
+                  ]
                 }
               ]
             },
@@ -2045,7 +2107,12 @@
                 },
                 {
                   "type": "string",
-                  "enum": ["always", "affected", "only", "skip"]
+                  "enum": [
+                    "always",
+                    "affected",
+                    "only",
+                    "skip"
+                  ]
                 }
               ]
             },
@@ -2083,7 +2150,7 @@
         },
         "timeout": {
           "title": "timeout",
-          "description": "The maximum time in seconds that a task can run before being cancelled.",
+          "description": "The maximum time in seconds that a task can run before being cancelled, up to 1 week (604800). A value of 0 disables the timeout, which can be used to remove an inherited timeout.",
           "anyOf": [
             {
               "type": "number"
@@ -2091,7 +2158,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "markdownDescription": "The maximum time in seconds that a task can run before being cancelled, up to 1 week (604800). A value of `0` disables the timeout, which can be used to remove an inherited timeout."
         },
         "unixShell": {
           "title": "unixShell",
@@ -2126,22 +2194,40 @@
     "TaskOutputStyle": {
       "description": "The style in which task output will be printed to the console.",
       "type": "string",
-      "enum": ["buffer", "buffer-only-failure", "hash", "none", "stream"]
+      "enum": [
+        "buffer",
+        "buffer-only-failure",
+        "hash",
+        "none",
+        "stream"
+      ]
     },
     "TaskPreset": {
       "description": "Preset options to inherit.",
       "type": "string",
-      "enum": ["utility", "server"]
+      "enum": [
+        "utility",
+        "server"
+      ]
     },
     "TaskPriority": {
       "description": "The priority levels a task can be bucketed into when running in the action pipeline.",
       "type": "string",
-      "enum": ["critical", "high", "normal", "low"]
+      "enum": [
+        "critical",
+        "high",
+        "normal",
+        "low"
+      ]
     },
     "TaskType": {
       "description": "The type of task.",
       "type": "string",
-      "enum": ["build", "run", "test"]
+      "enum": [
+        "build",
+        "run",
+        "test"
+      ]
     },
     "TaskUnixShell": {
       "description": "A list of available shells on Unix.",
@@ -2226,7 +2312,14 @@
         }
       },
       "additionalProperties": {
-        "type": ["boolean", "object", "array", "number", "string", "integer"]
+        "type": [
+          "boolean",
+          "object",
+          "array",
+          "number",
+          "string",
+          "integer"
+        ]
       }
     },
     "ToolchainPluginVersionFrom": {
