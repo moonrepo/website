@@ -25,31 +25,31 @@ repetitive...
 ```yaml title="moon.yml"
 tasks:
   lint:
-    command: 'eslint .'
+    command: "eslint ."
     inputs:
-      - '@globs(sources)'
-      - '@globs(tests)'
-      - '*.js'
-      - '.eslintrc.js'
-      - 'tsconfig.json'
-      - '/.eslintignore'
-      - '/.eslintrc.js'
-      - '/tsconfig.eslint.json'
-      - '/tsconfig.options.json'
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - "*.js"
+      - ".eslintrc.js"
+      - "tsconfig.json"
+      - "/.eslintignore"
+      - "/.eslintrc.js"
+      - "/tsconfig.eslint.json"
+      - "/tsconfig.options.json"
 
   lint-fix:
-    command: 'eslint . --fix'
+    command: "eslint . --fix"
     local: true
     inputs:
-      - '@globs(sources)'
-      - '@globs(tests)'
-      - '*.js'
-      - '.eslintrc.js'
-      - 'tsconfig.json'
-      - '/.eslintignore'
-      - '/.eslintrc.js'
-      - '/tsconfig.eslint.json'
-      - '/tsconfig.options.json'
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - "*.js"
+      - ".eslintrc.js"
+      - "tsconfig.json"
+      - "/.eslintignore"
+      - "/.eslintrc.js"
+      - "/tsconfig.eslint.json"
+      - "/tsconfig.options.json"
 ```
 
 Into the following configuration.
@@ -57,21 +57,21 @@ Into the following configuration.
 ```yaml title="moon.yml"
 tasks:
   lint:
-    command: 'eslint .'
+    command: "eslint ."
     inputs:
-      - '@globs(sources)'
-      - '@globs(tests)'
-      - '*.js'
-      - '.eslintrc.js'
-      - 'tsconfig.json'
-      - '/.eslintignore'
-      - '/.eslintrc.js'
-      - '/tsconfig.eslint.json'
-      - '/tsconfig.options.json'
+      - "@globs(sources)"
+      - "@globs(tests)"
+      - "*.js"
+      - ".eslintrc.js"
+      - "tsconfig.json"
+      - "/.eslintignore"
+      - "/.eslintrc.js"
+      - "/tsconfig.eslint.json"
+      - "/tsconfig.options.json"
 
   lint-fix:
-    extends: 'lint'
-    args: '--fix'
+    extends: "lint"
+    args: "--fix"
     local: true
 ```
 
@@ -105,7 +105,7 @@ setting.
 ```yaml title="moon.yml"
 tasks:
   init:
-    command: 'init-app'
+    command: "init-app"
     options:
       interactive: true
 ```
@@ -124,9 +124,9 @@ project names for Sentry, keeping a 1:1 mapping.
 ```yaml title="moon.yml"
 tasks:
   start:
-    command: 'run-server'
+    command: "run-server"
     env:
-      SENTRY_PROJECT: '$project'
+      SENTRY_PROJECT: "$project"
 ```
 
 If you're familiar with tokens, you may be asking yourself, "How do token functions work since they
@@ -138,14 +138,14 @@ tasks:
   build:
     # ...
     env:
-      SRCS: '@group(sources)'
+      SRCS: "@group(sources)"
 ```
 
 Since the environment variable is simply a string, you could parse it with your language of choice
 to extract the list of paths.
 
 ```js
-const paths = process.env.SRCS.split(',');
+const paths = process.env.SRCS.split(",");
 ```
 
 ## Other changes

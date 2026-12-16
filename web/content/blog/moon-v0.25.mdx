@@ -36,21 +36,22 @@ the [`platform`](<../moon/docs/(fundamentals)/task.mdx#toolchains>) to "deno" wh
 ```yaml title="moon.yml"
 tasks:
   format:
-    command: 'deno fmt'
+    command: "deno fmt"
 ```
 
 <Callout>
-  Because this is only tier 2 support, moon _does not_ download and install Deno into its toolchain.
-  moon expects the `deno` binary to exist in the current environment.
+  Because this is only tier 2 support, moon _does not_ download and install Deno
+  into its toolchain. moon expects the `deno` binary to exist in the current
+  environment.
 </Callout>
 
 Furthermore, if you're working a project that is composed of multiple JavaScript runtimes, like
 Deno, Bun, or Node.js, you can set the default `platform` for all tasks at the project-level.
 
 ```yaml title="moon.yml"
-platform: 'deno'
-language: 'typescript'
-type: 'application'
+platform: "deno"
+language: "typescript"
+type: "application"
 ```
 
 We're very excited for this release as it paves the way for future language integrations, and
@@ -97,7 +98,7 @@ revisiting this setting, and as such, you're now able to define _any_ language i
 which also feeds into the task inheritance system.
 
 ```yaml title="moon.yml"
-language: 'kotlin'
+language: "kotlin"
 ```
 
 With this change, `.moon/tasks/kotlin-application.yml`, `.moon/tasks/dotnet.yml`, and other
@@ -148,8 +149,8 @@ around setting up Node.js, and install dependencies.
 ```yaml
 jobs:
   ci:
-    name: 'CI'
-    runs-on: 'ubuntu-latest'
+    name: "CI"
+    runs-on: "ubuntu-latest"
     steps:
       - uses: actions/checkout@v4
         with:

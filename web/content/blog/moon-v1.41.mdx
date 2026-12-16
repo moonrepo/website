@@ -54,10 +54,10 @@ following:
 
 ```yaml title=".moon/toolchain.yml"
 unstable_deno:
-  version: '2.5.0'
+  version: "2.5.0"
 
 unstable_javascript:
-  packageManager: 'deno'
+  packageManager: "deno"
 ```
 
 ## New task inputs
@@ -76,17 +76,17 @@ Similar to the existing file group tokens (`@files`, `@dirs`, etc), we are intro
 ```yaml title="moon.yml"
 fileGroups:
   sources:
-    - 'src/**/*'
+    - "src/**/*"
 
 tasks:
   build:
     # ...
     inputs:
       # Using group protocol
-      - 'group://sources?format=dirs'
+      - "group://sources?format=dirs"
       # Using an object
-      - group: 'sources'
-        format: 'dirs'
+      - group: "sources"
+        format: "dirs"
 ```
 
 ### External projects
@@ -104,9 +104,9 @@ tasks:
   example:
     inputs:
       # Using project protocol
-      - 'project://foo'
+      - "project://foo"
       # Using an object
-      - project: 'foo'
+      - project: "foo"
 ```
 
 By default this will include all files in the target project, using `**/*`, but this can be
@@ -116,9 +116,9 @@ customized with explicit globs, or referencing a file group in the target projec
 tasks:
   example:
     inputs:
-      - 'project://foo?filter=src/**/*'
-      - project: 'foo'
-        group: 'sources'
+      - "project://foo?filter=src/**/*"
+      - project: "foo"
+        group: "sources"
 ```
 
 ## Improved task outputs
@@ -131,11 +131,11 @@ tasks:
   example:
     outputs:
       # Literal
-      - 'dist/**/*'
+      - "dist/**/*"
       # Using glob protocol
-      - 'glob://dist/**/*'
+      - "glob://dist/**/*"
       # Using an object
-      - glob: 'dist/**/*'
+      - glob: "dist/**/*"
 ```
 
 Additionally, file based outputs now support an `optional` parameter, which will avoid throwing an
@@ -146,8 +146,8 @@ feature!
 tasks:
   example:
     outputs:
-      - 'file://build/artifact?optional'
-      - file: 'build/artifact'
+      - "file://build/artifact?optional"
+      - file: "build/artifact"
         optional: true
 ```
 

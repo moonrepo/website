@@ -3,7 +3,22 @@ title: "moon v2.5 - OpenTelemetry, shared worktree caching, async engine by defa
 description: "This release is about speed you can feel and visibility you can graph. The async engine we've been iterating on over the last few releases is now the default, heavy cache operations have moved into the daemon's background, Git worktrees can finally share a cache, and the entire pipeline can now be exported to your observability stack through OpenTelemetry."
 date: 2026-08-14
 icon: Telescope
-tags: [otel, telemetry, observability, cache, worktree, experiments, performance, daemon, javascript, nub, toolchains, go, wasm]
+tags:
+  [
+    otel,
+    telemetry,
+    observability,
+    cache,
+    worktree,
+    experiments,
+    performance,
+    daemon,
+    javascript,
+    nub,
+    toolchains,
+    go,
+    wasm,
+  ]
 authors: [milesj]
 image: /images/blog/moon/v2.5.png
 ---
@@ -141,16 +156,17 @@ project root. This allows for far more precise project discovery.
 ```yaml title=".moon/workspace.yml"
 projects:
   # Only folders with a package.json
-  - 'apps/*/package.json'
+  - "apps/*/package.json"
   # Only crates with a Cargo manifest
-  - 'crates/*/Cargo.toml'
+  - "crates/*/Cargo.toml"
   # .NET projects, wherever they live
-  - 'src/**/*.csproj'
+  - "src/**/*.csproj"
 ```
 
 <Callout>
-  This does not apply to the workspace root itself. For a
-  [root-level project](../moon/docs/guides/root-project.mdx), only a matched moon configuration file counts.
+  This does not apply to the workspace root itself. For a [root-level
+  project](../moon/docs/guides/root-project.mdx), only a matched moon
+  configuration file counts.
 </Callout>
 
 ## Workspace-inherited environment variables and merge strategies

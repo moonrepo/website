@@ -3,7 +3,19 @@ title: "proto v0.60 - Scoped lockfiles, safe concurrent installs, and new WASM p
 description: "Our lockfile implementation gets a major overhaul in this release, alongside concurrency-safe installs, simpler plugin configuration, and a friendlier path API for plugin authors. proto has been steadily marching towards an official v1 release, and we're almost there! As part of this journey, we're making some breaking changes now — like the configuration and WASM API changes in this release — so that plugins, and their authors, have ample time to migrate before v1 lands."
 date: 2026-08-05
 icon: FolderLock
-tags: [lockfile, outdated, pin, status, install, concurrency, plugins, wasm, paths, ruby]
+tags:
+  [
+    lockfile,
+    outdated,
+    pin,
+    status,
+    install,
+    concurrency,
+    plugins,
+    wasm,
+    paths,
+    ruby,
+  ]
 authors: [milesj]
 image: /images/blog/proto/v0.60.png
 ---
@@ -16,7 +28,9 @@ this journey, we're making some breaking changes now — like the configuration 
 in this release — so that plugins, and their authors, have ample time to migrate before v1 lands.
 
 <Callout>
-  If you're using a community WASM plugin, they will most likely need to update to the latest APIs and release a v0.60 compatible version. If you're a plugin author, please read the breaking changes below for the full migration list.
+  If you're using a community WASM plugin, they will most likely need to update
+  to the latest APIs and release a v0.60 compatible version. If you're a plugin
+  author, please read the breaking changes below for the full migration list.
 </Callout>
 
 ## Scoped lockfiles
@@ -46,7 +60,8 @@ In practice, this means the following:
 - Nested lockfiles no longer trigger an error, as each lockfile operates independently.
 
 <Callout>
-  Lockfiles are still unstable, so if you run into any issues, please report them!
+  Lockfiles are still unstable, so if you run into any issues, please report
+  them!
 </Callout>
 
 ## Lockfile-aware commands

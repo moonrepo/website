@@ -47,8 +47,8 @@ determines which tool to run with, we wanted to align on the platform terminolog
 ```yaml
 tasks:
   clean:
-    command: 'rm -rf ./dist'
-    type: 'system'
+    command: "rm -rf ./dist"
+    type: "system"
 ```
 
 </Tab>
@@ -57,15 +57,16 @@ tasks:
 ```yaml
 tasks:
   clean:
-    command: 'rm -rf ./dist'
-    platform: 'system'
+    command: "rm -rf ./dist"
+    platform: "system"
 ```
 
 </Tab>
 </Tabs>
 
 <Callout>
-  Because of this change, the `$taskType` token was also renamed to `$taskPlatform`!
+  Because of this change, the `$taskType` token was also renamed to
+  `$taskPlatform`!
 </Callout>
 
 ## Webhook events (experimental)
@@ -79,12 +80,12 @@ receiving events from your CI environments.
 
 ```yaml title=".moon/workspace.yml"
 notifier:
-  webhookUrl: 'https://api.company.com/some/endpoint'
+  webhookUrl: "https://api.company.com/some/endpoint"
 ```
 
 <Callout>
-  View the [official guide on webhooks](../moon/docs/guides/webhooks.mdx) for a full list of events and an
-  example payload structure!
+  View the [official guide on webhooks](../moon/docs/guides/webhooks.mdx) for a
+  full list of events and an example payload structure!
 </Callout>
 
 ## YAML anchors and aliases
@@ -100,35 +101,35 @@ files, especially when declaring tasks, as demonstrated below!
 ```yaml
 tasks:
   astro:
-    command: 'astro'
+    command: "astro"
     local: true
 
   dev:
-    command: 'astro dev'
+    command: "astro dev"
     inputs:
-      - '@group(astro)'
+      - "@group(astro)"
     local: true
 
   build:
-    command: 'astro build'
+    command: "astro build"
     inputs:
-      - '@group(astro)'
+      - "@group(astro)"
     outputs:
-      - 'dist'
+      - "dist"
 
   check:
-    command: 'astro check'
+    command: "astro check"
     inputs:
-      - '@group(astro)'
+      - "@group(astro)"
     deps:
-      - '~:typecheck'
+      - "~:typecheck"
 
   preview:
-    command: 'astro preview'
+    command: "astro preview"
     inputs:
-      - '@group(astro)'
+      - "@group(astro)"
     deps:
-      - '~:build'
+      - "~:build"
     local: true
 ```
 
@@ -137,31 +138,31 @@ tasks:
 
 ```yaml
 _astro: &astro
-  command: 'astro'
+  command: "astro"
   inputs:
-    - '@group(astro)'
+    - "@group(astro)"
 
 tasks:
   dev:
     <<: *astro
-    args: 'dev'
+    args: "dev"
     local: true
 
   build:
     <<: *astro
-    args: 'build'
+    args: "build"
     outputs:
-      - 'dist'
+      - "dist"
 
   check:
     <<: *astro
-    args: 'check'
+    args: "check"
 
   preview:
     <<: *astro
-    args: 'preview'
+    args: "preview"
     deps:
-      - '~:build'
+      - "~:build"
     local: true
 ```
 

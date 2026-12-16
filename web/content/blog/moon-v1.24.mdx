@@ -28,16 +28,16 @@ Take the following for example:
 # server/moon.yml
 tasks:
   build:
-    command: 'build-server'
+    command: "build-server"
     options:
-      mutex: 'app'
+      mutex: "app"
 
 # client/moon.yml
 tasks:
   build:
-    command: 'build-client'
+    command: "build-client"
     options:
-      mutex: 'app'
+      mutex: "app"
 ```
 
 When [`moon run :build`](../moon/docs/commands/run.mdx) or [`moon ci`](../moon/docs/commands/ci.mdx) is ran, both tasks
@@ -64,8 +64,9 @@ arguments. Below is the order of precedence:
 - `vcs.defaultBranch` setting / `HEAD` literal value
 
 <Callout>
-  This functionality is provided by the [`ci_env`](https://github.com/milesj/rust-cicd-env) Rust
-  crate. Please refer to that crate for supported providers, and which of them support revision
+  This functionality is provided by the
+  [`ci_env`](https://github.com/milesj/rust-cicd-env) Rust crate. Please refer
+  to that crate for supported providers, and which of them support revision
   detection (primarily the `base_revision` and `head_revision` fields).
 </Callout>
 

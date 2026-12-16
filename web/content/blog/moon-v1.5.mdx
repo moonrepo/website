@@ -21,7 +21,9 @@ start, we've started working on a Rust handbook, that outlines how to enable Rus
 integrations we support, and a handful of common questions.
 
 <div className="flex justify-center">
-  <ButtonLink href="../moon/docs/toolchains/rust.mdx">View Rust handbook</ButtonLink>
+  <ButtonLink href="../moon/docs/toolchains/rust.mdx">
+    View Rust handbook
+  </ButtonLink>
 </div>
 
 ## New `rust` configurations
@@ -34,7 +36,7 @@ Languages in
 
 ```yaml title=".moon/toolchain.yml"
 rust:
-  version: '1.69.0'
+  version: "1.69.0"
 ```
 
 When the `rust` setting is defined, it will enable the language and
@@ -50,7 +52,7 @@ in [`moon.yml`](<../moon/docs/(fundamentals)/project.mdx>) to define project-lev
 ```yaml title="<project>/moon.yml"
 toolchain:
   rust:
-    version: '1.58.0'
+    version: "1.58.0"
 ```
 
 ## New `rust` task platform
@@ -64,8 +66,8 @@ This will set the [`platform`](<../moon/docs/(fundamentals)/task.mdx#toolchains>
 "rust", unless they have been explicitly configured to something else.
 
 ```yaml title="<project>/moon.yml"
-language: 'rust'
-type: 'application'
+language: "rust"
+type: "application"
 ```
 
 If you're mixing languages within a single project, and can't use the `language` setting above, you
@@ -74,13 +76,13 @@ can define `platform` on the task directly.
 ```yaml title="<project>/moon.yml"
 tasks:
   build:
-    command: 'cargo build'
-    platform: 'rust'
+    command: "cargo build"
+    platform: "rust"
 ```
 
 <Callout>
-  We also attempt to detect this automatically by comparing command names and checking for the
-  existence of files like `Cargo.toml`.
+  We also attempt to detect this automatically by comparing command names and
+  checking for the existence of files like `Cargo.toml`.
 </Callout>
 
 ## Updated `moon init` command

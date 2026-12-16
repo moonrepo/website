@@ -26,9 +26,9 @@ In this release, you can now install dependencies with Bun by configuring
 
 ```yaml title=".moon/toolchain.yml"
 node:
-  packageManager: 'bun'
+  packageManager: "bun"
   bun:
-    version: '1.0.0'
+    version: "1.0.0"
 ```
 
 Additionally, you can now execute Bun commands within tasks! However, ensure the task's platform is
@@ -38,8 +38,8 @@ separate runtime.
 ```yaml title="moon.yml"
 tasks:
   test:
-    command: 'bun test'
-    platform: 'node'
+    command: "bun test"
+    platform: "node"
 ```
 
 When using Bun, the following integrations are applied:
@@ -51,9 +51,10 @@ When using Bun, the following integrations are applied:
 - Can execute `bun` commands within tasks.
 
 <Callout>
-  This change _only_ adds support for Bun as a package manager for Node.js. It does not add Bun as a
-  supported language/platform in the toolchain, but it does pave the way for this to happen! Also
-  note that Bun _is not supported on Windows_!
+  This change _only_ adds support for Bun as a package manager for Node.js. It
+  does not add Bun as a supported language/platform in the toolchain, but it
+  does pave the way for this to happen! Also note that Bun _is not supported on
+  Windows_!
 </Callout>
 
 ## Configure Rust components and targets
@@ -73,12 +74,12 @@ configuration changes (or the cache is removed).
 
 ```yaml title=".moon/toolchain.yml"
 rust:
-  version: '1.73.0'
+  version: "1.73.0"
   components:
-    - 'clippy'
-    - 'rust-analyzer'
+    - "clippy"
+    - "rust-analyzer"
   targets:
-    - 'wasm32-wasi'
+    - "wasm32-wasi"
 ```
 
 ## Force toolchain to use global binaries
@@ -99,7 +100,8 @@ MOON_TOOLCHAIN_FORCE_GLOBALS=true moon ci
 ```
 
 <Callout>
-  We're looking into ways to automate this process, but for now, this is the best solution.
+  We're looking into ways to automate this process, but for now, this is the
+  best solution.
 </Callout>
 
 ## Other changes

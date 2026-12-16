@@ -1,9 +1,22 @@
 ---
-title: "moon v3.0 - Official \"Ganymede\" release! Performance, optimizations, and stabilization"
-description: "We're excited to announce the release of moon v3.0, codenamed \"Ganymede\", after Jupiter's largest moon, which is also the largest moon in our solar system! Where v2 rebuilt moon around WASM plugins, v3 is about making everything we've built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they're no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We've also reworked how far moon traverses the graph, added a layout graph of your toolchains' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release."
+title: 'moon v3.0 - Official "Ganymede" release! Performance, optimizations, and stabilization'
+description: 'We''re excited to announce the release of moon v3.0, codenamed "Ganymede", after Jupiter''s largest moon, which is also the largest moon in our solar system! Where v2 rebuilt moon around WASM plugins, v3 is about making everything we''ve built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they''re no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We''ve also reworked how far moon traverses the graph, added a layout graph of your toolchains'' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release.'
 date: 2027-01-01
 icon: Moon
-tags: [async, experiments, affected, hashing, cache, cas, graph, tasks, toolchain, dotnet, proto]
+tags:
+  [
+    async,
+    experiments,
+    affected,
+    hashing,
+    cache,
+    cas,
+    graph,
+    tasks,
+    toolchain,
+    dotnet,
+    proto,
+  ]
 authors: [milesj]
 unlisted: true
 ---
@@ -393,7 +406,8 @@ dependencies root wherever it's located, without having to locate it.
     },
   }}
   comments={{
-    inputs: "Also inherits `.../{Cargo.lock,Cargo.toml}` as an affected only input",
+    inputs:
+      "Also inherits `.../{Cargo.lock,Cargo.toml}` as an affected only input",
   }}
 />
 

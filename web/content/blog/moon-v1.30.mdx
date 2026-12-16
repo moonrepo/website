@@ -3,7 +3,19 @@ title: "moon v1.30 - Python support, self-hosted remote caching, task graph, and
 description: "It's been almost 2 months since our last release, and we're excited to announce some major features requested by the community!"
 date: 2024-11-25
 icon: Server
-tags: [affected, detection, tracker, task, graph, self-hosted, remote, cache, python, toolchain]
+tags:
+  [
+    affected,
+    detection,
+    tracker,
+    task,
+    graph,
+    self-hosted,
+    remote,
+    cache,
+    python,
+    toolchain,
+  ]
 authors: [milesj]
 image: /images/blog/moon/v1.30.png
 ---
@@ -43,7 +55,7 @@ Languages in
 
 ```yaml title=".moon/toolchain.yml"
 python:
-  version: '3.14.0'
+  version: "3.14.0"
 ```
 
 When the `python` setting is defined, it will enable the language and
@@ -59,7 +71,7 @@ setting in [`moon.yml`](<../moon/docs/(fundamentals)/project.mdx>) to define pro
 ```yaml title="<project>/moon.yml"
 toolchain:
   python:
-    version: '3.12.0'
+    version: "3.12.0"
 ```
 
 ### Built-in virtual environments
@@ -71,7 +83,7 @@ config)! The name of the venv can be customized with the
 
 ```yaml title=".moon/toolchain.yml"
 python:
-  venvName: '.venvcustom'
+  venvName: ".venvcustom"
 ```
 
 ## Unstable self-hosted remote caching
@@ -104,7 +116,7 @@ And then configure the new [`unstable_remote`](../moon/docs/guides/remote-cache.
 
 ```yaml title=".moon/workspace.yml"
 unstable_remote:
-  host: 'grpc://your-host.com:9092'
+  host: "grpc://your-host.com:9092"
 ```
 
 Pretty awesome right? Jump to the

@@ -52,7 +52,7 @@ the following:
 
 ```yaml title=".moon/toolchain.yml"
 unstable_javascript:
-  packageManager: 'yarn'
+  packageManager: "yarn"
   inferTasksFromScripts: false
   syncPackageManagerField: true
   syncProjectWorkspaceDependencies: true
@@ -80,8 +80,8 @@ stop you from using multiple runtimes in parallel.
 
 ```yaml title=".moon/toolchain.yml"
 unstable_node:
-  version: '24.0.0'
-  executeArgs: ['--preserve-symlinks']
+  version: "24.0.0"
+  executeArgs: ["--preserve-symlinks"]
 ```
 
 Learn more about their settings:
@@ -105,8 +105,8 @@ with the new `unstable_javascript.packageManager` setting!
 
 ```yaml title=".moon/toolchain.yml"
 unstable_pnpm:
-  version: '10.15.0'
-  installArgs: ['--frozen-lockfile']
+  version: "10.15.0"
+  installArgs: ["--frozen-lockfile"]
 ```
 
 Learn more about their settings:
@@ -135,10 +135,10 @@ As an example, here's a before and after of our repository.
 ```yaml title=".moon/toolchain.yml"
 # Before
 node:
-  version: '22.14.0'
-  packageManager: 'yarn'
+  version: "22.14.0"
+  packageManager: "yarn"
   yarn:
-    version: '4.8.0'
+    version: "4.8.0"
   inferTasksFromScripts: false
   syncPackageManagerField: true
   syncProjectWorkspaceDependencies: true
@@ -147,16 +147,16 @@ node:
 ```yaml title=".moon/toolchain.yml"
 # After
 unstable_javascript:
-  packageManager: 'yarn'
+  packageManager: "yarn"
   inferTasksFromScripts: false
   syncPackageManagerField: true
   syncProjectWorkspaceDependencies: true
 
 unstable_node:
-  version: '22.14.0'
+  version: "22.14.0"
 
 unstable_yarn:
-  version: '4.8.0'
+  version: "4.8.0"
 ```
 
 ### Backwards incompatibility and caveats
@@ -174,15 +174,15 @@ legacy toolchains, there are some backwards incompatibilities, changes, and cave
 tasks:
   build:
     # ...
-    toolchain: 'node'
+    toolchain: "node"
 
 # Valid
 tasks:
   build:
     # ...
-    toolchain: ['unstable_javascript', 'unstable_node', 'unstable_npm']
+    toolchain: ["unstable_javascript", "unstable_node", "unstable_npm"]
     # Or simply
-    toolchain: ['javascript', 'node', 'npm']
+    toolchain: ["javascript", "node", "npm"]
 ```
 
 2. Additionally, task inheritance _may_ not function the same, based on what toolchains are now
@@ -208,7 +208,7 @@ tasks:
   build:
     # ...
     options:
-      cache: 'local'
+      cache: "local"
 ```
 
 ## New local read-only mode for remote cache
@@ -252,4 +252,4 @@ With toolchains plugins being stabilized more, we'd like to focus on some other 
 - Investigate a new `unstable_deno` toolchain
 - Investigate better task inheritance: https://github.com/moonrepo/moon/issues/2023
 
-[tiers]: <../moon/docs/(fundamentals)/toolchain.mdx>
+[tiers]: ../moon/docs/(fundamentals)/toolchain.mdx

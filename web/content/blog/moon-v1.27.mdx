@@ -47,9 +47,9 @@ as such (using a very contrived example).
 ```yaml title="moon.yml"
 tasks:
   build:
-    script: 'rm -rf ./out && ./doBuild.sh out && ./genStats.sh > stats.json'
+    script: "rm -rf ./out && ./doBuild.sh out && ./genStats.sh > stats.json"
     outputs:
-      - 'out'
+      - "out"
 ```
 
 - Scripts do support multiple commands, redirects, and pipes, while command/args do not.
@@ -147,15 +147,15 @@ docker:
     installToolchainDeps: false
   scaffold:
     include:
-      - '*.config.js'
+      - "*.config.js"
 ```
 
 ```yaml title="moon.yml"
 docker:
   file:
-    image: 'node:latest'
-    buildTask: 'build'
-    startTask: 'start'
+    image: "node:latest"
+    buildTask: "build"
+    startTask: "start"
 ```
 
 ## Other changes

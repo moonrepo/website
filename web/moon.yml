@@ -9,8 +9,12 @@ tasks:
     deps:
       - "^:build"
     inputs:
-      - "**/*"
-      - "/pnpm-lock.yaml"
+      - ".source/**/*"
+      - "content/**/*"
+      - "public/**/*"
+      - "scripts/**/*"
+      - "src/**/*"
+      - "*.ts"
     options:
       # Changelogs are fetched while prerendering, so the output can't be cached
       cache: false

@@ -23,27 +23,27 @@ an object, and both the `args` and `env` fields can be mixed and matched.
 ```yaml title="moon.yml"
 tasks:
   build:
-    command: 'vite build'
+    command: "vite build"
     deps:
       # Just a target
-      - '^:build'
+      - "^:build"
 
       # With args (string)
-      - target: '^:build'
-        args: '--mode production'
+      - target: "^:build"
+        args: "--mode production"
 
       # With env vars
-      - target: '^:build'
+      - target: "^:build"
         env:
-          NODE_ENV: 'production'
+          NODE_ENV: "production"
 
       # With args (array) and env vars
-      - target: '^:build'
+      - target: "^:build"
         args:
-          - '--mode'
-          - 'production'
+          - "--mode"
+          - "production"
         env:
-          NODE_ENV: 'production'
+          NODE_ENV: "production"
 ```
 
 When using this functionality, there are a few things to understand about its implementation, and
@@ -75,8 +75,8 @@ Templates will be recursively extended from top to bottom, and all files and var
 inherited and merged at the top-level.
 
 ```yaml title="template.yml"
-title: 'npm package'
-extends: ['node-common']
+title: "npm package"
+extends: ["node-common"]
 ```
 
 ### Configure a default destination
@@ -90,20 +90,21 @@ possible with the optional [`destination`](../moon/docs/guides/codegen.mdx#gener
 If no destination is provided to `moon generate`, we'll use this default destination.
 
 ```yaml title="template.yml"
-title: 'npm package'
-destination: 'packages/[name | kebab_case]'
+title: "npm package"
+destination: "packages/[name | kebab_case]"
 variables:
   name:
-    type: 'string'
-    default: ''
+    type: "string"
+    default: ""
     required: true
-    prompt: 'Package name?'
+    prompt: "Package name?"
 ```
 
 <Callout>
-  For better interoperability, this setting can also reference variables using `[var]` syntax, and can
-  also use Tera filters. Learn more about this in the
-  [code generation documentation](../moon/docs/guides/codegen.mdx#interpolating-file-paths).
+  For better interoperability, this setting can also reference variables using
+  `[var]` syntax, and can also use Tera filters. Learn more about this in the
+  [code generation
+  documentation](../moon/docs/guides/codegen.mdx#interpolating-file-paths).
 </Callout>
 
 ## Resolved long-standing experiments
@@ -138,4 +139,4 @@ of changes.
 - Updated proto to v0.26 (from v0.25), which includes a new shims implementation.
 - Updated VS Code extension to support multiple VS Code workspace folders.
 
-[outputs]: <../moon/docs/(fundamentals)/task.mdx#outputs>
+[outputs]: ../moon/docs/(fundamentals)/task.mdx#outputs

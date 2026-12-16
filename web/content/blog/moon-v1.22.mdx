@@ -25,7 +25,7 @@ they are:
   setting in [`moon.yml`](<../moon/docs/(fundamentals)/project.mdx>). Perfect for contracts and templates.
 
   ```yaml
-  type: 'configuration'
+  type: "configuration"
   ```
 
 - New [`stack`](<../moon/docs/(fundamentals)/project.mdx#stacks>) setting in [`moon.yml`](<../moon/docs/(fundamentals)/project.mdx>), for
@@ -33,7 +33,7 @@ they are:
   `infrastructure`, and `systems`.
 
   ```yaml
-  stack: 'frontend'
+  stack: "frontend"
   ```
 
 - New [`description`](/moon/api/TaskConfig#description) setting for tasks, that provides
@@ -42,8 +42,8 @@ they are:
   ```yaml
   tasks:
     build:
-      description: 'Builds the project using Vite'
-      command: 'vite build'
+      description: "Builds the project using Vite"
+      command: "vite build"
   ```
 
 ## New wildcard environment variable inputs
@@ -59,14 +59,15 @@ and `VITE_` respectively, we can simply do:
 ```yaml
 tasks:
   build:
-    command: 'vite build'
+    command: "vite build"
     inputs:
-      - '$NODE_*'
-      - '$VITE_*'
+      - "$NODE_*"
+      - "$VITE_*"
 ```
 
 <Callout>
-  Do note that this _isn't_ a glob, and the `*` is merely a substitution for any character!
+  Do note that this _isn't_ a glob, and the `*` is merely a substitution for any
+  character!
 </Callout>
 
 ## New `migrate-nx` extension
@@ -98,9 +99,10 @@ features.
   requirement of Nx itself. This will allow for a seamless transition from Nx to moon, without the
   need to change any of your existing Nx executors/plugins till later.
 
-  This functionality will be provided by our new
-  [`@moonrepo/nx-compat` package](https://github.com/moonrepo/moon/tree/master/packages/nx-compat),
-  which we hope to finish in the coming weeks.
+This functionality will be provided by our new
+[`@moonrepo/nx-compat` package](https://github.com/moonrepo/moon/tree/master/packages/nx-compat),
+which we hope to finish in the coming weeks.
+
 </Callout>
 
 ## Other changes

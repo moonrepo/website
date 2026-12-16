@@ -8,11 +8,16 @@ tasks:
     command: "biome check"
     # Root tasks have no inputs by default, so are never affected in CI
     inputs:
-      - "**/*"
+      - "ui/**/*"
+      - "web/**/*"
+      - "biome.json"
 
   check-fix:
     command: "biome check --write"
     preset: "utility"
+
+  fix:
+    deps: ["check-fix", "prettier-fix"]
 
   format:
     command: "biome format --write"

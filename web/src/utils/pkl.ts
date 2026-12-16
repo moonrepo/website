@@ -1,10 +1,5 @@
 export type PklValue =
-	| string
-	| number
-	| boolean
-	| null
-	| PklValue[]
-	| { [key: string]: PklValue };
+	string | number | boolean | null | PklValue[] | { [key: string]: PklValue };
 
 export interface PklOptions {
 	/**

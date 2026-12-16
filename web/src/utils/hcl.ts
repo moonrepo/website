@@ -1,10 +1,5 @@
 export type HclValue =
-	| string
-	| number
-	| boolean
-	| null
-	| HclValue[]
-	| { [key: string]: HclValue };
+	string | number | boolean | null | HclValue[] | { [key: string]: HclValue };
 
 export interface HclOptions {
 	/**

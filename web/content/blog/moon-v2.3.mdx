@@ -3,7 +3,8 @@ title: "moon v2.3 - Task tags, dep cache strategies, native file hashing, CAS ca
 description: "This release focuses on giving you more control over how tasks are organized, referenced, and cached. We're introducing first-class tags for tasks, a new cache strategy for task dependencies, and a pair of experimental layers — native file hashing and a local CAS — that lay the groundwork for further performance improvements."
 date: 2026-06-01
 icon: FingerprintPattern
-tags: [tasks, tags, targets, cache, dependencies, hashing, cas, mcp, performance]
+tags:
+  [tasks, tags, targets, cache, dependencies, hashing, cas, mcp, performance]
 authors: [milesj]
 image: /images/blog/moon/v2.3.png
 ---
@@ -75,7 +76,8 @@ by their tags, and a `--tags` filter for [`moon query tasks`](../moon/docs/comma
 
 <Callout>
   Heads up: the existing MQL `tag` field has been renamed to
-  [`projectTag`](../moon/docs/advanced/query-lang.mdx#projecttag) to disambiguate from the new
+  [`projectTag`](../moon/docs/advanced/query-lang.mdx#projecttag) to
+  disambiguate from the new
   [`taskTag`](../moon/docs/advanced/query-lang.mdx#tasktag) field.
 </Callout>
 
@@ -182,10 +184,11 @@ remote, and hashing internals around a shared CAS abstraction. Expect this to be
 a future release once it's been battle-tested.
 
 <Callout type="warning">
-  At this time, the local CAS may be slower than the tarball approach, as we have more guardrails to
-  prevent data loss and cache corruption. Additionally, archiving and hydration currently happen in
-  the main thread, and not through the daemon. In subsequent releases, we plan to optimize the local
-  CAS for performance and make it the default.
+  At this time, the local CAS may be slower than the tarball approach, as we
+  have more guardrails to prevent data loss and cache corruption. Additionally,
+  archiving and hydration currently happen in the main thread, and not through
+  the daemon. In subsequent releases, we plan to optimize the local CAS for
+  performance and make it the default.
 </Callout>
 
 ## MCP tools for template discovery

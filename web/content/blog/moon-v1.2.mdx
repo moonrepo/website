@@ -22,9 +22,9 @@ applications, each duplicating the same Astro tasks. Instead of duplicating, def
 in each project's [`moon.yml`](<../moon/docs/(fundamentals)/project.mdx#tags>).
 
 ```yaml title="<project>/moon.yml"
-language: 'typescript'
-type: 'application'
-tags: ['astro']
+language: "typescript"
+type: "application"
+tags: ["astro"]
 ```
 
 And then create a new tasks configuration at `.moon/tasks/tag-astro.yml` with the following
@@ -33,37 +33,37 @@ contents:
 ```yaml title=".moon/tasks/tag-astro.yml"
 fileGroups:
   astro:
-    - 'public/**/*'
-    - 'src/**/*'
-    - 'astro.config.*'
-    - 'tsconfig.json'
+    - "public/**/*"
+    - "src/**/*"
+    - "astro.config.*"
+    - "tsconfig.json"
 
 tasks:
   astro:
-    command: 'astro'
+    command: "astro"
     local: true
 
   # Development server
   dev:
-    command: 'astro dev'
+    command: "astro dev"
     local: true
 
   # Production build
   build:
-    command: 'astro build'
-    inputs: ['@group(astro)']
-    outputs: ['dist']
+    command: "astro build"
+    inputs: ["@group(astro)"]
+    outputs: ["dist"]
 
   # Check .astro files
   check:
-    command: 'astro check'
-    inputs: ['@group(astro)']
-    deps: ['typecheck']
+    command: "astro check"
+    inputs: ["@group(astro)"]
+    deps: ["typecheck"]
 
   # Preview production build locally
   preview:
-    command: 'astro preview'
-    deps: ['build']
+    command: "astro preview"
+    deps: ["build"]
     local: true
 ```
 
