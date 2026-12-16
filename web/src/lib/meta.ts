@@ -18,7 +18,7 @@ export interface SeoOptions {
 	/** absolute or root-relative image URL, for social cards */
 	image?: string;
 	type?: 'website' | 'article';
-	/** keep the page out of search engines, and the sitemap, see `vite.config.ts` */
+	/** keep the page out of search engines */
 	noindex?: boolean;
 	/** extra `article:*` or other OG meta, like `{ 'article:published_time': '...' }` */
 	properties?: Record<string, string | undefined>;

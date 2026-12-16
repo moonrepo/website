@@ -9,7 +9,7 @@ export const BLOG_FEED_TITLE = `${SITE_NAME} blog`;
 const BLOG_FEED_DESCRIPTION =
 	'Release announcements, guides, and news from the moonrepo team.';
 
-function escapeXml(value: string): string {
+export function escapeXml(value: string): string {
 	return value
 		.replaceAll('&', '&amp;')
 		.replaceAll('<', '&lt;')
