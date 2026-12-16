@@ -206,7 +206,7 @@ function Hero() {
 			}
 			secondaryAction={
 				<ButtonLink href="#adopt" variant="secondary">
-					Coming from another?
+					Adopt
 				</ButtonLink>
 			}
 			subtitle="proto is a version manager for every language. It installs any number of
