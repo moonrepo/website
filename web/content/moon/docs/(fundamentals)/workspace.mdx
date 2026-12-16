@@ -222,9 +222,10 @@ the hash matches a previous run, moon restores the cached outputs instead of run
 
 - [`walkStrategy`](/moon/api/HasherConfig#walkstrategy) <TypeLabel type="enum" /> - How a project's files are collected. With
   `vcs` (the default), moon asks Git for the project's tracked, modified, and untracked files, which
-  skips ignored files and is faster than walking the file system. With `glob`, the file system is
-  walked. Globs are always walked for projects at the workspace root, for inputs outside the task's
-  project, and when Git is unavailable.
+  skips ignored files and is faster than walking the file system. With `glob`, or when Git is
+  unavailable, the file system is walked instead. The `glob` strategy also skips files that are ignored
+  by the root `.gitignore` (even when they're tracked), but not by nested ones. Explicit file inputs,
+  like `.env`, are always hashed.
 - [`optimization`](/moon/api/HasherConfig#optimization) <TypeLabel type="enum" /> - With `accuracy` (the default), toolchains
   hash dependency versions from lockfiles. With `performance`, the version ranges from manifests are
   hashed instead, which is faster but misses upgrades within the same range (see

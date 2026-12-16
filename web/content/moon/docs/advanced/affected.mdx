@@ -266,8 +266,9 @@ affected, while tasks affected through a dependency don't.
 
 The changed files that match a task's inputs can be passed to its command with
 [`options.affectedFiles`](/moon/api/TaskOptionsConfig#affectedfiles), for example, to only lint the
-files that changed. Passing `--force` runs every selected task regardless of affected state, but
-tracking still happens, so affected files are still passed, and affected tasks are still reported.
+files that changed. Deleted files affect the task, but aren't passed. Passing `--force` runs every
+selected task regardless of affected state, but tracking still happens, so affected files are still
+passed, and affected tasks are still reported.
 
 ## Inspecting
 
