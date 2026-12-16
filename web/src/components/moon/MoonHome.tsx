@@ -280,7 +280,7 @@ function Hero() {
 			}
 			secondaryAction={
 				<ButtonLink href="#adopt" variant="secondary">
-					Migrate to
+					Adopt
 				</ButtonLink>
 			}
 			subtitle="moon is a build system for monorepos in any language. It installs your
