@@ -14,7 +14,6 @@ Configures the action cache (AC) and content-addressable cache (CAS).
 | [`instanceName`](#instancename) | `string` | Unique instance name for blobs. Will be used as a folder name. |
 | [`localReadOnly`](#localreadonly) | `boolean` | When local, only download matching blobs and do not upload new blobs. Blobs will only be uploaded in CI environments. |
 | [`retryCount`](#retrycount) | `number` | The maximum number of times to retry a request that failed with a transient error (connection failure, timeout, 5xx, 429, etc), using exponential backoff. Only applies to HTTP APIs. |
-| [`verifyIntegrity`](#verifyintegrity) | `boolean` | When downloading blobs, verify the digests/hashes in the response match the associated blob contents. This will reduce performance but ensure partial or corrupted blobs won't cause failures. |
 
 ## Properties
 
@@ -45,7 +44,7 @@ Unique instance name for blobs. Will be used as a folder name.
 
 ### `localReadOnly`
 
-> **Optional** · **Since** (1.40.0)
+> **Required** · **Since** (1.40.0)
 
 When local, only download matching blobs and do not upload new
 blobs. Blobs will only be uploaded in CI environments.
@@ -68,19 +67,6 @@ using exponential backoff. Only applies to HTTP APIs.
 | Type | `number` |
 | Default | `3` |
 | Environment variable | `MOON_REMOTE_CACHE_RETRY_COUNT` |
-
-### `verifyIntegrity`
-
-> **Optional** · **Since** (1.36.0)
-
-When downloading blobs, verify the digests/hashes in the response
-match the associated blob contents. This will reduce performance
-but ensure partial or corrupted blobs won't cause failures.
-
-| Attribute | Value |
-| --- | --- |
-| Type | `boolean` |
-| Environment variable | `MOON_REMOTE_CACHE_VERIFY_INTEGRITY` |
 
 ## References
 
