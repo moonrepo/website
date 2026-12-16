@@ -1,7 +1,7 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { heading } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
 import { Link } from '@tanstack/react-router';
+import { Heading } from '@titon/ui/components/Heading';
+import { heading } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import { SiteLayout } from './SiteLayout';
 
 export function NotFound() {

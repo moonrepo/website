@@ -1,4 +1,4 @@
-export const SITE_NAME = 'moonrepo';
+export const SITE_NAME = 'Titon';
 
 export const SITE_URL = 'https://moonrepo.dev';
 

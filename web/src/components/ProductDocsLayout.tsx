@@ -1,6 +1,6 @@
-import { BlueprintScope } from '@moonrepo/ui/layout/Frame';
-import { useProductTheme } from '@moonrepo/ui/theme';
 import { useLocation } from '@tanstack/react-router';
+import { BlueprintScope } from '@titon/ui/layout/Frame';
+import { useProductTheme } from '@titon/ui/theme';
 import type { Root } from 'fumadocs-core/page-tree';
 import { useSidebar } from 'fumadocs-ui/components/sidebar/base';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';

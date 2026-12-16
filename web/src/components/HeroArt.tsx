@@ -1,4 +1,4 @@
-import { cn } from '@moonrepo/ui/utils/cn';
+import { cn } from '@titon/ui/utils/cn';
 import { type ReactNode, useId } from 'react';
 
 // Line art for the landing page heroes, drawn like a retro mission chart.

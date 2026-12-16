@@ -1,7 +1,7 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { Text } from '@moonrepo/ui/components/Text';
-import { link } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+import { Heading } from '@titon/ui/components/Heading';
+import { Text } from '@titon/ui/components/Text';
+import { link } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import { ArrowRight } from 'lucide-react';
 import { CheckBadge } from '@/components/ui/CheckBadge';
 import { TwoColBlock } from './TwoColBlock';

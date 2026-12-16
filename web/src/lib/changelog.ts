@@ -269,7 +269,7 @@ async function readCrateDates(crate: string): Promise<Map<string, string>> {
 	while (query) {
 		const res = await fetch(
 			`https://crates.io/api/v1/crates/${crate}/versions${query}`,
-			{ headers: { 'User-Agent': 'moonrepo-website (moonrepo.dev)' } },
+			{ headers: { 'User-Agent': 'titon-website (moonrepo.dev)' } },
 		);
 
 		if (!res.ok) {

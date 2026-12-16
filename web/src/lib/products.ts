@@ -1,4 +1,4 @@
-import type { ProductTheme } from '@moonrepo/ui/theme';
+import type { ProductTheme } from '@titon/ui/theme';
 import { BoltIcon, MoonIcon, PuzzleIcon, SparklesIcon } from 'lucide-react';
 
 // Kept separate from `source.ts`, so that routes can validate products

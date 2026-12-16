@@ -1,8 +1,8 @@
-import { Footer } from '@moonrepo/ui/layout/Footer';
+import { Footer } from '@titon/ui/layout/Footer';
 import {
 	SidebarLayout,
 	type SidebarLayoutProps,
-} from '@moonrepo/ui/layout/SidebarLayout';
+} from '@titon/ui/layout/SidebarLayout';
 import { footerProps } from '@/lib/site';
 import { SiteHeader } from '../SiteHeader';
 

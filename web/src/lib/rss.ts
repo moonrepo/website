@@ -7,7 +7,7 @@ export const BLOG_FEED_PATH = '/blog/rss.xml';
 export const BLOG_FEED_TITLE = `${SITE_NAME} blog`;
 
 const BLOG_FEED_DESCRIPTION =
-	'Release announcements, guides, and news from the moonrepo team.';
+	'Release announcements, guides, and news from the Titon team.';
 
 export function escapeXml(value: string): string {
 	return value

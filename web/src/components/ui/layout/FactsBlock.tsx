@@ -1,5 +1,5 @@
-import { panel } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+import { panel } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import { CheckBadge } from '../CheckBadge';
 
 export interface FactsBlockProps {

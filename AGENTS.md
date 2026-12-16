@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for agents writing and editing documentation in this repository (the moonrepo website).
+Guidance for agents writing and editing documentation in this repository (the Titon website).
 
 ## Repository layout
 

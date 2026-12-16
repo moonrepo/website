@@ -1,4 +1,4 @@
-import { cn } from '@moonrepo/ui/utils/cn';
+import { cn } from '@titon/ui/utils/cn';
 import { Check } from 'lucide-react';
 
 export function CheckBadge({ className }: { className?: string }) {

@@ -5,7 +5,7 @@ export function baseOptions(): BaseLayoutProps {
 	return {
 		githubUrl: 'https://github.com/moonrepo',
 		nav: {
-			title: 'moonrepo',
+			title: 'Titon',
 			url: 'https://moonrepo.dev',
 		},
 		links: [],

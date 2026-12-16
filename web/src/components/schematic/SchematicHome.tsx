@@ -1,7 +1,7 @@
-import { ButtonLink } from '@moonrepo/ui/components/Button';
-import { Divider, Figure, Hatch } from '@moonrepo/ui/layout/Frame';
-import { code, heading, wordmark } from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+import { ButtonLink } from '@titon/ui/components/Button';
+import { Divider, Figure, Hatch } from '@titon/ui/layout/Frame';
+import { code, heading, wordmark } from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import { ArrowRight, FileCode, Layers, ShieldCheck } from 'lucide-react';
 import { CodeBlock } from '@/components/CodeBlock';
 import { SchematicHeroArt } from '../HeroArt';

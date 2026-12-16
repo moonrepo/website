@@ -1,6 +1,6 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { Text } from '@moonrepo/ui/components/Text';
-import { BlueprintGrid } from '@moonrepo/ui/layout/Frame';
+import { Heading } from '@titon/ui/components/Heading';
+import { Text } from '@titon/ui/components/Text';
+import { BlueprintGrid } from '@titon/ui/layout/Frame';
 
 export interface HeroBlockProps {
 	art?: React.ReactNode;

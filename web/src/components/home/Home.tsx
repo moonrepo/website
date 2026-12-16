@@ -1,7 +1,7 @@
-import { ButtonLink } from '@moonrepo/ui/components/Button';
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { Text } from '@moonrepo/ui/components/Text';
-import { BlueprintGrid, Divider, Hatch } from '@moonrepo/ui/layout/Frame';
+import { ButtonLink } from '@titon/ui/components/Button';
+import { Heading } from '@titon/ui/components/Heading';
+import { Text } from '@titon/ui/components/Text';
+import { BlueprintGrid, Divider, Hatch } from '@titon/ui/layout/Frame';
 import {
 	accent,
 	code,
@@ -9,8 +9,8 @@ import {
 	icon,
 	link,
 	panel,
-} from '@moonrepo/ui/layout/styles';
-import { cn } from '@moonrepo/ui/utils/cn';
+} from '@titon/ui/layout/styles';
+import { cn } from '@titon/ui/utils/cn';
 import {
 	ArrowDown,
 	ArrowRight,
@@ -83,7 +83,7 @@ function Hero({ latest }: { latest?: BlogPost }) {
 				</Heading>
 
 				<Text className="mt-6 max-w-[700px]" tone="muted" variant="lead">
-					moonrepo builds open source, Rust-powered tools that manage your
+					Titon builds open source, Rust-powered tools that manage your
 					toolchains, run only what changed, and scale from one project to a
 					monorepo, in any language.
 				</Text>

@@ -1,5 +1,5 @@
 import type { ChangelogEntry } from '@fumadocs/changelog';
-import { tech } from '@moonrepo/ui/layout/styles';
+import { tech } from '@titon/ui/layout/styles';
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
 import { Heading } from 'fumadocs-ui/components/heading';
 import { DocsBody } from 'fumadocs-ui/page';

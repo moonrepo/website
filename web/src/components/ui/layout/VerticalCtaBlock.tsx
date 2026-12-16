@@ -1,5 +1,5 @@
-import { Heading } from '@moonrepo/ui/components/Heading';
-import { BlueprintGrid } from '@moonrepo/ui/layout/Frame';
+import { Heading } from '@titon/ui/components/Heading';
+import { BlueprintGrid } from '@titon/ui/layout/Frame';
 
 export interface VerticalCtaBlockProps {
 	title: React.ReactNode;

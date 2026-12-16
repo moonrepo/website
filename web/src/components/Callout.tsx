@@ -1,4 +1,4 @@
-import { caps } from '@moonrepo/ui/layout/styles';
+import { caps } from '@titon/ui/layout/styles';
 import type { CalloutType } from 'fumadocs-ui/components/callout';
 import {
 	CircleAlert,

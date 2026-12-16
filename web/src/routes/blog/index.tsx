@@ -1,6 +1,6 @@
-import { muted } from '@moonrepo/ui/layout/styles';
 import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
+import { muted } from '@titon/ui/layout/styles';
 import { BlogCards, BlogSidebar } from '@/components/blog';
 import { BlogLayout, blogColumn } from '@/components/blog/layout';
 import { loadBlogPosts } from '@/lib/blogPosts';
@@ -12,7 +12,7 @@ export const Route = createFileRoute('/blog/')({
 		seo({
 			title: 'Blog',
 			description:
-				'Release announcements, guides, and news from the moonrepo team.',
+				'Release announcements, guides, and news from the Titon team.',
 			path: '/blog',
 		}),
 	loader: () => serverLoader(),
