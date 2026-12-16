@@ -8,6 +8,7 @@ import {
 import { RootProvider } from 'fumadocs-ui/provider/tanstack';
 import { lazy } from 'react';
 import { ColorSchemeBridge } from '@/components/ColorSchemeBridge';
+import { ANALYTICS_SCRIPT } from '@/lib/analytics';
 import { cn } from '@/lib/cn';
 import { seo } from '@/lib/meta';
 import { isProduct, PRODUCT_THEMES } from '@/lib/products';
@@ -33,6 +34,10 @@ export const Route = createRootRoute({
 		],
 		links: [
 			{ rel: 'stylesheet', href: appCss },
+			// For browsers and search engines without support for SVG icons
+			{ rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+			{ rel: 'icon', href: '/brand/moon/icon.svg', type: 'image/svg+xml' },
+			{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
 			{
 				rel: 'alternate',
 				type: 'application/rss+xml',
@@ -40,6 +45,7 @@ export const Route = createRootRoute({
 				href: BLOG_FEED_PATH,
 			},
 		],
+		scripts: [{ children: ANALYTICS_SCRIPT }],
 	}),
 	component: RootComponent,
 });

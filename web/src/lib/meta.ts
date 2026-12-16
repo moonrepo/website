@@ -7,6 +7,8 @@ export const SITE_DESCRIPTION =
 
 const TWITTER_HANDLE = '@tothemoonrepo';
 
+const DEFAULT_IMAGE = '/images/social.png';
+
 const MAX_DESCRIPTION_LENGTH = 160;
 
 export interface SeoOptions {
@@ -15,7 +17,7 @@ export interface SeoOptions {
 	description?: string;
 	/** path of the page, like `/moon/docs/task`, for canonical and OG URLs */
 	path: string;
-	/** absolute or root-relative image URL, for social cards */
+	/** absolute or root-relative image URL for social cards, instead of the default */
 	image?: string;
 	type?: 'website' | 'article';
 	/** keep the page out of search engines */
@@ -29,14 +31,14 @@ export function seo({
 	title,
 	description = SITE_DESCRIPTION,
 	path,
-	image,
+	image = DEFAULT_IMAGE,
 	type = 'website',
 	noindex = false,
 	properties = {},
 }: SeoOptions) {
 	const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 	const url = new URL(path, SITE_URL).href;
-	const imageUrl = image && new URL(image, SITE_URL).href;
+	const imageUrl = new URL(image, SITE_URL).href;
 	const text = truncate(description);
 
 	const meta = [
@@ -47,24 +49,16 @@ export function seo({
 		{ property: 'og:title', content: title ?? SITE_NAME },
 		{ property: 'og:description', content: text },
 		{ property: 'og:url', content: url },
-		{
-			name: 'twitter:card',
-			content: imageUrl ? 'summary_large_image' : 'summary',
-		},
+		{ property: 'og:image', content: imageUrl },
+		{ name: 'twitter:card', content: 'summary_large_image' },
 		{ name: 'twitter:site', content: TWITTER_HANDLE },
 		{ name: 'twitter:title', content: title ?? SITE_NAME },
 		{ name: 'twitter:description', content: text },
+		{ name: 'twitter:image', content: imageUrl },
 	];
 
 	if (noindex) {
 		meta.push({ name: 'robots', content: 'noindex, nofollow' });
-	}
-
-	if (imageUrl) {
-		meta.push(
-			{ property: 'og:image', content: imageUrl },
-			{ name: 'twitter:image', content: imageUrl },
-		);
 	}
 
 	for (const [property, content] of Object.entries(properties)) {
