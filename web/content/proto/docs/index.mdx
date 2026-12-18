@@ -58,7 +58,7 @@ as it also configures your shell so that installed tools are on your `PATH`.
 In a terminal that supports Bash, run the install script:
 
 ```shell
-$ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh)
+$ bash <(curl -fsSL https://titon.dev/install/proto.sh)
 ```
 
 The script detects your operating system and architecture (including GNU or musl on Linux),
@@ -78,7 +78,7 @@ The script is run with process substitution, instead of piping it to `bash`, so 
 prompts can read your input. In Fish, use `psub` instead:
 
 ```shell
-$ bash (curl -fsSL https://moonrepo.dev/install/proto.sh | psub)
+$ bash (curl -fsSL https://titon.dev/install/proto.sh | psub)
 ```
 
 To install a specific version instead of the latest, pass it as an argument. Any options are
@@ -86,7 +86,7 @@ passed through to [`proto setup`](./commands/setup.mdx), like `--yes` to skip th
 defaults:
 
 ```shell
-$ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) 0.63.2 --yes
+$ bash <(curl -fsSL https://titon.dev/install/proto.sh) 0.63.2 --yes
 ```
 
 ### Windows
@@ -94,7 +94,7 @@ $ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) 0.63.2 --yes
 In PowerShell or Windows Terminal, run the install script:
 
 ```shell
-$ irm https://moonrepo.dev/install/proto.ps1 | iex
+$ irm https://titon.dev/install/proto.ps1 | iex
 ```
 
 The script installs `proto.exe` and `proto-shim.exe` into `~\.proto\bin`. Interactive prompts don't
@@ -113,7 +113,7 @@ Arguments can't be passed through `iex`. To install a specific version, run the 
 block instead:
 
 ```shell
-$ & ([scriptblock]::Create((irm https://moonrepo.dev/install/proto.ps1))) 0.63.2
+$ & ([scriptblock]::Create((irm https://titon.dev/install/proto.ps1))) 0.63.2
 ```
 
 <Callout>
@@ -258,7 +258,7 @@ the user `Path` on Windows). The `PROTO_NO_MODIFY_PROFILE` and `PROTO_NO_MODIFY_
 variables are equivalent.
 
 ```shell
-$ bash <(curl -fsSL https://moonrepo.dev/install/proto.sh) --no-modify-profile --yes
+$ bash <(curl -fsSL https://titon.dev/install/proto.sh) --no-modify-profile --yes
 ```
 
 Then add `$PROTO_HOME/shims` and `$PROTO_HOME/bin` to `PATH` yourself.

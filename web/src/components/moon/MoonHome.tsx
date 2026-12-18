@@ -664,12 +664,12 @@ function InstallTabs() {
 		{
 			value: 'unix',
 			label: 'macOS & Linux',
-			command: 'curl -fsSL https://moonrepo.dev/install/moon.sh | bash',
+			command: 'curl -fsSL https://titon.dev/install/moon.sh | bash',
 		},
 		{
 			value: 'windows',
 			label: 'Windows',
-			command: 'irm https://moonrepo.dev/install/moon.ps1 | iex',
+			command: 'irm https://titon.dev/install/moon.ps1 | iex',
 		},
 		{ value: 'proto', label: 'Proto', command: 'proto install moon' },
 		{

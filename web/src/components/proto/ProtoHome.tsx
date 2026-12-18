@@ -870,13 +870,13 @@ function InstallTabs() {
 		{
 			value: 'unix',
 			label: 'macOS & Linux',
-			command: 'bash <(curl -fsSL https://moonrepo.dev/install/proto.sh)',
+			command: 'bash <(curl -fsSL https://titon.dev/install/proto.sh)',
 		},
 		{
 			value: 'windows',
 			label: 'Windows',
 			command:
-				'irm https://moonrepo.dev/install/proto.ps1 | iex\n~\\.proto\\bin\\proto.exe setup',
+				'irm https://titon.dev/install/proto.ps1 | iex\n~\\.proto\\bin\\proto.exe setup',
 		},
 	];
 

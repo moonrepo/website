@@ -1,6 +1,6 @@
 # Algolia crawler
 
-Search uses the `moonrepo` index, which is filled by the Algolia crawler. Its config lives in the
+Search uses the `titon` index, which is filled by the Algolia crawler. Its config lives in the
 [Algolia dashboard](https://dashboard.algolia.com/crawler), and depends on the URLs and HTML of this
 site, so update both together. Records are converted to search results in `web/src/lib/algolia.ts`.
 
@@ -9,14 +9,14 @@ Replace `actions` in the crawler's config with the following, and keep the other
 ```js
 actions: [
   {
-    indexName: "moonrepo",
+    indexName: "titon",
     // Leaves out landing pages, changelogs, and blog tags
     pathsToMatch: [
-      "https://moonrepo.dev/*/docs",
-      "https://moonrepo.dev/*/docs/**",
-      "https://moonrepo.dev/*/api",
-      "https://moonrepo.dev/*/api/**",
-      "https://moonrepo.dev/blog/!(tags|rss.xml)",
+      "https://titon.dev/*/docs",
+      "https://titon.dev/*/docs/**",
+      "https://titon.dev/*/api",
+      "https://titon.dev/*/api/**",
+      "https://titon.dev/blog/!(tags|rss.xml)",
     ],
     recordExtractor: ({ $, url, helpers }) => {
       const [product, section] = url.pathname.split("/").filter(Boolean);

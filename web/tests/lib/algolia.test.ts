@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type CrawlerHit, toSearchResults } from '../../src/lib/algolia';
 
-const PAGE_URL = 'https://moonrepo.dev/moon/docs/task';
+const PAGE_URL = 'https://titon.dev/moon/docs/task';
 
 function createHit(hit: Partial<CrawlerHit>): CrawlerHit {
 	return {
@@ -28,7 +28,7 @@ describe('toSearchResults', () => {
 
 	it('groups headings and text below their page', () => {
 		const other = createHit({
-			url: 'https://moonrepo.dev/moon/docs/project',
+			url: 'https://titon.dev/moon/docs/project',
 			hierarchy: { lvl0: 'moon', lvl1: 'Projects' },
 		});
 

@@ -14,8 +14,8 @@ import {
 } from 'fumadocs-ui/components/dialog/search';
 import { type CrawlerHit, toSearchResults } from '@/lib/algolia';
 
-const appId = '400S075OEM';
-const apiKey = 'dfe3e44100d7dfc6d7d3b644e8b09581';
+const appId = 'L7K09910UK';
+const apiKey = 'e72680d39ab840b7086a13402765df6e';
 const algolia = liteClient(appId, apiKey);
 
 // The index is filled by the Algolia crawler, so its records don't have the
@@ -25,7 +25,7 @@ const client = {
 		const { results } = await algolia.searchForHits<CrawlerHit>({
 			requests: [
 				{
-					indexName: 'moonrepo',
+					indexName: 'titon',
 					query,
 					hitsPerPage: 20,
 					attributesToRetrieve: ['hierarchy', 'type', 'url'],
