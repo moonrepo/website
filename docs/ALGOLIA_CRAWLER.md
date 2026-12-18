@@ -31,7 +31,7 @@ actions: [
             selectors: "",
             defaultValue: isBlog ? "Blog" : `${product} ${section}`,
           },
-          lvl1: "h1",
+          lvl1: "article h1",
           lvl2: "article h2",
           lvl3: "article h3",
           lvl4: "article h4",
