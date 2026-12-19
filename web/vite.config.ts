@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
+import * as sourceConfig from './source.config.ts';
 import { CHANGELOG_REPOS } from './src/lib/products.ts';
 import { REDIRECTS } from './src/lib/redirects.ts';
 import { BLOG_FEED_PATH } from './src/lib/rss.ts';
@@ -36,7 +37,10 @@ export default defineConfig({
 		port: 3000,
 	},
 	plugins: [
-		fumadocsMdx(),
+		// Loading the config itself, Fumadocs applies `resolve.noExternal` to it, and
+		// bundles a second `fumadocs-core`. Edits to the Markdown of pages, like in
+		// `remarkRelativeLinks.ts`, would be lost, as they're stored in the module.
+		fumadocsMdx({ forcedConfig: { ...sourceConfig } }),
 		tailwindCss(),
 		tanstackStart({
 			// Changelogs and the blog feed aren't linked from content, so the

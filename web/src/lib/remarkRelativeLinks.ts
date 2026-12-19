@@ -1,15 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { replaceSource } from 'fumadocs-core/mdx-plugins/stringifier';
+
+type SourceFile = Parameters<typeof replaceSource>[0];
+type SourceNode = Parameters<typeof replaceSource>[1];
 
 interface Node {
 	type: string;
 	url?: string;
+	title?: string | null;
+	/** reference name of a `definition` */
+	label?: string | null;
 	attributes?: { type: string; name?: string; value?: unknown }[];
 	children?: Node[];
-}
-
-interface File {
-	path?: string;
 }
 
 // Relative to the working directory, like the collection `dir`s in `collections.ts`
@@ -73,10 +76,28 @@ function resolveHref(href: string, sourcePath: string): string {
 	return hash ? `${fileToUrl(targetPath)}#${hash}` : fileToUrl(targetPath);
 }
 
-function visit(node: Node, sourcePath: string) {
+// The Markdown of a page, for `llms.txt` and the MCP server, is built from its
+// authored source instead of the tree, so links have to be replaced there too
+function replaceLinkSource(node: Node, file: SourceFile) {
+	const source = node as SourceNode;
+	const target = node.title
+		? `${node.url} ${JSON.stringify(node.title)}`
+		: node.url;
+
+	replaceSource(
+		file,
+		source,
+		node.type === 'definition'
+			? `[${node.label}]: ${target}`
+			: (s) => `[${s.inner(source)}](${target})`,
+	);
+}
+
+function visit(node: Node, sourcePath: string, file: SourceFile) {
 	if ((node.type === 'link' || node.type === 'definition') && node.url) {
 		if (isRelativeFileLink(node.url)) {
 			node.url = resolveHref(node.url, sourcePath);
+			replaceLinkSource(node, file);
 		}
 	} else if (node.attributes) {
 		for (const attr of node.attributes) {
@@ -92,7 +113,7 @@ function visit(node: Node, sourcePath: string) {
 	}
 
 	node.children?.forEach((child) => {
-		visit(child, sourcePath);
+		visit(child, sourcePath, file);
 	});
 }
 
@@ -102,9 +123,9 @@ function visit(node: Node, sourcePath: string) {
  * `createRelativeLink`, which is server component only.
  */
 export function remarkRelativeLinks() {
-	return (tree: Node, file: File) => {
+	return (tree: Node, file: SourceFile) => {
 		if (file.path) {
-			visit(tree, file.path);
+			visit(tree, file.path, file);
 		}
 	};
 }
