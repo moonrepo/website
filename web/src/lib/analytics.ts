@@ -1,6 +1,6 @@
 import { SITE_URL } from '@/lib/meta';
 
-const GOOGLE_ANALYTICS_ID = 'G-LB233GTZD3';
+const GOOGLE_ANALYTICS_ID = 'GTM-PCBNRP4V';
 
 /**
  * Loads Google Analytics on the live site, but not on localhost or previews.
@@ -18,7 +18,7 @@ if (location.hostname === '${new URL(SITE_URL).hostname}' && !window.gtag) {
 
 	const script = document.createElement('script');
 	script.async = true;
-	script.src = 'https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}';
+	script.src = 'https://www.googletagmanager.com/gtm.js?id=${GOOGLE_ANALYTICS_ID}';
 	document.head.append(script);
 }
 `;
