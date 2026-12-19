@@ -1,9 +1,9 @@
 // Validates links in MDX content: https://www.fumadocs.dev/docs/integrations/validate-links
 //
-// Content collections are generated with `import.meta.glob`, so the sources
-// are loaded through a minimal Vite server instead of Node directly.
+// Content collections are compiled by a Vite plugin, so the sources are loaded
+// through a minimal Vite server instead of Node directly.
 
-import mdx from 'fumadocs-mdx/vite';
+import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import {
 	type FileObject,
 	printErrors,
@@ -25,7 +25,7 @@ const server = await createServer({
 	appType: 'custom',
 	logLevel: 'warn',
 	server: { middlewareMode: true, hmr: false, ws: false },
-	plugins: [mdx()],
+	plugins: [fumadocsMdx()],
 	resolve: { tsconfigPaths: true },
 });
 
@@ -41,7 +41,7 @@ try {
 		preset: 'tanstack-start',
 		populate: {
 			'[product]': products.map(([product]) => ({ value: { product } })),
-			'[product]/[[..._splat]]': await Promise.all(
+			'[product]/_docs/[[..._splat]]': await Promise.all(
 				products.flatMap(([product, source]) =>
 					source.getPages().map(async (page) => ({
 						value: { product, _splat: page.slugs },
@@ -57,6 +57,11 @@ try {
 			),
 		},
 	});
+
+	// Pathless layout routes, like `_docs`, are scanned but not part of the URL
+	scanned.urls = new Map(
+		[...scanned.urls].map(([url, meta]) => [url.replace('/_docs', ''), meta]),
+	);
 
 	const sources: AnySource[] = [
 		blogSource,

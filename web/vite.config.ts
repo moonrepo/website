@@ -1,14 +1,14 @@
 import tailwindCss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
-import mdx from 'fumadocs-mdx/vite';
+import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 import { CHANGELOG_REPOS } from './src/lib/products.ts';
 import { REDIRECTS } from './src/lib/redirects.ts';
 import { BLOG_FEED_PATH } from './src/lib/rss.ts';
 
-const fumadocsDeps = ['fumadocs-core', 'fumadocs-ui', '@fumadocs/base-ui'];
+const fumadocsDeps = ['fumadocs-core', 'fumadocs-ui'];
 
 function normalizePath(path: string): string {
 	return path.replace(/[?#].*$/, '').replace(/(.)\/$/, '$1');
@@ -36,7 +36,7 @@ export default defineConfig({
 		port: 3000,
 	},
 	plugins: [
-		mdx(await import('./source.config.ts')),
+		fumadocsMdx(),
 		tailwindCss(),
 		tanstackStart({
 			// Changelogs and the blog feed aren't linked from content, so the
@@ -59,9 +59,6 @@ export default defineConfig({
 					{ redirect: { to, status: 301 } },
 				]),
 			),
-			// Nitro's `unwasm` export condition resolves `shiki/wasm` to a raw
-			// `.wasm` file, which the Vite SSR build can't load.
-			wasm: false,
 		}),
 		react(),
 	],
