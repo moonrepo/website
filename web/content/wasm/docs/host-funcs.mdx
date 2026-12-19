@@ -12,9 +12,11 @@ The following host functions are available to all plugins:
 - `exec_command` - Execute a command on the host machine, with a provided list of arguments,
   environment variables, and more.
 - `get_env_var` - Get an environment variable value from the host environment.
+- `get_env_vars` - Get multiple environment variable values from the host environment.
 - `host_log` - Log a message to the host's terminal (stdout or stderr), or to its logs.
 - `send_request` - Request a URL on the host machine using a Rust-based HTTP client (not WASM).
 - `set_env_var` - Set an environment variable on the host environment.
+- `set_env_vars` - Set multiple environment variables on the host environment.
 
 Our PDKs wrap these host functions in friendlier functions and macros, which are covered in the
 sections below. The functions can be used as-is, but the macros call the host function directly, so
@@ -27,9 +29,11 @@ extern "ExtismHost" {
     fn download_file(input: Json<DownloadFileInput>) -> Json<DownloadFileOutput>;
     fn exec_command(input: Json<ExecCommandInput>) -> Json<ExecCommandOutput>;
     fn get_env_var(key: String) -> String;
+    fn get_env_vars(keys: Json<Vec<String>>) -> Json<HashMap<String, String>>;
     fn host_log(input: Json<HostLogInput>);
     fn send_request(input: Json<SendRequestInput>) -> Json<SendRequestOutput>;
     fn set_env_var(key: String, value: String);
+    fn set_env_vars(vars: Json<HashMap<String, String>>);
 }
 ```
 
@@ -48,9 +52,26 @@ set_host_env_var("ENV_VAR", "value")?;
 let value = get_host_env_var("ENV_VAR")?;
 ```
 
+To read or write multiple variables, use the
+[`get_host_env_vars`](https://docs.rs/warpgate_pdk/latest/warpgate_pdk/fn.get_host_env_vars.html)
+and [`set_host_env_vars`](https://docs.rs/warpgate_pdk/latest/warpgate_pdk/fn.set_host_env_vars.html)
+functions instead, which use the `get_env_vars` and `set_env_vars` host functions respectively. They
+only call the host once, which is cheaper than a call for each variable.
+
+```rust
+// Set multiple values
+set_host_env_vars([("KEY_ONE", "one"), ("KEY_TWO", "two")])?;
+
+// Get multiple values (returns a map)
+let vars = get_host_env_vars(["KEY_ONE", "KEY_TWO"])?;
+let value = vars.get("KEY_ONE");
+```
+
 A few things to be aware of:
 
-- Getting a variable returns `None` when it's not set, _and_ when it's set to an empty string.
+- Getting a single variable returns `None` when it's not set, _and_ when it's set to an empty string.
+  To tell them apart, use `get_host_env_vars`, which omits variables that aren't set, but includes
+  empty ones.
 - Setting a variable changes the host process's environment, so the value is inherited by commands
   that are executed afterwards.
 - Setting `PATH` appends to the existing value instead of overwriting it. Both `:` and `;`
