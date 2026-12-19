@@ -9,7 +9,6 @@ tasks:
     deps:
       - "^:build"
     inputs:
-      - ".source/**/*"
       - "content/**/*"
       - "public/**/*"
       - "scripts/**/*"
@@ -18,7 +17,6 @@ tasks:
     options:
       # Changelogs are fetched while prerendering, so the output can't be cached
       cache: false
-      mutex: "web-source"
 
   dev:
     command: "vite dev"
@@ -29,12 +27,13 @@ tasks:
     inputs:
       - "content/**/*.mdx"
       - "scripts/validateLinks.ts"
+      - "source.config.ts"
+      - "src/lib/blog.ts"
+      - "src/lib/collections.ts"
       - "src/lib/redirects.ts"
+      - "src/lib/remarkRelativeLinks.ts"
       - "src/lib/source.ts"
       - "src/routes/**/*"
-    options:
-      # Generates `.source`, which other tasks read and write
-      mutex: "web-source"
 
   test:
     command: "vitest run"
@@ -44,5 +43,3 @@ tasks:
     command: "tsc --build"
     deps:
       - "^:typecheck"
-    options:
-      mutex: "web-source"

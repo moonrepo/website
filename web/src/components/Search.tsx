@@ -1,5 +1,5 @@
 import { liteClient } from 'algoliasearch/lite';
-import { useDocsSearch } from 'fumadocs-core/search/client';
+import { experimental_useSearch as useSearch } from 'fumadocs-core/search/client';
 import {
 	SearchDialog,
 	SearchDialogClose,
@@ -19,36 +19,29 @@ const apiKey = 'e72680d39ab840b7086a13402765df6e';
 const algolia = liteClient(appId, apiKey);
 
 // The index is filled by the Algolia crawler, so its records don't have the
-// format that Fumadocs' own Algolia client expects
-const client = {
-	async search(query: string) {
-		const { results } = await algolia.searchForHits<CrawlerHit>({
-			requests: [
-				{
-					indexName: 'titon',
-					query,
-					hitsPerPage: 20,
-					attributesToRetrieve: ['hierarchy', 'type', 'url'],
-					attributesToHighlight: [],
-					attributesToSnippet: ['content:25'],
-				},
-			],
-		});
+// format that Fumadocs' own `useAlgoliaSearch` expects
+async function searchAlgolia(query: string) {
+	const { results } = await algolia.searchForHits<CrawlerHit>({
+		requests: [
+			{
+				indexName: 'titon',
+				query,
+				hitsPerPage: 20,
+				attributesToRetrieve: ['hierarchy', 'type', 'url'],
+				attributesToHighlight: [],
+				attributesToSnippet: ['content:25'],
+			},
+		],
+	});
 
-		return toSearchResults(results[0].hits);
-	},
-};
+	return toSearchResults(results[0].hits);
+}
 
 export default function CustomSearchDialog(props: SharedProps) {
-	const { search, setSearch, query } = useDocsSearch({ client });
+	const search = useSearch(searchAlgolia);
 
 	return (
-		<SearchDialog
-			isLoading={query.isLoading}
-			onSearchChange={setSearch}
-			search={search}
-			{...props}
-		>
+		<SearchDialog {...search} {...props}>
 			<SearchDialogOverlay />
 			<SearchDialogContent>
 				<SearchDialogHeader>
@@ -56,7 +49,7 @@ export default function CustomSearchDialog(props: SharedProps) {
 					<SearchDialogInput />
 					<SearchDialogClose />
 				</SearchDialogHeader>
-				<SearchDialogList items={query.data !== 'empty' ? query.data : null} />
+				<SearchDialogList />
 				<SearchDialogFooter>
 					<a
 						className="ms-auto text-xs text-fd-muted-foreground"

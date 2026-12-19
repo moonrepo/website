@@ -3,6 +3,9 @@ import { pageSchema } from 'fumadocs-core/source/schema';
 import { z } from 'zod';
 
 export const blogPageSchema = pageSchema.extend({
+	title: z.string(),
+	/** Lucide icon name */
+	icon: z.string().optional(),
 	/** URL segment, when it differs from the file name, see `blogSource` */
 	slug: z.string().optional(),
 	/** publish date, posts are sorted by it */

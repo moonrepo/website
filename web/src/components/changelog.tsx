@@ -2,7 +2,7 @@ import type { ChangelogEntry } from '@fumadocs/changelog';
 import { tech } from '@titon/ui/layout/styles';
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
 import { Heading } from 'fumadocs-ui/components/heading';
-import { DocsBody } from 'fumadocs-ui/page';
+import { DocsBody } from 'fumadocs-ui/layouts/docs/page';
 import { ScrollTextIcon } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
@@ -102,8 +102,9 @@ export function withChangelog(
 
 	return {
 		...tree,
-		// The layout only refreshes the tree when its ID changes
-		$id: `${tree.$id ?? product}:${url}`,
+		// The layout only refreshes the tree when its ID changes, which includes
+		// going from a page that doesn't list releases to one that does
+		$id: `${tree.$id ?? product}:${page ? url : 'docs'}`,
 		children: [...tree.children, folder],
 	};
 }

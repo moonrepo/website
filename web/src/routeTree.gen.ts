@@ -15,17 +15,18 @@ import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProductIndexRouteImport } from './routes/$product/index'
-import { Route as ProductSplatRouteImport } from './routes/$product/$'
+import { Route as ProductDocsRouteRouteImport } from './routes/$product/_docs/route'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSplatRouteImport } from './routes/blog/$'
 import { Route as BlogRssDotxmlRouteImport } from './routes/blog/rss[.]xml'
-import { Route as ProductChangelogChar123PageChar125RouteImport } from './routes/$product/changelog.{-$page}'
+import { Route as ProductDocsSplatRouteImport } from './routes/$product/_docs/$'
 import { Route as BlogTagsIndexRouteImport } from './routes/blog/tags/index'
 import { Route as BlogTagsTagRouteImport } from './routes/blog/tags/$tag'
 import { Route as LlmsDotmdxProductSplatRouteImport } from './routes/llms[.]mdx.$product.$'
 import { Route as LlmsDotmdxBlogSplatRouteImport } from './routes/llms[.]mdx.blog.$'
+import { Route as ProductDocsChangelogChar123PageChar125RouteImport } from './routes/$product/_docs/changelog.{-$page}'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -57,9 +58,8 @@ const ProductIndexRoute = ProductIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProductRoute,
 } as any)
-const ProductSplatRoute = ProductSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
+const ProductDocsRouteRoute = ProductDocsRouteRouteImport.update({
+  id: '/_docs',
   getParentRoute: () => ProductRoute,
 } as any)
 const ApiMcpRoute = ApiMcpRouteImport.update({
@@ -87,12 +87,11 @@ const BlogRssDotxmlRoute = BlogRssDotxmlRouteImport.update({
   path: '/blog/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductChangelogChar123PageChar125Route =
-  ProductChangelogChar123PageChar125RouteImport.update({
-    id: '/changelog/{-$page}',
-    path: '/changelog/{-$page}',
-    getParentRoute: () => ProductRoute,
-  } as any)
+const ProductDocsSplatRoute = ProductDocsSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => ProductDocsRouteRoute,
+} as any)
 const BlogTagsIndexRoute = BlogTagsIndexRouteImport.update({
   id: '/blog/tags/',
   path: '/blog/tags/',
@@ -113,6 +112,12 @@ const LlmsDotmdxBlogSplatRoute = LlmsDotmdxBlogSplatRouteImport.update({
   path: '/llms.mdx/blog/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductDocsChangelogChar123PageChar125Route =
+  ProductDocsChangelogChar123PageChar125RouteImport.update({
+    id: '/changelog/{-$page}',
+    path: '/changelog/{-$page}',
+    getParentRoute: () => ProductDocsRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -120,36 +125,36 @@ export interface FileRoutesByFullPath {
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/$product/$': typeof ProductSplatRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/$product/': typeof ProductIndexRoute
   '/blog/': typeof BlogIndexRoute
-  '/$product/changelog/{-$page}': typeof ProductChangelogChar123PageChar125Route
+  '/$product/$': typeof ProductDocsSplatRoute
   '/blog/tags/$tag': typeof BlogTagsTagRoute
   '/llms.mdx/$product/$': typeof LlmsDotmdxProductSplatRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/blog/tags/': typeof BlogTagsIndexRoute
+  '/$product/changelog/{-$page}': typeof ProductDocsChangelogChar123PageChar125Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/$product/$': typeof ProductSplatRoute
+  '/$product': typeof ProductIndexRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
-  '/$product': typeof ProductIndexRoute
   '/blog': typeof BlogIndexRoute
-  '/$product/changelog/{-$page}': typeof ProductChangelogChar123PageChar125Route
+  '/$product/$': typeof ProductDocsSplatRoute
   '/blog/tags/$tag': typeof BlogTagsTagRoute
   '/llms.mdx/$product/$': typeof LlmsDotmdxProductSplatRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/blog/tags': typeof BlogTagsIndexRoute
+  '/$product/changelog/{-$page}': typeof ProductDocsChangelogChar123PageChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,18 +163,19 @@ export interface FileRoutesById {
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/$product/$': typeof ProductSplatRoute
+  '/$product/_docs': typeof ProductDocsRouteRouteWithChildren
   '/api/mcp': typeof ApiMcpRoute
   '/api/search': typeof ApiSearchRoute
   '/blog/$': typeof BlogSplatRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/$product/': typeof ProductIndexRoute
   '/blog/': typeof BlogIndexRoute
-  '/$product/changelog/{-$page}': typeof ProductChangelogChar123PageChar125Route
+  '/$product/_docs/$': typeof ProductDocsSplatRoute
   '/blog/tags/$tag': typeof BlogTagsTagRoute
   '/llms.mdx/$product/$': typeof LlmsDotmdxProductSplatRoute
   '/llms.mdx/blog/$': typeof LlmsDotmdxBlogSplatRoute
   '/blog/tags/': typeof BlogTagsIndexRoute
+  '/$product/_docs/changelog/{-$page}': typeof ProductDocsChangelogChar123PageChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -179,36 +185,36 @@ export interface FileRouteTypes {
     | '/llms-full.txt'
     | '/llms.txt'
     | '/sitemap.xml'
-    | '/$product/$'
     | '/api/mcp'
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
     | '/$product/'
     | '/blog/'
-    | '/$product/changelog/{-$page}'
+    | '/$product/$'
     | '/blog/tags/$tag'
     | '/llms.mdx/$product/$'
     | '/llms.mdx/blog/$'
     | '/blog/tags/'
+    | '/$product/changelog/{-$page}'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/llms-full.txt'
     | '/llms.txt'
     | '/sitemap.xml'
-    | '/$product/$'
+    | '/$product'
     | '/api/mcp'
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
-    | '/$product'
     | '/blog'
-    | '/$product/changelog/{-$page}'
+    | '/$product/$'
     | '/blog/tags/$tag'
     | '/llms.mdx/$product/$'
     | '/llms.mdx/blog/$'
     | '/blog/tags'
+    | '/$product/changelog/{-$page}'
   id:
     | '__root__'
     | '/'
@@ -216,18 +222,19 @@ export interface FileRouteTypes {
     | '/llms-full.txt'
     | '/llms.txt'
     | '/sitemap.xml'
-    | '/$product/$'
+    | '/$product/_docs'
     | '/api/mcp'
     | '/api/search'
     | '/blog/$'
     | '/blog/rss.xml'
     | '/$product/'
     | '/blog/'
-    | '/$product/changelog/{-$page}'
+    | '/$product/_docs/$'
     | '/blog/tags/$tag'
     | '/llms.mdx/$product/$'
     | '/llms.mdx/blog/$'
     | '/blog/tags/'
+    | '/$product/_docs/changelog/{-$page}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -291,11 +298,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductIndexRouteImport
       parentRoute: typeof ProductRoute
     }
-    '/$product/$': {
-      id: '/$product/$'
-      path: '/$'
-      fullPath: '/$product/$'
-      preLoaderRoute: typeof ProductSplatRouteImport
+    '/$product/_docs': {
+      id: '/$product/_docs'
+      path: ''
+      fullPath: '/$product'
+      preLoaderRoute: typeof ProductDocsRouteRouteImport
       parentRoute: typeof ProductRoute
     }
     '/api/mcp': {
@@ -333,12 +340,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$product/changelog/{-$page}': {
-      id: '/$product/changelog/{-$page}'
-      path: '/changelog/{-$page}'
-      fullPath: '/$product/changelog/{-$page}'
-      preLoaderRoute: typeof ProductChangelogChar123PageChar125RouteImport
-      parentRoute: typeof ProductRoute
+    '/$product/_docs/$': {
+      id: '/$product/_docs/$'
+      path: '/$'
+      fullPath: '/$product/$'
+      preLoaderRoute: typeof ProductDocsSplatRouteImport
+      parentRoute: typeof ProductDocsRouteRoute
     }
     '/blog/tags/': {
       id: '/blog/tags/'
@@ -368,20 +375,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsDotmdxBlogSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$product/_docs/changelog/{-$page}': {
+      id: '/$product/_docs/changelog/{-$page}'
+      path: '/changelog/{-$page}'
+      fullPath: '/$product/changelog/{-$page}'
+      preLoaderRoute: typeof ProductDocsChangelogChar123PageChar125RouteImport
+      parentRoute: typeof ProductDocsRouteRoute
+    }
   }
 }
 
+interface ProductDocsRouteRouteChildren {
+  ProductDocsSplatRoute: typeof ProductDocsSplatRoute
+  ProductDocsChangelogChar123PageChar125Route: typeof ProductDocsChangelogChar123PageChar125Route
+}
+
+const ProductDocsRouteRouteChildren: ProductDocsRouteRouteChildren = {
+  ProductDocsSplatRoute: ProductDocsSplatRoute,
+  ProductDocsChangelogChar123PageChar125Route:
+    ProductDocsChangelogChar123PageChar125Route,
+}
+
+const ProductDocsRouteRouteWithChildren =
+  ProductDocsRouteRoute._addFileChildren(ProductDocsRouteRouteChildren)
+
 interface ProductRouteChildren {
-  ProductSplatRoute: typeof ProductSplatRoute
+  ProductDocsRouteRoute: typeof ProductDocsRouteRouteWithChildren
   ProductIndexRoute: typeof ProductIndexRoute
-  ProductChangelogChar123PageChar125Route: typeof ProductChangelogChar123PageChar125Route
 }
 
 const ProductRouteChildren: ProductRouteChildren = {
-  ProductSplatRoute: ProductSplatRoute,
+  ProductDocsRouteRoute: ProductDocsRouteRouteWithChildren,
   ProductIndexRoute: ProductIndexRoute,
-  ProductChangelogChar123PageChar125Route:
-    ProductChangelogChar123PageChar125Route,
 }
 
 const ProductRouteWithChildren =

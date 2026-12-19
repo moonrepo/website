@@ -12,7 +12,7 @@ interface File {
 	path?: string;
 }
 
-// Relative to the working directory, like the collection `dir`s in `source.config.ts`
+// Relative to the working directory, like the collection `dir`s in `collections.ts`
 const CONTENT_DIR = path.resolve('content');
 
 function isRelativeFileLink(href: string): boolean {
@@ -25,7 +25,7 @@ function isRelativeFileLink(href: string): boolean {
 const BLOG_DIR = path.join(CONTENT_DIR, 'blog');
 
 // Blog posts can override their file name with a `slug` in frontmatter,
-// mirroring `slugsFromData('slug')` in `blogSource`
+// mirroring `slugs` in `blogSource`
 function readFrontmatterSlug(filePath: string): string | undefined {
 	const frontmatter = fs
 		.readFileSync(filePath, 'utf8')

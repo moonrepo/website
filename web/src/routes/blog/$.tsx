@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { Suspense } from 'react';
+import { Suspense, use } from 'react';
 import {
 	BlogAuthors,
 	BlogBody,
@@ -14,9 +14,9 @@ import {
 import { BlogLayout } from '@/components/blog/layout';
 import { Callout } from '@/components/Callout';
 import { PageActions } from '@/components/PageActions';
-import browserCollections from '@/generated/browser';
 import { type BlogPost, findPost, getListedPosts } from '@/lib/blog';
 import { loadAllBlogPosts } from '@/lib/blogPosts';
+import { blogClient } from '@/lib/collections';
 import { seo } from '@/lib/meta';
 import { blogSource } from '@/lib/source';
 import { getMdxComponents } from '@/mdxComponents';
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/blog/$')({
 		const slugs = params._splat?.split('/') ?? [];
 		const data = await serverLoader({ data: slugs });
 
-		await clientLoader.preload(data.path);
+		await blogClient.get(data.path)?.preload();
 
 		return data;
 	},
@@ -71,35 +71,43 @@ const serverLoader = createServerFn({
 		};
 	});
 
-interface PostProps {
+interface ContentProps {
 	newer?: BlogPost;
 	older?: BlogPost;
+	/** path of the content file, relative to `web/content/blog` */
+	path: string;
 	post: BlogPost;
 }
 
-const clientLoader = browserCollections.blog.createClientLoader({
-	id: 'blog',
-	component({ toc, default: MDX }, { newer, older, post }: PostProps) {
-		return (
-			<BlogPage toc={toc}>
-				{post.unlisted && (
-					<Callout title="Unlisted post" type="warning">
-						This post isn't published yet. Only people with the link can see it,
-						and search engines won't index it.
-					</Callout>
-				)}
-				<BlogHeader>
-					<BlogAuthors authors={post.authors} />
-					<BlogTags tags={post.tags} />
-				</BlogHeader>
-				<BlogBody>
-					<MDX components={getMdxComponents()} />
-				</BlogBody>
-				<BlogPostNav newer={newer} older={older} />
-			</BlogPage>
-		);
-	},
-});
+function Content({ newer, older, path, post }: ContentProps) {
+	const page = blogClient.get(path);
+
+	if (!page) {
+		throw new Error(`Unknown post ${path}`);
+	}
+
+	const { toc } = use(page.load());
+	const MDX = page.body;
+
+	return (
+		<BlogPage toc={toc}>
+			{post.unlisted && (
+				<Callout title="Unlisted post" type="warning">
+					This post isn't published yet. Only people with the link can see it,
+					and search engines won't index it.
+				</Callout>
+			)}
+			<BlogHeader>
+				<BlogAuthors authors={post.authors} />
+				<BlogTags tags={post.tags} />
+			</BlogHeader>
+			<BlogBody>
+				<MDX components={getMdxComponents()} />
+			</BlogBody>
+			<BlogPostNav newer={newer} older={older} />
+		</BlogPage>
+	);
+}
 
 function Page() {
 	const { newer, older, path, post, posts } = Route.useLoaderData();
@@ -118,7 +126,7 @@ function Page() {
 			}
 		>
 			<Suspense>
-				{clientLoader.useContent(path, { newer, older, post })}
+				<Content newer={newer} older={older} path={path} post={post} />
 			</Suspense>
 		</BlogLayout>
 	);
