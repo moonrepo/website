@@ -27,7 +27,7 @@ function run(hostname: string, times = 1) {
 }
 
 describe('ANALYTICS_SCRIPT', () => {
-	it('starts Tag Manager on the live site', () => {
+	it('starts Tag Manager on the live site, with only Google tags', () => {
 		const { commands, scripts } = run('titon.dev');
 
 		expect(commands).toEqual([['js', expect.any(Date)]]);
@@ -35,7 +35,7 @@ describe('ANALYTICS_SCRIPT', () => {
 			{
 				async: true,
 				src: expect.stringMatching(
-					/^https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-\w+$/,
+					/^https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=G-\w+$/,
 				),
 			},
 		]);
