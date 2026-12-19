@@ -8,13 +8,16 @@ const GOOGLE_TAG_MANAGER_ID = 'GTM-PCBNRP4V';
  * changes aren't reported either, as "enhanced measurement" is enabled for the
  * property, which tracks them through the browser's history.
  *
- * The `gtm.js` event is required, as page view triggers wait for it.
+ * Tag Manager starts with the `js` command, as suggested by Google. There's no
+ * `config` command, as that's for Google Analytics.
  *
  * The router runs this again on the client, so it only loads once.
  */
 export const ANALYTICS_SCRIPT = `
-if (location.hostname === '${new URL(SITE_URL).hostname}' && !window.dataLayer) {
-	window.dataLayer = [{ 'gtm.start': Date.now(), event: 'gtm.js' }];
+if (location.hostname === '${new URL(SITE_URL).hostname}' && !window.gtag) {
+	window.dataLayer = window.dataLayer || [];
+	window.gtag = function () { dataLayer.push(arguments); };
+	gtag('js', new Date());
 
 	const script = document.createElement('script');
 	script.async = true;
