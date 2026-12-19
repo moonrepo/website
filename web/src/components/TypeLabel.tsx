@@ -1,8 +1,18 @@
+import { asMarkdown } from 'fumadocs-core/server';
+
 export interface TypeLabelProps {
 	type: string;
 }
 
 export function TypeLabel({ type }: TypeLabelProps) {
+	if (asMarkdown()) {
+		return (
+			<>
+				(<code>{type}</code>)
+			</>
+		);
+	}
+
 	const colorClass = 'bg-fd-primary';
 
 	// if (type.startsWith('Record<') || type.endsWith('}')) {

@@ -130,7 +130,9 @@ Always link CLI commands to their command page:
 
 ## Components
 
-Components are imported from `@/components/*`. `Callout`, `Tabs`/`Tab`, and `Accordions`/`Accordion` come from Fumadocs.
+Components are imported from `@/components/*`, including `Tabs`/`Tab`. `Accordions`/`Accordion` come from Fumadocs. `Callout`, `Cards`/`Card`, and `Files`/`Folder`/`File` are available without an import.
+
+Pages are also served as Markdown for LLMs, by adding `.mdx` to their URL. Components are written there as JSX, unless they call `asMarkdown()` from `fumadocs-core/server` and return their Markdown form, like [`TypeLabel`](web/src/components/TypeLabel.tsx). When adding a component, give it a Markdown form, and if pages use it without an import, add it to the components in [`llm.ts`](web/src/lib/llm.ts).
 
 ### `ConfigTabs`
 
