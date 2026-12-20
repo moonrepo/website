@@ -1,7 +1,7 @@
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { asMarkdown } from 'fumadocs-core/server';
 import TOML from 'smol-toml';
 import YAML from 'yaml';
-import { CodeBlock as Code } from '@/components/CodeBlock';
+import { FormatTabs } from '@/components/FormatTabs';
 import HCL, { type HclOptions } from '@/utils/hcl';
 import PKL, { type PklOptions } from '@/utils/pkl';
 
@@ -12,72 +12,68 @@ export interface ConfigTabsProps {
 }
 
 export function ConfigTabs({ comments = {}, config, file }: ConfigTabsProps) {
+	// Components are written as JSX in Markdown, unless they call this
+	asMarkdown();
+
 	return (
-		<Tabs
-			groupId="config-format"
-			items={['YAML', 'JSON', 'TOML', 'HCL', 'PKL']}
-		>
-			<Tab value="JSON">
-				<Code
-					code={injectComments(
-						JSON.stringify(config, null, 2).trim(),
-						comments,
-						'//',
-					)}
-					codeblock={{ title: `${file}.json` }}
-					lang="json"
-				/>
-			</Tab>
-
-			<Tab value="TOML">
-				<Code
-					code={injectComments(TOML.stringify(config).trim(), comments, '#')}
-					codeblock={{ title: `${file}.toml` }}
-					lang="toml"
-				/>
-			</Tab>
-
-			<Tab value="YAML">
-				<Code
-					code={injectComments(
+		<FormatTabs
+			file={file}
+			formats={[
+				{
+					code: injectComments(
 						YAML.stringify(config, {
 							defaultKeyType: 'PLAIN',
 							defaultStringType: 'QUOTE_SINGLE',
 						}).trim(),
 						comments,
 						'#',
-					)}
-					codeblock={{ title: `${file}.yml` }}
-					lang="yaml"
-				/>
-			</Tab>
-
-			<Tab value="HCL">
-				<Code
-					code={injectComments(
+					),
+					ext: 'yml',
+					label: 'YAML',
+					lang: 'yaml',
+				},
+				{
+					code: injectComments(
+						JSON.stringify(config, null, 2).trim(),
+						comments,
+						'//',
+					),
+					ext: 'json',
+					label: 'JSON',
+					lang: 'json',
+				},
+				{
+					code: injectComments(TOML.stringify(config).trim(), comments, '#'),
+					ext: 'toml',
+					label: 'TOML',
+					lang: 'toml',
+				},
+				{
+					code: injectComments(
 						HCL.stringify(config, getHclOptions(file)).trim(),
 						comments,
 						'#',
 						'Note: We built a custom HCL formatter and this syntax may not be 100% accurate!',
-					)}
-					codeblock={{ title: `${file}.hcl` }}
-					lang="hcl"
-				/>
-			</Tab>
-
-			<Tab value="PKL">
-				<Code
-					code={injectComments(
+					),
+					ext: 'hcl',
+					label: 'HCL',
+					lang: 'hcl',
+				},
+				{
+					code: injectComments(
 						PKL.stringify(config, getPklOptions(file)).trim(),
 						comments,
 						'//',
 						'Note: We built a custom PKL formatter and this syntax may not be 100% accurate!',
-					)}
-					codeblock={{ title: `${file}.pkl` }}
-					lang="pkl"
-				/>
-			</Tab>
-		</Tabs>
+					),
+					ext: 'pkl',
+					label: 'PKL',
+					lang: 'pkl',
+				},
+			]}
+			groupId="config-format"
+			name={`${file}.config`}
+		/>
 	);
 }
 

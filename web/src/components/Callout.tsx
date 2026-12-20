@@ -1,4 +1,5 @@
 import { caps } from '@titon/ui/layout/styles';
+import { asMarkdown, md } from 'fumadocs-core/server';
 import type { CalloutType } from 'fumadocs-ui/components/callout';
 import {
 	CircleAlert,
@@ -22,6 +23,23 @@ const kinds: Record<Kind, { icon: LucideIcon; label: string }> = {
 	error: { icon: CircleAlert, label: 'Error' },
 };
 
+/** GitHub alerts, for Markdown. There isn't one for success. */
+const alerts: Record<Kind, string> = {
+	info: 'NOTE',
+	idea: 'TIP',
+	success: 'TIP',
+	warning: 'WARNING',
+	error: 'CAUTION',
+};
+
+async function renderAlert(kind: Kind, title: ReactNode, children: ReactNode) {
+	const body = (await md`${children}`).trim();
+
+	return title
+		? md.linePrefix('> ')`[!${alerts[kind]}]\n**${title}**\n\n${body}`
+		: md.linePrefix('> ')`[!${alerts[kind]}]\n${body}`;
+}
+
 function resolveKind(type: CalloutType | 'tip' = 'info'): Kind {
 	if (type === 'warn') return 'warning';
 	if (type === 'tip') return 'idea';
@@ -44,6 +62,11 @@ export function Callout({
 	...props
 }: CalloutProps) {
 	const kind = resolveKind(type);
+
+	if (asMarkdown()) {
+		return renderAlert(kind, title, children);
+	}
+
 	const { icon: Icon, label } = kinds[kind];
 
 	return (

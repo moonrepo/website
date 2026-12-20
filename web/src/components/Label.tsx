@@ -1,4 +1,5 @@
 import { capsSm } from '@titon/ui/layout/styles';
+import { asMarkdown } from 'fumadocs-core/server';
 import { cn } from '@/lib/cn';
 
 export type LabelVariant = 'failure' | 'info' | 'success' | 'warning';
@@ -18,6 +19,10 @@ export interface LabelProps {
 
 /** A small inline badge, like the language support tiers in blog posts. */
 export function Label({ className, text, variant }: LabelProps) {
+	if (asMarkdown()) {
+		return <strong>{text}</strong>;
+	}
+
 	return (
 		<span
 			className={cn(

@@ -1,7 +1,7 @@
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { asMarkdown } from 'fumadocs-core/server';
 import TOML from 'smol-toml';
 import YAML from 'yaml';
-import { CodeBlock as Code } from '@/components/CodeBlock';
+import { FormatTabs } from '@/components/FormatTabs';
 
 // Maps with user-defined keys (OS names, architectures, executables, etc),
 // whose keys proto doesn't convert to kebab-case
@@ -81,34 +81,37 @@ export function SchemaTabs({
 		unknown
 	>;
 
+	// Components are written as JSX in Markdown, unless they call this
+	asMarkdown();
+
 	return (
-		<Tabs groupId="schema-format" items={['TOML', 'JSON', 'YAML']}>
-			<Tab value="TOML">
-				<Code
-					code={formatToml(tomlConfig)}
-					codeblock={{ title: `${file}.toml` }}
-					lang="toml"
-				/>
-			</Tab>
-
-			<Tab value="JSON">
-				<Code
-					code={JSON.stringify(config, null, 2).trim()}
-					codeblock={{ title: `${file}.json` }}
-					lang="json"
-				/>
-			</Tab>
-
-			<Tab value="YAML">
-				<Code
-					code={YAML.stringify(config, {
+		<FormatTabs
+			file={file}
+			formats={[
+				{
+					code: formatToml(tomlConfig),
+					ext: 'toml',
+					label: 'TOML',
+					lang: 'toml',
+				},
+				{
+					code: JSON.stringify(config, null, 2).trim(),
+					ext: 'json',
+					label: 'JSON',
+					lang: 'json',
+				},
+				{
+					code: YAML.stringify(config, {
 						defaultKeyType: 'PLAIN',
 						defaultStringType: 'QUOTE_SINGLE',
-					}).trim()}
-					codeblock={{ title: `${file}.yaml` }}
-					lang="yaml"
-				/>
-			</Tab>
-		</Tabs>
+					}).trim(),
+					ext: 'yaml',
+					label: 'YAML',
+					lang: 'yaml',
+				},
+			]}
+			groupId="schema-format"
+			name={`${file}.*`}
+		/>
 	);
 }
