@@ -5,7 +5,7 @@ export const SITE_URL = 'https://titon.dev';
 export const SITE_DESCRIPTION =
 	'Productivity tooling for developers and monorepos, from the build system Moon, to the toolchain manager Proto.';
 
-const TWITTER_HANDLE = '@tothemoonrepo';
+const TWITTER_HANDLE = '@titontech';
 
 const DEFAULT_IMAGE = '/images/social.png';
 
