@@ -7,7 +7,6 @@ import { cn } from '@titon/ui/utils/cn';
 import { flattenTree } from 'fumadocs-core/page-tree';
 import {
 	DocsBody,
-	DocsDescription,
 	DocsPage,
 	PageBreadcrumb,
 } from 'fumadocs-ui/layouts/docs/page';
@@ -15,9 +14,15 @@ import { Suspense, use } from 'react';
 import { PageActions } from '@/components/PageActions';
 import { readingMinutes } from '@/lib/blog';
 import { productClients } from '@/lib/collections';
-import { excerpt, seo } from '@/lib/meta';
-import { isProduct, PRODUCTS, type Product } from '@/lib/products';
-import { productSources } from '@/lib/source';
+import { breadcrumbsJsonLd } from '@/lib/jsonLd';
+import { apiDescription, excerpt, seo } from '@/lib/meta';
+import {
+	isProduct,
+	LANDING_PRODUCTS,
+	PRODUCTS,
+	type Product,
+} from '@/lib/products';
+import { type ProductSource, productSources } from '@/lib/source';
 import { getMdxComponents } from '@/mdxComponents';
 
 // Renders the `docs` and `api` sections of a product, for example,
@@ -40,8 +45,9 @@ export const Route = createFileRoute('/$product/_docs/$')({
 		loaderData
 			? seo({
 					title: docsTitle(loaderData.title, loaderData.product),
-					description: loaderData.description ?? loaderData.excerpt,
+					description: loaderData.description,
 					path: loaderData.url,
+					jsonLd: breadcrumbsJsonLd(loaderData.breadcrumbs),
 				})
 			: {},
 });
@@ -73,22 +79,69 @@ const serverLoader = createServerFn({
 			throw notFound({ routeId: '/$product' });
 		}
 
+		const text = await page.data.getText('processed');
+		const name = PRODUCTS[product].title;
+		const isApi = slugs[0] === 'api';
+
 		return {
 			product,
 			title: page.data.title,
-			description: page.data.description,
-			// Only for search engines, when the page has no description
-			excerpt:
-				excerpt(await page.data.getText('processed')) ??
-				PRODUCTS[product].description,
+			// Only for search engines, as the page starts with its own introduction
+			description:
+				page.data.description ??
+				(isApi && slugs.length > 1
+					? apiDescription(text, page.data.title, name)
+					: excerpt(text)) ??
+				(isApi
+					? `API reference of every type in ${name} configuration, with their settings, defaults, and descriptions.`
+					: PRODUCTS[product].description),
+			breadcrumbs: getBreadcrumbs(source, product, slugs),
 			minutes: readingMinutes(await page.data.getText('raw')),
 			path: page.path,
 			url: page.url,
 		};
 	});
 
+// The product, its section, and the pages that the page is nested in
+function getBreadcrumbs(
+	source: ProductSource,
+	product: Product,
+	slugs: string[],
+) {
+	const { title } = PRODUCTS[product];
+	const hasLanding = LANDING_PRODUCTS.includes(product);
+	const breadcrumbs: { name: string; path: string }[] = [
+		{ name: title, path: hasLanding ? `/${product}` : `/${product}/docs` },
+	];
+
+	for (let length = 1; length <= slugs.length; length++) {
+		const page = source.getPage(slugs.slice(0, length));
+
+		// Without a landing page, the product links to its docs already
+		if (!page || (length === 1 && slugs[0] === 'docs' && !hasLanding)) {
+			continue;
+		}
+
+		breadcrumbs.push({
+			name:
+				length > 1
+					? page.data.title
+					: slugs[0] === 'api'
+						? 'API reference'
+						: 'Documentation',
+			path: page.url,
+		});
+	}
+
+	return breadcrumbs;
+}
+
 function docsTitle(title: string, product: Product) {
 	const name = PRODUCTS[product].title;
+
+	if (title === 'Index') {
+		return `API reference - ${name}`;
+	}
 
 	return title === name ? `${name} docs` : `${title} - ${name}`;
 }
@@ -102,8 +155,7 @@ function Page() {
 }
 
 function Content() {
-	const { description, minutes, path, product, title, url } =
-		Route.useLoaderData();
+	const { minutes, path, product, title, url } = Route.useLoaderData();
 	const page = productClients[product].getPage(path);
 
 	if (!page) {
@@ -133,7 +185,6 @@ function Content() {
 						url={url}
 					/>
 				</div>
-				<DocsDescription className="mb-0">{description}</DocsDescription>
 			</div>
 			<DocsBody>
 				<MDX components={getMdxComponents()} />

@@ -17,6 +17,7 @@ import { PageActions } from '@/components/PageActions';
 import { type BlogPost, findPost, getListedPosts } from '@/lib/blog';
 import { loadAllBlogPosts } from '@/lib/blogPosts';
 import { blogClient } from '@/lib/collections';
+import { blogPostJsonLd } from '@/lib/jsonLd';
 import { seo } from '@/lib/meta';
 import { blogSource } from '@/lib/source';
 import { getMdxComponents } from '@/mdxComponents';
@@ -47,6 +48,7 @@ export const Route = createFileRoute('/blog/$')({
 				'article:published_time':
 					post.date && new Date(post.date).toISOString(),
 			},
+			jsonLd: blogPostJsonLd(post),
 		});
 	},
 });

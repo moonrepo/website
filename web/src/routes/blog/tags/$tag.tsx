@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { BlogBackLink, BlogCards, BlogSidebar } from '@/components/blog';
 import { BlogLayout, blogColumn } from '@/components/blog/layout';
-import { getTagPosts } from '@/lib/blog';
+import { getTagPosts, isTagIndexed } from '@/lib/blog';
 import { loadBlogPosts } from '@/lib/blogPosts';
 import { seo } from '@/lib/meta';
 
@@ -14,6 +14,7 @@ export const Route = createFileRoute('/blog/tags/$tag')({
 			title: `Posts tagged “${loaderData?.tag.name ?? params.tag}”`,
 			description: `Titon blog posts tagged “${loaderData?.tag.name ?? params.tag}”.`,
 			path: loaderData?.tag.url ?? `/blog/tags/${params.tag}`,
+			noindex: !isTagIndexed(loaderData?.posts.length ?? 0),
 		}),
 });
 

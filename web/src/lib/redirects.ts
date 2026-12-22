@@ -31,6 +31,9 @@ const MOON_COMMANDS = [
 	'init',
 	'layout-graph',
 	'mcp',
+	'migrate',
+	'migrate/v2',
+	'migrate/v3',
 	'overview',
 	'project',
 	'project-graph',
@@ -91,6 +94,7 @@ const PROTO_COMMANDS = [
 	'diagnose',
 	'exec',
 	'install',
+	'lock',
 	'mcp',
 	'outdated',
 	'pin',
@@ -137,6 +141,7 @@ export const REDIRECTS: Record<string, string> = {
 	'/docs/create-task': '/moon/docs/start/tasks',
 	'/docs/run-task': '/moon/docs/start/run',
 	'/docs/migrate/2.0': '/moon/docs/guides/migrate/2.0',
+	'/docs/migrate/3.0': '/moon/docs/guides/migrate/3.0',
 	'/docs/cheat-sheet': '/moon/docs/guides/recipes',
 	'/docs/env-vars': '/moon/docs/advanced/env-vars',
 
@@ -186,7 +191,7 @@ export const REDIRECTS: Record<string, string> = {
 	'/docs/guides/debug-task': '/moon/docs/skills/debug-task',
 	'/docs/guides/extensions': '/moon/docs/extension',
 	'/docs/guides/git-hooks': '/moon/docs/guides/vcs-hooks',
-	'/docs/guides/wasm-plugins': '/wasm',
+	'/docs/guides/wasm-plugins': '/wasm/docs',
 	'/docs/guides/javascript/bun-handbook':
 		'/moon/docs/toolchains/javascript/bun',
 	'/docs/guides/javascript/deno-handbook':

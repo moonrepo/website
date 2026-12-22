@@ -39,6 +39,9 @@ export const PRODUCT_THEMES: Partial<Record<Product, ProductTheme>> = {
 	proto: 'proto',
 };
 
+// Products with a landing page at `/<product>`. Others redirect to their docs.
+export const LANDING_PRODUCTS: Product[] = ['moon', 'proto', 'schematic'];
+
 export interface ChangelogRepo {
 	owner: string;
 	repo: string;

@@ -7,6 +7,7 @@ import { type Components, toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { ChangelogTimeline } from '@/components/changelog';
 import { type ChangelogContent, loadChangelog } from '@/lib/changelog';
+import { unpackHast } from '@/lib/hast';
 import { seo } from '@/lib/meta';
 import { isProduct, PRODUCTS } from '@/lib/products';
 import { getMdxComponents } from '@/mdxComponents';
@@ -98,7 +99,7 @@ function Page() {
 				entries={entries.map(({ content, date, ...entry }) => ({
 					...entry,
 					date: date ? new Date(date) : undefined,
-					body: toJsxRuntime(content as ChangelogContent, {
+					body: toJsxRuntime(unpackHast(content) as ChangelogContent, {
 						components: getMdxComponents() as Components,
 						Fragment,
 						jsx,
