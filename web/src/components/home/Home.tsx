@@ -570,6 +570,19 @@ function Faq() {
 		<FaqBlock
 			questions={[
 				{
+					question: 'What happened to moonrepo?',
+					answer: (
+						<>
+							moonrepo is now Titon. The company has a new name and website, but
+							Moon and Proto are the same tools, by the same team.{' '}
+							<a className={link} href="/blog/titon">
+								Read the announcement
+							</a>
+							.
+						</>
+					),
+				},
+				{
 					question: 'Do I need both Moon and Proto?',
 					answer: (
 						<>

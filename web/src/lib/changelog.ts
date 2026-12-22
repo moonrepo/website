@@ -5,6 +5,7 @@ import type { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
+import { type HastNode, packHast } from '@/lib/hast';
 import {
 	CHANGELOG_REPOS,
 	type ChangelogRepo,
@@ -13,22 +14,13 @@ import {
 
 export type ChangelogContent = Parameters<typeof toJsxRuntime>[0];
 
-/** a serializable `ChangelogContent`, to send from the server */
-export interface ChangelogNode {
-	children?: ChangelogNode[];
-	properties?: Record<
-		string,
-		boolean | number | string | (number | string)[] | null | undefined
-	>;
-	tagName?: string;
-	type: string;
-	value?: string;
-}
-
 export interface ChangelogPage {
 	entries: {
-		/** release notes, rendered with the docs' MDX components on the client */
-		content: ChangelogNode;
+		/**
+		 * release notes, packed with `packHast()`, and rendered with the docs' MDX
+		 * components on the client
+		 */
+		content: string;
 		date?: string;
 		id: string;
 		title: string;
@@ -61,16 +53,11 @@ function shiftHeadings(root: ChangelogContent) {
 	}
 }
 
-async function renderMarkdown(content: string): Promise<ChangelogNode> {
+async function renderMarkdown(content: string): Promise<string> {
 	const root = await processor.run(processor.parse(content));
 	shiftHeadings(root);
 
-	// Positions aren't needed for rendering, and would double the payload
-	return JSON.parse(
-		JSON.stringify(root, (key, value) =>
-			key === 'position' ? undefined : value,
-		),
-	);
+	return packHast(root as HastNode);
 }
 
 // Release notes are followed by cargo-dist's install and download
@@ -82,7 +69,8 @@ function stripReleaseBoilerplate(content: string): string {
 		.trim();
 }
 
-const PER_PAGE = 20;
+// Release notes can be long, so keep pages small
+const PER_PAGE = 10;
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -154,9 +142,9 @@ interface Releases {
 // and don't skip or repeat releases when a new one is published
 const releases = new Map<string, CacheEntry<Releases>>();
 
-const rendered = new WeakMap<Release, Promise<ChangelogNode>>();
+const rendered = new WeakMap<Release, Promise<string>>();
 
-function renderRelease(release: Release): Promise<ChangelogNode> {
+function renderRelease(release: Release): Promise<string> {
 	let result = rendered.get(release);
 
 	if (!result) {

@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
+import { readLastModified } from './scripts/readLastModified.ts';
 import * as sourceConfig from './source.config.ts';
 import { CHANGELOG_REPOS } from './src/lib/products.ts';
 import { REDIRECTS } from './src/lib/redirects.ts';
@@ -69,6 +70,9 @@ export default defineConfig({
 	resolve: {
 		noExternal: fumadocsDeps,
 		tsconfigPaths: true,
+	},
+	define: {
+		LAST_MODIFIED: JSON.stringify(readLastModified()),
 	},
 	build: {
 		rolldownOptions: {

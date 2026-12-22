@@ -157,6 +157,14 @@ export function getTags(posts: BlogPost[]): (BlogTag & { count: number })[] {
 	return Array.from(tags.values()).sort((a, b) => b.count - a.count);
 }
 
+// Pages of tags with fewer posts have little to offer over the posts themselves
+const MIN_INDEXED_POSTS = 3;
+
+/** whether search engines should index the page of a tag with this many posts */
+export function isTagIndexed(count: number): boolean {
+	return count >= MIN_INDEXED_POSTS;
+}
+
 /** a tag and its posts, `undefined` when no post has it */
 export function getTagPosts(posts: BlogPost[], slug: string) {
 	const key = decode(slug);

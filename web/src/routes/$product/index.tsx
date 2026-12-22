@@ -25,10 +25,32 @@ export const Route = createFileRoute('/$product/')({
 			? seo({
 					title: `${PRODUCTS[product].title} - ${PRODUCTS[product].description}`,
 					description: PRODUCTS[product].description,
+					...LANDING_META[product],
 					path: `/${product}`,
 				})
 			: {},
 });
+
+// Longer than the products' descriptions, which are also shown in menus
+const LANDING_META: Partial<
+	Record<Product, { title: string; description: string }>
+> = {
+	moon: {
+		title: 'Moon - Monorepo build system and task runner',
+		description:
+			'Moon is an open source, Rust-powered build system and task runner for monorepos in any language. Made by Titon, formerly moonrepo.',
+	},
+	proto: {
+		title: 'Proto - Version manager for Node.js, Python, Go, and more',
+		description:
+			'Proto is an open source, Rust-powered version manager for every language, with one CLI and one config file. Made by Titon, formerly moonrepo.',
+	},
+	schematic: {
+		title: 'Schematic - Layered configuration and schemas for Rust',
+		description:
+			'Schematic is a Rust library to load, merge, and validate layered configuration, and to generate JSON schemas and TypeScript types from the same structs.',
+	},
+};
 
 const LANDING_PAGES: Partial<Record<Product, ComponentType>> = {
 	moon: MoonHome,

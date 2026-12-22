@@ -21,6 +21,8 @@ export const Route = createFileRoute('/llms.mdx/$product/$')({
 				return new Response(await getLlmText(page), {
 					headers: {
 						'Content-Type': 'text/markdown',
+						// A copy of the page, which is the one to show in search results
+						'X-Robots-Tag': 'noindex',
 					},
 				});
 			},
