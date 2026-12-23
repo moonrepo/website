@@ -169,6 +169,8 @@ struct AppConfig {}
 Schematic is powered entirely by [serde](https://serde.rs), and supports the following formats:
 
 - JSON - Uses `serde_json` and requires the `json` Cargo feature.
+- JSON-LD - Uses `serde_json` and requires the `json` Cargo feature. Loads `.jsonld` files, but only
+  once you register the format with your vocabulary IRI ([learn more](#json-ld)).
 - Pkl - Uses `rpkl` and requires the `pkl` Cargo feature.
 - RON - Uses `ron` and requires the `ron` Cargo feature.
 - TOML - Uses `toml` and requires the `toml` Cargo feature.
@@ -178,7 +180,86 @@ Schematic is powered entirely by [serde](https://serde.rs), and supports the fol
 
 None of these formats are enabled by default, so enable the feature of each format you load. A
 source without a format to parse it fails to load, with an error naming the feature its extension
-needs.
+needs, if that feature isn't enabled. For a `.jsonld` source, the error also explains that the format
+has to be registered, as enabling the feature isn't enough.
+
+### JSON-LD
+
+[JSON-LD](https://json-ld.org) documents have a `@context` that maps their keys to IRIs, so the same
+setting can be written under different names. Schematic uses the context to work out which setting
+each key refers to, and reads the values as plain JSON.
+
+A setting's IRI is a vocabulary IRI that you choose, followed by the setting's name (after any
+`rename` or `rename_all`), at every level of nesting. Only your application knows that vocabulary, so the format isn't registered automatically.
+Create a [`JsonLdFormat`](https://docs.rs/schematic/latest/schematic/struct.JsonLdFormat.html) with
+it, and register the format with
+[`ConfigLoader::add_format()`](https://docs.rs/schematic/latest/schematic/struct.ConfigLoader.html#method.add_format).
+The IRI is prepended as-is, so it should normally end in `#` or `/`.
+
+```rust
+use schematic::{ConfigLoader, JsonLdFormat};
+
+let mut loader = ConfigLoader::<AppConfig>::new();
+loader.add_format(JsonLdFormat::new("https://example.com/config#"));
+loader.file("path/to/config.jsonld")?;
+```
+
+The following document then sets `port` through a term, `secure` through a prefix, and
+`allowed_hosts` by its own name.
+
+```json
+{
+  "@context": {
+    "cfg": "https://example.com/config#",
+    "listen": "port"
+  },
+  "listen": 8080,
+  "cfg:secure": false,
+  "allowed_hosts": ["example.com"]
+}
+```
+
+#### Remote contexts
+
+A `@context` can also be a URL, but contexts are never fetched. Preload the document of each URL with
+[`JsonLdFormat::with_context()`](https://docs.rs/schematic/latest/schematic/struct.JsonLdFormat.html#method.with_context),
+which accepts a `serde_json::Value` that's an object with a `@context`. The URL must match the one in
+the config file exactly, and a URL that isn't registered is an error.
+
+```rust
+use serde_json::json;
+
+let format = JsonLdFormat::new("https://example.com/config#").with_context(
+	"https://example.com/context.jsonld",
+	json!({
+		"@context": { "listen": "port" },
+	}),
+);
+
+loader.add_format(format);
+```
+
+```json
+{
+  "@context": "https://example.com/context.jsonld",
+  "listen": 8080
+}
+```
+
+#### Limitations
+
+This is a basic subset of JSON-LD, not a conforming processor:
+
+- Only keys are resolved. Values stay as written, so `"a"` isn't the same as `["a"]`.
+- A context supports terms, prefixes, and `@vocab`. An unsupported keyword or feature, like `@graph`
+  or `@base`, is an error rather than being ignored.
+- `@id` and `@type` are passed through as keys, without resolving their values. They're unknown fields
+  unless your config declares them, like with `#[setting(rename = "@id")]`.
+- A key from another vocabulary keeps its full IRI, like `https://schema.org/name`, so it's treated as
+  an unknown field, and never mistaken for a setting.
+- The keys of a map are resolved as well, so one that matches a term is renamed. To keep them as
+  written, define a term for the map's setting with `"@container": "@index"`, or with
+  `"@type": "@json"` to keep everything within it.
 
 ## Cargo features
 
@@ -187,7 +268,7 @@ The following Cargo features are available:
 - `config` (default) - Enables configuration support (all the above stuff).
 - `env` (default) - Enables environment variables for settings.
 - `extends` (default) - Enables configs to extend other configs.
-- `json` - Enables JSON.
+- `json` - Enables JSON, and the [JSON-LD](#json-ld) format, which must also be registered.
 - `pkl` - Enables Pkl.
 - `ron` - Enables RON.
 - `toml` - Enables TOML.
