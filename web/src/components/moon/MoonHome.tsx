@@ -315,7 +315,7 @@ function Positioning() {
 				},
 				{
 					title: 'Simply perfect: Moon',
-					body: 'A real dependency graph, caching, and pinned toolchains, configured in a few lines next to the code they describe. Adopt it one project at a time.',
+					body: 'Easy workspace, project, and task configuration. Task inheritance to avoid duplication. Toolchains to ensure consistent tooling versions. And much more!',
 				},
 				{
 					title: 'Too complex: Bazel-style build systems',
@@ -597,7 +597,7 @@ function Toolbox() {
 		{
 			icon: <UserRoundCog className="fill-current" />,
 			title: 'Code owners',
-			body: 'Declare owners per project, and Moon keeps CODEOWNERS in sync.',
+			body: <>Declare owners per project, and Moon keeps <code className={code}>CODEOWNERS</code> in sync.</>,
 		},
 		{
 			icon: <GitCommitHorizontal />,
@@ -706,7 +706,7 @@ function Adopt() {
 	return (
 		<StepsBlock
 			subtitle="Moon works alongside your package manager's workspaces and your existing
-				scripts. Bring one project over, or let a migration extension do most of
+				scripts. Incrementally migrate project by project, or let a migration extension do most of
 				the work."
 			title="Start with one project. Keep everything else."
 		>
@@ -833,7 +833,7 @@ export function MoonHome() {
 			<Facts />
 			<Hatch />
 
-			<HeadingBlock title="Structure without the ceremony" />
+			<HeadingBlock title="First class developer experience" />
 			<Divider />
 			<Positioning />
 			<Divider />
