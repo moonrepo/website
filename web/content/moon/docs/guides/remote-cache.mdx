@@ -89,8 +89,9 @@ Depot, follow these steps:
 - Add the token as a `DEPOT_TOKEN` environment variable to your Moon pipelines
 
 Once these steps have been completed, you can enable remote caching in Moon with the following
-configuration. If your Depot account has more than 1 organization, you'll need to set the
-`X-Depot-Org` header.
+configuration. The `X-Depot-Org` header is only required when authenticating with a user token, and
+you belong to more than 1 organization. Organization tokens, like the one created above, don't need
+it.
 
 <ConfigTabs
   file=".moon/workspace"
