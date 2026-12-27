@@ -597,7 +597,12 @@ function Toolbox() {
 		{
 			icon: <UserRoundCog className="fill-current" />,
 			title: 'Code owners',
-			body: <>Declare owners per project, and Moon keeps <code className={code}>CODEOWNERS</code> in sync.</>,
+			body: (
+				<>
+					Declare owners per project, and Moon keeps{' '}
+					<code className={code}>CODEOWNERS</code> in sync.
+				</>
+			),
 		},
 		{
 			icon: <GitCommitHorizontal />,
