@@ -449,11 +449,10 @@ function ContinuousIntegration() {
 			linkLabel="Run Proto in CI"
 			subtitle={
 				<>
-					On GitHub Actions,{' '}
-					<code className={code}>titon/setup-toolchain</code> installs Proto,
-					restores its store from the cache, and installs every pinned tool. One
-					step replaces a setup action per language, and CI runs the versions
-					your team runs locally.
+					On GitHub Actions, <code className={code}>titon/setup-toolchain</code>{' '}
+					installs Proto, restores its store from the cache, and installs every
+					pinned tool. One step replaces a setup action per language, and CI
+					runs the versions your team runs locally.
 				</>
 			}
 			title="One setup step for every language"

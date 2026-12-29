@@ -15,8 +15,7 @@ const actionClassName = buttonClassName({
 	variant: 'secondary',
 });
 
-const CONTENT_URL =
-	'https://github.com/titon/website/blob/master/web/content';
+const CONTENT_URL = 'https://github.com/titon/website/blob/master/web/content';
 
 export interface PageActionsProps {
 	className?: string;
