@@ -8,7 +8,7 @@ import { PRODUCTS, type Product } from '@/lib/products';
 import { BLOG_FEED_PATH } from '@/lib/rss';
 
 export const DISCORD_URL = 'https://discord.gg/qCh9MEynv2';
-export const GITHUB_URL = 'https://github.com/moonrepo';
+export const GITHUB_URL = 'https://github.com/titon';
 export const X_URL = 'https://x.com/titontech';
 
 const SECTIONS = {

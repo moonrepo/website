@@ -519,7 +519,7 @@ steps:
   - uses: 'actions/checkout@v4'
     with:
       fetch-depth: 0
-  - uses: 'moonrepo/setup-toolchain@v0'
+  - uses: 'titon/setup-toolchain@v0'
   - run: 'moon ci'
 					}`}
 						lang="yaml"
@@ -561,7 +561,7 @@ function Agents() {
 			figure={
 				<Figure caption="Teach your agent Moon" className="w-full">
 					<div className={cn(codeBox, 'overflow-x-auto p-4')}>
-						<Prompt>npx skills add moonrepo/moon --skill debug-task</Prompt>
+						<Prompt>npx skills add titon/moon --skill debug-task</Prompt>
 						<div className="whitespace-nowrap text-graphite-700 dark:text-paper-50">
 							<span className="text-moon dark:text-moon-400">
 								&gt; /debug-task
@@ -680,7 +680,7 @@ function InstallTabs() {
 		{
 			value: 'npm',
 			label: 'npm',
-			command: 'npm install --save-dev @moonrepo/cli',
+			command: 'npm install --save-dev @titontech/moon',
 		},
 	];
 
@@ -755,7 +755,7 @@ function OpenSource() {
 	return (
 		<HorizontalCtaBlock
 			primaryAction={
-				<ButtonLink href="https://github.com/moonrepo/moon">
+				<ButtonLink href="https://github.com/titon/moon">
 					<BrandIcon className="mr-3 size-5" icon={siGithub} />
 					View on GitHub
 				</ButtonLink>

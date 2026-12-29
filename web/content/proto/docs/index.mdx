@@ -131,7 +131,7 @@ Proto's repository provides a Nix flake for Linux (x64 and ARM64) and macOS on A
 Proto from the flake without installing it:
 
 ```shell
-$ nix run github:moonrepo/proto -- --version
+$ nix run github:titon/proto -- --version
 ```
 
 Or, for a flake-based NixOS or home-manager configuration, add Proto as an input, and use its
@@ -139,7 +139,7 @@ Or, for a flake-based NixOS or home-manager configuration, add Proto as an input
 
 ```nix title="flake.nix"
 {
-  inputs.proto.url = "github:moonrepo/proto";
+  inputs.proto.url = "github:titon/proto";
 
   outputs = { nixpkgs, proto, ... }: {
     # Somewhere in your configuration
@@ -154,7 +154,7 @@ activation](<./(fundamentals)/workflows.mdx#shell-activation>)) to put them on y
 
 ### Manual download
 
-Every release is published to [GitHub releases](https://github.com/moonrepo/proto/releases), as an
+Every release is published to [GitHub releases](https://github.com/titon/proto/releases), as an
 archive per target (`proto_cli-<target>.tar.xz`, or `.zip` on Windows), with a `.sha256` checksum
 file alongside it. Download and extract the archive for your platform, move `proto` and
 `proto-shim` into `~/.proto/bin`, and run [`proto setup`](./commands/setup.mdx) to configure your
@@ -267,7 +267,7 @@ Then add `$PROTO_HOME/shims` and `$PROTO_HOME/bin` to `PATH` yourself.
 ### Setup continuous integration
 
 CI machines need Proto too. On GitHub Actions, the
-[`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain) action installs Proto,
+[`titon/setup-toolchain`](https://github.com/titon/setup-toolchain) action installs Proto,
 and caches the store between runs. With other providers, use the install script. See the
 [CI guide](./guides/ci.mdx) for complete workflows.
 

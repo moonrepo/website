@@ -167,7 +167,7 @@ CI machines need the same tools as everyone else, and the same [`.prototools`](<
 gets them there. Configurations are [trusted automatically](<../(fundamentals)/trust.mdx#automatically-trusted>)
 in CI, as there's no one around to run [`proto trust`](../commands/trust.mdx).
 
-On GitHub Actions, the [`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain)
+On GitHub Actions, the [`titon/setup-toolchain`](https://github.com/titon/setup-toolchain)
 action installs Proto, puts it on `PATH`, and caches the store between runs. With `auto-install`
 enabled, it also runs [`proto install`](../commands/install.mdx):
 
@@ -177,7 +177,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: moonrepo/setup-toolchain@v0
+      - uses: titon/setup-toolchain@v0
         with:
           auto-install: true
       - run: pnpm install

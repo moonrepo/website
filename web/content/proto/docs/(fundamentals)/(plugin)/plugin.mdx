@@ -133,7 +133,7 @@ download-url = "https://github.com/casey/just/releases/download/{version}/{downl
 ```
 
 Proto doesn't interpret the schema itself. Instead, it loads a built-in WASM plugin that reads
-schemas, from the [moonrepo/plugins](https://github.com/moonrepo/plugins) repository, and passes
+schemas, from the [titon/plugins](https://github.com/titon/plugins) repository, and passes
 your parsed schema to it as configuration. A schema plugin is therefore downloaded, cached, and
 sandboxed exactly like a WASM plugin, and behaves the same from the outside.
 
@@ -252,7 +252,7 @@ auth = true
 default = true
 ```
 
-The built-in `ghcr.io/moonrepo` registry is always first in the list, and registries you configure
+The built-in `ghcr.io/titon` registry is always first in the list, and registries you configure
 are appended after it. They're used in 2 ways:
 
 - **Image only locators** - A `registry://` locator without a host, like
@@ -269,7 +269,7 @@ is pulled from that host, using the matching registry's `auth` setting when one 
 
 ### Mirroring built-in plugins
 
-Built-in plugins are pulled from the `ghcr.io/moonrepo` registry. If your network can't reach
+Built-in plugins are pulled from the `ghcr.io/titon` registry. If your network can't reach
 `ghcr.io`, mirror them to your own registry, and point Proto to it with the
 `PROTO_BUILTIN_REGISTRY_HOST` and `PROTO_BUILTIN_REGISTRY_NAMESPACE` environment variables (and
 `PROTO_BUILTIN_REGISTRY_AUTH=true` to authenticate). Or set `PROTO_PLUGINS_USE_URL_DIST=true` to

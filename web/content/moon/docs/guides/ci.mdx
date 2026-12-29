@@ -99,9 +99,9 @@ can tell a misconfigured task from a mistyped target. To run them anyway, pass `
 
 The following examples can be referenced for setting up Moon and its CI workflow in popular
 providers. For GitHub, we're using our
-[`setup-toolchain` action](https://github.com/moonrepo/setup-toolchain) to install Proto and Moon.
+[`setup-toolchain` action](https://github.com/titon/setup-toolchain) to install Proto and Moon.
 For other providers, the examples assume Moon is already available, for example by installing it
-with [Proto](/proto/docs), or by adding `@moonrepo/cli` as a development dependency and running it
+with [Proto](/proto/docs), or by adding `@titontech/moon` as a development dependency and running it
 through your package manager (`yarn moon ci`).
 
 <Tabs groupId="ci-env" items={['GitHub', 'Buildkite', 'CircleCI', 'TravisCI']}>
@@ -123,7 +123,7 @@ jobs:
         with:
           fetch-depth: 0
           filter: "blob:none"
-      - uses: "moonrepo/setup-toolchain@v0"
+      - uses: "titon/setup-toolchain@v0"
       - run: "moon ci"
 ```
 
@@ -369,7 +369,7 @@ to the [Renovate guide](./renovate.mdx) for setup.
 ## Reporting run results
 
 If you're using GitHub Actions as your CI provider, we suggest using our
-[`moonrepo/run-report-action`](https://github.com/marketplace/actions/moon-ci-run-reports). This
+[`titon/moon-run-report`](https://github.com/marketplace/actions/moon-ci-run-reports). This
 action reports the results of a [`moon ci`](../commands/ci.mdx) run to a pull request as a comment
 and workflow summary. If your job uses a build matrix, pass it with the `matrix` input, otherwise
 the comments of each matrix job overwrite each other.
@@ -383,7 +383,7 @@ jobs:
     steps:
       # ...
       - run: "moon ci"
-      - uses: "moonrepo/run-report-action@v1"
+      - uses: "titon/moon-run-report@v2"
         if: success() || failure()
         with:
           access-token: ${{ secrets.GITHUB_TOKEN }}

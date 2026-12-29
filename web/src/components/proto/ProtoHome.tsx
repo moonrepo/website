@@ -398,7 +398,7 @@ function WorkflowDiff() {
 		{ change: 'remove', text: '  - uses: actions/setup-go@v5' },
 		{ change: 'remove', text: '    with:' },
 		{ change: 'remove', text: "      go-version: '1.25'" },
-		{ change: 'add', text: '  - uses: moonrepo/setup-toolchain@v0' },
+		{ change: 'add', text: '  - uses: titon/setup-toolchain@v0' },
 		{ change: 'add', text: '    with:' },
 		{ change: 'add', text: '      auto-install: true' },
 	];
@@ -450,7 +450,7 @@ function ContinuousIntegration() {
 			subtitle={
 				<>
 					On GitHub Actions,{' '}
-					<code className={code}>moonrepo/setup-toolchain</code> installs Proto,
+					<code className={code}>titon/setup-toolchain</code> installs Proto,
 					restores its store from the cache, and installs every pinned tool. One
 					step replaces a setup action per language, and CI runs the versions
 					your team runs locally.
@@ -959,7 +959,7 @@ function OpenSource() {
 	return (
 		<HorizontalCtaBlock
 			primaryAction={
-				<ButtonLink href="https://github.com/moonrepo/proto">
+				<ButtonLink href="https://github.com/titon/proto">
 					<BrandIcon className="mr-3 size-5" icon={siGithub} />
 					View on GitHub
 				</ButtonLink>

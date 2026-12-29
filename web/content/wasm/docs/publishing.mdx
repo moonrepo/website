@@ -55,7 +55,7 @@ steps.
 ## Automate releases
 
 If you're using GitHub Actions, you can automate the release process with our official
-[moonrepo/build-wasm-plugin](https://github.com/moonrepo/build-wasm-plugin) action, which
+[titon/build-wasm-plugin](https://github.com/titon/build-wasm-plugin) action, which
 [builds](./building.mdx#github-action) every plugin into a `builds` directory. Combined with a
 release action, a release is created whenever a tag is pushed.
 
@@ -80,11 +80,11 @@ release action, a release is created whenever a tag is pushed.
        runs-on: ubuntu-latest
        steps:
          - uses: actions/checkout@v7
-         - uses: moonrepo/setup-rust@v1
+         - uses: titon/setup-rust@v1
            with:
              cache: false
          - id: build
-           uses: moonrepo/build-wasm-plugin@v0
+           uses: titon/build-wasm-plugin@v0
          - if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
            uses: ncipollo/release-action@v1
            with:
@@ -130,7 +130,7 @@ permissions:
 # ...
 
 - id: build
-  uses: moonrepo/build-wasm-plugin@v0
+  uses: titon/build-wasm-plugin@v0
   with:
     publish: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
   env:

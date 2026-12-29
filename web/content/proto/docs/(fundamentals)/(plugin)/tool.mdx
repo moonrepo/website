@@ -190,9 +190,9 @@ $ proto bin npm --dir globals
 ## Built-in tools
 
 Proto ships with plugins for the following tools, developed in the
-[moonrepo/plugins](https://github.com/moonrepo/plugins) repository, so they work by ID with no
+[titon/plugins](https://github.com/titon/plugins) repository, so they work by ID with no
 configuration. Each Proto release pins a version of every built-in plugin, which is downloaded from
-`ghcr.io/moonrepo` the first time it's used (or from a
+`ghcr.io/titon` the first time it's used (or from a
 [mirror](./plugin.mdx#mirroring-built-in-plugins)). Upgrading Proto with
 [`proto upgrade`](../../commands/upgrade.mdx) is how you get newer versions of them. Refer to each
 tool's page for its settings and behavior.
@@ -231,7 +231,7 @@ plugin for its ID. Configured plugins take precedence over built-in ones:
 
 ```toml title=".prototools"
 [plugins.tools]
-node = "https://github.com/moonrepo/plugins/releases/download/node_tool-v0.17.13/node_tool.wasm"
+node = "https://github.com/titon/plugins/releases/download/node_tool-v0.17.13/node_tool.wasm"
 ```
 
 To limit which built-in tools are available, use the [`builtin-tools`](../config.mdx#builtin-tools)
@@ -251,7 +251,7 @@ doesn't include built-in tools, so it needs a configured plugin, or an image in 
 
 ## Community tools
 
-The [community plugins](https://github.com/moonrepo/community-plugins) repository collects
+The [community plugins](https://github.com/titon/community-plugins) repository collects
 [schema plugins](./plugin.mdx#toml-json-and-yaml) for popular tools that aren't built in, like
 Bazel, Biome, just, Ruff, and ShellCheck. They're maintained by the community, each one is
 install-tested on Linux, macOS, and Windows, and new tools are added with a pull request to that

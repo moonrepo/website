@@ -69,7 +69,7 @@ built into Renovate, or a CI input), Moon publishes a shared Renovate
 ```json title="renovate.json"
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "github>moonrepo/moon//ecosystem/renovate"]
+  "extends": ["config:recommended", "github>titon/moon//ecosystem/renovate"]
 }
 ```
 
@@ -79,7 +79,7 @@ built into Renovate, or a CI input), Moon publishes a shared Renovate
 If you'd rather not depend on the preset, copy its
 [custom managers](https://docs.renovatebot.com/modules/manager/custom/) directly into your
 configuration. See the source at
-[`ecosystem/renovate.json`](https://github.com/moonrepo/moon/blob/master/ecosystem/renovate.json).
+[`ecosystem/renovate.json`](https://github.com/titon/moon/blob/master/ecosystem/renovate.json).
 
 </Tab>
 </Tabs>
@@ -134,9 +134,9 @@ python:
 Or a version in a CI workflow:
 
 ```yaml title=".github/workflows/ci.yml"
-- uses: "moonrepo/setup-toolchain@v0"
+- uses: "titon/setup-toolchain@v0"
   with:
-    proto-version: "0.58.2" # renovate: datasource=github-releases depName=moonrepo/proto extractVersion=^v(?<version>.*)$
+    proto-version: "0.58.2" # renovate: datasource=github-releases depName=titon/proto extractVersion=^v(?<version>.*)$
 ```
 
 In formats that use `//` for comments (JSONC, Pkl, HCL), the `// renovate:` form works the same way:
@@ -166,8 +166,8 @@ Useful when annotating a version, or adding a toolchain the structural managers 
 | python     | `github-tags`     | `python/cpython`          | `^v(?<version>.*)$`     |
 | deno       | `github-releases` | `denoland/deno`           | `^v(?<version>.*)$`     |
 | bun        | `github-releases` | `oven-sh/bun`             | `^bun-v(?<version>.*)$` |
-| Moon       | `github-releases` | `moonrepo/moon`           | `^v(?<version>.*)$`     |
-| Proto      | `github-releases` | `moonrepo/proto`          | `^v(?<version>.*)$`     |
+| Moon       | `github-releases` | `titon/moon`              | `^v(?<version>.*)$`     |
+| Proto      | `github-releases` | `titon/proto`             | `^v(?<version>.*)$`     |
 
 ## Tips and limitations
 
