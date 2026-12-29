@@ -49,7 +49,7 @@ describe('remarkRelativeLinks', () => {
 
 	it("doesn't change other links, or code", async () => {
 		const value =
-			'[a](/moon/api) [b](https://moonrepo.dev) [c](#d)\n\n`[e](./run.mdx)`';
+			'[a](/moon/api) [b](https://titon.dev) [c](#d)\n\n`[e](./run.mdx)`';
 
 		expect(await toMarkdown(value)).toBe(value);
 	});

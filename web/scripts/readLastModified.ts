@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const REPOSITORY_URL = 'https://github.com/moonrepo/website.git';
+const REPOSITORY_URL = 'https://github.com/titon/website.git';
 
 const CONTENT_DIR = 'web/content/';
 

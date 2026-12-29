@@ -25,7 +25,7 @@ Proto detects CI from environment variables that most providers set for you:
 
 ## GitHub Actions
 
-The [`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain) action installs Proto,
+The [`titon/setup-toolchain`](https://github.com/titon/setup-toolchain) action installs Proto,
 adds `~/.proto/shims` and `~/.proto/bin` to `PATH` for the rest of the job, and
 [caches the store](#caching-the-store) between runs. Enable `auto-install` to also run
 [`proto install`](../commands/install.mdx), so every pinned tool is ready for the steps that follow:
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: moonrepo/setup-toolchain@v0
+      - uses: titon/setup-toolchain@v0
         with:
           auto-install: true
           proto-version: "0.65.0"
@@ -116,7 +116,7 @@ it runs (see [`auto-install`](<../(fundamentals)/config.mdx#auto-install>)).
 ## Caching the store
 
 Downloading tools is often the slowest part of a CI setup, so cache the
-[store](<../(fundamentals)/store.mdx>) between runs. `moonrepo/setup-toolchain` does this by default.
+[store](<../(fundamentals)/store.mdx>) between runs. `titon/setup-toolchain` does this by default.
 With other providers, or your own cache steps, do the same:
 
 - **Cache `tools` and `plugins`** - These directories in `~/.proto` (or `PROTO_HOME`) hold the
@@ -133,7 +133,7 @@ With other providers, or your own cache steps, do the same:
   are no longer pinned. Run [`proto clean --yes`](../commands/clean.mdx) before the cache is saved,
   to remove versions that haven't run in 30 days (see [cleaning](<../(fundamentals)/store.mdx#cleaning>)).
 
-`moonrepo/setup-toolchain` keys its cache on the runner's operating system and architecture, the
+`titon/setup-toolchain` keys its cache on the runner's operating system and architecture, the
 [`.prototools`](<../(fundamentals)/config.mdx>) and `.protolock` at the repository root, Proto's
 major and minor version, and `cache-version`. Without an exact match, it restores the most recent
 cache for the same platform, then cleans the store and saves it under the new key at the end of the
@@ -188,12 +188,12 @@ $ git add .protolock
 
 Then, in CI, pass `--immutable-lockfile` to [`proto install`](../commands/install.mdx), or set the
 `PROTO_IMMUTABLE_LOCKFILE` environment variable to `true`. The variable also applies to the install
-that `moonrepo/setup-toolchain` runs:
+that `titon/setup-toolchain` runs:
 
 ```yaml title=".github/workflows/ci.yml"
 steps:
   - uses: actions/checkout@v4
-  - uses: moonrepo/setup-toolchain@v0
+  - uses: titon/setup-toolchain@v0
     with:
       auto-install: true
     env:

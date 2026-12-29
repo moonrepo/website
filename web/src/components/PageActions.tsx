@@ -16,7 +16,7 @@ const actionClassName = buttonClassName({
 });
 
 const CONTENT_URL =
-	'https://github.com/moonrepo/website/blob/master/web/content';
+	'https://github.com/titon/website/blob/master/web/content';
 
 export interface PageActionsProps {
 	className?: string;

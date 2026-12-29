@@ -356,7 +356,7 @@ Proto you installed, like `~/.proto/bin/proto`. It also sets the `PROTO_VERSION`
 variable, which [shims](./workflows.mdx#shims) use to run their tool with the same Proto binary.
 Without activation, `proto` and shims keep using the Proto you installed. In CI, where shells
 aren't activated, install the same version in your CI setup instead, like with the `proto-version`
-input of [`moonrepo/setup-toolchain`](https://github.com/moonrepo/setup-toolchain).
+input of [`titon/setup-toolchain`](https://github.com/titon/setup-toolchain).
 
 A few rules apply to this pin:
 
@@ -621,7 +621,7 @@ pin-latest = "global"
 
 A list of OCI registries to pull [plugins](<./(plugin)/plugin.mdx#registries>) from, with
 `registry://` locators. Registries from every loaded file are combined, and are added after the
-built-in `ghcr.io/moonrepo` registry. Each registry supports `registry` (the host), `namespace`,
+built-in `ghcr.io/titon` registry. Each registry supports `registry` (the host), `namespace`,
 `auth`, and `default` fields, explained in [registries](<./(plugin)/plugin.mdx#registries>).
 
 ```toml title=".prototools"
@@ -639,7 +639,7 @@ When enabled, Proto sends anonymous usage data when installing and uninstalling 
 upgrading Proto, which helps us prioritize tools, and find broken versions and plugins. This
 includes the tool, its version and plugin, Proto's version, and your operating system and
 architecture. Data isn't sent when you're offline. See
-[the source](https://github.com/moonrepo/proto/blob/master/crates/cli/src/telemetry.rs) for every
+[the source](https://github.com/titon/proto/blob/master/crates/cli/src/telemetry.rs) for every
 field sent. Defaults to `true`. Also set with `PROTO_TELEMETRY`, and disabled by `DO_NOT_TRACK`.
 
 ```toml title=".prototools"

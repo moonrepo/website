@@ -84,7 +84,7 @@ $ MOON_NODE_VERSION=22 moon run app:test
 ## Reporting run results
 
 We also suggest using our
-[`moonrepo/run-report-action`](https://github.com/marketplace/actions/moon-ci-run-reports) GitHub
+[`titon/moon-run-report`](https://github.com/marketplace/actions/moon-ci-run-reports) GitHub
 action. This action reports the results of a [`moon ci`](../commands/ci.mdx) run to a pull request
 as a comment and workflow summary. Since the workflow above uses a build matrix, pass it with the
 `matrix` input, otherwise the comments of each matrix job overwrite each other.
@@ -98,7 +98,7 @@ jobs:
     steps:
       # ...
       - run: "yarn moon ci"
-      - uses: "moonrepo/run-report-action@v1"
+      - uses: "titon/moon-run-report@v2"
         if: success() || failure()
         with:
           access-token: ${{ secrets.GITHUB_TOKEN }}

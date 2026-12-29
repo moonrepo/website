@@ -46,7 +46,7 @@ organization and repository slug (`owner/repo`), and the release _must have_ a `
 available to download (or an archive, when [targeting a project](#monorepos)).
 
 ```
-github://moonrepo/example-repo
+github://titon/example-repo
 ```
 
 By default, the latest release is used, as determined by GitHub, which excludes drafts and
@@ -54,7 +54,7 @@ pre-releases. We suggest targeting a specific release tag instead, by appending 
 the location. This ensures every machine uses the same plugin.
 
 ```
-github://moonrepo/example-repo@v1.2.3
+github://titon/example-repo@v1.2.3
 ```
 
 ### Monorepos
@@ -66,13 +66,13 @@ like `project-name-v1.2.3`, but not the tags of another project with the same pr
 by the GitHub API are searched, so we suggest targeting a specific tag here too.
 
 ```
-github://moonrepo/example-repo/project-name
+github://titon/example-repo/project-name
 ```
 
 An explicit tag is used as-is, so it must be the full tag name, including the project prefix.
 
 ```
-github://moonrepo/example-repo/project-name@project-name-v1.2.3
+github://titon/example-repo/project-name@project-name-v1.2.3
 ```
 
 A project's release may also provide its plugin as an asset named after the project, or as an
@@ -102,7 +102,7 @@ The location is composed of a registry host and namespace, the image name, and a
 
 ```
 # Fully-qualified
-registry://ghcr.io/moonrepo/unpack_extension:2.0.0
+registry://ghcr.io/titon/unpack_extension:2.0.0
 
 # Image only
 registry://unpack_extension:2.0.0
@@ -110,8 +110,8 @@ registry://unpack_extension:2.0.0
 
 <Callout>
   When the host is omitted, Moon/Proto search through the configured registries
-  in order (using each registry's namespace), which include `ghcr.io/moonrepo`
-  by default. To pull from any other registry, include the host.
+  in order (using each registry's namespace), which include `ghcr.io/titon` by
+  default. To pull from any other registry, include the host.
 </Callout>
 
 The first segment of the location is treated as the host when it contains a period (like
@@ -134,8 +134,8 @@ Plugins located by GitHub, URL, or registry are downloaded and cached in `~/.moo
 or `~/.proto/plugins` (Proto, or the `PROTO_PLUGINS_DIR` environment variable). Each plugin is
 cached by its locator, so changing the locator, like bumping a tag, downloads the new plugin.
 
-A plugin with an explicit version or tag, like `github://moonrepo/example-repo@v1.2.3` or
-`registry://ghcr.io/moonrepo/unpack_extension:2.0.0`, can't change, so it's never downloaded again.
+A plugin with an explicit version or tag, like `github://titon/example-repo@v1.2.3` or
+`registry://ghcr.io/titon/unpack_extension:2.0.0`, can't change, so it's never downloaded again.
 Other plugins are considered stale after 180 days, and are then re-downloaded: `github://` and
 `registry://` locators without a tag (or with `latest`), and URLs that contain `latest`, or a
 `master` or `main` branch on a Git host. To change the duration, set Proto's `cache-duration`

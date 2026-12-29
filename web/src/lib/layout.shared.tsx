@@ -3,7 +3,7 @@ import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 // Products aren't listed as links, since the docs sidebar has a product switcher
 export function baseOptions(): BaseLayoutProps {
 	return {
-		githubUrl: 'https://github.com/moonrepo',
+		githubUrl: 'https://github.com/titon',
 		nav: {
 			title: 'Titon',
 			url: 'https://titon.dev',

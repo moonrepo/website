@@ -60,10 +60,10 @@ export interface ChangelogRepo {
 
 // Products with a changelog, and the GitHub repository of their releases
 export const CHANGELOG_REPOS: Partial<Record<Product, ChangelogRepo>> = {
-	moon: { owner: 'moonrepo', repo: 'moon' },
-	proto: { owner: 'moonrepo', repo: 'proto' },
+	moon: { owner: 'titon', repo: 'moon' },
+	proto: { owner: 'titon', repo: 'proto' },
 	schematic: {
-		owner: 'moonrepo',
+		owner: 'titon',
 		repo: 'schematic',
 		file: {
 			crate: 'schematic',
