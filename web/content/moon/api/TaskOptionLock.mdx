@@ -9,6 +9,7 @@ The type of locking mechanism for task synchronization.
 | Variant | Type | Description |
 | --- | --- | --- |
 | [`file`](#file) | `{ name: string, type: "file" }` | A file system lock that only allows 1 concurrent holder, across all moon processes running in the workspace. |
+| [`global-file`](#global-file) | `{ name: string, type: "global-file" }` | A file system lock that only allows 1 concurrent holder, across all moon processes running in the repository, including its other worktrees. |
 | [`mutex`](#mutex) | `{ name: string, type: "mutex" }` | An in-memory mutex lock that only allows 1 concurrent holder, within the current moon process. |
 | [`semaphore`](#semaphore) | `{ name: string, permits?: number, type: "semaphore" }` | An in-memory semaphore lock that allows 1 or more concurrent holders, within the current moon process. |
 
@@ -22,6 +23,16 @@ across all moon processes running in the workspace.
 | Attribute | Value |
 | --- | --- |
 | Type | `{ name: string, type: "file" }` |
+
+### `global-file`
+
+A file system lock that only allows 1 concurrent holder,
+across all moon processes running in the repository,
+including its other worktrees.
+
+| Attribute | Value |
+| --- | --- |
+| Type | `{ name: string, type: "global-file" }` |
 
 ### `mutex`
 
