@@ -42,3 +42,104 @@ jobs:
         if: success() || failure()
         with:
           access-token: ${{ github.token }}
+
+  # Nothing else tests proto.ps1, as it only runs on Windows
+  install-scripts:
+    name: Install Proto (${{ matrix.runner.os }}, ${{ matrix.runner.shell }}, ${{ matrix.token && 'token' || 'no token' }})
+    runs-on: ${{ matrix.runner.os }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - { os: ubuntu-latest, shell: bash }
+          - { os: macos-latest, shell: bash }
+          - { os: windows-latest, shell: powershell }
+          - { os: windows-latest, shell: pwsh }
+        # With a token, the scripts download through the GitHub API, and without
+        # one they use the cargo-dist installer
+        token: [true, false]
+    defaults:
+      run:
+        shell: ${{ matrix.runner.shell }}
+    env:
+      # Proto acts differently in CI, and this should install like a user does
+      CI: "false"
+      # The scripts treat an empty token like one that isn't set
+      GITHUB_TOKEN: ${{ matrix.token && github.token || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install with proto.sh
+        if: matrix.runner.shell == 'bash'
+        run: cat web/public/install/proto.sh | bash
+      - name: Install with proto.ps1
+        if: matrix.runner.shell != 'bash'
+        run: |
+          $Before = (Get-ChildItem Env:).Name
+
+          Get-Content -Raw web/public/install/proto.ps1 | iex
+
+          $Added = (Get-ChildItem Env:).Name | Where-Object { $Before -notcontains $_ }
+
+          if ($Added) {
+            throw "proto.ps1 left environment variables in the session: $Added"
+          }
+      - name: Run the installed Proto
+        shell: bash
+        run: '"$HOME/.proto/bin/proto" --version'
+      - name: Check the user's Path
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $Path = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+
+          foreach ($Dir in "$HOME\.proto\shims", "$HOME\.proto\bin") {
+            if ($Path -notcontains $Dir) {
+              throw "$Dir is not in the user's Path"
+            }
+          }
+
+  # Nothing else tests moon.ps1 either
+  install-moon:
+    name: Install Moon (${{ matrix.runner.os }}, ${{ matrix.runner.shell }}, ${{ matrix.version || 'latest' }})
+    runs-on: ${{ matrix.runner.os }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - { os: ubuntu-latest, shell: bash }
+          - { os: macos-latest, shell: bash }
+          - { os: windows-latest, shell: powershell }
+          - { os: windows-latest, shell: pwsh }
+        # Without a version, the scripts use the cargo-dist installer for the
+        # latest, and they download v1 themselves
+        version: ["", "1.41.8"]
+    defaults:
+      run:
+        shell: ${{ matrix.runner.shell }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install with moon.sh
+        if: matrix.runner.shell == 'bash'
+        run: cat web/public/install/moon.sh | bash -s -- ${{ matrix.version }}
+      - name: Install with moon.ps1
+        if: matrix.runner.shell != 'bash'
+        # A script block instead of iex, as that can't pass the version
+        run: "& ([scriptblock]::Create((Get-Content -Raw web/public/install/moon.ps1))) ${{ matrix.version }}"
+      - name: Run the installed Moon
+        shell: bash
+        run: '"$HOME/.moon/bin/moon" --version | grep -F "moon ${{ matrix.version }}"'
+      - name: Check the user's Path
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $Path = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+
+          if ($Path -notcontains "$HOME\.moon\bin") {
+            throw "$HOME\.moon\bin is not in the user's Path"
+          }

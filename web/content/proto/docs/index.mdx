@@ -59,13 +59,13 @@ as it also configures your shell so that installed tools are on your `PATH`.
 In a terminal that supports Bash, run the install script:
 
 ```shell
-$ bash <(curl -fsSL https://titon.dev/install/proto.sh)
+$ curl -fsSL https://titon.dev/install/proto.sh | bash
 ```
 
 The script detects your operating system and architecture (including GNU or musl on Linux),
 downloads the matching release from GitHub, and installs `proto` and `proto-shim` into
-`~/.proto/bin`. It then runs [`proto setup`](./commands/setup.mdx), which adds the following to
-your shell profile, prompting for the shell and profile file when it can't detect them:
+`~/.proto/bin`. It then runs [`proto setup`](./commands/setup.mdx), which detects your shell, and
+adds the following to its [profile](./commands/setup.mdx#default-profile) without asking:
 
 ```shell
 export PROTO_HOME="$HOME/.proto"
@@ -73,21 +73,15 @@ export PATH="$PROTO_HOME/shims:$PROTO_HOME/bin:$PATH"
 ```
 
 Open a new terminal for the change to take effect. If `~/.proto/shims` or `~/.proto/bin` is already
-on your `PATH`, your profile is left untouched.
-
-The script is run with process substitution, instead of piping it to `bash`, so that the setup
-prompts can read your input. In Fish, use `psub` instead:
-
-```shell
-$ bash (curl -fsSL https://titon.dev/install/proto.sh | psub)
-```
+on your `PATH`, your profile is left untouched. To choose another shell or profile, run
+[`proto setup`](./commands/setup.mdx) yourself.
 
 To install a specific version instead of the latest, pass it as an argument. Any options are
-passed through to [`proto setup`](./commands/setup.mdx), like `--yes` to skip the prompts and use
-defaults:
+passed through to [`proto setup`](./commands/setup.mdx). Write an option's value with an equals sign,
+like `--shell=fish`, as the script reads a separate value as the version:
 
 ```shell
-$ bash <(curl -fsSL https://titon.dev/install/proto.sh) 0.63.2 --yes
+$ curl -fsSL https://titon.dev/install/proto.sh | bash -s -- 0.66.0 --no-modify-profile
 ```
 
 ### Windows
@@ -98,23 +92,24 @@ In PowerShell or Windows Terminal, run the install script:
 $ irm https://titon.dev/install/proto.ps1 | iex
 ```
 
-The script installs `proto.exe` and `proto-shim.exe` into `~\.proto\bin`. Interactive prompts don't
-work in a piped command, so it doesn't configure your environment. Finish the installation by
-running [`proto setup`](./commands/setup.mdx) yourself:
+The script installs `proto.exe` and `proto-shim.exe` into `~\.proto\bin`. It then runs
+[`proto setup`](./commands/setup.mdx), which adds `~\.proto\shims` and `~\.proto\bin` to the `Path`
+environment variable of your user account (no administrator access required). Open a new terminal
+for the change to take effect.
+
+Your PowerShell profile isn't changed, as `Path` covers every shell. However, if you set `PROTO_HOME`
+to install into a [custom location](#customize-install-location), and it isn't set for your user
+account, add it to your profile by running [`proto setup`](./commands/setup.mdx) in the same terminal:
 
 ```shell
-$ ~\.proto\bin\proto.exe setup
+$ & "$env:PROTO_HOME\bin\proto.exe" setup
 ```
-
-This adds `~\.proto\shims` and `~\.proto\bin` to the `Path` environment variable of your user
-account (no administrator access required), and adds the exports to your PowerShell profile. Open a
-new terminal for the changes to take effect.
 
 Arguments can't be passed through `iex`. To install a specific version, run the script as a script
 block instead:
 
 ```shell
-$ & ([scriptblock]::Create((irm https://titon.dev/install/proto.ps1))) 0.63.2
+$ & ([scriptblock]::Create((irm https://titon.dev/install/proto.ps1))) 0.66.0
 ```
 
 <Callout>
@@ -259,7 +254,7 @@ the user `Path` on Windows). The `PROTO_NO_MODIFY_PROFILE` and `PROTO_NO_MODIFY_
 variables are equivalent.
 
 ```shell
-$ bash <(curl -fsSL https://titon.dev/install/proto.sh) --no-modify-profile --yes
+$ curl -fsSL https://titon.dev/install/proto.sh | bash -s -- --no-modify-profile
 ```
 
 Then add `$PROTO_HOME/shims` and `$PROTO_HOME/bin` to `PATH` yourself.

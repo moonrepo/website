@@ -869,13 +869,12 @@ function InstallTabs() {
 		{
 			value: 'unix',
 			label: 'macOS & Linux',
-			command: 'bash <(curl -fsSL https://titon.dev/install/proto.sh)',
+			command: 'curl -fsSL https://titon.dev/install/proto.sh | bash',
 		},
 		{
 			value: 'windows',
 			label: 'Windows',
-			command:
-				'irm https://titon.dev/install/proto.ps1 | iex\n~\\.proto\\bin\\proto.exe setup',
+			command: 'irm https://titon.dev/install/proto.ps1 | iex',
 		},
 	];
 

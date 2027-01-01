@@ -22,7 +22,13 @@ if ($Version -notmatch '^[01]\.') {
   }
 
   powershell.exe -ExecutionPolicy Bypass -c "irm ${ScriptUrl} | iex"
-  exit $LASTEXITCODE
+
+  # Don't use exit, as it closes the user's terminal when piped into iex
+  if ($LASTEXITCODE -ne 0) {
+    throw "Failed to install Moon, the installer exited with code $LASTEXITCODE"
+  }
+
+  return
 }
 
 $DownloadUrl = if ($Version -eq "latest") {
@@ -51,7 +57,12 @@ if (!(Test-Path $InstallDir)) {
   New-Item $InstallDir -ItemType Directory | Out-Null
 }
 
-curl.exe -Lo $BinPath $DownloadUrl
+# Without --fail, an error page would be saved as the binary
+curl.exe --fail -Lo $BinPath $DownloadUrl
+
+if ($LASTEXITCODE -ne 0) {
+  throw "Failed to download Moon from ${DownloadUrl}"
+}
 
 # Windows doesn't support a "shared binaries" type of folder,
 # so instead of symlinking, we add the install dir to $PATH.
