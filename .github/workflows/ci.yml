@@ -42,3 +42,59 @@ jobs:
         if: success() || failure()
         with:
           access-token: ${{ github.token }}
+
+  # Nothing else tests proto.ps1, as it only runs on Windows
+  install-scripts:
+    name: Install Proto (${{ matrix.runner.os }}, ${{ matrix.runner.shell }}, ${{ matrix.token && 'token' || 'no token' }})
+    runs-on: ${{ matrix.runner.os }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - { os: ubuntu-latest, shell: bash }
+          - { os: macos-latest, shell: bash }
+          - { os: windows-latest, shell: bash }
+          - { os: windows-latest, shell: powershell }
+          - { os: windows-latest, shell: pwsh }
+        # With a token, the scripts download through the GitHub API, and without
+        # one they use the cargo-dist installer
+        token: [true, false]
+    defaults:
+      run:
+        shell: ${{ matrix.runner.shell }}
+    env:
+      # Proto never prompts in CI, which would hide that the scripts don't stop it
+      CI: "false"
+      # The scripts treat an empty token like one that isn't set
+      GITHUB_TOKEN: ${{ matrix.token && github.token || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install with proto.sh
+        if: matrix.runner.shell == 'bash'
+        # Read from git, as the checkout has CRLF line endings on Windows
+        run: git show HEAD:web/public/install/proto.sh | bash
+      - name: Install with proto.ps1
+        if: matrix.runner.shell != 'bash'
+        run: |
+          Get-Content -Raw web/public/install/proto.ps1 | iex
+
+          if (Test-Path Env:STARBASE_FORCE_TTY) {
+            throw 'proto.ps1 left its environment variables in the session'
+          }
+      - name: Run the installed Proto
+        shell: bash
+        run: '"$HOME/.proto/bin/proto" --version'
+      - name: Check the user's Path
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $Path = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+
+          foreach ($Dir in "$HOME\.proto\shims", "$HOME\.proto\bin") {
+            if ($Path -notcontains $Dir) {
+              throw "$Dir is not in the user's Path"
+            }
+          }
