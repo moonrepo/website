@@ -65,7 +65,7 @@ jobs:
       run:
         shell: ${{ matrix.runner.shell }}
     env:
-      # Proto never prompts in CI, which would hide that the scripts don't stop it
+      # Proto acts differently in CI, and this should install like a user does
       CI: "false"
       # The scripts treat an empty token like one that isn't set
       GITHUB_TOKEN: ${{ matrix.token && github.token || '' }}
@@ -77,10 +77,14 @@ jobs:
       - name: Install with proto.ps1
         if: matrix.runner.shell != 'bash'
         run: |
+          $Before = (Get-ChildItem Env:).Name
+
           Get-Content -Raw web/public/install/proto.ps1 | iex
 
-          if (Test-Path Env:STARBASE_FORCE_TTY) {
-            throw 'proto.ps1 left its environment variables in the session'
+          $Added = (Get-ChildItem Env:).Name | Where-Object { $Before -notcontains $_ }
+
+          if ($Added) {
+            throw "proto.ps1 left environment variables in the session: $Added"
           }
       - name: Run the installed Proto
         shell: bash
