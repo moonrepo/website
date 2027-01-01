@@ -81,8 +81,8 @@ A `.prototools` can exist in any directory, and Proto loads 3 kinds of them:
 When Proto runs, it looks for project files in the current directory and each of its parents, up to
 your home directory, where it finds the user file. Then it looks for the global file. When you're
 working outside of your home directory, like in some CI and Docker environments, it looks all the
-way up to the filesystem root instead, and the user file isn't loaded. Which of these files are
-actually loaded depends on the [resolution mode](#resolution-modes).
+way up to the filesystem root instead, and the user file isn't loaded. Which of these files a
+command uses depends on its [resolution mode](#resolution-modes).
 
 On macOS and Linux, a `.prototools` (or `.protolock`) created by another user in a directory that
 anyone can write to, like `/tmp`, is ignored, so another user can't change the tools you run in
@@ -104,14 +104,15 @@ personal settings, and the global file holds fallback versions. We suggest the f
   [shell aliases](#shell-aliases), and plugins you use everywhere. It's loaded whenever you're working within your home directory.
 - **Global** - Fallback versions, used in any directory where no other file pins the tool. This is
   the file that [`proto pin --to global`](../commands/pin.mdx) and
-  [`proto install --pin global`](../commands/install.mdx) write to.
+  [`proto install --pin global`](../commands/install.mdx) write to. Personal settings work here too,
+  and unlike in the user file, they also apply outside of your home directory.
 
-<Callout type="warning">
-  The global file isn't loaded by [`proto install`](../commands/install.mdx),
-  [`proto activate`](../commands/activate.mdx), and other commands that act on a
-  project (see [`upwards`](#upwards)). Settings, environment variables, and
-  plugins configured there don't apply to them, so configure those in
-  `~/.prototools` instead.
+<Callout>
+  The versions in the global file aren't used by [`proto
+  install`](../commands/install.mdx), [`proto
+  activate`](../commands/activate.mdx), and other commands that act on a project
+  (see [`upwards`](#upwards)). Everything else in it, like settings, environment
+  variables, and plugins, applies to them as usual.
 </Callout>
 
 ### Writing to a file
@@ -165,7 +166,7 @@ within `packages/app`.
 ## Resolution modes
 
 When a command or shim runs, its resolution mode decides which of the [located](#locations) files
-it loads, before they're [merged](#merging-strategy) into a single configuration. Each command has a default
+it uses, before they're [merged](#merging-strategy) into a single configuration. Each command has a default
 mode, which you can change with the global `--config-mode` (`-c`) option, or the
 `PROTO_CONFIG_MODE` environment variable. The following examples assume that the current directory
 is `~/Projects/app`, and list files from highest to lowest precedence.
@@ -200,12 +201,17 @@ Only loads the `.prototools` in the current directory (and its
 
 Traverses upwards from the current directory, loading the `.prototools` in each directory, until it
 reaches your home directory or the filesystem root, whichever comes first. The user `~/.prototools`
-is included when the current directory is within your home directory, but the global file is not.
+is included when the current directory is within your home directory.
+
+The global `~/.proto/.prototools` is loaded last, with the lowest precedence, but the versions pinned
+in it are left out. Everything else in it applies, like settings, environment variables, shell and
+version aliases, and plugins.
 
 ```text
 ~/Projects/app/.prototools
 ~/Projects/.prototools
 ~/.prototools
+~/.proto/.prototools  (without its versions)
 ```
 
 This is the default mode for [`proto activate`](../commands/activate.mdx),
@@ -220,8 +226,8 @@ they leave out your global fallback versions:
 
 ### `upwards-global`
 
-Like [`upwards`](#upwards), but also loads the global `~/.proto/.prototools` last, with the lowest
-precedence. `all` is accepted as an alias of this mode.
+Like [`upwards`](#upwards), but also uses the versions pinned in the global `~/.proto/.prototools`.
+`all` is accepted as an alias of this mode.
 
 ```text
 ~/Projects/app/.prototools
@@ -285,8 +291,8 @@ A few settings are merged differently:
   defines it. A project that sets it replaces the proxies and certificate from your user file,
   instead of adding to them.
 - [`registries`](#registries) from every file are combined, instead of replaced.
-- Every [`file`](#loading-env-files) in `[env]` is loaded, with variables from the files of more
-  deeply nested configs taking precedence.
+- Every [`file`](#loading-env-files) in `[env]` is loaded, with variables from the files of closer
+  configs taking precedence.
 
 To see which files were loaded, and what they merged into, see
 [debugging configuration](#debugging-configuration).
@@ -444,8 +450,8 @@ APP_CONFIG = "${APP_DIR}/config.json"
 The special `file` key loads variables from a [dotenv](https://github.com/motdotla/dotenv) file,
 relative to the `.prototools` it's defined in. Variables from the file are loaded first, so
 variables defined in the table take precedence, and if the file doesn't exist, it's ignored. When
-multiple loaded files define a `file`, all of them are loaded, with variables from the files of more
-deeply nested `.prototools` taking precedence. The `file` key is also supported in `[tools.*.env]`
+multiple loaded files define a `file`, all of them are loaded, with variables from the files of closer
+configs taking precedence. The `file` key is also supported in `[tools.*.env]`
 and `[backends.*.env]`.
 
 ```toml title=".prototools"
@@ -1003,7 +1009,8 @@ A requirement works exactly like one from the plugin:
 - **Installing** - [`proto install`](../commands/install.mdx) installs the required tools before the
   tool. Installing the tool on its own, like `proto install my-cli`, doesn't install them, and
   fails if one of them doesn't have a version configured, either pinned in a `.prototools` or set
-  with a `PROTO_<TOOL>_VERSION` environment variable.
+  with a `PROTO_<TOOL>_VERSION` environment variable. A version that's only pinned in your global
+  file is enough, but [`proto install`](../commands/install.mdx) doesn't install it for you.
 - **Running** - When the tool runs through a shim or [`proto run`](../commands/run.mdx), the
   required tools are added to its environment too: their executable directories are put on `PATH`,
   and their versions are exported as `PROTO_<TOOL>_VERSION`, so child processes use them. They use

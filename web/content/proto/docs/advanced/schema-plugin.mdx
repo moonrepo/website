@@ -470,13 +470,15 @@ download, and records it instead.
 
 - `checksum_url` <TypeLabel type="string" /> - URL of a checksum or signature file, like
   `SHASUMS256.txt`, `protostar.tar.gz.sha256`, or `protostar.tar.gz.minisig`. Supports the same
-  tokens as `download_url`, plus `{checksum_name}`.
-- `checksum_name` <TypeLabel type="string" /> - Name of the checksum file, which Proto uses to
-  detect the algorithm. Defaults to the last segment of the URL. Usually set for each
-  [platform](#platform-variations) instead.
+  tokens as `download_url`, plus `{checksum_name}`. If the checksum file lists file names, one of
+  them must be [the exact name](./checksums.mdx#sha-checksums) of the download.
+- `checksum_name` <TypeLabel type="string" /> - Name of the checksum file. Its extension decides how
+  the download is verified: `.asc` and `.sig` are GPG signatures, `.minisig`, `.minisig2`, and
+  `.minisign` are Minisign signatures, and anything else is a checksum file. Defaults to the last
+  segment of the URL. Usually set for each [platform](#platform-variations) instead.
 - `checksum_public_key` <TypeLabel type="string" /> - The public key that a
-  [minisign](./checksums.mdx#minisign-signatures) or [GPG](./checksums.mdx#gpg-signatures)
-  signature is verified with.
+  [Minisign](./checksums.mdx#minisign-signatures) or [GPG](./checksums.mdx#gpg-signatures)
+  signature is verified with. Required for signatures.
 - `checksum` <TypeLabel type="string" /> - The expected checksum itself, like `sha256:<hash>`,
   instead of a file to download. As it applies to every platform, it's only useful for downloads
   that are the same on every platform, in an [override](#overrides) for a specific version.

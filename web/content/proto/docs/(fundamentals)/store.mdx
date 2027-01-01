@@ -322,10 +322,9 @@ auto-clean = true
 ```
 
 Cleaning is a preference for your machine, rather than for a repository, so set it in your user
-config, [`~/.prototools`](./config.mdx#where-to-configure). Avoid the global config,
-`~/.proto/.prototools`, as most of the commands that clean, like
-[`proto install`](../commands/install.mdx) and [`proto status`](../commands/status.mdx), don't load
-it. It's also a [security-sensitive setting](./trust.mdx#security-sensitive-settings), so a
+config, [`~/.prototools`](./config.mdx#where-to-configure), or in the global config,
+[`~/.proto/.prototools`](./config.mdx#where-to-configure), to also clean when you run these commands
+outside of your home directory. It's also a [security-sensitive setting](./trust.mdx#security-sensitive-settings), so a
 project's [`.prototools`](./config.mdx) must be trusted before it applies.
 
 In CI, the store is usually cached between runs, so tools and plugins aren't downloaded every time.
