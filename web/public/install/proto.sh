@@ -39,6 +39,23 @@ req_archive() {
 	fi
 }
 
+# Run setup to update shells. This replaces the script, so it never returns.
+run_setup() {
+	if [[ -z "$PROTO_LOG" ]]; then
+		export PROTO_LOG=error
+	fi
+
+	export STARBASE_FORCE_TTY=true
+
+	# When piped from curl, stdin is this script, so a prompt can't be answered.
+	# This is a variable as setup fails if --yes is passed twice.
+	if [[ "$is_legacy" == false ]]; then
+		export PROTO_YES=true
+	fi
+
+	exec "$bin_path" setup "${setup_args[@]}"
+}
+
 bin="proto"
 shim_bin="proto-shim"
 arch=$(uname -sm)
@@ -54,10 +71,54 @@ for arg in "$@"; do
 	fi
 done
 
+# Before v0.66, setup may choose a profile that new terminals don't read when it
+# doesn't prompt, so keep prompting, and download these versions like before.
+if [[ $version == 0.[0-9].* || $version == 0.[1-5][0-9].* || $version == 0.6[0-5].* ]]; then
+	is_legacy=true
+else
+	is_legacy=false
+fi
+
 if [[ "$OS" == "Windows_NT" ]]; then
-	target="proto_cli-x86_64-pc-windows-msvc"
 	bin="proto.exe"
 	shim_bin="proto-shim.exe"
+fi
+
+if [[ -n "$PROTO_HOME" ]]; then
+	home_dir="$PROTO_HOME"
+elif [[ -n "$XDG_DATA_HOME" ]]; then
+	home_dir="$XDG_DATA_HOME/proto"
+else
+	home_dir="$HOME/.proto"
+fi
+
+install_dir="$home_dir/bin"
+bin_path="$install_dir/$bin"
+github_token="${PROTO_GITHUB_TOKEN:-$GITHUB_TOKEN}"
+
+# If >= v0.66, use the cargo-dist installer instead! It can't download through
+# the GitHub API, so when a token is available, use the code below.
+if [[ "$is_legacy" == false && -z "$github_token" ]]; then
+	if [[ "$version" == "latest" ]]; then
+		script_url="https://github.com/titon/proto/releases/latest/download/proto_cli-installer.sh"
+	else
+		script_url="https://github.com/titon/proto/releases/download/v${version}/proto_cli-installer.sh"
+	fi
+
+	if [[ "$PROTO_DEBUG" == "true" ]]; then
+		export PROTO_CLI_PRINT_VERBOSE=1
+	fi
+
+	# An unmanaged install leaves PATH to setup, as cargo-dist would only add bin,
+	# and not shims. Set both variables, as the installer prefers the other one.
+	curl --proto '=https' --tlsv1.2 -LsSf "$script_url" |
+		PROTO_CLI_UNMANAGED_INSTALL="$install_dir" PROTO_CLI_INSTALL_DIR="$install_dir" sh
+
+	run_setup
+fi
+
+if [[ "$OS" == "Windows_NT" ]]; then
+	target="proto_cli-x86_64-pc-windows-msvc"
 	ext=".zip"
 else
 	case "$arch" in
@@ -95,18 +156,8 @@ else
 	download_url="https://github.com/titon/proto/releases/download/v$version/$target$ext"
 fi
 
-if [[ -n "$PROTO_HOME" ]]; then
-	home_dir="$PROTO_HOME"
-elif [[ -n "$XDG_DATA_HOME" ]]; then
-	home_dir="$XDG_DATA_HOME/proto"
-else
-	home_dir="$HOME/.proto"
-fi
-
 temp_dir="$home_dir/temp/proto/$target"
 download_file="$temp_dir$ext"
-install_dir="$home_dir/bin"
-bin_path="$install_dir/$bin"
 shim_path="$install_dir/$shim_bin"
 
 # Download and unpack in temp dir
@@ -116,7 +167,6 @@ if [[ ! -d "$temp_dir" ]]; then
 fi
 
 download_headers=()
-github_token="${PROTO_GITHUB_TOKEN:-$GITHUB_TOKEN}"
 
 # Release URLs on github.com ignore tokens, so when a token is available,
 # download the asset through the API to avoid unauthenticated rate limits.
@@ -194,13 +244,5 @@ if [[ "$PROTO_DEBUG" == "true" ]]; then
 	echo
 fi
 
-# Run setup script to update shells
-
-if [[ -z "$PROTO_LOG" ]]; then
-	export PROTO_LOG=error
-fi
-
-export STARBASE_FORCE_TTY=true
-
-exec "$bin_path" setup "${setup_args[@]}"
+run_setup
 }
