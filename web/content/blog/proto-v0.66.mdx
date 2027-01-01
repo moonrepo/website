@@ -1,0 +1,299 @@
+---
+title: "Proto v0.66 - Global settings everywhere, one-line installs, and stronger verification"
+description: "Configure it once, and Proto should use it everywhere. Install it with one command, and it should work in your next terminal. Download a tool, and it should be the one that was published. That all sounds obvious, which is exactly why it bugged us that it wasn't always true. This release fixes that."
+date: 2026-12-31
+icon: Stamp
+tags:
+  [
+    config,
+    settings,
+    activate,
+    install,
+    setup,
+    security,
+    checksum,
+    gpg,
+    lockfile,
+    wasm,
+    plugins,
+  ]
+authors: [milesj]
+---
+
+Configure it once, and Proto should use it everywhere. Install it with one command, and it should
+work in your next terminal. Download a tool, and it should be the one that was published. That all
+sounds obvious, which is exactly why it bugged us that it wasn't always true. This release fixes
+that.
+
+## Global settings, everywhere
+
+Picture this. You're behind a corporate proxy, so you add it to your global
+[`~/.proto/.prototools`](<../proto/docs/(fundamentals)/config.mdx#locations>), along with a variable
+and an alias that you use in every project.
+
+```toml title="~/.proto/.prototools"
+node = "24"
+
+[env]
+NODE_ENV = "development"
+
+[shell.aliases]
+pn = "pnpm"
+
+[settings.http]
+secure-proxies = ["http://proxy.corp.com:8080"]
+```
+
+You run Node.js through its [shim](<../proto/docs/(fundamentals)/workflows.mdx#shims>), and it all
+works. Then you run [`proto install`](../proto/docs/commands/install.mdx), and Proto acts as if the
+file doesn't exist.
+
+That wasn't a bug, as such. Commands that act on a project
+([`proto activate`](../proto/docs/commands/activate.mdx),
+[`install`](../proto/docs/commands/install.mdx), [`lock`](../proto/docs/commands/lock.mdx),
+[`outdated`](../proto/docs/commands/outdated.mdx), and
+[`status`](../proto/docs/commands/status.mdx)) use the
+[`upwards`](<../proto/docs/(fundamentals)/config.mdx#upwards>) config mode, which skipped the global
+file, so that a project doesn't install every tool that you've pinned globally. That part makes
+sense. Skipping everything else in the file did not.
+
+The mode now inherits everything from the global file, _except_ for its pinned versions. In the
+example above, your proxy, variable, and alias now apply in every project, and so do your plugins,
+version aliases, and other settings. Only `node` remains a fallback, for directories that don't pin
+it. There's nothing to enable, and a project's own settings still take precedence. Keep in mind that a
+project with its own [`[settings.http]`](<../proto/docs/(fundamentals)/config.mdx#settingshttp>)
+replaces yours entirely, so repeat the proxy there.
+
+The global file also applies outside of your home directory, unlike
+[`~/.prototools`](<../proto/docs/(fundamentals)/config.mdx#locations>), which makes it a good place for
+settings that should follow you around, or that you bake into a container image.
+
+<Callout type="warning">
+  If your global file has settings that you forgot about, they're about to wake
+  up. Give it a read before upgrading, and check the [breaking
+  changes](#breaking-changes).
+</Callout>
+
+One known issue: a variable that extends itself, like `NODE_OPTIONS = "--foo ${NODE_OPTIONS}"`, grows
+each time that activation runs, which is on every prompt. This was already the case for project
+files, and now it also applies to the global one. Until we've fixed it, set these variables in your
+shell profile instead.
+
+## Installing without questions
+
+Until now, our install command looked like this:
+
+```shell
+$ bash <(curl -fsSL https://titon.dev/install/proto.sh)
+```
+
+That odd `<(...)` was there because the script asked which shell profile to update, and a piped script
+can't read your answer. It no longer asks, so you can [install Proto](../proto/docs/index.mdx#installing)
+like most other tools:
+
+```shell
+$ curl -fsSL https://titon.dev/install/proto.sh | bash
+```
+
+On Windows, the PowerShell script now finishes the job too, by adding Proto to your user's `Path`.
+Previously, you had to run [`proto setup`](../proto/docs/commands/setup.mdx) yourself afterwards.
+
+Not asking only works if we pick the right profile, and we didn't always. When macOS opens a
+terminal, it moves the system's directories to the front of `PATH` _after_ `.zshenv` has been read. So
+when [`proto setup`](../proto/docs/commands/setup.mdx) chose that file, `python3` ran the one that
+ships with macOS, instead of the one you installed. On Linux, it could pick `.bash_profile`, which
+most terminals don't read at all.
+
+Without prompts, setup now uses the profile that new terminals read: `.zshrc` for Zsh, and for Bash,
+`.bashrc` on Linux (when you have one), or `.bash_profile` or `.profile` on macOS. A profile that
+already sets up Proto is kept.
+
+Already affected? Move the lines that set `PROTO_HOME` and `PATH` from `.zshenv` to `.zshrc`, or on
+Linux, from `.bash_profile` to `.bashrc`. And if you want another profile than the one we picked, run
+[`proto setup`](../proto/docs/commands/setup.mdx) again. It used to do nothing once Proto was on your
+`PATH`, and now lets you choose.
+
+## Stronger verification
+
+Before Proto unpacks a tool, it [verifies the download](../proto/docs/advanced/checksums.mdx) against
+whatever the tool publishes: a checksum, a Minisign signature, or a GPG signature. We rewrote that
+part from scratch, and it's now pickier about what it accepts.
+
+- **File names must match.** A checksum file often lists a dozen downloads. Proto only checked that a
+  listed name _ended_ with the name of the download, so the hash of `foo-tool.tar.gz` was also accepted
+  for `tool.tar.gz`. The name must now be the same, apart from a directory in front of it.
+- **Weak signatures are rejected.** That's [GPG signatures](../proto/docs/advanced/checksums.mdx#gpg-signatures)
+  that use MD5, SHA-1, or RIPEMD-160, or a key that has been revoked, or isn't meant for signing.
+- **Signatures can't be reused for another file.** When a
+  [Minisign signature](../proto/docs/advanced/checksums.mdx#minisign-signatures) names the file that it
+  was made for, Proto checks that it's the one you're downloading.
+
+When something doesn't add up, the error now tells you what was expected, and what you got.
+The docs explain [what each error means](../proto/docs/advanced/checksums.mdx#when-verification-fails),
+and what to do about it.
+
+### Locked by what you downloaded
+
+This one's on us. For tools that are verified with a signature, the
+[lockfile](../proto/docs/advanced/lockfile.mdx) recorded the _public key_ as the checksum. A key tells
+you who signed a download, not which download it was, so if the publisher replaced a release and
+signed it again, the lockfile had no objections.
+
+Every download is now locked with a hash of the download itself.
+
+```toml title=".protolock"
+checksum = "sha256:..."
+```
+
+Old records need to be replaced, which is covered in the [breaking changes](#breaking-changes).
+
+Lockfiles are also more forgiving where it's safe. When a plugin switched from SHA-256 to SHA-512
+checksums, every locked record was reported as a mismatch, even though the download was the same.
+Proto now also hashes the download with the algorithm that was locked, and compares that.
+
+## WASM API changes
+
+Plugin authors, this section's for you.
+
+### Verifying downloads
+
+A plugin could only verify a download in one way, by setting a handful of `checksum*` fields, and Proto
+worked out what you meant from the URL. The new
+[`DownloadPrebuiltOutput.verify`](../wasm/docs/tool.mdx#verifying-downloads) field is a list of
+verifiers instead, and all of them must pass.
+
+```rust
+Ok(Json(DownloadPrebuiltOutput {
+    download_url: format!("{host}/v{version}/{filename}"),
+    verify: vec![
+        Verifier::checksum_url(format!("{host}/v{version}/SHASUMS256.txt")),
+        Verifier::minisign(format!("{host}/v{version}/{filename}.minisig"), PUBLIC_KEY),
+    ],
+    ..DownloadPrebuiltOutput::default()
+}))
+```
+
+Some projects, like Node.js, sign their checksum file instead of each download. Previously, you
+couldn't verify both. Now you can:
+
+```rust
+Verifier::Checksum(
+    ChecksumVerifier::from_url(format!("{host}/v{version}/SHASUMS256.txt")).signed_by(
+        Verifier::gpg(
+            format!("{host}/v{version}/SHASUMS256.txt.sig"),
+            GPG_PUBLIC_KEY,
+        ),
+    ),
+)
+```
+
+Each verifier has [options](../wasm/docs/tool.mdx#verifying-downloads) for publishers that do things
+a little differently, like only accepting certain signers, or allowing a weak digest when there's no
+alternative. MD5 and SHA-1 checksums, checksum files in the BSD format, and `.minisig2` signatures are
+now supported too.
+
+<Callout type="warning">
+  Older versions of Proto ignore `verify`, and install the download **without
+  verifying it**. If your plugin only sets `verify`, also set
+  [`minimum_proto_version`](../wasm/docs/tool.mdx#register_tool) to `0.66.0`.
+</Callout>
+
+The `checksum*` fields are deprecated, but still work, so there's no rush. Our own plugins haven't moved
+over yet either.
+
+## Upgrading
+
+Once you've checked the [breaking changes](#breaking-changes), run
+[`proto upgrade`](../proto/docs/commands/upgrade.mdx):
+
+```shell
+$ proto upgrade
+```
+
+On v0.65.2 or older, this may fail with a "Not authorized" error, because of
+[our GitHub rename](./titon-github-rename.mdx#how-do-i-fix-it). Set a variable for this one command, and
+you won't need it again:
+
+```shell
+# macOS, Linux, and WSL
+$ PROTO_PLUGINS_USE_URL_DIST=true proto upgrade
+
+# Windows, in PowerShell
+$ $env:PROTO_PLUGINS_USE_URL_DIST = "true"; proto upgrade
+```
+
+If you're still on v0.57.0 or v0.57.1, [install Proto](../proto/docs/index.mdx#installing) again instead.
+
+## Breaking changes
+
+**Global config** - Your global
+[`~/.proto/.prototools`](<../proto/docs/(fundamentals)/config.mdx#locations>) now applies to
+[`proto activate`](../proto/docs/commands/activate.mdx),
+[`install`](../proto/docs/commands/install.mdx), [`lock`](../proto/docs/commands/lock.mdx),
+[`outdated`](../proto/docs/commands/outdated.mdx), and
+[`status`](../proto/docs/commands/status.mdx), so check it for the following:
+
+- [`[env]`](<../proto/docs/(fundamentals)/config.mdx#env>) variables and
+  [`[shell.aliases]`](<../proto/docs/(fundamentals)/config.mdx#shell-aliases>) are now set in your shell
+  by activation.
+- [`auto-clean`](<../proto/docs/(fundamentals)/config.mdx#auto-clean>) now also runs after `install`,
+  `outdated`, and `status`. It removes versions that haven't been used in 30 days, without asking. If
+  you don't want that, remove the setting.
+- [`pin-latest`](<../proto/docs/(fundamentals)/config.mdx#pin-latest>) now also pins the version when
+  you run `proto install <tool> latest`, and
+  [`detect-strategy`](<../proto/docs/(fundamentals)/config.mdx#detect-strategy>) can change which
+  version is detected.
+- [`builtin-tools`](<../proto/docs/(fundamentals)/config.mdx#builtin-tools>) and
+  [`builtin-backends`](<../proto/docs/(fundamentals)/config.mdx#builtin-backends>) make these commands
+  fail in a project that pins a tool you haven't allowed. Add the tool to the list.
+- A plugin that fails to load now also fails `install`, `lock`, `outdated`, and `status`, and activation
+  too if the project pins that tool. Fix or remove it.
+
+**Lockfile** - These affect tools that are verified with a signature. Of the built-in tools, that's
+only Swift on Linux.
+
+- Existing checksums that start with `gpg:` or `minisign:` are ignored, and installs that use
+  [`--immutable-lockfile`](../proto/docs/advanced/lockfile.mdx#immutable-lockfiles) fail until you
+  replace them with [`proto lock`](../proto/docs/commands/lock.mdx).
+- Proto v0.65 reports a mismatch for the new checksums. So upgrade everyone's machine first, then
+  commit the new lockfile together with CI's upgrade.
+
+**Setup** - Existing setups aren't changed.
+
+- New Zsh setups use `.zshrc`, which scripts that run `zsh -c` don't read, so they won't find Proto. If
+  you need that, copy Proto's lines to `.zshenv`, and keep the ones in `.zshrc` too.
+- New Bash setups use `.bash_profile` or `.profile` on macOS, and `.bashrc` on Linux, if it exists. To
+  use another profile, run [`proto setup`](../proto/docs/commands/setup.mdx), or set
+  [`PROTO_SHELL_PROFILE`](../proto/docs/advanced/env-vars.mdx#installation).
+
+**Plugins** - The stricter [verification](#stronger-verification) also applies to existing plugins.
+
+- If a publisher lists a download with another name in its checksum file, set the plugin's download name
+  to the listed one, or set `file_name` on a `verify` checksum. If your download URL is built from that
+  name, write the published file name into the URL instead.
+- If a publisher's signature is now rejected, the error names the option that allows it, when there is
+  one. These options need `verify`, which
+  [schema plugins](../proto/docs/advanced/schema-plugin.mdx) don't support yet.
+- `Checksum` in the WASM API is now only a hash. Its `key` field, `gpg` and `minisign` functions, and
+  the `Gpg` and `Minisign` algorithms have been removed, and `hash` is a `String`. Installs fail when a
+  plugin returns one of those checksums, so use a `gpg` or `minisign` verifier instead.
+- The [`verify_checksum`](../wasm/docs/tool.mdx#verify_checksum) function is only called for the
+  deprecated `checksum*` fields. For a signature, it now receives a SHA-256 hash of the download, instead
+  of the public key.
+
+## Other changes
+
+View the [official release](https://github.com/titon/proto/releases/tag/v0.66.0) for a full list of
+changes.
+
+- Fixed Proto sometimes crashing without an error on its first HTTPS request, mostly in Windows
+  virtual machines.
+- [`proto outdated --update`](../proto/docs/commands/outdated.mdx) and a tool's own upgrade command, like
+  `bun upgrade`, no longer wait forever for an answer when input is piped. The first updates your
+  config, and the second fails with the [`proto install`](../proto/docs/commands/install.mdx) command to
+  use instead.
+- Fixed the [`.env` file](<../proto/docs/(fundamentals)/config.mdx#loading-env-files>) of the global
+  config overriding the one of your project, when the project had a shorter path.
+- A version that's pinned globally now meets another tool's
+  [requirement](<../proto/docs/(fundamentals)/config.mdx#tools-requires>) when installing everything with
+  [`proto install`](../proto/docs/commands/install.mdx).

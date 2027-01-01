@@ -44,7 +44,7 @@ before calling it. The following table lists when each function is called.
 | [`download_prebuilt`](#download_prebuilt)       | Installing a version from a prebuilt archive, which is the default strategy                                                                                                                          |
 | [`build_instructions`](#build_instructions)     | Installing a version by building it from source                                                                                                                                                      |
 | [`unpack_archive`](#unpack_archive)             | After a prebuilt archive has been downloaded and verified                                                                                                                                            |
-| [`verify_checksum`](#verify_checksum)           | After a prebuilt archive and its checksum file have been downloaded                                                                                                                                  |
+| [`verify_checksum`](#verify_checksum)           | After a prebuilt archive and its checksum file have been downloaded, unless the plugin uses `verify`                                                                                                 |
 | [`locate_executables`](#locate_executables)     | Installing a version (to create bins and shims), and running the tool                                                                                                                                |
 | [`activate_environment`](#activate_environment) | Running the tool with [`proto run`](../../proto/docs/commands/run.mdx) or a shim, [`proto exec`](../../proto/docs/commands/exec.mdx), and [`proto activate`](../../proto/docs/commands/activate.mdx) |
 | [`pin_version`](#pin_version)                   | Running [`proto pin --tool-native`](../../proto/docs/commands/pin.mdx)                                                                                                                               |
@@ -175,7 +175,7 @@ pub fn register_tool(Json(_): Json<RegisterToolInput>) -> FnResult<Json<Register
     Ok(Json(RegisterToolOutput {
         name: "Example".into(),
         type_of: PluginType::Language,
-        minimum_proto_version: Some(Version::new(0, 60, 0)),
+        minimum_proto_version: Some(Version::new(0, 66, 0)),
         plugin_version: Version::parse(env!("CARGO_PKG_VERSION")).ok(),
         self_upgrade_commands: vec!["upgrade".into()],
         ..Default::default()
@@ -488,17 +488,14 @@ URL) into the tool's temporary directory, verifies it, and installs it:
 - **Other files** are treated as the tool's executable, and are moved into the install directory,
   named after the tool's ID, and made executable.
 
-To verify the download, return a `checksum_url` to a checksum file, like `SHASUMS256.txt`, or the
-expected `checksum` itself. The algorithm is detected from the checksum file's extension, name, or
-content, and SHA-256 and SHA-512 hashes, minisign signatures (`.minisig`), and GPG signatures
-(`.sig` and `.asc`) are supported. Signatures also require the `checksum_public_key`. When no
-checksum is provided, Proto generates one for the lockfile instead. Implement
-[`verify_checksum`](#verify_checksum) to verify it yourself.
+To verify the download, return a list of verifiers in `verify` (see
+[verifying downloads](#verifying-downloads)). Without a way to verify it, the download is still
+installed, and Proto only records a SHA-256 checksum of it for the lockfile.
 
-The output also supports `download_name` and `checksum_name` for when the file name can't be
-extracted from the URL (only the file name is used, without any directories), `http_headers` to
-include in requests, and a `post_script` (relative to the install directory) to execute after
-installing, which Proto makes executable first.
+The output also supports `download_name` for when the file name can't be extracted from the URL (only
+the file name is used, without any directories), `http_headers` to include in requests, and a
+`post_script` (relative to the install directory) to execute after installing, which Proto makes
+executable first.
 
 ```rust
 #[plugin_fn]
@@ -526,9 +523,11 @@ pub fn download_prebuilt(
 
     Ok(Json(DownloadPrebuiltOutput {
         archive_prefix: Some(format!("example-v{version}")),
-        checksum_url: Some(format!("{host}/v{version}/SHASUMS256.txt")),
         download_url: format!("{host}/v{version}/{filename}"),
         download_name: Some(filename),
+        verify: vec![Verifier::checksum_url(format!(
+            "{host}/v{version}/SHASUMS256.txt"
+        ))],
         ..Default::default()
     }))
 }
@@ -538,6 +537,97 @@ The [`check_supported_os_and_arch`](https://docs.rs/proto_pdk/latest/proto_pdk/f
 function and [`permutations!`](https://docs.rs/proto_pdk/latest/proto_pdk/macro.permutations.html)
 macro return a descriptive error on unsupported platforms, instead of attempting a download that
 doesn't exist.
+
+#### Verifying downloads
+
+Each [`Verifier`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/enum.Verifier.html)
+in `verify` is one way to check the download, and all of them must pass before it's installed. Use
+whichever your tool publishes. If it signs its releases, prefer the signature, as it also proves who
+published them (see [checksum verification](../../proto/docs/advanced/checksums.mdx)).
+
+```rust
+// The output of `gpg --armor --export <key>`
+const GPG_PUBLIC_KEY: &str = include_str!("../keys/release.asc");
+const MINISIGN_PUBLIC_KEY: &str = "RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3";
+
+// A checksum file, like SHASUMS256.txt
+Verifier::checksum_url(checksum_url)
+
+// The checksum itself, like one from a release API
+Verifier::checksum(Checksum::sha256(hash))
+
+// A GPG signature, with an armored public key
+Verifier::gpg(signature_url, GPG_PUBLIC_KEY)
+
+// A Minisign signature, with a base64 public key
+Verifier::minisign(signature_url, MINISIGN_PUBLIC_KEY)
+```
+
+<Callout type="warning">
+  Versions of Proto that don't support `verify` ignore it, and install the
+  download **without verifying it**. Set `minimum_proto_version` to `0.66.0` or
+  newer in [`register_tool`](#register_tool) when your plugin uses it.
+</Callout>
+
+When the checksum file is signed, instead of the download, verify the checksum file with `signed_by`:
+
+```rust
+Verifier::Checksum(
+    ChecksumVerifier::from_url(format!("{host}/v{version}/SHASUMS256.txt")).signed_by(
+        Verifier::gpg(
+            format!("{host}/v{version}/SHASUMS256.txt.sig"),
+            GPG_PUBLIC_KEY,
+        ),
+    ),
+)
+```
+
+When the checksum file contains its own signature instead, which starts with
+`-----BEGIN PGP SIGNED MESSAGE-----`, use the cleartext format, which has no signature to download:
+
+```rust
+Verifier::Checksum(
+    ChecksumVerifier::from_url(format!("{host}/v{version}/SHASUMS256.txt.asc")).signed_by(
+        Verifier::Gpg(GpgVerifier {
+            format: GpgSignatureFormat::Cleartext,
+            public_keys: vec![GPG_PUBLIC_KEY.into()],
+            ..Default::default()
+        }),
+    ),
+)
+```
+
+To change how a verifier behaves, create its struct, like above, and set the following options:
+
+- [`ChecksumVerifier`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.ChecksumVerifier.html)
+  - `algorithm` - The algorithm of the hash: MD5, SHA-1, SHA-256, or SHA-512. Detected by default,
+    from the checksum file's name, or the length of the hash.
+  - `file_name` - The name that the download is listed as in the checksum file, when it's not the
+    name it's downloaded as.
+- [`GpgVerifier`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.GpgVerifier.html)
+  - `public_keys` - Armored public keys, any of which may have created the signature.
+  - `fingerprints` - Only accept signatures from these keys.
+  - `expiry` - Whether to reject expired keys: `Ignore` (the default) accepts them, `WhenSigned`
+    rejects a key that had expired when it created the signature, and `Now` also rejects a key or
+    signature that has expired since.
+  - `allow_revoked` and `allow_weak_digests` - Accept revoked keys, and signatures that use MD5,
+    SHA-1, or RIPEMD-160, which are rejected by default.
+  - `format` - Set to `Cleartext` when a checksum file contains its own signature. Only supported
+    within `signed_by`, and without a `url`, `signature`, or `name`.
+- [`MinisignVerifier`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.MinisignVerifier.html)
+  - `public_keys` - Base64 public keys, any of which may have created the signature.
+  - `file_name` - The file name expected in the signature's trusted comment, when it's not the name
+    of the download. Set `ignore_file_name` to not check it at all.
+  - `allow_legacy` - Accept signatures that aren't pre-hashed, which are rejected by default.
+
+Each struct also supports a `name`, for when the file name can't be extracted from its `url`. The
+`gpg` and `minisign` verifiers accept the contents of a `signature` instead of a `url`.
+
+Verifier URLs are requested with the same `http_headers` as the download, so if those contain
+credentials, only use URLs on the same host.
+
+The `checksum`, `checksum_name`, `checksum_public_key`, and `checksum_url` fields are deprecated.
+They still work, but are ignored when `verify` is set.
 
 ### `build_instructions`
 
@@ -630,14 +720,20 @@ pub fn unpack_archive(Json(input): Json<UnpackArchiveInput>) -> FnResult<()> {
 | [`VerifyChecksumInput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.VerifyChecksumInput.html) | [`VerifyChecksumOutput`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.VerifyChecksumOutput.html) | No       | No       |
 
 Verifies a file downloaded by [`download_prebuilt`](#download_prebuilt), replacing Proto's own
-verification, which for SHA hashes expects each line of the checksum file to be a hash, optionally
-followed by the name of the downloaded file. It's only called when [`download_prebuilt`](#download_prebuilt)
-returns a `checksum_url` or `checksum`, and the download fails when `verified` is false.
+verification. It's only called when [`download_prebuilt`](#download_prebuilt) returns the deprecated
+`checksum_url` or `checksum`, and never when it returns `verify`. The install fails when `verified`
+is false.
 
-Before calling this function, Proto generates a
-[`Checksum`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.Checksum.html) of the
-download (`download_checksum`), which is also used for the lockfile, so Proto must still be able to
-detect the algorithm from the checksum file (`checksum_file`).
+Most plugins don't need this function. Use [verifiers](#verifying-downloads) instead, and only
+implement it when a tool publishes its checksums in a format that
+[Proto can't read](../../proto/docs/advanced/checksums.mdx#sha-checksums). As it replaces Proto's
+verification, signatures aren't verified either.
+
+The input contains the paths to the download (`download_file`), and to the checksum or signature file
+(`checksum_file`), which for an inline `checksum` is a file with only the hash. It also contains a
+[`Checksum`](https://docs.rs/proto_pdk_api/latest/proto_pdk_api/struct.Checksum.html) of the download
+(`download_checksum`). For a format that Proto can't read, it's a SHA-256 hash, unless the name of
+the checksum file says otherwise, like `checksums.sha512`.
 
 ```rust
 #[plugin_fn]
@@ -646,11 +742,18 @@ pub fn verify_checksum(
 ) -> FnResult<Json<VerifyChecksumOutput>> {
     let content = std::fs::read_to_string(&input.checksum_file)?;
 
-    // Match the hash on any line, regardless of the file name
-    let verified = input
-        .download_checksum
-        .and_then(|checksum| checksum.hash)
-        .is_some_and(|hash| content.lines().any(|line| line.starts_with(&hash)));
+    let file_name = input
+        .download_file
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+
+    // Each line is `<file>: <hash>`, which Proto can't read
+    let verified = input.download_checksum.is_some_and(|checksum| {
+        content
+            .lines()
+            .any(|line| line.split_once(": ") == Some((file_name, checksum.hash.as_str())))
+    });
 
     Ok(Json(VerifyChecksumOutput { verified }))
 }

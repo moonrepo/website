@@ -44,8 +44,9 @@ activation off again (see [deactivating](<../(fundamentals)/workflows.mdx#deacti
 every run of the hook evaluates. Pass `--json` for machine-readable output.
 
 Versions pinned only in the global [`~/.proto/.prototools`](<../(fundamentals)/config.mdx>) aren't
-activated unless you pass `--config-mode upwards-global`, and still resolve through shims. Versions
-that aren't installed are skipped, as activation never installs anything, and so are the
+activated unless you pass `--config-mode upwards-global`, and still resolve through shims. Its
+[`[env]`](<../(fundamentals)/config.mdx#env>) variables and shell aliases still apply. Versions that
+aren't installed are skipped, as activation never installs anything, and so are the
 [security-sensitive settings](<../(fundamentals)/trust.mdx#security-sensitive-settings>) of a config
 that hasn't been [trusted](<../(fundamentals)/trust.mdx>).
 

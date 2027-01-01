@@ -3,79 +3,97 @@ title: Checksum verification
 icon: FingerprintPattern
 ---
 
-import { VersionLabel } from "@/components/VersionLabel";
-
-Proto downloads tools from the internet, and runs them on your machine, so it verifies every
-download before installing it. Most tools publish a checksum for each release, a hash of the archive
+Proto downloads tools from the internet, and runs them on your machine, so it verifies what it
+downloads before installing it. Most tools publish a checksum for each release, a hash of the archive
 that proves the download is complete and unmodified, and some sign their releases, which also proves
-who published them. Proto checks the download against whichever one the tool provides, and when it
-doesn't match, the install fails, and nothing is unpacked.
+who published them. When the download doesn't match, the install fails, and nothing is unpacked.
 
 Verification happens automatically. There's nothing to configure, and no external program, like
 `shasum` or `gpg`, needs to be installed, as Proto verifies checksums and signatures itself. What
-Proto verifies against is up to each tool's [plugin](<../(fundamentals)/(plugin)/plugin.mdx>).
+Proto verifies against is up to each tool's [plugin](<../(fundamentals)/(plugin)/plugin.mdx>), and
+[some tools](#tools-without-checksums) have nothing to verify against.
 
 ## How verification works
 
 When installing a prebuilt archive, a tool's plugin tells Proto where to download it from, and how
-to verify it, in one of two ways: the URL of a checksum or signature file, like `SHASUMS256.txt`, or
-the expected checksum itself. Signatures also come with the public key to verify them with. Proto
-then:
+to verify it: with a [checksum](#sha-checksums), a [Minisign](#minisign-signatures) or
+[GPG](#gpg-signatures) signature, or a combination of them, in which case all of them must pass.
+Proto then:
 
-1. Downloads the archive, and the checksum file, into a temporary directory. Both URLs are
-   [rewritten](./http.mdx#url-rewrites) first, so a mirror can serve them.
-2. Detects the algorithm from the checksum file's extension, like `.sha256`, `.sha512`, `.minisig`,
-   or `.asc`, then from its name, like `SHASUMS256.txt` or `SHASUMS512.txt`, and finally from its
-   contents, by the length of the hashes in it. A file it can't identify fails the install with an
-   unknown algorithm error.
-3. Verifies the archive with that algorithm, as described in the sections below. A plugin can also
-   verify it with logic of its own, which Proto uses instead.
-4. Records the verified checksum, in the tool's manifest in the [store](<../(fundamentals)/store.mdx>),
-   and in the [lockfile](./lockfile.mdx#checksum-verification), when one is enabled.
+1. Downloads the archive, and any checksum and signature files, into a temporary directory. Their
+   URLs are [rewritten](./http.mdx#url-rewrites) first, so a mirror can serve them.
+2. Verifies the archive, as described in the sections below.
+3. Compares the archive to the checksum in the [lockfile](./lockfile.mdx#checksum-verification),
+   when it has been locked.
+4. Unpacks the archive, and records its checksum in the tool's manifest in the
+   [store](<../(fundamentals)/store.mdx>), and in the lockfile, when one is enabled.
 
-When verification fails, the error names the archive, its checksum, and the file it was verified
-against:
+The recorded checksum is always a hash of the archive itself, like `sha256:a6d3f2c9e4b0...`, even
+when the archive was verified with a signature.
 
-```text
-Checksum has failed for ~/.proto/temp/.../node-v24.11.0-darwin-arm64.tar.xz (sha256:9b1e...),
-which was verified against ~/.proto/temp/.../SHASUMS256.txt.
-```
+### When verification fails
 
-A failed checksum is rarely a glitch. If retrying fails too, check whether a proxy or mirror is
-serving a different file (see [HTTP requests](./http.mdx)) before suspecting the release itself.
+A failed verification is rarely a glitch. If retrying fails too, check whether a proxy or mirror is
+serving a different file (see [HTTP requests](./http.mdx)) before suspecting the release itself. The
+error tells you what didn't match:
 
-If you're writing a plugin, return a checksum URL, or a checksum, from the
-[`download_prebuilt`](../../../wasm/docs/tool.mdx#download_prebuilt) function of a WASM plugin, or
-with the `checksum_url` and `checksum_public_key` settings of a
-[schema plugin](./schema-plugin.mdx#checksums). To verify downloads in a way Proto doesn't
-support, implement [`verify_checksum`](../../../wasm/docs/tool.mdx#verify_checksum).
+- **`Checksum mismatch for <file>`** - The archive isn't the one that the checksum was published for.
+- **`Checksum mismatch for <url>`** - The archive passed the publisher's checksum or signature, if
+  there is one, but isn't the one that was recorded before, in the
+  [lockfile](./lockfile.mdx#checksum-verification), or when the version was first installed.
+- **`Checksum file <file> does not list a <algorithm> hash`** - The checksum file has no entry for the archive,
+  or none for that algorithm. File names must match exactly, so check that your
+  mirror serves the archive under its original name.
+- **`does not match any of the public keys`** - Either the archive has changed since it was signed,
+  or it was signed with a key that the plugin doesn't know about.
+- **`File name mismatch`** or **`was rejected`** - The signature breaks one of the rules for
+  [Minisign](#minisign-signatures) or [GPG](#gpg-signatures) signatures, which the error names.
 
-### Tools without checksums
+The last two can also mean that the tool's plugin is outdated, like when a publisher starts signing
+with a new key. Plugins of [built-in tools](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>) are
+updated by [upgrading Proto](../commands/upgrade.mdx). If that doesn't help, report it to the
+plugin's maintainer.
 
-Not every tool publishes checksums, and not every install downloads an archive. In those cases,
-Proto has nothing from the publisher to verify against:
+If you're writing a plugin, see [verifying downloads](../../../wasm/docs/tool.mdx#verifying-downloads)
+for WASM plugins, or [checksums](./schema-plugin.mdx#checksums) for schema plugins.
 
-- **No checksum published** - Proto computes a SHA-256 checksum of the download, and records it. The
-  first download becomes the reference: with a [lockfile](./lockfile.mdx), every later install of
-  that version, on any machine with the same platform, must match it.
-- **Native installs** - Tools that install themselves, like Rust with rustup, are verified by their
-  own installer. A plugin may still report a checksum, which is recorded and compared like any
-  other.
-- **Builds from source** - [Building from source](../guides/build-from-source.mdx) downloads source
-  archives instead, so there's no prebuilt to verify.
+### Verifying again
 
 Reinstalling a version that's already installed, with [`proto install --force`](../commands/install.mdx),
 is compared against the checksum recorded when it was first installed, even without a lockfile. It
 also downloads the archive and its checksum file again, as they currently exist upstream, as
-downloads are never [cached](./http.mdx#response-caching). To check every locked checksum against
-upstream without installing anything, run [`proto lock --force`](../commands/lock.mdx).
+downloads are never [cached](./http.mdx#response-caching). If the publisher has replaced the archive,
+and you trust the new one, [uninstall](../commands/uninstall.mdx) the version first. With a
+[lockfile](./lockfile.mdx#checksum-verification), also pass `--update-lockfile` when installing it
+again.
+
+To check the locked checksums of a project's tools against upstream, without installing anything, run
+[`proto lock --force`](../commands/lock.mdx).
+
+### Tools without checksums
+
+Not every tool publishes checksums that its plugin can use, and not every install downloads an
+archive. In those cases, Proto has nothing from the publisher to verify against:
+
+- **No checksum available** - Proto computes a SHA-256 checksum of the download, and records it. The
+  first download becomes the reference: with a [lockfile](./lockfile.mdx), every later install of
+  that version, on any machine with the same platform, must match it.
+- **Native installs** - Tools that install themselves, like Rust with rustup, leave verification to
+  their own installer. A plugin may still report a checksum, which is recorded and compared like any
+  other.
+- **Builds from source** - [Building from source](../guides/build-from-source.mdx) downloads source
+  archives instead, so there's no prebuilt to verify.
 
 ## SHA checksums
 
 SHA-256 and SHA-512 checksums are the most common, like the `SHASUMS256.txt` file that Node.js
-publishes for each release, or the `.sha256` files of Go, uv, and Moon. Proto hashes the archive, and
-looks for a matching hash in the checksum file, which can contain one or many lines in any of the
-following formats:
+publishes for each release, or the `.sha256` files of Go, uv, and Moon. MD5 and SHA-1 are supported
+too, for tools that don't publish anything stronger, although they only protect against a corrupted
+download, not a malicious one. A download that's verified with either is still recorded with a
+SHA-256 checksum.
+
+Proto hashes the archive, and looks for a matching hash in the checksum file, which can contain one
+or many lines in any of the following formats:
 
 ```text
 # Just the hash
@@ -86,43 +104,62 @@ a6d3f2c9e4b0...  node-v24.11.0-linux-x64.tar.xz
 
 # A hash and a file name, in binary mode
 a6d3f2c9e4b0... *node-v24.11.0-linux-x64.tar.xz
+
+# An algorithm, a file name, and a hash, as written by BSD tools
+SHA256 (node-v24.11.0-linux-x64.tar.xz) = a6d3f2c9e4b0...
 ```
 
-When a line includes a file name, it must match the name of the downloaded archive exactly, so a
-single file that lists the checksum of every platform's archive verifies each one correctly. Hashes
-are compared case-insensitively, as some tools publish them in uppercase. The output of PowerShell's
-`Get-FileHash`, which some Windows releases publish instead, is supported too.
+The output of PowerShell's `Get-FileHash`, which some Windows releases publish instead, is supported
+too. Hashes are compared case-insensitively, as some tools publish them in uppercase.
 
-A plugin can also provide the expected checksum directly, instead of a file, like one returned by a
-release API. It's verified the same way. Recorded SHA checksums are written with their algorithm,
-like `sha256:a6d3f2c9e4b0...`.
+When a line includes a file name, it must be the exact name of the downloaded archive, or a path
+that ends with it, like `./dist/node-v24.11.0-linux-x64.tar.xz`. That way, a single file that lists
+the checksum of every platform's archive verifies each one correctly.
+
+The algorithm is detected from the checksum file's extension, like `.sha256`, or its name, like
+`SHASUMS256.txt`. Otherwise, it's detected from the length of the hashes, and when the archive is
+listed with several algorithms, only the strongest is compared.
+
+### Signed checksum files
+
+A checksum that's published next to an archive can't prove who published it, as someone who can
+replace the archive can replace its checksum as well. Some tools solve this by signing the checksum
+file, instead of every archive. When a plugin provides that signature, Proto verifies the checksum
+file with it first, and only then uses the checksums in it.
 
 ## Minisign signatures
 
-[Minisign](https://jedisct1.github.io/minisign/) is a simple tool for signing files, with small
-public keys. A signature proves that the archive was signed by the holder of a private key, which a
-checksum published next to the archive can't. If someone could replace the archive, they could
-replace its checksum as well, but not forge its signature.
+[Minisign](https://jedisct1.github.io/minisign/) is a tool for signing files, with small public keys.
+A signature proves that the archive was signed by the holder of a private key, which someone who
+replaces the archive can't forge.
 
-To verify a minisign signature, the plugin provides the URL of the signature file, with a `.minisig`
-or `.minisign` extension, and the publisher's public key, as a base64 string. Proto then verifies
-the archive's signature with that key, and fails the install when it isn't valid. The recorded
-checksum is the public key, written as `minisign:<key>`.
+To verify a Minisign signature, the plugin provides the signature, usually as the URL of a `.minisig`
+file, and the publisher's public key. The install fails when the signature wasn't created with that
+key, and also when:
+
+- **It was created for another file** - A signature can contain the name of the file that was signed.
+  If it does, it must be the name of the archive, so the signature of an older release isn't accepted
+  for a newer one.
+- **It uses the legacy format** - Minisign hashes a file before signing it, but older versions didn't.
+  These signatures are only accepted when the plugin allows them.
 
 ## GPG signatures
 
 Some tools sign their releases with GPG (OpenPGP) instead, like Swift on Linux. The plugin provides
-the URL of a detached signature, with an `.asc` or `.sig` extension, and the publisher's public
-keys. Proto verifies them without `gpg` installed, and supports:
+the signature, usually as the URL of an `.asc` or `.sig` file, and the publisher's public keys. Proto
+verifies them without `gpg` installed, and supports:
 
 - **Signatures** in ASCII-armored or binary form, including files that contain multiple
   signatures.
-- **Public keys** in ASCII-armored or binary form, including keyrings with multiple keys, and keys
-  that sign with a subkey. Each key's bindings are verified before it's used.
+- **Public keys** in ASCII-armored form, including keyrings with multiple keys, and keys that sign
+  with a subkey.
 
-The download is verified when any of the signatures is valid for any of the keys or their subkeys.
-Otherwise, the install fails.
+The download is verified when at least one of the signatures is valid for one of the keys. Proto also
+rejects a valid signature when:
 
-For signed tools, the recorded checksum identifies the key, not the archive itself. A
-[lockfile](./lockfile.mdx) then confirms that later downloads are signed by the same key, rather than
-that they're byte-for-byte identical.
+- It uses a weak digest: MD5, SHA-1, or RIPEMD-160.
+- The key has been revoked.
+- The key isn't meant for signing.
+
+Expired keys are accepted by default, as publishers often keep using them. A plugin can change these
+rules for a tool that needs it, but can never accept a key that isn't meant for signing.

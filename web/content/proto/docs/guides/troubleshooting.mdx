@@ -76,11 +76,11 @@ Read the output with these questions in mind:
 - **Does the merged result have the value you expect?** If a file has it, but the result doesn't, a
   file with higher precedence, or an environment variable, overrides it.
 
-Not every command loads the same files. [`proto install`](../commands/install.mdx),
+Not every command uses the same versions. [`proto install`](../commands/install.mdx),
 [`proto status`](../commands/status.mdx), [`proto outdated`](../commands/outdated.mdx),
 [`proto lock`](../commands/lock.mdx), and [`proto activate`](../commands/activate.mdx) skip the
-global [`~/.proto/.prototools`](<../(fundamentals)/config.mdx#locations>), while
-[`proto run`](../commands/run.mdx) and shims include it (see
+versions pinned in the global [`~/.proto/.prototools`](<../(fundamentals)/config.mdx#locations>),
+while [`proto run`](../commands/run.mdx) and shims include them (see
 [resolution modes](<../(fundamentals)/config.mdx#resolution-modes>)). Pass `--config-mode` to
 [`proto debug config`](../commands/debug/config.mdx) to see what a specific command sees.
 
@@ -281,12 +281,12 @@ Run [`proto debug config`](../commands/debug/config.mdx) to see what Proto read 
    with the settings that were ignored. Review the file, then run
    [`proto trust`](../commands/trust.mdx). See
    [security-sensitive settings](<../(fundamentals)/trust.mdx#security-sensitive-settings>).
-2. **The command doesn't load the file** - Settings and plugins in the global
-   [`~/.proto/.prototools`](<../(fundamentals)/config.mdx#locations>) don't apply to
-   [`proto install`](../commands/install.mdx), [`proto activate`](../commands/activate.mdx), and
-   other commands in the [`upwards`](<../(fundamentals)/config.mdx#upwards>) mode. Configure them in
-   [`~/.prototools`](<../(fundamentals)/config.mdx#locations>) instead, which is loaded everywhere
-   within your home directory.
+2. **The file isn't loaded** - Your user
+   [`~/.prototools`](<../(fundamentals)/config.mdx#locations>) is only loaded within your home
+   directory. For settings that apply everywhere, use the global
+   [`~/.proto/.prototools`](<../(fundamentals)/config.mdx#locations>) instead. Also check that
+   `PROTO_CONFIG_MODE` isn't set to `local` or `global`, which ignore every other file (see
+   [resolution modes](<../(fundamentals)/config.mdx#resolution-modes>)).
 3. **Something overrides it** - A closer [`.prototools`](<../(fundamentals)/config.mdx>) takes
    precedence over a parent's, and an environment variable, like `PROTO_AUTO_INSTALL`, takes
    precedence over every file (see [settings](../advanced/env-vars.mdx#settings)). The merged
@@ -307,3 +307,22 @@ cached. Changing the locator downloads the new plugin. A locator with an explici
 latest release only picks up a new release once it's older than
 [`cache-duration`](<../(fundamentals)/config.mdx#cache-duration>). Remove the cached plugins with
 [`proto clean plugins --days 0`](../commands/clean.mdx) to download them again.
+
+### Commands fail in every project
+
+The global [`~/.proto/.prototools`](<../(fundamentals)/config.mdx#locations>) applies to every
+project, so a mistake in it can break commands everywhere:
+
+- **`Cannot load <id> plugin`** - A plugin in
+  [`[plugins.tools]`](<../(fundamentals)/config.mdx#plugins>) can't be loaded, like when its file was
+  deleted. Commands that load every tool, like [`proto install`](../commands/install.mdx) and
+  [`proto status`](../commands/status.mdx), then fail. Fix its locator, or remove the plugin.
+- **`<id> is not a built-in plugin`** - If the ID is one of Proto's
+  [built-in tools](<../(fundamentals)/(plugin)/tool.mdx#built-in-tools>), a
+  [`builtin-tools`](<../(fundamentals)/config.mdx#builtin-tools>) setting leaves it out. Add the tool
+  to the list, or remove the setting. The same goes for backends and
+  [`builtin-backends`](<../(fundamentals)/config.mdx#builtin-backends>).
+
+Your user [`~/.prototools`](<../(fundamentals)/config.mdx#locations>) can cause the same errors in
+projects within your home directory. Run [`proto debug config`](../commands/debug/config.mdx) to see
+which file a setting comes from.

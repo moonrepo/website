@@ -56,9 +56,12 @@ Before the tool starts, Proto adds its directories to `PATH`, and applies the
 [`.prototools`](<../(fundamentals)/config.mdx>) (see [variables within tool
 processes](../advanced/env-vars.mdx#within-tool-processes)). Everything Proto prints goes to stderr,
 so stdout and the exit code belong to the tool. Pass `--log debug` (see [global
-options](./overview.mdx#global-options)) to see what was detected and executed. A tool's own upgrade
-command is blocked, with an error suggesting [`proto install bun latest --pin`](./install.mdx)
-instead.
+options](./overview.mdx#global-options)) to see what was detected and executed.
+
+A tool's own upgrade command, like `bun upgrade`, isn't run, as it conflicts with the versions that
+Proto manages. In a terminal, Proto asks whether to upgrade the tool itself instead. When it can't
+ask, like in CI or when input is piped, it fails with the command to run, like
+[`proto install bun latest --pin`](./install.mdx).
 
 To run an arbitrary command with one or more tools available, use [`proto exec`](./exec.mdx)
 instead. To print the path to an executable, use [`proto bin`](./bin.mdx).

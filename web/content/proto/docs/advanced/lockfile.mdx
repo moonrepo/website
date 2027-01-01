@@ -132,8 +132,8 @@ checksum = "sha256:1f0c7b2e8d93..."
 - `os`, `arch`, and `libc` - The platform the record was created on. `libc` (`gnu` or `musl`) is
   only recorded on Linux, where tools are commonly built for both.
 - `checksum` - The checksum of the downloaded archive, prefixed with its algorithm, like `sha256:`
-  or `sha512:`. For tools that publish signatures instead, it's the key that verified the download.
-  See [checksum verification](./checksums.mdx).
+  or `sha512:`. Tools that publish signatures instead of checksums are recorded with a SHA-256
+  checksum. See [checksum verification](./checksums.mdx).
 - `variant` <VersionLabel version="0.64.0" /> - The build that was downloaded, for tools that
   publish more than one for the same platform. See [variants](#variants).
 - `backend` - The [backend](<../(fundamentals)/(plugin)/backend.mdx>), for tools that are installed
@@ -236,7 +236,9 @@ architecture, or libc fails the same way.
 
 This is what makes a lockfile more than a list of versions. For a tool that doesn't publish
 checksums at all, Proto records a SHA-256 checksum of its first download, so every later install is
-compared against that one. Installing a version in a different way than it was locked, like building
+compared against that one. If a tool switches to another algorithm after it was locked, like from
+SHA-256 to SHA-512, the archive is compared using the locked one, so an unchanged archive still
+passes. Installing a version in a different way than it was locked, like building
 it from source instead of downloading a prebuilt, skips the comparison, as the files differ.
 
 ### Orphaned records
@@ -329,7 +331,8 @@ In this mode, Proto never writes to the lockfile, and instead of adding a record
 - The record has no checksum, so the download can't be verified. Changing a pin, like with
   [`proto pin`](../commands/pin.mdx) or [`proto outdated --update`](../commands/outdated.mdx), drops
   the checksums of every platform, so run [`proto lock`](../commands/lock.mdx) afterwards to
-  record them again.
+  record them again. A checksum that starts with `gpg:` or `minisign:` is a public key that says
+  nothing about the download, so it counts as missing too.
 
 Checksum mismatches fail as always. Each error explains the fix: run
 [`proto install`](../commands/install.mdx) without `--immutable-lockfile`, on the platform in

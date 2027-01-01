@@ -171,7 +171,7 @@ used in any directory without a pin of its own, and is where
 $ proto pin node 24 --to global
 ```
 
-Shims always check the global config, but commands that act on a project, like
+Shims always check the versions in the global config, but commands that act on a project, like
 [`proto install`](../commands/install.mdx) and [`proto activate`](../commands/activate.mdx), don't.
 See [detection by command](#detection-by-command).
 
@@ -241,16 +241,16 @@ the global config's `24` is used.
 
 Detection runs whenever Proto needs a version you didn't provide, but commands differ in which
 sources they check, and in what they do when nothing is found. Commands that act on a project
-default to the `upwards` [resolution mode](./config.mdx#upwards), so they don't check the global
-config.
+default to the `upwards` [resolution mode](./config.mdx#upwards), so they don't check the versions
+in the global config.
 
-| Command                                                                                                                            | Global config | When nothing is detected                               |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------ |
-| Shims, [`proto run`](../commands/run.mdx)                                                                                          | Checked       | Runs the executable from elsewhere on `PATH`, or fails |
-| [`proto bin <tool>`](../commands/bin.mdx)                                                                                          | Checked       | Uses `*`, the highest installed version                |
-| [`proto install <tool>`](../commands/install.mdx)                                                                                  | Not checked   | Installs `latest`                                      |
-| [`proto install`](../commands/install.mdx), [`proto status`](../commands/status.mdx), [`proto outdated`](../commands/outdated.mdx) | Not checked   | Skips the tool                                         |
-| [`proto activate`](../commands/activate.mdx)                                                                                       | Not checked   | Skips the tool, which still resolves through shims     |
+| Command                                                                                                                            | Global pins | When nothing is detected                               |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| Shims, [`proto run`](../commands/run.mdx)                                                                                          | Checked     | Runs the executable from elsewhere on `PATH`, or fails |
+| [`proto bin <tool>`](../commands/bin.mdx)                                                                                          | Checked     | Uses `*`, the highest installed version                |
+| [`proto install <tool>`](../commands/install.mdx)                                                                                  | Not checked | Installs `latest`                                      |
+| [`proto install`](../commands/install.mdx), [`proto status`](../commands/status.mdx), [`proto outdated`](../commands/outdated.mdx) | Not checked | Skips the tool                                         |
+| [`proto activate`](../commands/activate.mdx)                                                                                       | Not checked | Skips the tool, which still resolves through shims     |
 
 A few commands differ in other ways:
 
@@ -263,8 +263,8 @@ A few commands differ in other ways:
   installed version.
 
 So a version that's only pinned globally runs through its shim, but isn't installed by
-[`proto install`](../commands/install.mdx), or added to your shell by activation. To include the
-global config in those commands, pass `--config-mode upwards-global`:
+[`proto install`](../commands/install.mdx), or added to your shell by activation. To include global
+versions in those commands, pass `--config-mode upwards-global`:
 
 ```shell
 # Also install the versions pinned globally

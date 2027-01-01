@@ -232,8 +232,9 @@ Each time the hook runs, Proto:
 
 1. Undoes what the previous run applied, unsetting variables and aliases that are no longer
    configured, and removing its own `PATH` entries, so they don't pile up.
-2. Loads the [`.prototools`](./config.mdx) files in the current directory and its parents, and
-   selects the tools with a configured version.
+2. Loads the [`.prototools`](./config.mdx) files in the current directory and its parents, and the
+   global one, and selects the tools with a configured version, except for those that are only
+   pinned globally.
 3. [Detects](./detection.mdx) the version of each tool, as shims do.
 4. Prepends each tool's executable directories to `PATH`, followed by their globals directories. A
    version that isn't installed is skipped, as activation never installs anything.
@@ -249,10 +250,10 @@ Each time the hook runs, Proto:
 A few things to keep in mind:
 
 - Versions pinned in the global [`~/.proto/.prototools`](./config.mdx) aren't activated, as
-  activation loads configuration in the `upwards` [resolution mode](./config.mdx#resolution-modes).
-  Those tools still resolve through shims, which do use global pins. To activate them too, pass
-  `--config-mode upwards-global` to [`proto activate`](../commands/activate.mdx), which makes every
-  hook run load more tools.
+  activation uses the [`upwards`](./config.mdx#upwards) resolution mode, but its
+  [`[env]`](./config.mdx#env) variables and shell aliases are. Those tools still resolve through shims, which do use global pins. To activate them
+  too, pass `--config-mode upwards-global` to [`proto activate`](../commands/activate.mdx), which
+  makes every hook run load more tools.
 - Activation only happens in interactive shells that evaluate the hook. Processes you start from the
   session inherit its environment as it was when they started, but don't re-activate when they
   change directories, and non-interactive scripts and CI jobs never activate. Keep shims on `PATH`
