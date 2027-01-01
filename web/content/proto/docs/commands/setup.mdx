@@ -68,7 +68,8 @@ it's installed. [`proto diagnose`](./diagnose.mdx) reports it. To undo the setup
 When Proto doesn't prompt, it uses `PROTO_SHELL_PROFILE` if it's set, or else a profile that's already
 set up. Otherwise, it uses the following profile, and creates it if it doesn't exist:
 
-- **Zsh** - `.zshrc`, in `$ZDOTDIR` or your home directory.
+- **Zsh** - `.zshrc`, in `$ZDOTDIR` or your home directory. If `~/.zshenv` sets `ZDOTDIR` without
+  exporting it, Proto can't tell which `.zshrc` you use, so it updates `~/.zshenv` instead.
 - **Bash** - `.bashrc` if it exists, except on macOS, where terminals open login shells that don't
   read it. Otherwise `.bash_profile` if it exists, or `.profile`.
 - **Other shells** - The first of the shell's profiles that exists, or the one that's commonly used
