@@ -1,6 +1,6 @@
 ---
 title: 'Moon v3.0 - Official "Ganymede" release! Performance, optimizations, and stabilization'
-description: 'We''re excited to announce the release of Moon v3.0, codenamed "Ganymede", after Jupiter''s largest moon, which is also the largest moon in our solar system! Where v2 rebuilt Moon around WASM plugins, v3 is about making everything we''ve built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they''re no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We''ve also reworked how far Moon traverses the graph, added a layout graph of your toolchains'' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release.'
+description: 'We''re excited to announce the release of Moon v3.0, codenamed "Ganymede", after Jupiter''s largest moon, which is also the largest moon in our solar system! Where v2 rebuilt Moon around WASM plugins, v3 is about making everything we''ve built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they''re no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We''ve also reworked how far Moon traverses the graph, added a layout graph of your toolchains'' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, global file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release.'
 date: 2027-01-01
 icon: Moon
 tags:
@@ -32,7 +32,7 @@ behind experiments or unstable settings. In v3, they're no longer optional: the 
 been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now
 stable, joined by a new .NET toolchain. We've also reworked how far Moon traverses the graph, added
 a layout graph of your toolchains' dependencies roots, made tasks affected by their manifests and
-lockfiles, and replaced the `mutex` task option with file, mutex, and semaphore locks. On top of all
+lockfiles, and replaced the `mutex` task option with file, global file, mutex, and semaphore locks. On top of all
 that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x
 faster.
 
@@ -632,13 +632,15 @@ toolchain plugin, here's what changed:
 Since v1.24, the `mutex` task option has prevented tasks that use the same "virtual resource", like
 a database, from running at the same time. However, it only ever allowed 1 task at a time, and only
 within the current Moon process. In v3, it has been replaced by a new
-[`lock`](<../moon/docs/(fundamentals)/task.mdx#locks>) option, which supports 3 types of locks, each
+[`lock`](<../moon/docs/(fundamentals)/task.mdx#locks>) option, which supports 4 types of locks, each
 identified by a `name`.
 
 - `mutex` - An in-memory lock that allows 1 task at a time, within the current Moon process. This
   is the previous `mutex` behavior.
 - `file` - A file system lock that allows 1 task at a time, across all Moon processes running in the
   workspace, like when Moon is ran in multiple terminals at once.
+- `global-file` - A file system lock that allows 1 task at a time, across all Moon processes running
+  in the repository, including its other worktrees.
 - `semaphore` - An in-memory lock that allows up to `permits` tasks at a time (defaults to 8),
   within the current Moon process. This is useful for resources that can handle some concurrency,
   like a pool of browsers for end-to-end tests.
@@ -883,7 +885,7 @@ of changes, but here's a few more worth calling out:
   relationship between 2 projects. Previously, when a project depended on another more than once
   (like by its ID and an alias) with different scopes, only one of those relationships was checked,
   so a layer or tag violation could go unreported, and will now fail.
-- Moon now uses Proto v0.65, which only applies the
+- Moon now uses Proto v0.66, which only applies the
   [security-sensitive settings](<../proto/docs/(fundamentals)/trust.mdx#security-sensitive-settings>)
   of a local [`.prototools`](<../proto/docs/(fundamentals)/config.mdx>), like
   [`[env]`](<../proto/docs/(fundamentals)/config.mdx#env>),

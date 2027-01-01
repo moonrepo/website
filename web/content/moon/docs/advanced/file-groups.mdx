@@ -47,8 +47,8 @@ Each entry in a group is one of the following:
 - **Globs** - A [glob pattern](<../(fundamentals)/config.mdx#glob-patterns>), like `src/**/*`, written
   as a string, with the `glob://` protocol, or as an object with the
   [`glob`](/moon/api/GlobInput#glob) property.
-- **Environment variables** - A variable name prefixed with `$`, like `$APP_ENV`. Environment
-  variables are only used when the group is included in a task's `inputs` (see
+- **Environment variables** - A variable name prefixed with `$`, like `$APP_ENV`, or a wildcard, like
+  `$APP_*`. Environment variables are only used when the group is included in a task's `inputs` (see
   [as inputs](#as-inputs)).
 
 Only the path of a file or glob is kept, so parameters of the object and URI formats, like a file's
@@ -179,7 +179,8 @@ When included as inputs:
 - File paths and globs become the task's input files and globs, and a directory becomes a glob of
   everything inside it, like `src/**/*`.
 - Environment variables become [environment variable inputs](<../(fundamentals)/task.mdx#inputs>),
-  with the `static` and `envs` formats.
+  with the `static` and `envs` formats. A wildcard becomes an input for each variable that it matches
+  in the current environment.
 - Entries that are also outputs of the task are removed from its inputs.
 
 Prefer the default `static` format for inputs. Globs are matched against the file system when the
@@ -236,9 +237,6 @@ group only has to be referenced once.
 
 ## Gotchas & caveats
 
-- **Environment variable wildcards aren't expanded.** A wildcard like `$APP_*` is accepted in a
-  group, but it's used as a literal variable name when the group is included in `inputs`, so it
-  never matches. List each variable explicitly, or use the wildcard in the task's `inputs` directly.
 - **Walking formats only negate globs.** With the `files`, `dirs`, and `root` formats, a negated glob
   excludes the paths matched by the group's other globs, but not its literal file paths. As
   `inputs`, negated globs exclude both.

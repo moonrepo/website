@@ -381,8 +381,8 @@ get the most out of Moon.
 ### Stacks
 
 The [`stack`](/moon/api/ProjectConfig#stack) setting describes _which broad technology stack the project belongs to_. It's used for
-categorization and querying, and it also scopes [layer constraints](#layers), which are only
-enforced between projects in the same stack.
+categorization and querying, and it also scopes [layer constraints](#layers), which aren't enforced
+between projects in different stacks.
 
 Supported values:
 
@@ -440,9 +440,11 @@ Every layer can also depend on projects with an `unknown` layer. Note that appli
 automation projects cannot depend on other projects of their own layer.
 
 <Callout>
-  Layer constraints are only enforced between projects in the same
-  [stack](#stacks), so a frontend application can depend on a backend
-  application. Dependencies with the `build` or `root` scope are also exempt.
+  Layer constraints aren't enforced between projects in different
+  [stacks](#stacks), so a frontend application can depend on a backend
+  application. Both projects must set their `stack` for this to apply, as the
+  constraints are still enforced when either one is `unknown`. Dependencies with
+  the `build` or `root` scope are also exempt.
 </Callout>
 
 ### Tags
@@ -648,7 +650,7 @@ Projects support the following settings in [`moon.config`](#configuration), all 
 | [`layer`](/moon/api/ProjectConfig#layer)             | `LayerType`                      | The role the project plays within its stack. Determines which layers the project can depend on. Defaults to `unknown`.                        |
 | [`owners`](/moon/api/ProjectConfig#owners)           | `OwnersConfig`                   | Maps file paths and globs within the project to owners, which are aggregated into a `CODEOWNERS` file.                                        |
 | [`project`](/moon/api/ProjectConfig#project)         | `ProjectMetadataConfig`          | Human-readable metadata about the project, such as its title, description, owner, and maintainers.                                            |
-| [`stack`](/moon/api/ProjectConfig#stack)             | `StackType`                      | The technology stack the project belongs to. Layer constraints are only enforced within the same stack. Defaults to `unknown`.                |
+| [`stack`](/moon/api/ProjectConfig#stack)             | `StackType`                      | The technology stack the project belongs to. Layer constraints aren't enforced between different stacks. Defaults to `unknown`.               |
 | [`tags`](/moon/api/ProjectConfig#tags)               | `Id[]`                           | A list of tags that this project belongs to, for categorizing, boundary enforcement, and task inheritance.                                    |
 | [`taskOptions`](/moon/api/ProjectConfig#taskoptions) | `TaskOptionsConfig`              | Options applied to every task in the project, both local and inherited. Can be overridden per task.                                           |
 | [`tasks`](/moon/api/ProjectConfig#tasks)             | `Record<Id, TaskConfig>`         | A map of task identifiers to task configuration. Merged with tasks inherited from the workspace.                                              |
