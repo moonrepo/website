@@ -11,9 +11,9 @@ is all that [shims](<../(fundamentals)/workflows.mdx#shims>) and
 lines to your shell profile. [Shell activation](<../(fundamentals)/workflows.mdx#shell-activation>)
 is separate and opt-in (see [`proto activate`](./activate.mdx)).
 
-You rarely need to run it by hand. The [Bash install script](../index.mdx#macos-linux-and-wsl) runs
-it as its last step, and passes any options you give the script through to it. After installing
-with the [PowerShell install script](../index.mdx#windows), or any other way, run it yourself.
+The [install scripts](../index.mdx#installing) run it for you without prompting, and pass any options
+you give them through to it. On Windows, the script only updates your `Path`, and not a profile. Run
+it yourself to choose another shell or profile, or after installing Proto any other way.
 
 ```shell
 # Set up the detected shell, choosing the profile to update from a prompt
@@ -48,21 +48,31 @@ signing out.
 A few more things to know:
 
 - **Open a new terminal.** Your current terminal isn't affected by the changes.
-- **It only sets up a shell without Proto.** When the `shims` or `bin` directory is already on the
-  current `PATH`, Proto exits without changing anything. A shell you start from one that's set up
-  inherits its `PATH`, so to add Proto to another shell, add the lines
-  to that shell's profile yourself.
+- **It can be run again.** Choose another profile, and Proto sets that one up too. The previous
+  profile isn't changed, as another shell may use it, but Proto names it, so you can remove the lines
+  if you no longer need them.
 - **It never duplicates lines.** Proto looks for the line that adds Proto to `PATH`, ignoring
   comments, and only appends what's missing. A profile that already sets `PROTO_HOME`, like to a
   custom location, keeps it, and only gets the `PATH` line.
-- **Pass `--yes` in scripts.** The global `--yes` option (see [prompts](./overview.mdx#prompts))
-  skips the prompts, and picks the first profile that exists, or creates one. Without it, when the
-  output isn't a terminal, the first option of each prompt is selected, which may be a profile that
-  doesn't exist yet. Prompts are also skipped in CI.
+- **It doesn't always prompt.** With the global `--yes` option (see
+  [prompts](./overview.mdx#prompts)), in CI, or without a terminal, Proto chooses [the
+  profile](#default-profile) for you. If the `shims` or `bin` directory is already on `PATH`, it exits
+  without changing anything instead.
 
 Proto remembers the profile it chose, and adds to it when a tool needs environment variables after
 it's installed. [`proto diagnose`](./diagnose.mdx) reports it. To undo the setup, follow
 [uninstalling](../index.mdx#uninstalling).
+
+## Default profile
+
+When Proto doesn't prompt, it uses `PROTO_SHELL_PROFILE` if it's set, or else a profile that's already
+set up. Otherwise, it uses the following profile, and creates it if it doesn't exist:
+
+- **Zsh** - `.zshrc`, in `$ZDOTDIR` or your home directory.
+- **Bash** - `.bashrc` if it exists, except on macOS, where terminals open login shells that don't
+  read it. Otherwise `.bash_profile` if it exists, or `.profile`.
+- **Other shells** - The first of the shell's profiles that exists, or the one that's commonly used
+  for environment variables.
 
 ## Options
 
