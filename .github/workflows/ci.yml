@@ -56,7 +56,6 @@ jobs:
         runner:
           - { os: ubuntu-latest, shell: bash }
           - { os: macos-latest, shell: bash }
-          - { os: windows-latest, shell: bash }
           - { os: windows-latest, shell: powershell }
           - { os: windows-latest, shell: pwsh }
         # With a token, the scripts download through the GitHub API, and without
@@ -74,8 +73,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install with proto.sh
         if: matrix.runner.shell == 'bash'
-        # Read from git, as the checkout has CRLF line endings on Windows
-        run: git show HEAD:web/public/install/proto.sh | bash
+        run: cat web/public/install/proto.sh | bash
       - name: Install with proto.ps1
         if: matrix.runner.shell != 'bash'
         run: |

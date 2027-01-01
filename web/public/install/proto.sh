@@ -82,6 +82,13 @@ fi
 if [[ "$OS" == "Windows_NT" ]]; then
 	bin="proto.exe"
 	shim_bin="proto-shim.exe"
+
+	# Git Bash may not have unzip, which both ways of installing below need
+	if [[ "$is_legacy" == false ]] && ! check_cmd "unzip"; then
+		echo "unzip is required to install Proto from this shell!"
+		echo "Install from PowerShell instead, with \`irm https://titon.dev/install/proto.ps1 | iex\`"
+		exit 1
+	fi
 fi
 
 if [[ -n "$PROTO_HOME" ]]; then
