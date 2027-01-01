@@ -318,10 +318,11 @@ The `objects` store is a key-value store, that holds everything the cache engine
 itself, rather than for a task's outputs. Each object is stored under a key, and looked up by that
 key:
 
-- **Fingerprints** - The [fingerprint](#fingerprint) of every hash, keyed by that hash. A stored
-  fingerprint is what marks work as done.
+- **Fingerprints** - The [fingerprint](#fingerprint) of every hash, keyed by that hash. For
+  most work, a stored fingerprint is what marks it as done.
 - **States** - Small documents that Moon updates between runs, like the state of the VCS hooks, the
-  last version check, and which cached project graph is current. Each is keyed by a fixed name, and
+  last version check, the last install of each dependencies root, and which cached project graph is
+  current. Each is keyed by a fixed name, and
   replaced when it's updated.
 
 The cached project and task graphs themselves are stored as a [blob](#blobs), referenced by digest

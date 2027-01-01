@@ -181,7 +181,8 @@ This information is an array, and breaks down as follows:
     included, as changing any of them changes the hash.
   - When the task loads [`.env` files](<../(fundamentals)/task.mdx#env-files>), `envFileVars` lists
     the variables from outside of a file that are
-    [substituted](<../(fundamentals)/task.mdx#substitution>) in it, each with a hash of its value.
+    [substituted](<../(fundamentals)/task.mdx#substitution>) in it, each with a hash of its
+    value in the system environment, or `null` when it isn't set there.
 - The remaining array items are toolchain specific, contributed by each of the task's toolchains,
   like the current tool version, and the resolved versions of dependencies from lockfiles (see
   [`hasher.optimization`](/moon/api/HasherConfig#optimization)).
