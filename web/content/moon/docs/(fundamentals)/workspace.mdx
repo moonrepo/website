@@ -136,8 +136,10 @@ enforces boundaries between projects, and building the project graph fails when 
 crosses one:
 
 - **Layers** - With [`enforceLayerRelationships`](/moon/api/ConstraintsConfig#enforcelayerrelationships)
-  enabled (the default), a project can only depend on projects in the same or a lower
-  [layer](./project.mdx#layers), within the same [stack](./project.mdx#stacks).
+  enabled (the default), a project can only depend on projects in a lower
+  [layer](./project.mdx#layers), or in the same one (except for applications and automation). This
+  isn't enforced when both projects set a [stack](./project.mdx#stacks), and the stacks are
+  different.
 - **Tags** - [`tagRelationships`](/moon/api/ConstraintsConfig#tagrelationships) maps a tag to the
   tags its projects may depend on. A project with that tag may only depend on projects that share
   the tag, or have one of the allowed tags (see [tags](./project.mdx#tags)).

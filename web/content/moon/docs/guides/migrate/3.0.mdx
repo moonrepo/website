@@ -23,6 +23,7 @@ The command can't migrate everything, so the following must still be updated by 
 in the sections below:
 
 - Pkl configuration files (`.pkl`), which are never migrated.
+- The [npm packages](#npm-packages), which have been renamed.
 - Scripts and CI workflows that use the removed [graph depth](#graph-depth) options, like
   `--upstream`, `--downstream`, and `--include-relations`.
 - Tooling that reads the [JSON output](#json-output) of projects, tasks, and `moon query affected`.
@@ -32,6 +33,31 @@ in the sections below:
 - Third-party toolchain plugins, which must be rebuilt against the new [plugin API](#plugin-api).
 
 Removed settings fail validation, so Moon will point out any that were missed.
+
+## npm packages
+
+The `@moonrepo` npm packages have moved to the `@titontech` scope, and v3 is published under the new
+names. If you install Moon from npm, updating the version of `@moonrepo/cli` won't upgrade you to
+v3, so replace the package instead. The `moon` and `moonx` binaries keep their names.
+
+| Before                 | After                        |
+| ---------------------- | ---------------------------- |
+| `@moonrepo/cli`        | `@titontech/moon`            |
+| `@moonrepo/report`     | `@titontech/moon-report`     |
+| `@moonrepo/types`      | `@titontech/moon-types`      |
+| `@moonrepo/visualizer` | `@titontech/moon-visualizer` |
+
+```shell
+$ npm uninstall @moonrepo/cli
+$ npm install --save-dev @titontech/moon
+```
+
+Also update any imports of the other packages, and anything that refers to the
+`node_modules/@moonrepo/cli` path.
+
+A global `moon` binary hands off to the version that's installed in the repository, but v3 only
+looks for `@titontech/moon`, and v2 only looks for `@moonrepo/cli`. Upgrade global binaries along
+with the package, otherwise the global version runs instead of the repository's.
 
 ## CLI
 
@@ -65,6 +91,11 @@ $ moon run app:build --no-dependencies --dependents deep
 - No longer runs the direct dependents of affected tasks by default, as affected dependents that
   match the requested targets are already selected through `--affected-depth`. Pass
   `--dependents direct` to restore the previous behavior.
+- `--job` and `--job-total` now [balance jobs](../ci.mdx#parallelizing-tasks) by the tasks that each
+  one runs, including dependencies, instead of giving each job the same number of targets. Targets
+  may move to a different job. This also applies to `moon run`, `moon exec`, and `moon check`.
+- Now considers every task in the workspace when passed an execution plan without targets, instead of
+  prompting for them.
 
 #### `moon action-graph`, `moon project-graph`, `moon task-graph`
 
@@ -211,7 +242,8 @@ overrode an inherited value, the inherited value now applies, so review those ta
 - Replaced the `mutex` task option with a [`lock`](<../../(fundamentals)/task.mdx#locks>) option,
   that accepts an object with a `type` and `name`. A `mutex` lock allows 1 task at a time within
   the Moon process (the previous behavior), a `semaphore` lock allows up to `permits` tasks at a
-  time, and a `file` lock allows 1 task at a time across every Moon process in the workspace.
+  time, a `file` lock allows 1 task at a time across every Moon process in the workspace, and a
+  `global-file` lock does so across every worktree of the repository.
 
 `moon migrate v3` replaces `mutex` with an equivalent `mutex` lock, except in Pkl files. An empty
 `mutex` is removed with a warning, as a lock requires a name.
@@ -243,6 +275,26 @@ primary targets (those passed on the command line), which previously ignored it 
 their output. For example, a task configured with `outputStyle: "none"` no longer prints its output
 when ran directly. Tasks without a configured style behave as before, and the `--output-style`
 option still overrides the style for every task.
+
+### Environment variable inputs
+
+A task with only environment variable [`inputs`](<../../(fundamentals)/task.mdx#environment-variables-1>),
+like `inputs: ["$STAGE"]`, now keeps the default `**/*` input. Previously, it was no longer hashed
+with any of the project's files. Tasks in the root-level project of a multi-project workspace still
+have no default.
+
+- To depend on variables without the project's files, reference them through a file group with the
+  `@envs` token.
+- If one of these tasks uses [`@in`](../../advanced/tokens.mdx#inputs-and-outputs) to reference an
+  [implicit input](/moon/api/InheritedTasksConfig#implicitinputs), increase its index by 1, as the
+  default is added before it.
+
+### Environment variable substitution
+
+`${VAR-default}` and `${VAR+alternate}` now treat an empty variable as defined, like a shell does. To
+also use the default when the variable is empty, or only use the alternate when it isn't, add a colon:
+`${VAR:-default}` and `${VAR:+alternate}`. See
+[substitution](<../../(fundamentals)/task.mdx#substitution>) for every syntax.
 
 ### Affected by manifests and lockfiles
 
@@ -360,6 +412,8 @@ dependencies root.
 - Dependencies are now installed again when any of a toolchain's lockfiles change, instead of only
   the first that exists, and when the settings or configuration files of the toolchains that it
   requires change, like `.npmrc`.
+- Dependencies are now also installed again when you switch back to a branch with different
+  dependencies, as only the last install in each dependencies root counts.
 - Dependencies that inherit their version from the workspace, like Cargo's `workspace = true`, are
   now hashed with the workspace's version, from any scope.
 - The `InstallDependencies` actions are now always in the action graph, and are skipped when
@@ -422,7 +476,7 @@ toolchains built against Moon v2 must be updated and rebuilt.
 
 ### Proto
 
-- Moon now uses Proto v0.65, which only applies the security-sensitive settings of a local
+- Moon now uses Proto v0.66, which only applies the security-sensitive settings of a local
   [`.prototools`](<../../../../proto/docs/(fundamentals)/config.mdx>), like `[env]`, `[plugins]`,
   and `[tools.*]`, once it's trusted. As Moon already runs the workspace's tasks, `.prototools`
   files within the workspace are always trusted, while other local files, like one in a parent
@@ -449,5 +503,7 @@ See the [cache engine](../../advanced/cache.mdx#folder-structure) for the new st
 - The [`unpack` extension](../../extensions/unpack.mdx) replaced the `--prefix` argument (which was
   ignored) with `--components`, which strips the provided number of leading directories from
   unpacked files.
+- A `requirement` or `fingerprint` [check](<../../(fundamentals)/task.mdx#checks>) that times out now
+  fails the task, instead of being ignored.
 - The `owners.requiredApprovals` setting now only applies to GitLab, as the `bitbucket-legacy`
   provider has been removed.

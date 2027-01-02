@@ -500,8 +500,9 @@ focused projects.
 Moon only installs when something has changed since the last install in that root:
 
 - The contents of any of the toolchain's lockfiles.
-- The dependencies declared in the root's manifest and its members' manifests, which are only
-  re-checked when a manifest is among the changed files.
+- The dependencies declared in the root's manifest and its members' manifests. Other changes to a
+  manifest, like a new script in `package.json`, don't trigger an install. If the toolchain can't
+  parse its manifests, any change to them does.
 - The settings of the installing toolchain, and of the toolchains it requires, like the package
   manager's `version` and install arguments for the JavaScript toolchain.
 - The configuration files of those toolchains in the root, like `.npmrc` or `.cargo/config.toml`.
@@ -510,6 +511,9 @@ It always installs when dependencies haven't been installed yet. A toolchain can
 they're installed, like Rust when `Cargo.lock` exists, and otherwise Moon checks for its vendor
 directory, like `node_modules`. Files that the install itself changes, like a lockfile it rewrites, don't
 trigger another install on the next run.
+
+Only the last install in the root counts, not earlier ones. If you switch to a branch with different
+dependencies and run a task, Moon installs them, and installs again once you've switched back.
 
 After installing, toolchains that support it dedupe dependencies. Deduping
 only runs locally, never in CI, and is skipped on the first install.

@@ -241,10 +241,14 @@ parallelism by passing `--job-total` and `--job` options (or the `MOON_JOB_TOTAL
 environment variables). The `--job-total` option is an integer of the total number of jobs
 available, and `--job` is the current index (0 based) amongst the total.
 
-When these options are passed, Moon first filters tasks down to those that are affected, then splits
-them evenly across the jobs, and only runs the slice for the current job. Each job still runs the
-dependencies of its own tasks, so pair sharding with [remote caching](./remote-cache.mdx) to avoid
-rebuilding shared dependencies in every job.
+When these options are passed, Moon first filters tasks down to those that are affected, then
+balances them across the jobs, and only runs the share of the current job. A job with nothing to run,
+because the other jobs have all the tasks, passes.
+
+Each job also runs the dependencies of its tasks, so Moon counts those when balancing. Tasks that
+share dependencies are placed in the same job, unless splitting them up finishes the whole run
+sooner. A shared dependency can still run in more than one job, so pair sharding with
+[remote caching](./remote-cache.mdx) to avoid rebuilding it in each of them.
 
 <Tabs groupId="ci-env" items={['GitHub', 'Buildkite', 'CircleCI', 'TravisCI']}>
 <Tab>
@@ -321,6 +325,35 @@ script: "moon ci --job $TRAVIS_JOB_INDEX --job-total $TRAVIS_JOB_TOTAL"
 <Callout>
   Your CI environment may provide environment variables for these 2 values.
 </Callout>
+
+### Weighing tasks
+
+By default, every task counts the same, so a job with a few slow tasks can take much longer than the
+others. To balance jobs by how long tasks really take, give the slow ones a weight, like their
+duration in seconds from a previous run, with the [`pipeline.jobWeights`](./exec-plan.mdx#pipeline)
+field of an [execution plan](./exec-plan.mdx). Tasks that aren't listed weigh 1.
+
+```json title="plan.json"
+{
+  "pipeline": {
+    "jobTotal": 2,
+    "jobWeights": {
+      "app:build": 120,
+      ":test": 30
+    }
+  }
+}
+```
+
+Each job works out the balance by itself, so pass the same plan to all of them:
+
+```shell
+# In the first job
+$ moon ci --plan plan.json --job 0
+
+# In the second job
+$ moon ci --plan plan.json --job 1
+```
 
 ## Caching artifacts
 

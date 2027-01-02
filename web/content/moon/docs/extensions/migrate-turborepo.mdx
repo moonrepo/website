@@ -172,8 +172,8 @@ converted as follows:
 Turborepo's microsyntax is converted as well:
 
 - `$TURBO_DEFAULT$` in `inputs` becomes `**/*`, every file in the project. Moon uses the same
-  [default inputs](<../(fundamentals)/task.mdx#inputs>), but only when a task has no inputs, so
-  it's written explicitly.
+  [default inputs](<../(fundamentals)/task.mdx#inputs>), but only when a task has no other
+  file inputs, so it's written explicitly.
 - `$TURBO_ROOT$/` in `inputs` and `outputs` becomes `/`, which makes the path workspace-relative,
   so `$TURBO_ROOT$/tsconfig.base.json` becomes `/tsconfig.base.json`.
 - `$TURBO_EXTENDS$` is dropped from every list, as appending to the inherited values is Moon's
@@ -218,10 +218,6 @@ To replace `daemon`, configure Moon's [daemon](../guides/daemon.mdx) separately.
   default, so every migrated package task appends, with or without `$TURBO_EXTENDS$`. For tasks
   that should replace instead, set a merge option, like
   [`options.mergeOutputs`](/moon/api/TaskOptionsConfig#mergeoutputs), to `replace`.
-- **Environment variable only inputs** - In Turborepo, `env` is hashed in addition to the task's
-  default file inputs. In Moon, any configured input, including an environment variable, replaces
-  the `**/*` default. A task with `env` but no `inputs` is only hashed by its environment variables
-  after migrating, so add `**/*` to its inputs to keep hashing the project's files.
 - **Negated environment variables** - Negated `env`, `globalEnv`, and `global.env` entries, like
   `!MY_API_SECRET`, are written as `$!MY_API_SECRET`. Moon's environment variable inputs don't
   support negation, so these aren't treated as environment variables, and don't exclude anything.

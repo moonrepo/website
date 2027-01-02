@@ -209,8 +209,8 @@ $ moon ci
 
 ### Split CI across parallel jobs
 
-Partitions the tasks across jobs, so each job runs a share of them (see
-[parallelizing tasks](../guides/ci.mdx#parallelizing-tasks)).
+Balances the tasks, and the dependencies they need, across jobs, so each job runs a share of them
+(see [parallelizing tasks](../guides/ci.mdx#parallelizing-tasks)).
 
 ```shell
 # In the first of two jobs
@@ -571,7 +571,8 @@ On other operating systems, the task does nothing.
 
 Tasks that share a [`lock`](/moon/api/TaskOptionsConfig#lock) never run concurrently, like tests
 that use the same database. Use a `file` lock instead of a `mutex` lock to also include tasks running
-in other Moon processes (see [locks](<../(fundamentals)/task.mdx#locks>)).
+in other Moon processes, or a `global-file` lock to include those in other Git worktrees too (see
+[locks](<../(fundamentals)/task.mdx#locks>)).
 
 <ConfigTabs
   file="moon"

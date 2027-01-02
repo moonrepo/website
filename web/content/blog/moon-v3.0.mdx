@@ -1,6 +1,6 @@
 ---
-title: 'Moon v3.0 - Official "Ganymede" release! Performance, optimizations, and stabilization'
-description: 'We''re excited to announce the release of Moon v3.0, codenamed "Ganymede", after Jupiter''s largest moon, which is also the largest moon in our solar system! Where v2 rebuilt Moon around WASM plugins, v3 is about making everything we''ve built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they''re no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We''ve also reworked how far Moon traverses the graph, added a layout graph of your toolchains'' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release.'
+title: 'Moon v3.0 [RC] - Official "Ganymede" release! Performance, optimizations, and stabilization'
+description: 'We''re excited to announce the release of Moon v3.0, codenamed "Ganymede", after Jupiter''s largest moon, which is also the largest moon in our solar system! Where v2 rebuilt Moon around WASM plugins, v3 is about making everything we''ve built since then faster, more correct, and stable. Over the v2 releases, we shipped an async engine, a content-addressable cache, and a daemon, all behind experiments or unstable settings. In v3, they''re no longer optional: the experiments have been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now stable, joined by a new .NET toolchain. We''ve also reworked how far Moon traverses the graph, added a layout graph of your toolchains'' dependencies roots, made tasks affected by their manifests and lockfiles, and replaced the mutex task option with file, global file, mutex, and semaphore locks. On top of all that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x faster. As a major release, v3 includes breaking changes. Most configuration changes can be migrated automatically with the new moon migrate v3 command, and the rest are covered in this post, the migration guide, and the official release.'
 date: 2027-01-01
 icon: Moon
 tags:
@@ -18,12 +18,12 @@ tags:
     proto,
   ]
 authors: [milesj]
-unlisted: true
+image: /images/blog/moon/v3.0.png
 ---
 
 import { ConfigTabs } from "@/components/ConfigTabs";
 
-We're excited to announce the release of Moon v3.0, codenamed "Ganymede", after Jupiter's largest
+We're excited to announce the release of Moon v3.0 (release candidate), codenamed "Ganymede", after Jupiter's largest
 moon, which is also the largest moon in our solar system! Where v2 rebuilt Moon around WASM plugins,
 v3 is about making everything we've built since then faster, more correct, and stable.
 
@@ -32,14 +32,85 @@ behind experiments or unstable settings. In v3, they're no longer optional: the 
 been resolved, the daemon is enabled by default, and the Python, Ruby, and Nub toolchains are now
 stable, joined by a new .NET toolchain. We've also reworked how far Moon traverses the graph, added
 a layout graph of your toolchains' dependencies roots, made tasks affected by their manifests and
-lockfiles, and replaced the `mutex` task option with file, mutex, and semaphore locks. On top of all
+lockfiles, and replaced the `mutex` task option with file, global file, mutex, and semaphore locks. On top of all
 that, affected tracking is up to 100x faster, and building the project and task graphs is ~3x
 faster.
 
 As a major release, v3 includes breaking changes. Most configuration changes can be migrated
 automatically with the new [`moon migrate v3`](../moon/docs/commands/migrate/v3.mdx) command, and
 the rest are covered in this post, the [migration guide](../moon/docs/guides/migrate/3.0.mdx), and
-the [official release](https://github.com/moonrepo/moon/releases/tag/v3.0.0).
+the [official release](https://github.com/titon/moon/releases/tag/v3.0.0-rc.0).
+
+## Install today
+
+Moon v3 is currently available as a release candidate, and we'd love your help testing it before the
+stable release! Since it's a pre-release, [`moon upgrade`](../moon/docs/commands/upgrade.mdx) and the
+"latest" version still point to v2, so the version must be requested explicitly.
+
+```shell
+# Proto
+$ proto install moon 3.0.0-rc.0 --pin
+
+# macOS, Linux, and WSL
+$ curl -fsSL https://titon.dev/install/moon.sh | bash -s -- 3.0.0-rc.0
+
+# Windows
+$ irm https://github.com/titon/moon/releases/download/v3.0.0-rc.0/moon_cli-installer.ps1 | iex
+
+# npm
+$ npm install --save-dev @titontech/moon@3.0.0-rc.0
+```
+
+You can also download it from the
+[GitHub release](https://github.com/titon/moon/releases/tag/v3.0.0-rc.0). If you're installing from
+npm, note that the [package has been renamed](#renamed-npm-package).
+
+Once installed, migrate your v2 configuration from a clean working tree, and review the diff, as
+comments in rewritten files are not preserved.
+
+```shell
+$ moon migrate v3
+```
+
+<Callout>
+  If your workspace configures a
+  [`versionConstraint`](<../moon/docs/(fundamentals)/workspace.mdx#version-constraint>), set it to
+  `^3.0.0-rc.0` while testing. A constraint of `^3.0.0` doesn't match release candidates, and Moon
+  will fail to run.
+</Callout>
+
+If you run into any problems, please [report an issue](https://github.com/titon/moon/issues).
+
+### Renamed npm packages
+
+As part of [our move from moonrepo to Titon](./titon.mdx), our npm packages have moved from the
+`@moonrepo` scope to `@titontech`. The `@moonrepo/cli` package is now
+[`@titontech/moon`](https://www.npmjs.com/package/@titontech/moon), and still provides the same `moon`
+and `moonx` binaries, so scripts that run them don't need to change.
+
+| Before                 | After                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `@moonrepo/cli`        | [`@titontech/moon`](https://www.npmjs.com/package/@titontech/moon)                       |
+| `@moonrepo/report`     | [`@titontech/moon-report`](https://www.npmjs.com/package/@titontech/moon-report)         |
+| `@moonrepo/types`      | [`@titontech/moon-types`](https://www.npmjs.com/package/@titontech/moon-types)           |
+| `@moonrepo/visualizer` | [`@titontech/moon-visualizer`](https://www.npmjs.com/package/@titontech/moon-visualizer) |
+
+This release candidate, and every v3 release after it, is only published under the new names, so
+updating the version of `@moonrepo/cli` won't get you there. Replace the package instead:
+
+```shell
+$ npm uninstall @moonrepo/cli
+$ npm install --save-dev @titontech/moon@3.0.0-rc.0
+```
+
+If you import from any of the other packages, update those imports as well.
+
+<Callout>
+  When you run a global `moon` in a repository that also has Moon installed from
+  npm, the global binary hands off to the repository's version. Moon v3 only
+  looks for `@titontech/moon`, while v2 only looks for `@moonrepo/cli`, so
+  upgrade your global binary along with the package.
+</Callout>
 
 ## Resolved experiments
 
@@ -83,7 +154,7 @@ a resolved experiment, so be sure to remove it.
 
 Their `MOON_EXPERIMENT_*` environment variables, like `MOON_EXPERIMENT_ASYNC_AFFECTED_TRACKING`, no
 longer have any effect. If you had disabled one of these experiments to work around an issue,
-please [report it](https://github.com/moonrepo/moon/issues), as it can no longer be disabled.
+please [report it](https://github.com/titon/moon/issues), as it can no longer be disabled.
 
 If you had disabled `asyncGraphBuilding` because of a dependency cycle error, the cycle itself is
 the problem, as the synchronous builder would silently drop some of the edges that formed it. Break
@@ -627,18 +698,22 @@ toolchain plugin, here's what changed:
 - The PDK's `MoonContext::get_absolute_path` method now resolves relative paths from the workspace
   root, instead of the directory that Moon was run from.
 
-## Task locks
+## Task improvements
+
+### Locks
 
 Since v1.24, the `mutex` task option has prevented tasks that use the same "virtual resource", like
 a database, from running at the same time. However, it only ever allowed 1 task at a time, and only
 within the current Moon process. In v3, it has been replaced by a new
-[`lock`](<../moon/docs/(fundamentals)/task.mdx#locks>) option, which supports 3 types of locks, each
+[`lock`](<../moon/docs/(fundamentals)/task.mdx#locks>) option, which supports 4 types of locks, each
 identified by a `name`.
 
 - `mutex` - An in-memory lock that allows 1 task at a time, within the current Moon process. This
   is the previous `mutex` behavior.
 - `file` - A file system lock that allows 1 task at a time, across all Moon processes running in the
   workspace, like when Moon is ran in multiple terminals at once.
+- `global-file` - A file system lock that allows 1 task at a time, across all Moon processes running
+  in the repository, including its other worktrees.
 - `semaphore` - An in-memory lock that allows up to `permits` tasks at a time (defaults to 8),
   within the current Moon process. This is useful for resources that can handle some concurrency,
   like a pool of browsers for end-to-end tests.
@@ -672,7 +747,7 @@ when all of them match. The `mutex` option has been removed, and fails validatio
 lock in your project and [`.moon/tasks/*.config`](<../moon/docs/(fundamentals)/task-inheritance.mdx>)
 configs (Pkl configs must be migrated manually).
 
-## Task failures
+### Failure modes
 
 Since v1.13, the `allowFailure` task option has let a task fail without failing the pipeline, and in
 v2.6, we added `expectFailure`, for checks that are known to be broken. In v3, both have been replaced
@@ -717,13 +792,13 @@ The previous options have been removed, and fail validation, so run
 [`.moon/tasks/*.config`](<../moon/docs/(fundamentals)/task-inheritance.mdx>) configs (Pkl configs must
 be migrated manually).
 
-## Task priority
+### Priority queue
 
 Since v1.35, the [`priority`](<../moon/docs/(fundamentals)/task.mdx#pipeline-behavior>) task option has
 determined which tasks run sooner. However, every task queued for a concurrency slot as soon as it was
 ready, and slots were given out in the order that tasks had queued. Once every slot was in use, a
 `high` priority task that became ready later, like the next task in a chain, waited behind every `low`
-priority task that was already queued. In [one report](https://github.com/moonrepo/moon/issues/2801), a
+priority task that was already queued. In [one report](https://github.com/titon/moon/issues/2801), a
 task that was ready within half a second waited 33 seconds for a slot.
 
 In v3, tasks no longer queue. When a slot is free, it's given to the ready task with the highest
@@ -824,12 +899,12 @@ instead of loading an outdated one.
 
 ### System calls
 
-When every task is cached, moon has nothing to run, so what's left is the cost of finding that out:
+When every task is cached, Moon has nothing to run, so what's left is the cost of finding that out:
 listing files, checking whether they changed, and reading state. We audited the system calls behind
 that work, and a fully cached run now makes **86% fewer** of them, and is **over 3x faster**.
 
 We measured this in a workspace with 200 projects, 600 tasks, and 5,000 files, with the daemon
-disabled, and compared against the first v3 alpha. System calls were counted on Linux, for moon and
+disabled, and compared against the first v3 alpha. System calls were counted on Linux, for Moon and
 every process it started, while times were measured on macOS.
 
 | Fully cached run of 600 tasks | Before    | After   |
@@ -839,18 +914,18 @@ every process it started, while times were measured on macOS.
 | CPU time                      | 8.2s      | 2.6s    |
 | Elapsed time                  | 1.48s     | 0.44s   |
 
-Surprisingly, 85% of those system calls weren't made by moon itself, but by `git ls-files`, which
-moon ran for every project to list the files that its tasks' inputs may match. With the options we
+Surprisingly, 85% of those system calls weren't made by Moon itself, but by `git ls-files`, which
+Moon ran for every project to list the files that its tasks' inputs may match. With the options we
 used, Git checks every file in the _repository_, even when asked about a single project, so the cost
-was the number of projects multiplied by the number of files. moon now reads the Git index and walks
+was the number of projects multiplied by the number of files. Moon now reads the Git index and walks
 the project's directory itself, without entering ignored directories.
 
 The branch, revision, remote, and whether the checkout is shallow are also read directly, instead of
 with a command each, so `git status` is the only Git command left in this run. Small runs benefit
 too, as a single cached task went from 224ms to 119ms. If the repository can't be read this way,
-moon falls back to running `git`.
+Moon falls back to running `git`.
 
-We also reduced the work that moon does itself:
+We also reduced the work that Moon does itself:
 
 - Each input file is checked once per task, instead of 4 times. For 8 tasks that share 1,000 files,
   that's 8,000 checks instead of 32,000. Files are also only read once when multiple tasks hash them
@@ -868,14 +943,14 @@ We also reduced the work that moon does itself:
 
 ## Other changes
 
-View the [official release](https://github.com/moonrepo/moon/releases/tag/v3.0.0) for a full list
+View the [official release](https://github.com/titon/moon/releases/tag/v3.0.0-rc.0) for a full list
 of changes, but here's a few more worth calling out:
 
 - When projects and tasks are serialized to JSON, like in
   [`moon project --json`](../moon/docs/commands/project.mdx),
   [`moon task --json`](../moon/docs/commands/task.mdx), and `moon query projects|tasks`, fields that
   are the default value are now omitted, which makes task options ~90% smaller. A missing field is
-  its default value, and the `@moonrepo/types` types have been updated to match. A project's
+  its default value, and the `@titontech/moon-types` types have been updated to match. A project's
   `inherited` field is also only included by `moon project --json` now, while other output includes
   a new `inheritedFrom` field instead, which lists the paths of the `.moon/tasks` configs the
   project inherited from.
@@ -883,7 +958,7 @@ of changes, but here's a few more worth calling out:
   relationship between 2 projects. Previously, when a project depended on another more than once
   (like by its ID and an alias) with different scopes, only one of those relationships was checked,
   so a layer or tag violation could go unreported, and will now fail.
-- Moon now uses Proto v0.65, which only applies the
+- Moon now uses Proto v0.66, which only applies the
   [security-sensitive settings](<../proto/docs/(fundamentals)/trust.mdx#security-sensitive-settings>)
   of a local [`.prototools`](<../proto/docs/(fundamentals)/config.mdx>), like
   [`[env]`](<../proto/docs/(fundamentals)/config.mdx#env>),

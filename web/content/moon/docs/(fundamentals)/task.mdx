@@ -626,13 +626,15 @@ Environment variables support substitution (also known as interpolation or expan
 APP_URL="https://${HOST}:${PORT}"
 ```
 
-| Syntax                                                | Effect                                                                                       |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `$VAR`, `${VAR}`                                      | Substitute with an empty string if variable is empty                                         |
-| `${VAR?}`                                             | Substitute with shell variable syntax (`$VAR`) if variable empty                             |
-| `${VAR!}`                                             | Don't substitute and keep shell variable syntax (`$VAR`)                                     |
-| `${VAR:default}`, `${VAR:-default}`, `${VAR-default}` | Substitute with variable if defined, otherwise with the provided default value               |
-| `${VAR:+alternate}`, `${VAR+alternate}`               | Substitute with provided alternate value if variable defined, otherwise with an empty string |
+| Syntax                              | Effect                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `$VAR`, `${VAR}`                    | Substitute with an empty string if variable is empty                                                          |
+| `${VAR?}`                           | Substitute with shell variable syntax (`$VAR`) if variable empty                                              |
+| `${VAR!}`                           | Don't substitute and keep shell variable syntax (`$VAR`)                                                      |
+| `${VAR:default}`, `${VAR:-default}` | Substitute with variable if defined and not empty, otherwise with the provided default value                  |
+| `${VAR-default}`                    | Substitute with variable if defined, even when empty, otherwise with the provided default value               |
+| `${VAR:+alternate}`                 | Substitute with provided alternate value if variable defined and not empty, otherwise with an empty string    |
+| `${VAR+alternate}`                  | Substitute with provided alternate value if variable defined, even when empty, otherwise with an empty string |
 
 In regards to [precedence](#precedence), each tier can reference variables within the same tier or
 higher tier(s), but _not_ from lower tier(s). This is because variables are processed in _reverse
@@ -683,7 +685,7 @@ This only applies to variables from [`env`](/moon/api/TaskConfig#env) and [`deps
 Task inputs specify which sources affect a task's execution cycle. They're critical for effective caching, as we generate a smart content hash from all inputs,
 and when inputs and the hash change, the cached result is invalidated and the task re-runs. To find out why a hash changed, see [inspecting the hash manifest](../skills/debug-task.mdx#inspect-the-hash-fingerprint).
 
-Inputs can be defined with the [`inputs`](/moon/api/TaskConfig#inputs) setting, which accepts a list of strings or objects, and defaults `**/*` (all files in the project). The string format is a simple and concise way to define inputs, while the object format provides more flexibility and options for each input.
+Inputs can be defined with the [`inputs`](/moon/api/TaskConfig#inputs) setting, which accepts a list of strings or objects, and defaults to `**/*` (all files in the project). [Environment variables](#environment-variables-1) don't replace this default, while any other input does. The string format is a simple and concise way to define inputs, while the object format provides more flexibility and options for each input.
 
 <ConfigTabs
   file="moon"
@@ -1059,6 +1061,25 @@ Environment variables can also be used as inputs, and must start with a `$`. The
   always exists, then the task will always run and bypass the cache.
 </Callout>
 
+A task with only environment variable inputs also keeps the default `**/*` input, so it still re-runs when the project's files change. The exception is the [root-level project](../guides/root-project.mdx#inputs-are-empty-by-default), whose tasks have no default.
+
+If a task should depend on environment variables, but not on the project's files, define the variables in a [file group](../advanced/file-groups.mdx), and reference the group with the [`@envs`](../advanced/tokens.mdx#file-groups) token instead. Unlike a variable, a token does replace the default.
+
+<ConfigTabs
+  file="moon"
+  config={{
+    fileGroups: {
+      deployEnv: ["$STAGE", "$AWS_*"],
+    },
+    tasks: {
+      deploy: {
+        command: "deploy-app",
+        inputs: ["@envs(deployEnv)"],
+      },
+    },
+  }}
+/>
+
 ### Affected only
 
 File, file group, glob, and project inputs can be marked as `affectedOnly`, so that they're only used to determine whether the task is [affected](../advanced/affected.mdx), and are excluded from the task's hash and its [affected files](#affected-files). A change to them runs the task with `--affected`, but doesn't invalidate its cache. This suits files that signal a task should be checked again, but don't change its result on their own, like a lockfile whose relevant dependencies are already hashed by the [toolchain](./toolchain.mdx#hashing-task-content). When a file is also matched by another input that isn't affected only, it's still hashed.
@@ -1310,6 +1331,8 @@ before it starts, or feed extra data into its hash. They're defined with the
   controls how the check lists are combined, using the same merge strategies as
   the other `merge*` options.
 </Callout>
+
+If the task has a [timeout](#pipeline-behavior), it also applies to each check. A `requirement` or `fingerprint` check that times out fails the task, while a `condition` that times out counts as not passing.
 
 ### Conditions
 
@@ -1698,6 +1721,9 @@ The lock `type` determines how many tasks can hold it, and where it applies:
   process. Useful for limiting how many tasks hit a rate-limited service at once.
 - `"file"` - Only 1 task at a time, across every Moon process running in the workspace, like 2
   terminals running tests in parallel.
+- `"global-file"` - Only 1 task at a time, across every Moon process running in the repository,
+  including its other Git worktrees. A `file` lock isn't shared between worktrees, as each one is a
+  workspace of its own.
 
 <ConfigTabs
   file="moon"
@@ -1718,6 +1744,11 @@ The lock `type` determines how many tasks can hold it, and where it applies:
     },
   }}
 />
+
+A `file` lock is created in the workspace's `.moon/cache/locks`, and a `global-file` lock in
+`~/.moon/cache/locks`. If you've changed Moon's home directory with
+[`MOON_HOME`](../advanced/env-vars.mdx#store--installation), use the same one for every process that should share the
+lock.
 
 Time spent waiting on a lock is recorded as a `LockAcquisition` [operation](./action.mdx#operations)
 on the task's action.
