@@ -23,6 +23,7 @@ The command can't migrate everything, so the following must still be updated by 
 in the sections below:
 
 - Pkl configuration files (`.pkl`), which are never migrated.
+- The [npm packages](#npm-packages), which have been renamed.
 - Scripts and CI workflows that use the removed [graph depth](#graph-depth) options, like
   `--upstream`, `--downstream`, and `--include-relations`.
 - Tooling that reads the [JSON output](#json-output) of projects, tasks, and `moon query affected`.
@@ -32,6 +33,31 @@ in the sections below:
 - Third-party toolchain plugins, which must be rebuilt against the new [plugin API](#plugin-api).
 
 Removed settings fail validation, so Moon will point out any that were missed.
+
+## npm packages
+
+The `@moonrepo` npm packages have moved to the `@titontech` scope, and v3 is published under the new
+names. If you install Moon from npm, updating the version of `@moonrepo/cli` won't upgrade you to
+v3, so replace the package instead. The `moon` and `moonx` binaries keep their names.
+
+| Before                 | After                        |
+| ---------------------- | ---------------------------- |
+| `@moonrepo/cli`        | `@titontech/moon`            |
+| `@moonrepo/report`     | `@titontech/moon-report`     |
+| `@moonrepo/types`      | `@titontech/moon-types`      |
+| `@moonrepo/visualizer` | `@titontech/moon-visualizer` |
+
+```shell
+$ npm uninstall @moonrepo/cli
+$ npm install --save-dev @titontech/moon
+```
+
+Also update any imports of the other packages, and anything that refers to the
+`node_modules/@moonrepo/cli` path.
+
+A global `moon` binary hands off to the version that's installed in the repository, but v3 only
+looks for `@titontech/moon`, and v2 only looks for `@moonrepo/cli`. Upgrade global binaries along
+with the package, otherwise the global version runs instead of the repository's.
 
 ## CLI
 
